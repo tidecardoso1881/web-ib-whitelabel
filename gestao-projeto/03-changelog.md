@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-11 · Fase 3, passo 6: Dados
+
+- Tabela (seleção, ordenação, ações em lote, linhas que abrem), Copiar na célula, Paginação, Calendário, Campo de data e Filtro de período.
+- Todos os grupos do catálogo prontos.
+
 ## 2026-12-11 · Fase 3, passo 5: Sobreposições
 
 - Confirmação, Janela (modal), Painel lateral, Menu de ações, Popup de escolha e Dica (tooltip).

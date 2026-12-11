@@ -14,6 +14,8 @@ export interface CheckboxProps {
   name?: string
   value?: string
   className?: string
+  /** Esconde o nome na tela (continua para o leitor de tela), ex.: caixas das linhas de tabela. */
+  hideLabel?: boolean
 }
 
 /**
@@ -30,6 +32,7 @@ export function Checkbox({
   name,
   value,
   className,
+  hideLabel = false,
 }: CheckboxProps) {
   const id = useId()
   return (
@@ -53,7 +56,7 @@ export function Checkbox({
           )}
         </R.Indicator>
       </R.Root>
-      <span className="flex min-w-0 flex-col gap-0.5">
+      <span className={cn('flex min-w-0 flex-col gap-0.5', hideLabel && 'sr-only')}>
         <label
           htmlFor={id}
           className="cursor-pointer text-body text-content peer-disabled:cursor-not-allowed"

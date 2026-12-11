@@ -15,5 +15,6 @@ Cópias dos relatórios .html de cada entrega. Abra no navegador, a partir desta
 | 11/12/2026 | Fase 3, passo 3: Controles | [relatorio-fase-3-passo-3.html](relatorio-fase-3-passo-3.html) |
 | 11/12/2026 | Fase 3, passo 4: Feedback | [relatorio-fase-3-passo-4.html](relatorio-fase-3-passo-4.html) |
 | 11/12/2026 | Fase 3, passo 5: Sobreposições | [relatorio-fase-3-passo-5.html](relatorio-fase-3-passo-5.html) |
+| 11/12/2026 | Fase 3, passo 6: Dados | [relatorio-fase-3-passo-6.html](relatorio-fase-3-passo-6.html) |
 
 Os originais continuam em `design-system/docs/`. O da Fase 1 é gerado pelo script `design-system/scripts/report.py`.
