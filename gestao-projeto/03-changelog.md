@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-11 · Fase 3, passo 2: Campos
+
+- PR 5 (Ações) juntado ao develop.
+- Campo de texto, Busca, Seleção, Busca com sugestões, Seleção múltipla e Enviar arquivo, a partir do "Select" e das buscas do Figma.
+
 ## 2026-12-11 · Fase 3, passo 1: Ações
 
 - PR 4 (catálogo, passo 0) juntado ao develop.
