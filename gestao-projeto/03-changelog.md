@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-11 · Fase 3, passo 4: Feedback
+
+- Aviso rápido (toast), Selo de status, Aviso na tela, Dica de destaque e Ajuda da tela.
+
 ## 2026-12-11 · Fase 3, passo 3: Controles
 
 - PR 6 (Campos) juntado ao develop.
