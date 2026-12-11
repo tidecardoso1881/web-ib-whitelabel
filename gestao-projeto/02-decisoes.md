@@ -15,7 +15,7 @@ Mais recentes no topo. "Tide" = decidido pelo Tide; "proposta aceita" = recomend
 - **Logo do cartão da Home** acompanha o logo enviado pela pessoa, e as cores do cartão acompanham a marca. (Tide)
 - **Login configurável por marca com 3 layouts:** imagem à esquerda, imagem à direita, ou imagem de fundo com cartão centralizado. (Tide)
 - **Landing:** cada cliente tem a própria. A landing do Figma é só referência e aponta para o login. (Tide)
-- Segunda marca de exemplo: **Banco Aurora** (fictícia). (Proposta, a validar no PR 2)
+- Segunda marca de exemplo: **Banco Aurora** (fictícia). (Tide, item 9 da validação da fase 2)
 - Imagem padrão do login: **ilustração abstrata em código** nas cores da marca. (Proposta, a validar no PR 2)
 - Tema padrão **escuro**, e cada marca pode definir o seu. (Proposta, a validar no PR 2)
 - **Link compartilhável sem servidor**: leva cores, textos e layout. Imagens enviadas ficam só no navegador do visitante. (Proposta, a validar no PR 2)
