@@ -16,9 +16,9 @@ Mais recentes no topo. "Tide" = decidido pelo Tide; "proposta aceita" = recomend
 - **Login configurável por marca com 3 layouts:** imagem à esquerda, imagem à direita, ou imagem de fundo com cartão centralizado. (Tide)
 - **Landing:** cada cliente tem a própria. A landing do Figma é só referência e aponta para o login. (Tide)
 - Segunda marca de exemplo: **Banco Aurora** (fictícia). (Tide, item 9 da validação da fase 2)
-- Imagem padrão do login: **ilustração abstrata em código** nas cores da marca. (Proposta, a validar no PR 2)
-- Tema padrão **escuro**, e cada marca pode definir o seu. (Proposta, a validar no PR 2)
-- **Link compartilhável sem servidor**: leva cores, textos e layout. Imagens enviadas ficam só no navegador do visitante. (Proposta, a validar no PR 2)
+- Imagem padrão do login: **ilustração abstrata em código** nas cores da marca. (Proposta aceita na validação da fase 2)
+- Tema padrão **escuro**, e cada marca pode definir o seu. (Proposta aceita na validação da fase 2)
+- **Link compartilhável sem servidor**: leva cores, textos e layout. Imagens enviadas ficam só no navegador do visitante. (Proposta aceita na validação da fase 2)
 - Cor da marca em dois tokens: `brand-primary` (texto legível) e `brand-fill` (cor exata, para preenchimentos). (Técnica, fase 2)
 
 ### Normalização de componentes (11 itens aprovados: "tudo ok")

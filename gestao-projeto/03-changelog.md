@@ -1,6 +1,6 @@
 # Changelog
 
-## PR #2: Fase 2, tokens, temas e troca de marca (aberto, aguardando validação)
+## PR #2: Fase 2, tokens, temas e troca de marca (mergeado em 11/12/2026, 9 itens validados)
 
 - Tokens do design system no Tailwind (`@theme inline` sobre variáveis `--ib-*`), com a paleta padrão do Tailwind desligada.
 - Temas escuro e claro calculados em OKLCH a partir de 1 ou 2 cores, com contraste WCAG AA garantido.
