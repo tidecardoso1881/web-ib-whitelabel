@@ -28,7 +28,14 @@ src/
   theme/        tokens e tema por marca
   mocks/        dados fictícios para a demo
 public/brands/  logo e assets de cada marca
+design-system/
+  brands/       uma pasta por marca (logo SVG + brand.json); padrão: sinergia-soft
+  tokens/       tokens genéricos extraídos do Figma
+  docs/         inventário e relatórios das fases (.html)
+  scripts/      scripts que leem a cópia local do Figma
 ```
+
+Regra: nenhum arquivo versionado cita a marca original do Figma.
 
 ## Figma
 
