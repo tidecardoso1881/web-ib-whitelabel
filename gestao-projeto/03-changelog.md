@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-11 · Fase 3 concluída e plano da fase 4
+
+- Passo 7 (Estados e segurança) aprovado na tela e juntado ao `develop`; fase 3 concluída e levada ao `main`.
+- Branches de feature já juntadas foram apagadas.
+- Plano da fase 4: 13 épicos em 4 ondas, cerca de 70 features e as histórias da onda 1, para revisão.
+
 ## 2026-12-11 · Fase 3, passo 7: Estados e segurança
 
 - Sino de notificações, estados vazio e de erro, esqueleto de carregamento, senha com teclado virtual e token.
