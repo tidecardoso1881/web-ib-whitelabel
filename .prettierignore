@@ -1,0 +1,4 @@
+dist
+node_modules
+.figma-cache
+package-lock.json
