@@ -18,6 +18,7 @@ export const brandTokenNames = [
   'content-on-light',
   'content-on-light-secondary',
   'content-on-brand',
+  'content-on-action',
   'brand-primary',
   'brand-fill',
   'brand-primary-hover',
@@ -27,6 +28,7 @@ export const brandTokenNames = [
   'brand-strong',
   'brand-gradient-from',
   'brand-gradient-to',
+  'brand-action',
   'line-subtle',
   'line-focus',
   'line-light',
@@ -122,6 +124,8 @@ export function deriveTokens(brand: BrandConfig, mode: ThemeMode): BrandTokens {
   const fill = hex(p)
   const onFill = readableOn(fill, ink)
   const gradientFrom = hex(oklch(0.66, Math.min(p.c, 0.18), h))
+  // Botão em destaque (passar o mouse): degradê de action até deep, sempre com texto branco legível.
+  const action = hex(oklch(0.54, chroma, h))
   const secondaryRaw = brand.colors.secondary ?? hex(oklch(0.72, 0.12, (h + 150) % 360))
 
   if (mode === 'dark') {
@@ -144,6 +148,7 @@ export function deriveTokens(brand: BrandConfig, mode: ThemeMode): BrandTokens {
       'content-on-light': ink,
       'content-on-light-secondary': inkSecondary,
       'content-on-brand': onFill,
+      'content-on-action': WHITE,
       'brand-primary': primary,
       'brand-fill': fill,
       'brand-primary-hover': shift(primary, 0.06),
@@ -153,6 +158,7 @@ export function deriveTokens(brand: BrandConfig, mode: ThemeMode): BrandTokens {
       'brand-strong': strong,
       'brand-gradient-from': gradientFrom,
       'brand-gradient-to': deep,
+      'brand-action': action,
       'line-subtle': 'rgb(255 255 255 / 25%)',
       'line-focus': primary,
       'line-light': hex(oklch(0.9, 0.01, h)),
@@ -177,6 +183,7 @@ export function deriveTokens(brand: BrandConfig, mode: ThemeMode): BrandTokens {
     'content-on-light': ink,
     'content-on-light-secondary': inkSecondary,
     'content-on-brand': onFill,
+    'content-on-action': WHITE,
     'brand-primary': primary,
     'brand-fill': fill,
     'brand-primary-hover': shift(primary, -0.06),
@@ -186,6 +193,7 @@ export function deriveTokens(brand: BrandConfig, mode: ThemeMode): BrandTokens {
     'brand-strong': strong,
     'brand-gradient-from': gradientFrom,
     'brand-gradient-to': deep,
+    'brand-action': action,
     'line-subtle': hex(oklch(0.9, 0.01, h)),
     'line-focus': primary,
     'line-light': hex(oklch(0.9, 0.01, h)),

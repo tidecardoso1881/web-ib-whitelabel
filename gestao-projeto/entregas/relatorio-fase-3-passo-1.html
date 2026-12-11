@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fase 3 · Passo 1: Ações</title>
+<style>
+:root{--ink:#1B1B2F;--muted:#5B6472;--line:#E3E8EC;--teal:#0F8385;--teal-d:#0A5457;--bg:#F7FAFA}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:linear-gradient(135deg,#0B1220,#0D3B40);color:#fff;padding:40px 48px}
+header img{height:52px} header h1{margin:18px 0 6px;font-size:30px} header p{margin:0;opacity:.85;max-width:920px}
+main{max-width:1180px;margin:0 auto;padding:24px 48px 80px}
+section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px 28px;margin:22px 0}
+h2{margin:0 0 6px;font-size:22px;color:var(--teal-d)}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0} th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#F1F6F6;font-weight:600}
+code{font:12.5px ui-monospace,Consolas,monospace;background:#F1F4F6;padding:1px 5px;border-radius:4px}
+pre{background:#0B1220;color:#D5F0EE;border-radius:10px;padding:12px 16px;font:13px/1.5 ui-monospace,Consolas,monospace}
+.tag{display:inline-block;border-radius:20px;padding:0 8px;font-size:12px;font-weight:600;background:#E3F4EE;color:#0A6B4F;margin-right:4px}
+ol.check li{margin:10px 0}
+</style>
+</head>
+<body>
+<header>
+  <img src="../../design-system/brands/sinergia-soft/logo-negativo.svg" alt="Sinergia Soft">
+  <h1>Fase 3 · Passo 1: Ações</h1>
+  <p>Botões e atalhos feitos a partir dos componentes do Figma ("Botão", "Botão - ícone - ver detalhes", "Ícone - botão", "Atalho" e "Atalho - Abas"), com todos os estados. Já aparecem no grupo Ações do catálogo.</p>
+</header>
+<main>
+
+<section>
+<h2>Como ver</h2>
+<pre>npm run dev</pre>
+<p>Abra <code>http://localhost:5173/componentes#botao</code>.</p>
+</section>
+
+<section>
+<h2>O que foi entregue</h2>
+<table>
+<tr><th>Componente</th><th>Do Figma</th><th>O que faz</th></tr>
+<tr><td><b>Botão</b> (Principal, Secundário, Texto; 40 e 32 px)</td><td>"Botão": contorno da marca, degradê com brilho ao passar o mouse, preenchido quando ativado</td><td>Ícone antes ou depois do texto, carregando (troca o texto e bloqueia cliques, inclusive reenvio de formulário), desabilitado</td></tr>
+<tr><td><b>Botão de ícone</b> (Contorno, Redondo, Só ícone)</td><td>"Botão" só com ícone, "ver detalhes" e "Ícone - botão"</td><td>Nome da ação num balão ao passar o mouse ou chegar pelo teclado; sempre lido pelo leitor de tela</td></tr>
+<tr><td><b>Botão liga e desliga</b></td><td>Estado "Ativado" do "Botão"</td><td>Filtros rápidos (período do extrato) e seleções; informa ligado ou desligado</td></tr>
+<tr><td><b>Atalho em bloco</b> (140 × 140 e 180 × 125)</td><td>"Atalho", "Atalho - Abas" e "Atalhos PIX"</td><td>Normal, passar o mouse, escolhido (contorno e cor da marca) e desabilitado</td></tr>
+<tr><td>Cores novas da marca</td><td>Degradê do botão</td><td><code>brand-action</code> e <code>on-action</code>: o degradê é calculado para qualquer cor de marca e o texto branco sempre fica legível (AA)</td></tr>
+</table>
+</section>
+
+<section>
+<h2>Qualidade</h2>
+<p><span class="tag">71 testes</span><span class="tag">lint</span><span class="tag">tipos</span><span class="tag">build</span><span class="tag">acessibilidade (axe)</span></p>
+<p>Skills usadas: figma-design-to-code, ux-design-systems, frontend-design, senior-frontend, web-accessibility, code-review, security-review.</p>
+</section>
+
+<section>
+<h2>Para validar</h2>
+<ol class="check">
+<li><b>Botão:</b> passar o mouse mostra o degradê com brilho, como no Figma. <i>Recomendo ok.</i></li>
+<li><b>Carregando:</b> clicar em "Enviar Pix" mostra "Enviando…" e bloqueia o botão por alguns segundos. <i>Recomendo ok.</i></li>
+<li><b>Botão de ícone:</b> passar o mouse mostra o nome num balão branco ("Ver detalhes", "Excluir"). <i>Recomendo ok.</i></li>
+<li><b>Liga e desliga:</b> o período do extrato troca ao clicar, e o ligado fica preenchido. <i>Recomendo ok.</i></li>
+<li><b>Atalhos do Pix:</b> clicar troca o escolhido, que ganha contorno e cor da marca. <i>Recomendo ok.</i></li>
+<li><b>Marca e tema:</b> trocar a marca, a cor ou o tema no topo muda todos os botões. <i>Recomendo ok.</i></li>
+</ol>
+</section>
+
+</main>
+</body>
+</html>

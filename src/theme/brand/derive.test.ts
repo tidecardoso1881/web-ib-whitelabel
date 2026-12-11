@@ -40,6 +40,12 @@ describe('deriveTokens', () => {
       expect(wcagContrast(t['brand-primary'], t['bg-app'])).toBeGreaterThanOrEqual(AA_TEXT)
       expect(wcagContrast(t['brand-primary'], t['bg-app-end'])).toBeGreaterThanOrEqual(AA_TEXT)
       expect(wcagContrast(t['content-on-brand'], t['brand-fill'])).toBeGreaterThanOrEqual(AA_TEXT)
+      expect(wcagContrast(t['content-on-action'], t['brand-action'])).toBeGreaterThanOrEqual(
+        AA_TEXT,
+      )
+      expect(wcagContrast(t['content-on-action'], t['brand-gradient-to'])).toBeGreaterThanOrEqual(
+        AA_TEXT,
+      )
       expect(wcagContrast(t['content-muted'], t['bg-app-end'])).toBeGreaterThanOrEqual(AA_TEXT)
     }
   })
