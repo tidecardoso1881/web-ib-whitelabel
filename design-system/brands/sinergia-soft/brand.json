@@ -1,0 +1,66 @@
+{
+  "id": "sinergia-soft",
+  "name": "Sinergia Soft",
+  "tagline": "Tecnologia e Inovação",
+  "logo": { "default": "logo.svg", "negative": "logo-negativo.svg", "symbol": "symbol.svg" },
+  "fonts": { "base": "Roboto", "brand": "Montserrat" },
+  "palette": {
+    "$note": "Cores tiradas do logo enviado (baixa resolução, valores aproximados).",
+    "teal-900": "#0A4547",
+    "teal-800": "#0A5457",
+    "teal-700": "#0B6B6E",
+    "teal-600": "#0F8385",
+    "teal-500": "#139096",
+    "teal-400": "#2FB3B3",
+    "teal-300": "#6AC9C6",
+    "teal-100": "#D5F0EE",
+    "navy-950": "#0B1220",
+    "navy-900": "#111A2E",
+    "navy-800": "#1B1B2F",
+    "navy-700": "#24304A"
+  },
+  "themes": {
+    "dark": {
+      "color.bg.app": "#0B1220",
+      "color.bg.app-end": "#0D3B40",
+      "color.bg.surface": "rgb(255 255 255 / 5%)",
+      "color.bg.surface-raised": "rgb(255 255 255 / 10%)",
+      "color.bg.overlay": "rgb(0 0 0 / 75%)",
+      "color.bg.modal": "linear-gradient(135deg, #111A2E, #0D4A4F)",
+      "color.text.primary": "#FFFFFF",
+      "color.text.secondary": "rgb(255 255 255 / 60%)",
+      "color.text.muted": "#8F8F8F",
+      "color.brand.primary": "#3CC8C1",
+      "color.brand.primary-soft": "#8ADDD8",
+      "color.brand.secondary": "#7FA7FF",
+      "color.brand.strong": "#139096",
+      "color.brand.deep-1": "#0B1220",
+      "color.brand.deep-2": "#111A2E",
+      "color.brand.deep-3": "#24304A",
+      "color.brand.gradient-from": "#139096",
+      "color.brand.gradient-to": "#0A5457",
+      "color.border.subtle": "rgb(255 255 255 / 25%)",
+      "color.border.focus": "#3CC8C1"
+    },
+    "light": {
+      "color.bg.app": "#FFFFFF",
+      "color.bg.app-end": "#F2F8F8",
+      "color.bg.surface": "#FFFFFF",
+      "color.bg.surface-raised": "#F0F5F5",
+      "color.text.primary": "#1B1B2F",
+      "color.text.secondary": "#5B6472",
+      "color.brand.primary": "#0B6B6E",
+      "color.border.subtle": "#E0E6E8",
+      "color.border.focus": "#0F8385"
+    },
+    "shared": {
+      "color.feedback.danger": "#F84B4B",
+      "color.feedback.success": "#2EBA2F",
+      "color.feedback.warning": "#E4C324",
+      "color.feedback.attention": "#E78A1B",
+      "color.feedback.info": "#338DE1",
+      "color.feedback.positive-alt": "#00C7BE"
+    }
+  },
+  "$status": "Proposta da Fase 1. Os valores serão aplicados e ajustados na Fase 2."
+}
