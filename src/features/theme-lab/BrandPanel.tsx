@@ -1,0 +1,378 @@
+import { useId, useState, type ChangeEvent, type ReactNode } from 'react'
+import { useBrand } from '@/theme/BrandContext'
+import {
+  backgroundStyles,
+  brandFonts,
+  imageSource,
+  loginLayouts,
+  type BrandConfig,
+} from '@/theme/brand/schema'
+import { deriveTokens } from '@/theme/brand/derive'
+import { backgroundLabels, themeLabels, layoutLabels } from './labels'
+
+const MAX_UPLOAD_BYTES = 1_000_000
+const ACCEPTED = ['image/png', 'image/jpeg', 'image/webp', 'image/svg+xml']
+
+/** Lê uma imagem enviada pelo visitante, com tipo e tamanho validados. */
+function readImage(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    if (!ACCEPTED.includes(file.type)) return reject(new Error('Use PNG, JPG, WEBP ou SVG.'))
+    if (file.size > MAX_UPLOAD_BYTES) return reject(new Error('A imagem deve ter até 1 MB.'))
+    const reader = new FileReader()
+    reader.onload = () => {
+      const result = String(reader.result)
+      if (imageSource.safeParse(result).success) resolve(result)
+      else reject(new Error('Imagem inválida.'))
+    }
+    reader.onerror = () => reject(new Error('Não foi possível ler o arquivo.'))
+    reader.readAsDataURL(file)
+  })
+}
+
+function Field({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <label className="flex flex-col gap-1.5">
+      <span className="text-label text-content">{label}</span>
+      {children}
+    </label>
+  )
+}
+
+function Group({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <fieldset className="flex flex-col gap-3 border-t border-line-subtle pt-4">
+      <legend className="pr-2 text-subtitle text-brand-primary">{title}</legend>
+      {children}
+    </fieldset>
+  )
+}
+
+const inputClass =
+  'h-control-sm rounded-md border border-line-subtle bg-surface px-3 text-detail text-content'
+const buttonClass =
+  'h-control-sm rounded-md border border-brand-primary px-4 text-button text-brand-primary hover:bg-brand-primary-subtle'
+
+function ColorField({
+  label,
+  value,
+  onChange,
+}: {
+  label: string
+  value: string
+  onChange: (v: string) => void
+}) {
+  return (
+    <Field label={label}>
+      <span className="flex items-center gap-2">
+        <input
+          type="color"
+          value={value}
+          onChange={(e) => onChange(e.target.value.toUpperCase())}
+          className="h-control-sm w-12 cursor-pointer rounded-md border border-line-subtle bg-transparent"
+        />
+        <code className="text-detail text-content-secondary">{value}</code>
+      </span>
+    </Field>
+  )
+}
+
+function Choice<T extends string>({
+  options,
+  labels,
+  value,
+  onChange,
+}: {
+  options: readonly T[]
+  labels: Record<T, string>
+  value: T
+  onChange: (v: T) => void
+}) {
+  const name = useId()
+  return (
+    <div className="flex flex-wrap gap-2">
+      {options.map((opt) => (
+        <label
+          key={opt}
+          className={`cursor-pointer rounded-pill border px-3 py-1 text-detail ${
+            value === opt
+              ? 'border-brand-fill bg-brand-fill text-on-brand'
+              : 'border-line-subtle text-content'
+          }`}
+        >
+          <input
+            type="radio"
+            name={name}
+            value={opt}
+            checked={value === opt}
+            onChange={() => onChange(opt)}
+            className="sr-only"
+          />
+          {labels[opt]}
+        </label>
+      ))}
+    </div>
+  )
+}
+
+/** Painel de teste para editar a marca ao vivo. */
+export function BrandPanel() {
+  const {
+    brand,
+    presets,
+    setBrand,
+    updateBrand,
+    resetBrand,
+    themePreference,
+    setThemePreference,
+    theme,
+    createShareLink,
+    storageWarning,
+  } = useBrand()
+  const [message, setMessage] = useState<string | null>(null)
+  const darkTokens = deriveTokens(brand, 'dark')
+
+  const set = (change: (b: BrandConfig) => BrandConfig) => updateBrand((b) => change(b))
+
+  const upload =
+    (apply: (b: BrandConfig, src: string) => BrandConfig) =>
+    async (e: ChangeEvent<HTMLInputElement>) => {
+      const file = e.target.files?.[0]
+      e.target.value = ''
+      if (!file) return
+      try {
+        const src = await readImage(file)
+        updateBrand((b) => apply(b, src))
+        setMessage(null)
+      } catch (err) {
+        setMessage(err instanceof Error ? err.message : 'Falha ao enviar a imagem.')
+      }
+    }
+
+  const copyLink = async () => {
+    const link = await createShareLink()
+    try {
+      await navigator.clipboard.writeText(link)
+      setMessage('Link copiado. Imagens enviadas por você não vão no link.')
+    } catch {
+      setMessage(link)
+    }
+  }
+
+  return (
+    <aside
+      aria-label="Personalizar marca"
+      className="flex flex-col gap-5 rounded-lg bg-surface p-5 shadow-card"
+    >
+      <h2 className="text-title text-content">Personalizar</h2>
+
+      <Group title="Marca">
+        <Field label="Marca pronta">
+          <select
+            className={inputClass}
+            value={presets.some((p) => p.id === brand.id) ? brand.id : ''}
+            onChange={(e) => {
+              const preset = presets.find((p) => p.id === e.target.value)
+              if (preset) setBrand(preset)
+            }}
+          >
+            <option value="" disabled>
+              Personalizada
+            </option>
+            {presets.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <Field label="Nome">
+          <input
+            className={inputClass}
+            maxLength={40}
+            value={brand.name}
+            onChange={(e) =>
+              set((b) => ({ ...b, id: 'personalizada', name: e.target.value || ' ' }))
+            }
+          />
+        </Field>
+        <Field label="Slogan">
+          <input
+            className={inputClass}
+            maxLength={60}
+            value={brand.tagline}
+            onChange={(e) => set((b) => ({ ...b, id: 'personalizada', tagline: e.target.value }))}
+          />
+        </Field>
+      </Group>
+
+      <Group title="Tema">
+        <Choice
+          options={['dark', 'light', 'system'] as const}
+          labels={themeLabels}
+          value={themePreference ?? theme}
+          onChange={setThemePreference}
+        />
+      </Group>
+
+      <Group title="Cores">
+        <ColorField
+          label="Cor principal"
+          value={brand.colors.primary}
+          onChange={(v) =>
+            set((b) => ({ ...b, id: 'personalizada', colors: { ...b.colors, primary: v } }))
+          }
+        />
+        <ColorField
+          label="Cor secundária"
+          value={brand.colors.secondary ?? brand.colors.primary}
+          onChange={(v) =>
+            set((b) => ({ ...b, id: 'personalizada', colors: { ...b.colors, secondary: v } }))
+          }
+        />
+        <ColorField
+          label="Fundo (tema escuro), início"
+          value={brand.colors.base ?? darkTokens['bg-app']}
+          onChange={(v) =>
+            set((b) => ({ ...b, id: 'personalizada', colors: { ...b.colors, base: v } }))
+          }
+        />
+        <ColorField
+          label="Fundo (tema escuro), fim"
+          value={brand.colors.baseEnd ?? darkTokens['bg-app-end']}
+          onChange={(v) =>
+            set((b) => ({ ...b, id: 'personalizada', colors: { ...b.colors, baseEnd: v } }))
+          }
+        />
+      </Group>
+
+      <Group title="Logo">
+        <Field label="Logo para fundo claro">
+          <input
+            type="file"
+            accept={ACCEPTED.join(',')}
+            className="text-detail text-content"
+            onChange={upload((b, src) => ({
+              ...b,
+              id: 'personalizada',
+              logo: { ...b.logo, default: src },
+            }))}
+          />
+        </Field>
+        <Field label="Logo para fundo escuro (negativo)">
+          <input
+            type="file"
+            accept={ACCEPTED.join(',')}
+            className="text-detail text-content"
+            onChange={upload((b, src) => ({
+              ...b,
+              id: 'personalizada',
+              logo: { ...b.logo, negative: src },
+            }))}
+          />
+        </Field>
+        <Field label="Símbolo (ícone da aba)">
+          <input
+            type="file"
+            accept={ACCEPTED.join(',')}
+            className="text-detail text-content"
+            onChange={upload((b, src) => ({
+              ...b,
+              id: 'personalizada',
+              logo: { ...b.logo, symbol: src },
+            }))}
+          />
+        </Field>
+        <button
+          type="button"
+          className={buttonClass}
+          onClick={() => set((b) => ({ ...b, id: 'personalizada', logo: {} }))}
+        >
+          Usar o nome no lugar do logo
+        </button>
+      </Group>
+
+      <Group title="Fundo">
+        <Choice
+          options={backgroundStyles}
+          labels={backgroundLabels}
+          value={brand.background.style}
+          onChange={(style) =>
+            set((b) => ({ ...b, id: 'personalizada', background: { ...b.background, style } }))
+          }
+        />
+        {brand.background.style === 'image' && (
+          <Field label="Imagem de fundo">
+            <input
+              type="file"
+              accept={ACCEPTED.join(',')}
+              className="text-detail text-content"
+              onChange={upload((b, src) => ({
+                ...b,
+                id: 'personalizada',
+                background: { style: 'image', image: src },
+              }))}
+            />
+          </Field>
+        )}
+      </Group>
+
+      <Group title="Login">
+        <Choice
+          options={loginLayouts}
+          labels={layoutLabels}
+          value={brand.login.layout}
+          onChange={(layout) =>
+            set((b) => ({ ...b, id: 'personalizada', login: { ...b.login, layout } }))
+          }
+        />
+        <Field label="Imagem do login (opcional)">
+          <input
+            type="file"
+            accept={ACCEPTED.join(',')}
+            className="text-detail text-content"
+            onChange={upload((b, src) => ({
+              ...b,
+              id: 'personalizada',
+              login: { ...b.login, image: src },
+            }))}
+          />
+        </Field>
+        {brand.login.image && (
+          <button
+            type="button"
+            className={buttonClass}
+            onClick={() =>
+              set((b) => ({ ...b, login: { layout: b.login.layout, image: undefined } }))
+            }
+          >
+            Voltar para a ilustração da marca
+          </button>
+        )}
+      </Group>
+
+      <Group title="Fonte dos títulos">
+        <Choice
+          options={brandFonts}
+          labels={{ Montserrat: 'Montserrat', Roboto: 'Roboto' }}
+          value={brand.fonts.brand}
+          onChange={(font) => set((b) => ({ ...b, fonts: { brand: font } }))}
+        />
+      </Group>
+
+      <div className="flex flex-wrap gap-2 border-t border-line-subtle pt-4">
+        <button type="button" className={buttonClass} onClick={copyLink}>
+          Copiar link da marca
+        </button>
+        <button type="button" className={buttonClass} onClick={resetBrand}>
+          Voltar ao padrão
+        </button>
+      </div>
+
+      {(message ?? storageWarning) && (
+        <p role="status" className="text-detail break-all text-content-secondary">
+          {message ?? storageWarning}
+        </p>
+      )}
+    </aside>
+  )
+}
