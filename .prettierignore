@@ -3,3 +3,4 @@ node_modules
 .figma-cache
 package-lock.json
 design-system/docs
+gestao-projeto/entregas
