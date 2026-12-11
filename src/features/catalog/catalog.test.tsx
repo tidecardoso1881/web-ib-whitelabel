@@ -39,12 +39,13 @@ describe('registro do catálogo', () => {
   })
 })
 
-describe('página /componentes', () => {
+// A página inteira cresce a cada grupo de componentes; cada teste renderiza tudo.
+describe('página /componentes', { timeout: 30_000 }, () => {
   it('mostra os grupos no menu e avisa os que ainda não chegaram', () => {
     renderWithBrand(<CatalogPage />)
     const nav = screen.getByRole('navigation', { name: 'Componentes' })
     expect(within(nav).getByRole('link', { name: 'Ícones' })).toHaveAttribute('href', '#icones')
-    expect(within(nav).getByText('passo 4')).toBeInTheDocument()
+    expect(within(nav).getByText('passo 5')).toBeInTheDocument()
   })
 
   it('troca o tema pelo topo', async () => {
@@ -66,6 +67,5 @@ describe('página /componentes', () => {
   it('não tem problemas de acessibilidade detectáveis', async () => {
     const { container } = renderWithBrand(<CatalogPage />)
     expect(await axeViolations(container)).toEqual([])
-    // A página inteira cresce a cada grupo; o axe leva mais que os 5 s padrão.
-  }, 30_000)
+  })
 })
