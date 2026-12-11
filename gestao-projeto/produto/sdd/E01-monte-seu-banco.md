@@ -11,6 +11,7 @@
 - O editor começa na marca `neutralBrand` (`src/brands/index.ts`): preto, cinza e branco, sem logo, nome "Seu banco". Uma marca que o visitante já montou (`id: 'personalizada'`) é mantida; marcas prontas são trocadas pela neutra ao abrir o editor.
 - `BrandPanel` com `showIdentity={false}` (sem marca pronta, nome e slogan) e `resetTo={neutralBrand}` no editor. A página `/tema` continua completa.
 - Nome e slogan: backlog (H1.7).
+- Painel na ordem Tema, Cores, Fundo, Fonte dos títulos, Login, Importar logo, Importar imagem; botão "Resetar" no topo volta ao neutro.
 - Página do editor com a classe `.ib-neutral` (cores fixas em `theme.css`); as prévias usam `.ib-brand`, que o `brandCss` preenche com as cores da marca. Tema só Escuro e Claro.
 
 ## H1.1 · Entender a vitrine
@@ -28,7 +29,7 @@
 ## H1.3 · Cores e fonte
 
 - **Arquivos:** `ColorSection.tsx` (seletor + campo hex), `FontSection.tsx` (`RadioGroup` com `brandFonts`).
-- **Comportamento:** a cor passa por `derive.ts`; se o contraste original não chega a AA, o tom ajustado é usado e um `Alert` informa; "Voltar ao padrão" aplica a marca Sinergia Soft.
+- **Comportamento:** a cor passa por `derive.ts`; se o contraste original não chega a AA, o tom ajustado é usado e um `Alert` informa; "Resetar" aplica a marca Sinergia Soft.
 - **Testes:** `H1.3-a cor muda as variáveis`, `H1.3-b cor de baixo contraste é ajustada e avisa`, `H1.3-c fonte muda o --font-brand`, `H1.3-d voltar ao padrão`.
 
 ## H1.4 · Login e fundo

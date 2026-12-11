@@ -86,7 +86,7 @@ Widgets: Extrato, Pagar, Cobrança, Multicontas, Limites, Transferir, PIX, Aprov
 - **Dado** que organizei a Home, **quando** clico em "Salvar", **então** vejo "Home salva" e os controles somem.
 - **Dado** que salvei, **quando** saio e entro de novo, **então** a Home está como eu deixei.
 - **Dado** que mexi e clico em "Cancelar", **quando** o modo fecha, **então** tudo volta como estava antes de eu mexer.
-- **Dado** que clico em "Voltar ao padrão", **quando** confirmo, **então** a Home volta à arrumação original do Figma.
+- **Dado** que clico em "Resetar", **quando** confirmo, **então** a Home volta à arrumação original do Figma.
 - **Dado** que existem duas marcas ou dois usuários de demonstração, **quando** cada um organiza a sua Home, **então** um não vê a arrumação do outro.
 
 ### H4.8 Home em telas menores

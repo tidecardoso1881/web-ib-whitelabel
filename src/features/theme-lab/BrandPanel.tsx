@@ -197,7 +197,16 @@ export function BrandPanel({ showIdentity = true, resetTo }: BrandPanelProps = {
       aria-label="Personalizar marca"
       className="flex flex-col gap-5 rounded-lg bg-surface p-5 shadow-card"
     >
-      <h2 className="text-title text-content">Personalizar</h2>
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="text-title text-content">Personalizar</h2>
+        <button
+          type="button"
+          className={buttonClass}
+          onClick={resetTo ? () => setBrand(resetTo) : resetBrand}
+        >
+          {resetTo ? 'Resetar' : 'Voltar ao padrão'}
+        </button>
+      </div>
 
       {showIdentity && (
         <Group title="Marca">
@@ -287,7 +296,52 @@ export function BrandPanel({ showIdentity = true, resetTo }: BrandPanelProps = {
         />
       </Group>
 
-      <Group title="Logo">
+      <Group title="Fundo">
+        <Choice
+          options={backgroundStyles}
+          labels={backgroundLabels}
+          value={brand.background.style}
+          onChange={(style) =>
+            set((b) => ({ ...b, id: 'personalizada', background: { ...b.background, style } }))
+          }
+        />
+        {brand.background.style === 'image' && (
+          <Field label="Imagem de fundo">
+            <input
+              type="file"
+              accept={ACCEPTED.join(',')}
+              className="text-detail text-content"
+              onChange={upload((b, src) => ({
+                ...b,
+                id: 'personalizada',
+                background: { style: 'image', image: src },
+              }))}
+            />
+          </Field>
+        )}
+      </Group>
+
+      <Group title="Fonte dos títulos">
+        <Choice
+          options={brandFonts}
+          labels={{ Montserrat: 'Montserrat', Roboto: 'Roboto' }}
+          value={brand.fonts.brand}
+          onChange={(font) => set((b) => ({ ...b, id: 'personalizada', fonts: { brand: font } }))}
+        />
+      </Group>
+
+      <Group title="Login">
+        <Choice
+          options={loginLayouts}
+          labels={layoutLabels}
+          value={brand.login.layout}
+          onChange={(layout) =>
+            set((b) => ({ ...b, id: 'personalizada', login: { ...b.login, layout } }))
+          }
+        />
+      </Group>
+
+      <Group title="Importar logo">
         <Field label="Logo para fundo claro">
           <input
             type="file"
@@ -333,40 +387,7 @@ export function BrandPanel({ showIdentity = true, resetTo }: BrandPanelProps = {
         </button>
       </Group>
 
-      <Group title="Fundo">
-        <Choice
-          options={backgroundStyles}
-          labels={backgroundLabels}
-          value={brand.background.style}
-          onChange={(style) =>
-            set((b) => ({ ...b, id: 'personalizada', background: { ...b.background, style } }))
-          }
-        />
-        {brand.background.style === 'image' && (
-          <Field label="Imagem de fundo">
-            <input
-              type="file"
-              accept={ACCEPTED.join(',')}
-              className="text-detail text-content"
-              onChange={upload((b, src) => ({
-                ...b,
-                id: 'personalizada',
-                background: { style: 'image', image: src },
-              }))}
-            />
-          </Field>
-        )}
-      </Group>
-
-      <Group title="Login">
-        <Choice
-          options={loginLayouts}
-          labels={layoutLabels}
-          value={brand.login.layout}
-          onChange={(layout) =>
-            set((b) => ({ ...b, id: 'personalizada', login: { ...b.login, layout } }))
-          }
-        />
+      <Group title="Importar imagem">
         <Field label="Imagem do login (opcional)">
           <input
             type="file"
@@ -387,30 +408,14 @@ export function BrandPanel({ showIdentity = true, resetTo }: BrandPanelProps = {
               set((b) => ({ ...b, id: 'personalizada', login: { layout: b.login.layout } }))
             }
           >
-            Voltar para a ilustração da marca
+            Remover a imagem
           </button>
         )}
-      </Group>
-
-      <Group title="Fonte dos títulos">
-        <Choice
-          options={brandFonts}
-          labels={{ Montserrat: 'Montserrat', Roboto: 'Roboto' }}
-          value={brand.fonts.brand}
-          onChange={(font) => set((b) => ({ ...b, id: 'personalizada', fonts: { brand: font } }))}
-        />
       </Group>
 
       <div className="flex flex-wrap gap-2 border-t border-line-subtle pt-4">
         <button type="button" className={buttonClass} onClick={copyLink}>
           Compartilhar
-        </button>
-        <button
-          type="button"
-          className={buttonClass}
-          onClick={resetTo ? () => setBrand(resetTo) : resetBrand}
-        >
-          Voltar ao padrão
         </button>
       </div>
 

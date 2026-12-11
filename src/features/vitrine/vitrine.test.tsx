@@ -61,11 +61,11 @@ describe('E1 Monte seu banco', () => {
     expect(isSafeSvgDataUrl('data:image/png;base64,AAAA')).toBe(true)
   })
 
-  it('H1.3-d voltar ao padrão volta ao preto, cinza e branco', async () => {
+  it('H1.3-d resetar volta ao preto, cinza e branco', async () => {
     renderWithBrand(<BrandEditor />)
     await userEvent.click(screen.getByLabelText('Roboto'))
     expect(screen.getByLabelText('Roboto')).toBeChecked()
-    await userEvent.click(screen.getByRole('button', { name: 'Voltar ao padrão' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Resetar' }))
     expect(screen.getByLabelText('Montserrat')).toBeChecked()
     expect(screen.getByText('#B5B5B5')).toBeInTheDocument()
   })

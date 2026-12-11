@@ -47,7 +47,7 @@ interface HomeLayout {
 ## H4.3 · Organizar a tela
 
 - **Estado:** `useHomeLayout()` guarda `saved` (o que está gravado) e `draft` (o que está sendo mexido) e `editing: boolean`. Entrar copia `saved` para `draft`; Cancelar descarta `draft`.
-- **UI:** botão lateral "Organizar tela" (Figma) alterna `editing`; em edição, cada card mostra a barra de controles (tamanho, mover, remover) e a página mostra Salvar, Cancelar, Adicionar widget e Voltar ao padrão.
+- **UI:** botão lateral "Organizar tela" (Figma) alterna `editing`; em edição, cada card mostra a barra de controles (tamanho, mover, remover) e a página mostra Salvar, Cancelar, Adicionar widget e Resetar.
 - **Sair sem salvar:** `useBlocker` do React Router abre o `ConfirmDialog` ("Salvar as mudanças da Home?").
 - **Testes:** `H4.3-a controles só em edição`, `H4.3-b fora da edição nada se move`, `H4.3-c sair pergunta se salva`.
 
@@ -73,7 +73,7 @@ interface HomeLayout {
 ## H4.7 · Guardar a Home
 
 - **Salvar:** grava `draft` em `localStorage`, `saved = draft`, sai da edição, toast "Home salva".
-- **Voltar ao padrão:** `ConfirmDialog`; `draft = DEFAULT_LAYOUT` (ordem e tamanhos da tela "Home" do Figma).
+- **Resetar:** `ConfirmDialog`; `draft = DEFAULT_LAYOUT` (ordem e tamanhos da tela "Home" do Figma).
 - **Por usuário e marca:** a chave inclui `brandId` (hash do nome da marca) e `userId` (da sessão de demonstração do E2).
 - **Testes:** `H4.7-a salvar persiste após recarregar`, `H4.7-b cancelar desfaz`, `H4.7-c voltar ao padrão`, `H4.7-d chaves separadas por marca e usuário`, `H4.7-e dado inválido cai no padrão`.
 

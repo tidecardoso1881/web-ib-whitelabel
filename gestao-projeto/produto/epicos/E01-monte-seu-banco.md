@@ -48,7 +48,7 @@ Não há tela no Figma. A base é a página `/tema` da fase 2, que já troca mar
 - **Dado** que estou no editor, **quando** escolho a cor principal, **então** botões, links, destaques e gráficos mudam na hora.
 - **Dado** que escolho uma cor com pouco contraste, **quando** ela é aplicada, **então** os textos sobre ela continuam legíveis (a vitrine ajusta o tom) e aparece um aviso discreto.
 - **Dado** que estou no editor, **quando** escolho outra fonte da lista, **então** todos os textos do portal mudam para ela.
-- **Dado** que mexi em tudo, **quando** clico em "Voltar ao padrão", **então** o editor volta ao preto, cinza e branco.
+- **Dado** que mexi em tudo, **quando** clico em "Resetar", **então** o editor volta ao preto, cinza e branco.
 
 ### H1.4 Login e fundo
 
