@@ -45,7 +45,12 @@ describe('página /componentes', { timeout: 30_000 }, () => {
     renderWithBrand(<CatalogPage />)
     const nav = screen.getByRole('navigation', { name: 'Componentes' })
     expect(within(nav).getByRole('link', { name: 'Ícones' })).toHaveAttribute('href', '#icones')
-    expect(within(nav).getByText('passo 6')).toBeInTheDocument()
+    expect(within(nav).getByRole('link', { name: 'Calendário' })).toHaveAttribute(
+      'href',
+      '#calendario',
+    )
+    // Todos os grupos já chegaram: nenhum aviso de "passo N" sobra no menu.
+    expect(within(nav).queryByText(/^passo \d/)).not.toBeInTheDocument()
   })
 
   it('troca o tema pelo topo', async () => {

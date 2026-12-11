@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fase 3 · Passo 6: Dados</title>
+<style>
+:root{--ink:#1B1B2F;--muted:#5B6472;--line:#E3E8EC;--teal:#0F8385;--teal-d:#0A5457;--bg:#F7FAFA}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:linear-gradient(135deg,#0B1220,#0D3B40);color:#fff;padding:40px 48px}
+header img{height:52px} header h1{margin:18px 0 6px;font-size:30px} header p{margin:0;opacity:.85;max-width:920px}
+main{max-width:1180px;margin:0 auto;padding:24px 48px 80px}
+section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px 28px;margin:22px 0}
+h2{margin:0 0 6px;font-size:22px;color:var(--teal-d)}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0} th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#F1F6F6;font-weight:600}
+code{font:12.5px ui-monospace,Consolas,monospace;background:#F1F4F6;padding:1px 5px;border-radius:4px}
+pre{background:#0B1220;color:#D5F0EE;border-radius:10px;padding:12px 16px;font:13px/1.5 ui-monospace,Consolas,monospace}
+.tag{display:inline-block;border-radius:20px;padding:0 8px;font-size:12px;font-weight:600;background:#E3F4EE;color:#0A6B4F;margin-right:4px}
+ol.check li{margin:10px 0}
+</style>
+</head>
+<body>
+<header>
+  <img src="../brands/sinergia-soft/logo-negativo.svg" alt="Sinergia Soft">
+  <h1>Fase 3 · Passo 6: Dados</h1>
+  <p>Último grupo do catálogo: tabela com seleção e ações em lote, copiar na célula, linhas que abrem, paginação, calendário e filtro de período, a partir das telas do Figma. Com ele, todos os grupos do catálogo estão prontos.</p>
+</header>
+<main>
+
+<section>
+<h2>Como ver</h2>
+<pre>npm run dev</pre>
+<p>Abra <code>http://localhost:5173/componentes#tabela</code>.</p>
+</section>
+
+<section>
+<h2>O que foi entregue</h2>
+<table>
+<tr><th>Componente</th><th>Do Figma</th><th>O que faz</th></tr>
+<tr><td><b>Tabela</b></td><td>Lista com seleção e ações em lote</td><td>Cabeçalho na cor da marca, ordenação por coluna, "Selecionar tudo", três pontos por linha e "Aprovar / Reprovar selecionados" quando há linhas marcadas</td></tr>
+<tr><td><b>Copiar na célula</b></td><td>Lista com copiar</td><td>Copia o código com um clique e mostra um visto por dois segundos</td></tr>
+<tr><td><b>Linhas que abrem</b></td><td>Resumo com linhas expansíveis</td><td>A seta no fim da linha abre os detalhes logo abaixo</td></tr>
+<tr><td><b>Paginação</b></td><td>Paginação padrão</td><td>Linhas por página, faixa "1 - 25 de 240" e páginas com "…"</td></tr>
+<tr><td><b>Calendário</b></td><td>Calendário</td><td>Painel branco, semana começando na segunda, hoje em destaque, dia escolhido num círculo escuro</td></tr>
+<tr><td><b>Filtro de período</b></td><td>Filtros</td><td>Períodos prontos ou "Personalizado" com Início e Fim, digitando ou pelo calendário; o fim não pode vir antes do início; o filtro aplicado vira um chip</td></tr>
+<tr><td><b>Sanfona (accordion)</b></td><td>Filtros com seções fechadas</td><td>Títulos com seta que abrem o conteúdo abaixo; uma ou várias seções abertas. Aparece em Controles</td></tr>
+<tr><td><b>Painel de filtros</b></td><td>Filtros</td><td>Painel lateral estreito com uma seção da sanfona por filtro e os botões Limpar e Filtrar; os filtros aplicados viram chips. Aparece em Sobreposições</td></tr>
+</table>
+<p>A tabela usa a TanStack Table 9 e o calendário a react-day-picker 10, já instaladas no projeto. Todos os dados das demonstrações são fictícios.</p>
+</section>
+
+<section>
+<h2>Qualidade</h2>
+<p><span class="tag">testes</span><span class="tag">lint</span><span class="tag">tipos</span><span class="tag">build</span><span class="tag">acessibilidade (axe)</span></p>
+<p>Skills usadas: figma-design-to-code, ux-design-systems, senior-frontend, web-accessibility, code-review, security-review.</p>
+</section>
+
+<section>
+<h2>Para validar</h2>
+<ol class="check">
+<li><b>Tabela:</b> marque "Selecionar tudo" e veja os botões de aprovar e reprovar aparecerem embaixo. <i>Recomendo ok.</i></li>
+<li><b>Ordenação:</b> clique em "Usuário" duas vezes; a ordem inverte. <i>Recomendo ok.</i></li>
+<li><b>Copiar:</b> o botão ao lado do nosso número copia e mostra um visto. <i>Recomendo ok.</i></li>
+<li><b>Linhas que abrem:</b> a seta de "Vencidos" abre os detalhes abaixo da linha. <i>Recomendo ok.</i></li>
+<li><b>Paginação e calendário:</b> compare com as miniaturas do Figma ao lado. <i>Recomendo ok.</i></li>
+<li><b>Filtro de período:</b> escolha "Personalizado", digite as datas e clique em Filtrar; o chip aparece. <i>Recomendo ok.</i></li>
+</ol>
+</section>
+
+</main>
+</body>
+</html>

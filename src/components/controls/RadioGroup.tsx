@@ -12,6 +12,8 @@ export interface RadioOption {
 export interface RadioGroupProps {
   /** Pergunta do grupo, lida pelo leitor de tela e mostrada em cima. */
   label: string
+  /** Esconde o título na tela (continua para o leitor de tela), ex.: dentro de uma sanfona com o mesmo nome. */
+  hideLabel?: boolean
   options: RadioOption[]
   value?: string
   defaultValue?: string
@@ -28,6 +30,7 @@ export interface RadioGroupProps {
  */
 export function RadioGroup({
   label,
+  hideLabel = false,
   options,
   value,
   defaultValue,
@@ -40,7 +43,7 @@ export function RadioGroup({
   const id = useId()
   return (
     <div className={cn('flex flex-col gap-3', disabled && 'opacity-50', className)}>
-      <span id={`${id}-nome`} className="text-subtitle text-content">
+      <span id={`${id}-nome`} className={cn('text-subtitle text-content', hideLabel && 'sr-only')}>
         {label}
       </span>
       <R.Root

@@ -12,13 +12,25 @@ export interface SheetProps {
   children: ReactNode
   /** Barra fixa de botões no pé (Figma: "Fechar" e "Editar pagador"). */
   footer?: ReactNode
+  /** Largura: md para detalhes, sm para filtros (Figma 753 e 471). */
+  size?: 'md' | 'sm'
+  /** Frase para o leitor de tela; sem ela, "Detalhes de <título>". */
+  description?: string
 }
 
 /**
  * Painel lateral de detalhes (Figma "Pagador"): entra pela direita, rola por dentro
  * e mantém os botões fixos embaixo. Fecha com Esc, pelo X ou clicando fora.
  */
-export function Sheet({ open, onOpenChange, title, children, footer }: SheetProps) {
+export function Sheet({
+  open,
+  onOpenChange,
+  title,
+  children,
+  footer,
+  size = 'md',
+  description,
+}: SheetProps) {
   const returnFocus = useReturnFocus(open)
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
@@ -27,14 +39,17 @@ export function Sheet({ open, onOpenChange, title, children, footer }: SheetProp
         <Dialog.Content
           onCloseAutoFocus={returnFocus}
           className={cn(
-            'fixed inset-y-0 right-0 z-50 flex w-full max-w-2xl flex-col border-l border-line-subtle bg-linear-to-b from-app-end to-app text-content shadow-md outline-none',
+            'fixed inset-y-0 right-0 z-50 flex w-full flex-col border-l border-line-subtle bg-linear-to-b from-app-end to-app text-content shadow-md outline-none',
+            size === 'md' ? 'max-w-2xl' : 'max-w-md',
           )}
         >
           <div className="flex items-start gap-4 px-8 pt-10 pb-4 sm:px-12">
             <Dialog.Title className="flex-1 text-page-title text-brand-primary">
               {title}
             </Dialog.Title>
-            <Dialog.Description className="sr-only">Detalhes de {title}</Dialog.Description>
+            <Dialog.Description className="sr-only">
+              {description ?? `Detalhes de ${title}`}
+            </Dialog.Description>
             <Dialog.Close
               aria-label="Fechar painel"
               className="flex size-8 shrink-0 items-center justify-center rounded-md text-content-secondary hover:text-content focus-visible:outline-2 focus-visible:outline-line-focus"
