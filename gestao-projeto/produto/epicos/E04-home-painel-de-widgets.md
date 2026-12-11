@@ -67,7 +67,7 @@ Widgets: Extrato, Pagar, Cobrança, Multicontas, Limites, Transferir, PIX, Aprov
 
 - **Dado** que estou organizando, **quando** escolho nos 3 tracinhos a altura pequena, média ou grande, **então** o card muda de altura e mostra mais ou menos conteúdo, como no Figma (pequena: resumo; média: com a lista do dia; grande: com a lista de dois dias).
 - **Dado** que um card cresce, **quando** ele precisa de espaço, **então** os cards de baixo descem sozinhos.
-- **Dado** que a decisão D5 for aprovada, **quando** arrasto a borda lateral de um card, **então** ele ocupa 1, 2 ou 3 colunas.
+- **Dado** que estou organizando, **quando** arrasto a borda lateral de um card (ou uso as setas do teclado nela), **então** ele ocupa 1, 2 ou 3 colunas (decisão D5, aprovada).
 - **Dado** que um card está no menor tamanho, **quando** tento diminuir mais, **então** nada acontece (há um limite por widget).
 
 ### H4.6 Tirar e colocar widgets

@@ -25,6 +25,10 @@ Tamanho: **P** até 3 features, **M** de 4 a 6, **G** 7 ou mais.
 
 Ficam de fora por enquanto: o Chat (só esboço no Figma) e as seções marcadas como antigas ("OLD").
 
+## Telas suportadas
+
+Regra do Tide: cada tela funciona em **desktop** (1920, 1440, 1366 px) e **tablet** (a partir de 768 px), sem rolagem lateral. Abaixo de 768 px (celular, ou janela estreita ou com zoom alto) aparece o aviso de tela pequena (história H3.6) no lugar do portal. Cada checklist de validação confere desktop, tablet e o aviso.
+
 ## Personagens das histórias
 
 - **Visitante:** quem está conhecendo a vitrine e pode contratar.

@@ -24,12 +24,15 @@ Uma fase por vez, cada uma com plano aprovado antes, PR, revisão e validação 
 | 6     | Dados                 | DataTable, CopyButton, Pagination, Calendar, DateField, PeriodFilter                         | #10                           | No develop (11/12) |
 | 7     | Estados e segurança   | Sino de notificações, estado vazio/erro, esqueleto de carregamento, janela de token/senha    | #12                           | No develop (11/12) |
 
-## Fase 4: épicos (ordem a confirmar)
+## Fase 4: épicos (onda 1 em construção)
 
-Plano completo, com 13 épicos em 4 ondas e as histórias da onda 1: [plano-fase-4](entregas/plano-fase-4.html). Documentação de produto (PRD, épicos, histórias e SDD): [produto/](produto/README.md) e o resumo [produto-fase-4](entregas/produto-fase-4.html).
+Plano completo: [plano-fase-4](entregas/plano-fase-4.html). Documentação de produto (PRD, épicos, histórias e SDD): [produto/](produto/README.md) e o resumo [produto-fase-4](entregas/produto-fase-4.html). Telas: computador e tablet; em tela menor, aviso.
 
-- **Monte seu banco** (editor de marca da vitrine e compartilhamento)
-- **Login**, com os 3 layouts
-- **Home**, incluindo o cartão da marca no destaque
-- Extrato · PIX · Transferir/Pagar · Cobrança · Aprovações · Cartões · Limites · Multicontas · Tarifas
-- **Formulário de contato** (lead para o time do Tide)
+| Onda | Épico                       | Situação                                                               |
+| ---- | --------------------------- | ---------------------------------------------------------------------- |
+| 1    | E1 Monte seu banco          | Para validar na tela ([relatório](entregas/relatorio-onda-1-e01.html)) |
+| 1    | E2 Acesso                   | Próximo                                                                |
+| 1    | E3 Estrutura do portal      | A fazer                                                                |
+| 1    | E4 Home e painel de widgets | A fazer                                                                |
+| 1    | E13 Contato                 | A fazer                                                                |
+| 2–4  | E5 a E12                    | Planejado                                                              |

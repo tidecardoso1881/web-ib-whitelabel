@@ -31,6 +31,8 @@ Login (3 layouts), Multicontas (escolha de conta), modais de senha e token (já 
 - **Dado** que digito um CPF inválido, **quando** saio do campo, **então** vejo "CPF inválido" no próprio campo, e "Entrar" não avança.
 - **Dado** que estou na demonstração, **quando** olho o login, **então** vejo uma dica com um CPF de exemplo para entrar.
 
+- **Dado** que abro o login no tablet em pé, **quando** a tela carrega, **então** a imagem lateral vira faixa no topo e o formulário fica centralizado, legível e sem rolagem lateral.
+
 ### H2.2 Confirmar com token
 
 **Como** usuário, **quero** confirmar a entrada com o token do app, **para** ter mais segurança.

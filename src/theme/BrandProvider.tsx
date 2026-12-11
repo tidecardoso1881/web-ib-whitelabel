@@ -23,8 +23,10 @@ import {
 
 const STYLE_ID = 'ib-brand'
 const SAVE_DELAY_MS = 300
-/** Só a página de teste/editor aceita marca vinda de link. */
-const SHARE_ROUTES = ['/tema']
+/** Páginas da vitrine que aceitam marca vinda de link (o portal, não). */
+const SHARE_ROUTES = ['/tema', '/montar', '/entrar']
+const acceptsSharedBrand = (path: string) =>
+  path === '/' || SHARE_ROUTES.some((r) => path === r || path.startsWith(`${r}/`))
 
 function systemTheme(): ThemeMode {
   return window.matchMedia?.('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
@@ -71,6 +73,7 @@ export function BrandProvider({ children }: { children: ReactNode }) {
     setBrandState(next)
     window.clearTimeout(saveTimer.current)
     saveTimer.current = window.setTimeout(() => {
+      saveTimer.current = undefined
       setStorageWarning(
         saveBrand(next, brandCss(next))
           ? null
@@ -84,9 +87,24 @@ export function BrandProvider({ children }: { children: ReactNode }) {
     [commit],
   )
 
+  // Ao sair (fechar a aba ou desmontar), grava na hora o que ainda estava esperando.
+  useEffect(() => {
+    const flush = () => {
+      if (saveTimer.current === undefined) return
+      window.clearTimeout(saveTimer.current)
+      saveTimer.current = undefined
+      saveBrand(brandRef.current, brandCss(brandRef.current))
+    }
+    window.addEventListener('pagehide', flush)
+    return () => {
+      window.removeEventListener('pagehide', flush)
+      flush()
+    }
+  }, [])
+
   // Marca vinda de link compartilhado (#marca=...) tem prioridade.
   useEffect(() => {
-    if (!SHARE_ROUTES.some((r) => window.location.pathname.startsWith(r))) return
+    if (!acceptsSharedBrand(window.location.pathname)) return
     const code = readShareCode(window.location.hash)
     if (!code) return
     void decodeBrand(code).then((shared) => {

@@ -1,0 +1,113 @@
+// @vitest-environment jsdom
+import { screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { Route, Routes } from 'react-router'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { axeViolations, renderWithBrand } from '@/test/render'
+import { parseBrand } from '@/theme/brand/schema'
+import { isSafeSvgDataUrl } from '@/features/theme-lab/svgSafety'
+import { BrandEditor } from './editor/BrandEditor'
+import { LandingPage } from './LandingPage'
+
+function App() {
+  return (
+    <Routes>
+      <Route path="/" element={<LandingPage />} />
+      <Route path="/montar" element={<BrandEditor />} />
+      <Route path="/entrar" element={<p>Tela de login</p>} />
+    </Routes>
+  )
+}
+
+// O jsdom não tem Blob.stream, usado na compressão do link; a ida e volta do código é testada
+// em share.test.ts (ambiente node). Aqui o foco é a página aplicar a marca vinda do link.
+const linkBrand = vi.hoisted(() => ({ current: null as unknown }))
+vi.mock('@/theme/brand/share', async (orig) => ({
+  ...(await orig<typeof import('@/theme/brand/share')>()),
+  decodeBrand: async () => linkBrand.current,
+}))
+
+const svg = (body: string) =>
+  `data:image/svg+xml;base64,${btoa(`<svg xmlns="http://www.w3.org/2000/svg">${body}</svg>`)}`
+
+beforeEach(() => localStorage.clear())
+
+describe('E1 Monte seu banco', () => {
+  it('H1.1-a frase e botão, sem violações de acessibilidade', async () => {
+    const { container } = renderWithBrand(<App />)
+    expect(
+      screen.getByRole('heading', { level: 1, name: /monte o internet banking/i }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Monte seu banco' })).toHaveAttribute('href', '/montar')
+    expect(await axeViolations(container)).toEqual([])
+  })
+
+  it('H1.1-b o botão abre o editor com a marca de exemplo', async () => {
+    renderWithBrand(<App />)
+    await userEvent.click(screen.getByRole('link', { name: 'Monte seu banco' }))
+    expect(screen.getByRole('heading', { level: 1, name: 'Monte seu banco' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Nome')).toHaveValue('Sinergia Soft')
+  })
+
+  it('H1.2-a o nome aparece na pré-visualização na hora', async () => {
+    renderWithBrand(<BrandEditor />)
+    const nome = screen.getByLabelText('Nome')
+    await userEvent.clear(nome)
+    await userEvent.type(nome, 'Banco Aurora Azul')
+    const preview = screen.getByRole('region', { name: 'Pré-visualização' })
+    expect(preview).toHaveTextContent('Banco Aurora Azul')
+  })
+
+  it('H1.2-e SVG com código embutido é recusado; imagem comum passa', () => {
+    expect(isSafeSvgDataUrl(svg('<circle r="4"/>'))).toBe(true)
+    expect(isSafeSvgDataUrl(svg('<script>alert(1)</script>'))).toBe(false)
+    expect(isSafeSvgDataUrl(svg('<rect onload="x()"/>'))).toBe(false)
+    expect(isSafeSvgDataUrl(svg('<image href="https://evil.example/x.png"/>'))).toBe(false)
+    expect(isSafeSvgDataUrl('data:image/png;base64,AAAA')).toBe(true)
+  })
+
+  it('H1.3-d voltar ao padrão devolve a marca de exemplo', async () => {
+    renderWithBrand(<BrandEditor />)
+    const nome = screen.getByLabelText('Nome')
+    await userEvent.clear(nome)
+    await userEvent.type(nome, 'Outro')
+    await userEvent.click(screen.getByRole('button', { name: 'Voltar ao padrão' }))
+    expect(screen.getByLabelText('Nome')).toHaveValue('Sinergia Soft')
+  })
+
+  it('H1.4-a o layout de login escolhido aparece na pré-visualização', async () => {
+    renderWithBrand(<BrandEditor />)
+    await userEvent.click(screen.getByLabelText('Imagem à direita'))
+    expect(screen.getByRole('heading', { name: /login/i })).toHaveTextContent('Imagem à direita')
+  })
+
+  it('H1.5-b o link compartilhado reabre a mesma marca', async () => {
+    const shared = parseBrand({
+      name: 'Banco do Link',
+      colors: { primary: '#C0392B' },
+      login: { layout: 'background-card' },
+    })!
+    linkBrand.current = shared
+    window.history.replaceState(null, '', '/montar#marca=codigo')
+    renderWithBrand(<BrandEditor />)
+    await waitFor(() => expect(screen.getByLabelText('Nome')).toHaveValue('Banco do Link'))
+    expect(window.location.hash).toBe('')
+    window.history.replaceState(null, '', '/')
+  })
+
+  it('H1.6-a "Ver meu banco" leva ao login e H1.6-c a marca fica salva', async () => {
+    renderWithBrand(<App />)
+    await userEvent.click(screen.getByRole('link', { name: 'Monte seu banco' }))
+    const nome = screen.getByLabelText('Nome')
+    await userEvent.clear(nome)
+    await userEvent.type(nome, 'Banco Teste')
+    await userEvent.click(screen.getByRole('link', { name: /ver meu banco/i }))
+    expect(screen.getByText('Tela de login')).toBeInTheDocument()
+    await waitFor(() => expect(JSON.stringify(localStorage)).toContain('Banco Teste'))
+  })
+
+  it('editor sem violações de acessibilidade', async () => {
+    const { container } = renderWithBrand(<BrandEditor />)
+    expect(await axeViolations(container)).toEqual([])
+  })
+})

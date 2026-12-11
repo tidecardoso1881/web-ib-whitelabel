@@ -63,6 +63,8 @@ Não há tela no Figma. A base é a página `/tema` da fase 2, que já troca mar
 - **Dado** que alguém abre o link, **quando** a página carrega, **então** vê a mesma marca, cores, fonte e layout, sem precisar montar nada.
 - **Dado** que o logo foi enviado do meu computador, **quando** compartilho, **então** sou avisado se o logo não puder ir junto no link (ver decisão D4).
 
+- **Dado** que abro o editor no tablet, **quando** a tela carrega, **então** o painel de opções fica acima e a pré-visualização abaixo, sem rolagem lateral.
+
 ### H1.6 Seguir para o banco e voltar ao editor
 
 **Como** visitante, **quero** entrar no meu banco e voltar ao editor quando quiser, **para** ajustar a marca enquanto navego.

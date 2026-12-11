@@ -15,8 +15,8 @@
 ## H1.2 · Nome e logo
 
 - **Arquivos:** `src/features/vitrine/editor/BrandEditor.tsx` (rota `/montar`, painel + pré-visualização), `IdentitySection.tsx` usando `TextField` e `FileDrop`.
-- **Comportamento:** nome com limite do schema (40); logo PNG/JPG/SVG até 1 MB, lido como data URL; SVG passa por sanitização (remover `script`, `on*` e `href` externos) antes de entrar no schema; erro mantém o logo anterior; sem logo → `BrandLogo` mostra o nome.
-- **Testes:** `H1.2-a nome aparece na pré-visualização`, `H1.2-b logo válido substitui`, `H1.2-c tipo ou tamanho inválido avisa e mantém`, `H1.2-d sem logo mostra o nome`, `svg com script é limpo`.
+- **Comportamento:** nome com limite do schema (40); logo PNG/JPG/SVG até 1 MB, lido como data URL; SVG com código embutido (`script`, `foreignObject`, eventos `on*`, `javascript:` ou `href` externo) é recusado com aviso (`svgSafety.ts`); erro mantém o logo anterior; sem logo → `BrandLogo` mostra o nome.
+- **Testes:** `H1.2-a nome aparece na pré-visualização`, `H1.2-b logo válido substitui`, `H1.2-c tipo ou tamanho inválido avisa e mantém`, `H1.2-d sem logo mostra o nome`, `H1.2-e svg com código é recusado`.
 
 ## H1.3 · Cores e fonte
 

@@ -1,11 +1,11 @@
 # SDD · E4 Home e painel de widgets
 
-Épico: [E4](../epicos/E04-home-painel-de-widgets.md) · Status: pronta para construir (depende de E3 e de D5)
+Épico: [E4](../epicos/E04-home-painel-de-widgets.md) · Status: pronta para construir (depende de E3; D5 aprovada)
 
 ## Decisões técnicas do épico
 
 - **Arrastar:** `@dnd-kit/core` + `@dnd-kit/sortable`. Tem sensor de teclado e de toque e avisos para leitor de tela prontos, o que cumpre H4.4 sem código próprio de acessibilidade. Alternativa avaliada: `react-grid-layout`, descartada por não ter teclado acessível.
-- **Grade:** CSS grid de 3 colunas (`grid-template-columns: repeat(3, 1fr)`), linhas de altura fixa (token de altura de linha) e `grid-auto-flow: dense`, que encaixa os cards sem buracos. Cada card ocupa `w` colunas (1 a 3; só 1 se D5 for recusada) e `h` linhas (1 a 3).
+- **Grade:** CSS grid de 3 colunas (`grid-template-columns: repeat(3, 1fr)`), linhas de altura fixa (token de altura de linha) e `grid-auto-flow: dense`, que encaixa os cards sem buracos. Cada card ocupa `w` colunas (1 a 3, D5 aprovada) e `h` linhas (1 a 3).
 - **Modelo do layout:** lista ordenada; a posição vem da ordem + `dense`, não de coordenadas. Isso simplifica mover pelo teclado e o modo celular.
 
 ```ts
@@ -60,9 +60,9 @@ interface HomeLayout {
 ## H4.5 · Mudar o tamanho
 
 - **Altura:** os 3 tracinhos do Figma são um `RadioGroup` compacto ("Tamanho do card: pequeno, médio, grande"); respeita `minH`/`maxH` do registro.
-- **Largura (D5):** alça na borda direita com `role="slider"` (`aria-valuemin=1`, `aria-valuemax=maxW`), setas do teclado mudam 1 coluna; arrastar encaixa em colunas inteiras. Desligada se D5 for recusada.
+- **Largura (D5):** alça na borda direita com `role="slider"` (`aria-valuemin=1`, `aria-valuemax=maxW`), setas do teclado mudam 1 coluna; arrastar encaixa em colunas inteiras.
 - **Fluxo:** `dense` reacomoda os vizinhos; nenhuma lógica de colisão própria.
-- **Testes:** `H4.5-a altura muda o conteúdo do widget`, `H4.5-b vizinhos se reacomodam`, `H4.5-c largura por teclado` (se D5), `H4.5-d limite mínimo respeitado`.
+- **Testes:** `H4.5-a altura muda o conteúdo do widget`, `H4.5-b vizinhos se reacomodam`, `H4.5-c largura por teclado`, `H4.5-d limite mínimo respeitado`.
 
 ## H4.6 · Tirar e colocar
 

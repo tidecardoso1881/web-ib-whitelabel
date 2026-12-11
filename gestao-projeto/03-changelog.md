@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-11 · Onda 1 · E1 Monte seu banco
+
+- Página inicial da vitrine (`/`) e editor "Monte seu banco" (`/montar`) com prévia ao vivo do portal e do login.
+- Logo SVG com código embutido é recusado; aviso de contraste baixo; aviso de imagens que não vão no link.
+- Link compartilhado aceito na vitrine (`/`, `/montar`, `/entrar`); marca gravada na hora ao fechar a aba.
+- Regra de telas: computador e tablet; abaixo de 768 px aparece o aviso de tela pequena (H3.6).
+- Decisões D1 (onda 1 primeiro) e D5 (cards da Home mudam de largura) registradas.
+- Relatório: `entregas/relatorio-onda-1-e01.html`.
+
 ## 2026-12-11 · Documentação de produto da fase 4
 
 - `produto/prd.md`: PRD único da vitrine (problema, público, jornada, objetivos, métricas, fora do escopo, decisões).

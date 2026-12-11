@@ -7,7 +7,8 @@ import {
   loginLayouts,
   type BrandConfig,
 } from '@/theme/brand/schema'
-import { deriveTokens } from '@/theme/brand/derive'
+import { AA_TEXT, deriveTokens, wcagContrast } from '@/theme/brand/derive'
+import { isSafeSvgDataUrl } from './svgSafety'
 import { backgroundLabels, themeLabels, layoutLabels } from './labels'
 
 const MAX_UPLOAD_BYTES = 1_000_000
@@ -21,8 +22,10 @@ function readImage(file: File): Promise<string> {
     const reader = new FileReader()
     reader.onload = () => {
       const result = String(reader.result)
-      if (imageSource.safeParse(result).success) resolve(result)
-      else reject(new Error('Imagem inválida.'))
+      if (!imageSource.safeParse(result).success) reject(new Error('Imagem inválida.'))
+      else if (!isSafeSvgDataUrl(result))
+        reject(new Error('Este SVG tem código embutido. Exporte o logo de novo ou use PNG.'))
+      else resolve(result)
     }
     reader.onerror = () => reject(new Error('Não foi possível ler o arquivo.'))
     reader.readAsDataURL(file)
@@ -130,6 +133,15 @@ export function BrandPanel() {
   } = useBrand()
   const [message, setMessage] = useState<string | null>(null)
   const darkTokens = deriveTokens(brand, 'dark')
+  const lowContrast =
+    wcagContrast(brand.colors.primary, deriveTokens(brand, theme)['bg-app']) < AA_TEXT
+  const hasUploads = [
+    brand.logo.default,
+    brand.logo.negative,
+    brand.logo.symbol,
+    brand.background.image,
+    brand.login.image,
+  ].some((v) => v?.startsWith('data:'))
 
   const set = (change: (b: BrandConfig) => BrandConfig) => updateBrand((b) => change(b))
 
@@ -160,7 +172,11 @@ export function BrandPanel() {
     }
     try {
       await navigator.clipboard.writeText(link)
-      setMessage('Link copiado. Imagens enviadas por você não vão no link.')
+      setMessage(
+        hasUploads
+          ? 'Link copiado. As imagens que você enviou não cabem no link: quem abrir verá o nome no lugar do logo.'
+          : 'Link copiado.',
+      )
     } catch {
       setMessage(link)
     }
@@ -228,6 +244,12 @@ export function BrandPanel() {
             set((b) => ({ ...b, id: 'personalizada', colors: { ...b.colors, primary: v } }))
           }
         />
+        {lowContrast && (
+          <p className="text-detail text-warning">
+            Esta cor tem pouco contraste com o fundo. Ajustamos o tom dos textos e links para
+            continuarem legíveis.
+          </p>
+        )}
         <ColorField
           label="Cor secundária"
           value={brand.colors.secondary ?? brand.colors.primary}
@@ -367,7 +389,7 @@ export function BrandPanel() {
 
       <div className="flex flex-wrap gap-2 border-t border-line-subtle pt-4">
         <button type="button" className={buttonClass} onClick={copyLink}>
-          Copiar link da marca
+          Compartilhar
         </button>
         <button type="button" className={buttonClass} onClick={resetBrand}>
           Voltar ao padrão
