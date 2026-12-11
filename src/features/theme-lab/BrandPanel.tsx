@@ -241,9 +241,11 @@ export function BrandPanel({ showIdentity = true, resetTo }: BrandPanelProps = {
 
       <Group title="Tema">
         <Choice
-          options={['dark', 'light', 'system'] as const}
+          options={['dark', 'light'] as const}
           labels={themeLabels}
-          value={themePreference ?? theme}
+          value={
+            themePreference === 'light' || themePreference === 'dark' ? themePreference : theme
+          }
           onChange={setThemePreference}
         />
       </Group>

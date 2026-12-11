@@ -11,6 +11,7 @@
 - O editor começa na marca `neutralBrand` (`src/brands/index.ts`): preto, cinza e branco, sem logo, nome "Seu banco". Uma marca que o visitante já montou (`id: 'personalizada'`) é mantida; marcas prontas são trocadas pela neutra ao abrir o editor.
 - `BrandPanel` com `showIdentity={false}` (sem marca pronta, nome e slogan) e `resetTo={neutralBrand}` no editor. A página `/tema` continua completa.
 - Nome e slogan: backlog (H1.7).
+- Página do editor com a classe `.ib-neutral` (cores fixas em `theme.css`); as prévias usam `.ib-brand`, que o `brandCss` preenche com as cores da marca. Tema só Escuro e Claro.
 
 ## H1.1 · Entender a vitrine
 

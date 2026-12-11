@@ -29,6 +29,8 @@ Não há tela no Figma. A base é a página `/tema` da fase 2, que já troca mar
 - **Dado** que abro o endereço da vitrine, **quando** a página carrega, **então** vejo em uma frase que posso montar o meu internet banking e um botão "Monte seu banco".
 - **Dado** que estou na landing, **quando** clico em "Monte seu banco", **então** abre o editor em preto, cinza e branco, sem logo e com o nome provisório "Seu banco", para a primeira cor que vejo ser a minha (ajuste do Tide).
 - **Dado** que estou no editor, **quando** olho o painel, **então** não há lista de marcas prontas: eu monto a minha naquele momento (ajuste do Tide).
+- **Dado** que estou no editor, **quando** troco as cores, **então** só as prévias do Portal e do Login mudam; o painel "Personalizar" e a página do editor ficam sempre em preto, cinza e branco (ajuste do Tide).
+- **Dado** que estou no editor, **quando** escolho o tema, **então** as opções são só Escuro e Claro (ajuste do Tide).
 - **Dado** que uso tema claro ou escuro no sistema, **quando** abro a landing, **então** ela segue esse tema.
 
 ### H1.2 Logo da minha empresa

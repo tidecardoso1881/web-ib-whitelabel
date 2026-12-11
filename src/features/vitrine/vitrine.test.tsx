@@ -103,6 +103,19 @@ describe('E1 Monte seu banco', () => {
     await waitFor(() => expect(JSON.stringify(localStorage)).toContain('background-card'))
   })
 
+  it('tema só Escuro e Claro; painel em cores fixas e só as prévias com a marca', () => {
+    const { container } = renderWithBrand(<BrandEditor />)
+    expect(screen.getByLabelText('Escuro')).toBeInTheDocument()
+    expect(screen.getByLabelText('Claro')).toBeInTheDocument()
+    expect(screen.queryByLabelText('Sistema')).not.toBeInTheDocument()
+    expect(container.firstElementChild).toHaveClass('ib-neutral')
+    const preview = screen.getByRole('region', { name: 'Pré-visualização' })
+    expect(preview.querySelectorAll('.ib-brand')).toHaveLength(2)
+    expect(
+      screen.getByRole('complementary', { name: 'Personalizar marca' }).closest('.ib-brand'),
+    ).toBeNull()
+  })
+
   it('editor sem violações de acessibilidade', async () => {
     const { container } = renderWithBrand(<BrandEditor />)
     expect(await axeViolations(container)).toEqual([])

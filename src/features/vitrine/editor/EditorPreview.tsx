@@ -11,7 +11,7 @@ const menu = [House, QrCode, ArrowLeftRight, FileText]
 function PortalPreview() {
   const { brand } = useBrand()
   return (
-    <div className="flex overflow-hidden rounded-lg border border-line-subtle bg-app shadow-card">
+    <div className="ib-brand flex overflow-hidden rounded-lg border border-line-subtle bg-app text-content shadow-card">
       <div className="hidden flex-col items-center gap-4 bg-surface px-3 py-4 sm:flex">
         {menu.map((Icon, i) => (
           <Icon
@@ -71,7 +71,9 @@ export function EditorPreview() {
             · {layoutLabels[brand.login.layout]}
           </span>
         </h2>
-        <LoginPreview layout={brand.login.layout} active />
+        <div className="ib-brand">
+          <LoginPreview layout={brand.login.layout} active />
+        </div>
       </div>
     </section>
   )

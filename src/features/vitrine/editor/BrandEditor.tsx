@@ -2,7 +2,6 @@ import { useEffect } from 'react'
 import { Link } from 'react-router'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { AppBackground } from '@/components/brand/AppBackground'
-import { BrandLogo } from '@/components/brand/BrandLogo'
 import { neutralBrand } from '@/brands'
 import { BrandPanel } from '@/features/theme-lab/BrandPanel'
 import { useBrand } from '@/theme/BrandContext'
@@ -18,7 +17,7 @@ export function BrandEditor() {
   }, [startsNeutral, setBrand])
 
   return (
-    <div className="min-h-dvh font-base text-content">
+    <div className="ib-neutral min-h-dvh bg-app font-base text-content">
       <AppBackground />
       <header className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 sm:px-8">
         <div className="flex items-center gap-3">
@@ -29,7 +28,6 @@ export function BrandEditor() {
           >
             <ArrowLeft aria-hidden className="size-5" />
           </Link>
-          <BrandLogo className="h-9 max-w-36 object-contain" />
         </div>
         <Link
           to="/entrar"
