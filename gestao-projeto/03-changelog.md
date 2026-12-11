@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-11 · Fase 3, passo 7: Estados e segurança
+
+- Sino de notificações, estados vazio e de erro, esqueleto de carregamento, senha com teclado virtual e token.
+- Novo grupo "Estados e segurança" no catálogo.
+
 ## 2026-12-11 · Pipeline de testes
 
 - Grupos Controles, Feedback, Sobreposições e Dados juntados ao `develop` (PRs 7 a 10).
