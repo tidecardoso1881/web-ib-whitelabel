@@ -10,15 +10,18 @@
 ## Entregas
 
 - Cada fase tem relatório em **.html**, salvo em `design-system/docs/` e copiado em `gestao-projeto/entregas/`.
-- Toda entrega termina com uma **lista numerada do que o Tide valida**: onde olhar, como é o resultado bom e a recomendação do Claude.
+- Toda entrega termina com uma **lista numerada do que o Tide valida na tela**: onde olhar, como é o resultado bom e a recomendação do Claude.
+- **O Tide valida só a tela.** Ele é funcional e não olha Git, PR nem código. "Tela ok" é a aprovação da entrega: o Claude cuida do resto do Git sem pedir validação de PR. (Tide, 11/12/2026)
 - A cada entrega, o Claude atualiza o `01-roadmap.md`, o `02-decisoes.md` e o `03-changelog.md`.
 
 ## Pull requests e Git
 
 - O Claude cuida de todo o Git: branches, commits pequenos, PRs e merges, seguindo o Git Flow abaixo.
 - Em todo PR: **code review** e **security review**, com os achados num comentário do PR, e bugs corrigidos antes da entrega.
-- Quando o Tide aprova a lista de validação, o Claude faz o merge (merge commit) e avisa em uma linha.
-- Nunca: force-push na `main`, reescrever histórico ou apagar branches e arquivos sem perguntar.
+- Quando o Tide aprova a tela, o Claude faz o merge (merge commit) e avisa em uma linha.
+- **O Claude só faz merge com a pipeline verde** (GitHub Actions). O GitHub não bloqueia sozinho no plano gratuito, então essa regra é do Claude. Sem GitHub Pro. (Tide, 11/12/2026)
+- Nunca: force-push na `main`, reescrever histórico ou apagar arquivos sem perguntar.
+- Branches de feature já juntadas podem ser apagadas pelo Claude depois do merge. (Tide deixou a critério do Claude, 11/12/2026)
 - Autor dos commits: `tidecardoso1881`.
 
 ## Git Flow (a partir da fase 3)
@@ -44,7 +47,7 @@ Como funciona:
 2. **Release:** quando uma fase ou épico fecha, o Claude abre o PR `develop → main` com o resumo do que entra. Com o ok do Tide, faz o merge, e a `main` vira a nova demonstração.
 3. **Hotfix:** se a demonstração quebrar, a correção sai da `main`, volta para a `main` e também para a `develop`.
 4. A `main` e a `develop` só mudam por PR. Nunca há commit direto, force-push ou histórico reescrito.
-5. Branches de feature podem ser apagadas depois do merge, mas só com o ok do Tide.
+5. Branches de feature são apagadas pelo Claude depois do merge.
 
 ### Vários agentes ao mesmo tempo
 
@@ -61,7 +64,9 @@ Para 3 ou 4 agentes trabalharem em paralelo sem se atrapalhar:
 ## Qualidade
 
 - Nenhuma cor ou medida fixa no código das telas: `npm run lint` barra.
-- Antes de cada PR: `npm run build`, `npm run lint`, `npm run format:check` e `npm test` passando, e conferência no navegador.
+- Antes de cada PR: `npm run check` e `npm run build` passando, e conferência no navegador.
+- **Pipeline (GitHub Actions)** em todo PR e envio para `develop` e `main`: formatação, lint, regra de cor, marca original (termos num segredo do repositório), testes, tipos e build.
+- **Antes de cada envio**, o gancho `.githooks/pre-push` roda `npm run check`. Ele é ligado sozinho pelo `npm install`.
 - Acessibilidade: contraste WCAG AA, foco visível e respeito a "reduzir movimento".
 
 ## Skills

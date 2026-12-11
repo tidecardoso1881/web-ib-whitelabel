@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-11 · Pipeline de testes
+
+- Grupos Controles, Feedback, Sobreposições e Dados juntados ao `develop` (PRs 7 a 10).
+- Pipeline no GitHub Actions em todo PR e envio para `develop` e `main`, checagem da marca original e gancho antes de cada envio.
+- Regras: o Tide valida só a tela; o Claude só faz merge com a pipeline verde e apaga branches já juntadas.
+
 ## 2026-12-11 · Validação geral das fases 0 a 3
 
 - Sanfona (accordion) e painel de filtros adicionados ao PR 10.
