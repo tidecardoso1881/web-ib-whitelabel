@@ -126,24 +126,35 @@ export function CatalogPage({ entries = catalogEntries }: { entries?: CatalogEnt
         </nav>
       </header>
 
-      <div className="grid gap-8 px-6 py-8 lg:grid-cols-[14rem_1fr]">
+      <div className="mx-auto grid max-w-[90rem] gap-10 px-6 py-10 lg:grid-cols-[13rem_1fr]">
         <nav
           aria-label="Componentes"
           className="lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:self-start lg:overflow-y-auto"
         >
-          <ul className="flex flex-col gap-4">
-            {catalogGroups.map((g) => {
+          <ol className="flex flex-col gap-5">
+            {catalogGroups.map((g, i) => {
               const items = entries.filter((e) => e.group === g.id)
+              const ready = items.length > 0
               return (
                 <li key={g.id}>
-                  <span className="text-label text-brand-primary">{g.label}</span>
-                  {items.length > 0 ? (
-                    <ul className="mt-1 flex flex-col">
+                  <span
+                    className={cn(
+                      'flex items-baseline gap-2 text-label',
+                      ready ? 'text-content' : 'text-content-muted',
+                    )}
+                  >
+                    <span className="text-caption text-content-muted tabular-nums">
+                      {String(i + 1).padStart(2, '0')}
+                    </span>
+                    {g.label}
+                  </span>
+                  {ready ? (
+                    <ul className="mt-1.5 ml-1 flex flex-col">
                       {items.map((e) => (
                         <li key={e.id}>
                           <a
                             href={`#${e.id}`}
-                            className="block rounded-sm py-1 text-detail text-content-secondary hover:text-content"
+                            className="block border-l-2 border-line-subtle py-1 pl-4 text-detail text-content-secondary hover:border-brand-primary hover:text-content"
                           >
                             {e.name}
                           </a>
@@ -151,29 +162,38 @@ export function CatalogPage({ entries = catalogEntries }: { entries?: CatalogEnt
                       ))}
                     </ul>
                   ) : (
-                    <p className="mt-1 text-caption text-content-muted">Chega no passo {g.step}</p>
+                    <p className="mt-0.5 pl-6 text-caption text-content-muted">passo {g.step}</p>
                   )}
                 </li>
               )
             })}
-          </ul>
+          </ol>
         </nav>
 
-        <main className="flex min-w-0 flex-col gap-10">
-          <div>
+        <main className="flex min-w-0 flex-col gap-14">
+          <div className="flex flex-col gap-2">
+            <p className="text-caption tracking-widest text-brand-primary uppercase">
+              Design system · {brand.name}
+            </p>
             <h1 className="text-page-title text-content">Biblioteca de componentes</h1>
-            <p className="mt-2 max-w-3xl text-body text-content-secondary">
+            <p className="max-w-2xl text-body text-content-secondary">
               Cada componente com suas variações e estados, nas cores da marca escolhida. Troque a
               marca, a cor ou o tema no topo e veja tudo mudar na hora.
             </p>
           </div>
 
-          {catalogGroups.map((g) => {
+          {catalogGroups.map((g, i) => {
             const items = entries.filter((e) => e.group === g.id)
             if (items.length === 0) return null
             return (
-              <section key={g.id} aria-labelledby={`grupo-${g.id}`} className="flex flex-col gap-6">
-                <h2 id={`grupo-${g.id}`} className="text-section-title text-brand-primary">
+              <section key={g.id} aria-labelledby={`grupo-${g.id}`} className="flex flex-col gap-8">
+                <h2
+                  id={`grupo-${g.id}`}
+                  className="flex items-baseline gap-3 border-b border-line-subtle pb-3 text-section-title text-content"
+                >
+                  <span className="text-subtitle text-brand-primary tabular-nums">
+                    {String(i + 1).padStart(2, '0')}
+                  </span>
                   {g.label}
                 </h2>
                 {items.map((entry) => (
@@ -194,29 +214,37 @@ function EntrySection({ entry, showFigma }: { entry: CatalogEntry; showFigma: bo
     <article
       id={entry.id}
       aria-labelledby={`${entry.id}-titulo`}
-      className="scroll-mt-24 rounded-lg bg-surface p-6 shadow-card"
+      className="flex scroll-mt-24 flex-col gap-5"
     >
-      <h3 id={`${entry.id}-titulo`} className="text-title text-content">
-        {entry.name}
-      </h3>
-      <p className="mt-1 text-body text-content-secondary">{entry.description}</p>
-      {entry.usage && (
-        <ul className="mt-2 list-disc pl-5 text-detail text-content-secondary">
-          {entry.usage.map((u) => (
-            <li key={u}>{u}</li>
-          ))}
-        </ul>
-      )}
-      <div className={cn('mt-5 grid gap-6', withFigma && 'xl:grid-cols-[1fr_20rem]')}>
-        <div className="flex min-w-0 flex-col gap-5">{entry.render()}</div>
+      <header className="flex flex-wrap items-start justify-between gap-6">
+        <div className="flex max-w-2xl min-w-0 flex-1 flex-col gap-2">
+          <h3 id={`${entry.id}-titulo`} className="text-title text-content">
+            {entry.name}
+          </h3>
+          <p className="text-body text-content-secondary">{entry.description}</p>
+          {entry.usage && (
+            <ul className="flex flex-col gap-1 text-detail text-content-secondary">
+              {entry.usage.map((u) => (
+                <li key={u} className="flex gap-2">
+                  <span
+                    aria-hidden
+                    className="mt-2 size-1 shrink-0 rounded-full bg-brand-primary"
+                  />
+                  {u}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
         {withFigma && (
-          <aside aria-label="Referência do Figma" className="flex flex-col gap-4">
+          <aside aria-label={`Referência do Figma: ${entry.name}`} className="flex flex-wrap gap-3">
             {entry.figma!.map((id) => (
               <FigmaRef key={id} id={id} />
             ))}
           </aside>
         )}
-      </div>
+      </header>
+      <div className="grid gap-x-5 gap-y-6 md:grid-cols-2">{entry.render()}</div>
     </article>
   )
 }

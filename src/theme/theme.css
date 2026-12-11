@@ -215,6 +215,13 @@
   --ease-standard: var(--ib-ease-standard);
 }
 
+/* Palco das demonstrações do catálogo: grade de pontos discreta, na cor das linhas do tema. */
+@utility bg-stage {
+  background-image: radial-gradient(var(--ib-line-subtle) 1px, transparent 1.5px);
+  background-size: 16px 16px;
+  background-position: 8px 8px;
+}
+
 @layer base {
   html {
     color-scheme: dark;

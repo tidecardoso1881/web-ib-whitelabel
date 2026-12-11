@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-11 · Fase 3, passo 0 (ajustes da validação)
+
+- Menu lateral (SideNav, SideNavItem, SideNavToggle) com os 6 estados dos componentes "Menu - <épico>" do Figma, abrir e fechar.
+- Ícone de Crédito com desenho próprio (mão com cifrão), como no Figma.
+- Catálogo redesenhado: seções compactas, demonstrações em duas colunas, referência do Figma em miniatura.
+- Carregando com exemplos de uso real (botão Salvar e área que atualiza).
+
 ## Fase 3, passo 0: catálogo /componentes (PR para develop, aguardando validação)
 
 - Página `/componentes` com troca de marca, cor e tema, menu por grupo e registro automático dos componentes (`*.catalog.tsx`).

@@ -4,6 +4,7 @@ import type { FigmaRefId } from './figmaRefs'
 /** Grupos do catálogo, na ordem do menu. */
 export const catalogGroups = [
   { id: 'fundamentos', label: 'Fundamentos', step: 0 },
+  { id: 'navegacao', label: 'Navegação', step: 0 },
   { id: 'acoes', label: 'Ações', step: 1 },
   { id: 'campos', label: 'Campos', step: 2 },
   { id: 'controles', label: 'Controles', step: 3 },

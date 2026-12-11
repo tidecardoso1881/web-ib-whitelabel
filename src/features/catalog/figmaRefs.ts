@@ -8,6 +8,12 @@ export const figmaRefs = {
     file: 'menu-lateral.png',
     caption: 'Menu lateral recolhido (ícones dos épicos)',
   },
+  'menu-icones': { file: 'menu-icones.png', caption: 'Menu lateral: ícones e estados' },
+  'menu-itens-1': { file: 'menu-itens-1.png', caption: 'Itens do menu: Home a Tarifas' },
+  'menu-itens-2': {
+    file: 'menu-itens-2.png',
+    caption: 'Itens do menu: Aprovações a Crédito e Abrir menu',
+  },
   'tabela-lista': {
     file: '16933-70747.png',
     caption: 'Lista com abas, exportar, filtros e seleção',

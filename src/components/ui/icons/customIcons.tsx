@@ -43,6 +43,19 @@ export function PixIcon(props: IconProps) {
   )
 }
 
+/** Crédito: mão aberta com um cifrão em cima, como no menu do Figma. */
+export function CreditoIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M12 2v7" />
+      <path d="M14.5 3.2h-3.3a1.4 1.4 0 0 0 0 2.8h1.6a1.4 1.4 0 0 1 0 2.8H9.3" />
+      <path d="M11 15h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 17" />
+      <path d="m7 21 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9" />
+      <path d="m2 16 6 6" />
+    </svg>
+  )
+}
+
 /** Multicontas: setas de atualizar com um visto no meio, como no menu do Figma. */
 export function MulticontasIcon(props: IconProps) {
   return (

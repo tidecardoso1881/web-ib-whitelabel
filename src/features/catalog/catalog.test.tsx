@@ -44,7 +44,7 @@ describe('página /componentes', () => {
     renderWithBrand(<CatalogPage />)
     const nav = screen.getByRole('navigation', { name: 'Componentes' })
     expect(within(nav).getByRole('link', { name: 'Ícones' })).toHaveAttribute('href', '#icones')
-    expect(within(nav).getByText('Chega no passo 1')).toBeInTheDocument()
+    expect(within(nav).getByText('passo 1')).toBeInTheDocument()
   })
 
   it('troca o tema pelo topo', async () => {
