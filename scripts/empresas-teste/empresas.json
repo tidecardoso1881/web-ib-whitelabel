@@ -1,0 +1,58 @@
+[
+  {
+    "id": "vertiq",
+    "nome": "Vertiq",
+    "sub": "PRIVATE BANK",
+    "primary": "#C9A227",
+    "secondary": "#8C7A5B",
+    "base": "#0E0E12",
+    "baseEnd": "#2A2418",
+    "ink": "#1A1712",
+    "font": "Montserrat",
+    "layout": "split-left",
+    "theme": "dark",
+    "shape": "diamond"
+  },
+  {
+    "id": "nimbuz",
+    "nome": "Nimbuz",
+    "sub": "PAY",
+    "primary": "#4F46E5",
+    "secondary": "#22D3EE",
+    "base": "#0F1030",
+    "baseEnd": "#1B1F5C",
+    "ink": "#14163D",
+    "font": "Roboto",
+    "layout": "split-right",
+    "theme": "light",
+    "shape": "cloud"
+  },
+  {
+    "id": "lumera",
+    "nome": "Lumera",
+    "sub": "DIGITAL",
+    "primary": "#E11D74",
+    "secondary": "#FF8A00",
+    "base": "#1A0B14",
+    "baseEnd": "#3D0F2A",
+    "ink": "#2A0C1E",
+    "font": "Montserrat",
+    "layout": "background-card",
+    "theme": "dark",
+    "shape": "spark"
+  },
+  {
+    "id": "raizes",
+    "nome": "Raízes",
+    "sub": "COOPERATIVA DO VALE",
+    "primary": "#1F7A4D",
+    "secondary": "#C8A951",
+    "base": "#0C1A13",
+    "baseEnd": "#163A28",
+    "ink": "#10261A",
+    "font": "Roboto",
+    "layout": "split-left",
+    "theme": "light",
+    "shape": "leaf"
+  }
+]
