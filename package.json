@@ -10,7 +10,10 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "check:brand": "node scripts/check-brand.mjs",
+    "check": "npm run format:check && npm run lint && npm run check:brand && tsc -b && npm test",
+    "prepare": "node scripts/setup-hooks.mjs"
   },
   "dependencies": {
     "@fontsource/montserrat": "^5.3.1",

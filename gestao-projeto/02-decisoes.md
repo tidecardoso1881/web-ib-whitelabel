@@ -57,6 +57,9 @@ Mais recentes no topo. "Tide" = decidido pelo Tide; "proposta aceita" = recomend
 - **Claude cuida de todo o Git** (branches, commits, PRs, merges). Aprovar a lista de validação de um PR = autorização para o merge. Nunca reescrever o histórico da `main` nem apagar nada sem perguntar. (Tide)
 - **Autor dos commits:** usuário `tidecardoso1881`, com o e-mail pessoal da conta do GitHub. O nome antigo deixou de ser usado; commits antigos ficam como estão. (Tide)
 
+- **O Tide valida só a tela**; "tela ok" aprova a entrega e o Claude cuida de PRs e merges sem pedir validação de Git. (Tide, 11/12/2026)
+- **Pipeline sem GitHub Pro:** o GitHub Actions confere todo PR, mas o bloqueio de merge é regra do Claude (só junta com tudo verde), porque o plano gratuito não tem proteção de branch em repositório privado. (Tide, 11/12/2026)
+
 ### Marca e conteúdo
 
 - **Nenhuma referência à marca original do Figma** em nome, logo, textos, fotos, cores ou nomes de token. Marca padrão: **Sinergia Soft**. (Tide)
