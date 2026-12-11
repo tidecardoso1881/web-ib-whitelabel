@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Route, Routes } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -73,7 +73,10 @@ describe('E1 Monte seu banco', () => {
   it('H1.4-a o layout de login escolhido aparece na pré-visualização', async () => {
     renderWithBrand(<BrandEditor />)
     await userEvent.click(screen.getByLabelText('Imagem à direita'))
-    expect(screen.getByRole('heading', { name: /login/i })).toHaveTextContent('Imagem à direita')
+    expect(screen.getByRole('button', { name: 'Imagem à direita' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
   })
 
   it('H1.5-b o link compartilhado reabre a mesma marca', async () => {
@@ -114,6 +117,24 @@ describe('E1 Monte seu banco', () => {
     expect(
       screen.getByRole('complementary', { name: 'Personalizar marca' }).closest('.ib-brand'),
     ).toBeNull()
+  })
+
+  it('prévia do portal navega pelo menu e o login troca de visão', async () => {
+    renderWithBrand(<BrandEditor />)
+    const preview = screen.getByRole('region', { name: 'Pré-visualização' })
+    for (const nome of ['Pix', 'Cobrança', 'Extrato', 'Limites', 'FAQ', 'Início']) {
+      await userEvent.click(within(preview).getByRole('button', { name: nome }))
+      expect(within(preview).getByRole('button', { name: nome })).toHaveAttribute(
+        'aria-current',
+        'page',
+      )
+    }
+    const card = within(preview).getByRole('button', { name: 'Imagem de fundo e cartão' })
+    await userEvent.click(card)
+    expect(card).toHaveAttribute('aria-pressed', 'true')
+    expect(
+      within(preview).getByRole('img', { name: 'Prévia da tela de login' }),
+    ).toBeInTheDocument()
   })
 
   it('editor sem violações de acessibilidade', async () => {

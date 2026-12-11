@@ -114,10 +114,12 @@ export function deriveTokens(brand: BrandConfig, mode: ThemeMode): BrandTokens {
   const p = parse(brand.colors.primary)
   const h = p.h ?? 0
   const chroma = Math.min(p.c, 0.16)
+  // Cor principal cinza (sem matiz): os neutros ficam cinza puro, sem puxar para o vermelho.
+  const tint = p.c < 0.02 ? 0 : 1
 
-  const ink = hex(oklch(0.22, 0.03, h))
-  const inkSecondary = hex(oklch(0.46, 0.02, h))
-  const lightSubtle = hex(oklch(0.965, 0.01, h))
+  const ink = hex(oklch(0.22, 0.03 * tint, h))
+  const inkSecondary = hex(oklch(0.46, 0.02 * tint, h))
+  const lightSubtle = hex(oklch(0.965, 0.01 * tint, h))
   const strong = hex(oklch(0.58, chroma, h))
   const deep = hex(oklch(0.4, chroma * 0.8, h))
   // Cor de preenchimento (botões, selos): a cor escolhida, sem ajuste de contraste.
@@ -130,7 +132,7 @@ export function deriveTokens(brand: BrandConfig, mode: ThemeMode): BrandTokens {
 
   if (mode === 'dark') {
     // O fundo do tema escuro precisa ser escuro: cores claras escolhidas são escurecidas.
-    const base = darkEnough(brand.colors.base ?? hex(oklch(0.18, 0.04, h)))
+    const base = darkEnough(brand.colors.base ?? hex(oklch(0.18, 0.04 * tint, h)))
     const baseEnd = darkEnough(brand.colors.baseEnd ?? hex(oklch(0.3, Math.min(p.c, 0.07), h)))
     const bgs = [base, baseEnd]
     const primary = ensureContrast(brand.colors.primary, bgs, AA_TEXT, 'up')
@@ -161,11 +163,11 @@ export function deriveTokens(brand: BrandConfig, mode: ThemeMode): BrandTokens {
       'brand-action': action,
       'line-subtle': 'rgb(255 255 255 / 25%)',
       'line-focus': primary,
-      'line-light': hex(oklch(0.9, 0.01, h)),
+      'line-light': hex(oklch(0.9, 0.01 * tint, h)),
     }
   }
 
-  const baseEnd = hex(oklch(0.975, 0.012, h))
+  const baseEnd = hex(oklch(0.975, 0.012 * tint, h))
   const raised = lightSubtle
   const bgs = [WHITE, baseEnd, raised]
   const primary = ensureContrast(brand.colors.primary, bgs, AA_TEXT, 'down')
@@ -179,7 +181,7 @@ export function deriveTokens(brand: BrandConfig, mode: ThemeMode): BrandTokens {
     'bg-light-subtle': lightSubtle,
     'content-primary': ink,
     'content-secondary': ensureContrast(inkSecondary, bgs, AA_TEXT, 'down'),
-    'content-muted': ensureContrast(hex(oklch(0.55, 0.015, h)), bgs, AA_TEXT, 'down'),
+    'content-muted': ensureContrast(hex(oklch(0.55, 0.015 * tint, h)), bgs, AA_TEXT, 'down'),
     'content-on-light': ink,
     'content-on-light-secondary': inkSecondary,
     'content-on-brand': onFill,
@@ -194,9 +196,9 @@ export function deriveTokens(brand: BrandConfig, mode: ThemeMode): BrandTokens {
     'brand-gradient-from': gradientFrom,
     'brand-gradient-to': deep,
     'brand-action': action,
-    'line-subtle': hex(oklch(0.9, 0.01, h)),
+    'line-subtle': hex(oklch(0.9, 0.01 * tint, h)),
     'line-focus': primary,
-    'line-light': hex(oklch(0.9, 0.01, h)),
+    'line-light': hex(oklch(0.9, 0.01 * tint, h)),
   }
 }
 
