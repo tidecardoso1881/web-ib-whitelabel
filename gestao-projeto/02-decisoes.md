@@ -60,6 +60,8 @@ Mais recentes no topo. "Tide" = decidido pelo Tide; "proposta aceita" = recomend
 - **O Tide valida só a tela**; "tela ok" aprova a entrega e o Claude cuida de PRs e merges sem pedir validação de Git. (Tide, 11/12/2026)
 - **Pipeline sem GitHub Pro:** o GitHub Actions confere todo PR, mas o bloqueio de merge é regra do Claude (só junta com tudo verde), porque o plano gratuito não tem proteção de branch em repositório privado. (Tide, 11/12/2026)
 
+- **Documentação de produto em 4 níveis:** um PRD para o produto, histórias com critérios Dado/Quando/Então por feature (o Tide valida na tela), uma spec técnica (SDD) por história (o agente constrói e testa a partir dela) e o Figma com o catálogo como protótipo. (Tide, 11/12/2026)
+
 ### Marca e conteúdo
 
 - **Nenhuma referência à marca original do Figma** em nome, logo, textos, fotos, cores ou nomes de token. Marca padrão: **Sinergia Soft**. (Tide)
