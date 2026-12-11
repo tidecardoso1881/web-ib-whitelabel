@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-11 · Fase 3, passo 5: Sobreposições
+
+- Confirmação, Janela (modal), Painel lateral, Menu de ações, Popup de escolha e Dica (tooltip).
+- O foco volta para quem abriu a janela.
+
 ## 2026-12-11 · Fase 3, passo 4: Feedback
 
 - Aviso rápido (toast), Selo de status, Aviso na tela, Dica de destaque e Ajuda da tela.
