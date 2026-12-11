@@ -1,0 +1,201 @@
+import { clampChroma, converter, formatHex, wcagContrast, type Oklch } from 'culori'
+import type { BrandConfig, ThemeMode } from './schema'
+
+const toOklch = converter('oklch')
+
+/** Nomes das variáveis de marca (viram --ib-<nome>). */
+export const brandTokenNames = [
+  'bg-app',
+  'bg-app-end',
+  'bg-surface',
+  'bg-surface-raised',
+  'bg-overlay',
+  'bg-light',
+  'bg-light-subtle',
+  'content-primary',
+  'content-secondary',
+  'content-muted',
+  'content-on-light',
+  'content-on-light-secondary',
+  'content-on-brand',
+  'brand-primary',
+  'brand-fill',
+  'brand-primary-hover',
+  'brand-primary-soft',
+  'brand-primary-subtle',
+  'brand-secondary',
+  'brand-strong',
+  'brand-gradient-from',
+  'brand-gradient-to',
+  'line-subtle',
+  'line-focus',
+  'line-light',
+] as const
+
+export type BrandTokenName = (typeof brandTokenNames)[number]
+export type BrandTokens = Record<BrandTokenName, string>
+
+/** Contraste mínimo WCAG AA para texto normal. */
+export const AA_TEXT = 4.5
+
+const WHITE = '#ffffff'
+
+function oklch(l: number, c: number, h: number): Oklch {
+  return { mode: 'oklch', l, c, h }
+}
+
+function hex(color: Oklch): string {
+  return formatHex(clampChroma(color, 'oklch'))
+}
+
+function parse(color: string): Oklch {
+  const c = toOklch(color)
+  if (!c) throw new Error(`Cor inválida: ${color}`)
+  return { mode: 'oklch', l: c.l, c: c.c, h: c.h ?? 0 }
+}
+
+function minContrast(color: string, backgrounds: string[]): number {
+  return Math.min(...backgrounds.map((bg) => wcagContrast(color, bg)))
+}
+
+/**
+ * Ajusta a luminosidade da cor até ela ter o contraste pedido contra todos os fundos.
+ * "up" clareia (para fundos escuros), "down" escurece (para fundos claros).
+ */
+export function ensureContrast(
+  color: string,
+  backgrounds: string[],
+  target: number,
+  direction: 'up' | 'down',
+): string {
+  const base = parse(color)
+  let l = base.l
+  let out = hex(base)
+  for (let i = 0; i < 100 && minContrast(out, backgrounds) < target; i++) {
+    l = direction === 'up' ? Math.min(1, l + 0.01) : Math.max(0, l - 0.01)
+    out = hex({ ...base, l })
+  }
+  return out
+}
+
+/**
+ * Escolhe o texto mais legível sobre a cor: branco ou o escuro da marca.
+ * Em cores médias, onde nenhum dos dois chega a 4,5:1, usa preto (sempre chega).
+ */
+function readableOn(color: string, dark: string): string {
+  const white = wcagContrast(WHITE, color)
+  const ink = wcagContrast(dark, color)
+  if (Math.max(white, ink) >= AA_TEXT) return white >= ink ? WHITE : dark
+  return white >= wcagContrast('#000000', color) ? WHITE : '#000000'
+}
+
+function withAlpha(hexColor: string, alpha: number): string {
+  const a = Math.round(alpha * 255)
+    .toString(16)
+    .padStart(2, '0')
+  return `${hexColor}${a}`
+}
+
+function shift(color: string, dl: number, chromaFactor = 1): string {
+  const c = parse(color)
+  return hex({ ...c, l: Math.min(0.98, Math.max(0.05, c.l + dl)), c: c.c * chromaFactor })
+}
+
+/** Gera todas as variáveis de cor de uma marca para um tema. */
+export function deriveTokens(brand: BrandConfig, mode: ThemeMode): BrandTokens {
+  const p = parse(brand.colors.primary)
+  const h = p.h ?? 0
+  const chroma = Math.min(p.c, 0.16)
+
+  const ink = hex(oklch(0.22, 0.03, h))
+  const inkSecondary = hex(oklch(0.46, 0.02, h))
+  const lightSubtle = hex(oklch(0.965, 0.01, h))
+  const strong = hex(oklch(0.58, chroma, h))
+  const deep = hex(oklch(0.4, chroma * 0.8, h))
+  // Cor de preenchimento (botões, selos): a cor escolhida, sem ajuste de contraste.
+  const fill = hex(p)
+  const onFill = readableOn(fill, ink)
+  const gradientFrom = hex(oklch(0.66, Math.min(p.c, 0.18), h))
+  const secondaryRaw = brand.colors.secondary ?? hex(oklch(0.72, 0.12, (h + 150) % 360))
+
+  if (mode === 'dark') {
+    const base = brand.colors.base ?? hex(oklch(0.18, 0.04, h))
+    const baseEnd = brand.colors.baseEnd ?? hex(oklch(0.3, Math.min(p.c, 0.07), h))
+    const bgs = [base, baseEnd]
+    const primary = ensureContrast(brand.colors.primary, bgs, AA_TEXT, 'up')
+    return {
+      'bg-app': base,
+      'bg-app-end': baseEnd,
+      'bg-surface': 'rgb(255 255 255 / 5%)',
+      'bg-surface-raised': 'rgb(255 255 255 / 10%)',
+      'bg-overlay': 'rgb(0 0 0 / 75%)',
+      'bg-light': WHITE,
+      'bg-light-subtle': lightSubtle,
+      'content-primary': WHITE,
+      'content-secondary': 'rgb(255 255 255 / 75%)',
+      'content-muted': ensureContrast('#8f8f8f', bgs, AA_TEXT, 'up'),
+      'content-on-light': ink,
+      'content-on-light-secondary': inkSecondary,
+      'content-on-brand': onFill,
+      'brand-primary': primary,
+      'brand-fill': fill,
+      'brand-primary-hover': shift(primary, 0.06),
+      'brand-primary-soft': shift(primary, 0.14, 0.6),
+      'brand-primary-subtle': withAlpha(primary, 0.15),
+      'brand-secondary': ensureContrast(secondaryRaw, bgs, AA_TEXT, 'up'),
+      'brand-strong': strong,
+      'brand-gradient-from': gradientFrom,
+      'brand-gradient-to': deep,
+      'line-subtle': 'rgb(255 255 255 / 25%)',
+      'line-focus': primary,
+      'line-light': hex(oklch(0.9, 0.01, h)),
+    }
+  }
+
+  const baseEnd = hex(oklch(0.975, 0.012, h))
+  const raised = lightSubtle
+  const bgs = [WHITE, baseEnd, raised]
+  const primary = ensureContrast(brand.colors.primary, bgs, AA_TEXT, 'down')
+  return {
+    'bg-app': WHITE,
+    'bg-app-end': baseEnd,
+    'bg-surface': WHITE,
+    'bg-surface-raised': raised,
+    'bg-overlay': 'rgb(0 0 0 / 75%)',
+    'bg-light': WHITE,
+    'bg-light-subtle': lightSubtle,
+    'content-primary': ink,
+    'content-secondary': ensureContrast(inkSecondary, bgs, AA_TEXT, 'down'),
+    'content-muted': ensureContrast(hex(oklch(0.55, 0.015, h)), bgs, AA_TEXT, 'down'),
+    'content-on-light': ink,
+    'content-on-light-secondary': inkSecondary,
+    'content-on-brand': onFill,
+    'brand-primary': primary,
+    'brand-fill': fill,
+    'brand-primary-hover': shift(primary, -0.06),
+    'brand-primary-soft': hex(oklch(0.9, chroma * 0.4, h)),
+    'brand-primary-subtle': withAlpha(primary, 0.12),
+    'brand-secondary': ensureContrast(secondaryRaw, bgs, AA_TEXT, 'down'),
+    'brand-strong': strong,
+    'brand-gradient-from': gradientFrom,
+    'brand-gradient-to': deep,
+    'line-subtle': hex(oklch(0.9, 0.01, h)),
+    'line-focus': primary,
+    'line-light': hex(oklch(0.9, 0.01, h)),
+  }
+}
+
+/** Monta o CSS com as variáveis da marca para os dois temas. */
+export function brandCss(brand: BrandConfig): string {
+  const block = (mode: ThemeMode) =>
+    Object.entries(deriveTokens(brand, mode))
+      .map(([k, v]) => `--ib-${k}:${v};`)
+      .join('')
+  const fonts = `--ib-font-brand:'${brand.fonts.brand}';`
+  return (
+    `:root,:root[data-theme='dark']{${block('dark')}${fonts}}` +
+    `:root[data-theme='light']{${block('light')}${fonts}}`
+  )
+}
+
+export { wcagContrast }
