@@ -42,7 +42,7 @@ export function BrandLogo({ variant = 'auto', surface = 'auto', className }: Bra
   }
   return (
     <span className={`inline-flex flex-col leading-none ${color} ${className ?? ''}`}>
-      <span className="font-brand text-title font-bold">{name}</span>
+      <span className="font-brand text-title font-bold whitespace-nowrap">{name}</span>
       {brand.tagline && <span className="font-brand text-caption">{brand.tagline}</span>}
     </span>
   )

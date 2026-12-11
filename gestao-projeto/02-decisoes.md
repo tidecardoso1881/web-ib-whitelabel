@@ -10,6 +10,11 @@ Mais recentes no topo. "Tide" = decidido pelo Tide; "proposta aceita" = recomend
 - **D5:** os cards da Home mudam de altura **e de largura** (1, 2 ou 3 colunas), além do que o Figma mostra.
 - **Telas suportadas:** desktop (1920/1440/1366) e tablet (768 px ou mais). Abaixo disso, inclusive celular, aparece um aviso com a marca pedindo tela maior ou menos zoom; não há layout de celular. (Tide corrigiu: "funcionar em desktop e tablet, celular não".)
 
+### Ajustes da tela "Monte seu banco" (Tide, 11/12/2026)
+
+- Página inicial: ilustração neutra (preto, cinza e branco) com "Logo do seu banco"; sem o bloco da marca no topo.
+- Editor: sem lista de marcas prontas, sem nome e slogan (ficam para depois, H1.7) e começando em preto, cinza e branco.
+
 ### Git Flow e fase 3
 
 - **Fase 3 liberada:** biblioteca de componentes mostrada num catálogo visual, com troca de marca e tema ao vivo. (Tide)

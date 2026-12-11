@@ -1,12 +1,22 @@
+import { useEffect } from 'react'
 import { Link } from 'react-router'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { AppBackground } from '@/components/brand/AppBackground'
 import { BrandLogo } from '@/components/brand/BrandLogo'
+import { neutralBrand } from '@/brands'
 import { BrandPanel } from '@/features/theme-lab/BrandPanel'
+import { useBrand } from '@/theme/BrandContext'
 import { EditorPreview } from './EditorPreview'
 
 /** Editor "Monte seu banco" (E1): opções à esquerda, pré-visualização ao vivo à direita. */
 export function BrandEditor() {
+  const { brand, setBrand } = useBrand()
+  // Começa em preto, cinza e branco. Uma marca que o visitante já montou continua.
+  const startsNeutral = brand.id !== 'personalizada' && brand.id !== neutralBrand.id
+  useEffect(() => {
+    if (startsNeutral) setBrand(neutralBrand)
+  }, [startsNeutral, setBrand])
+
   return (
     <div className="min-h-dvh font-base text-content">
       <AppBackground />
@@ -33,7 +43,7 @@ export function BrandEditor() {
       <div className="grid gap-6 px-5 pb-10 sm:px-8 lg:grid-cols-[22rem_1fr]">
         <h1 className="text-page-title text-content lg:col-span-2">Monte seu banco</h1>
         <div className="lg:sticky lg:top-6 lg:max-h-[calc(100dvh-3rem)] lg:overflow-y-auto">
-          <BrandPanel />
+          <BrandPanel showIdentity={false} resetTo={neutralBrand} />
         </div>
         <main className="min-w-0">
           <EditorPreview />

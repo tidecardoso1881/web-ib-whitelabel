@@ -6,6 +6,12 @@
 
 `src/theme/brand/` já tem `schema.ts` (BrandConfig com zod, 3 layouts de login, fundos, fontes), `derive.ts` (cores OKLCH com contraste), `share.ts` (`encodeBrand`/`decodeBrand` no hash `#marca=`) e `storage.ts` (`saveBrand`/`loadBrand`). A página `/tema` (`src/features/theme-lab/`) é o ponto de partida do editor. Nada disso é reescrito; o épico monta a experiência por cima.
 
+## Ajustes do Tide (11/12/2026)
+
+- O editor começa na marca `neutralBrand` (`src/brands/index.ts`): preto, cinza e branco, sem logo, nome "Seu banco". Uma marca que o visitante já montou (`id: 'personalizada'`) é mantida; marcas prontas são trocadas pela neutra ao abrir o editor.
+- `BrandPanel` com `showIdentity={false}` (sem marca pronta, nome e slogan) e `resetTo={neutralBrand}` no editor. A página `/tema` continua completa.
+- Nome e slogan: backlog (H1.7).
+
 ## H1.1 · Entender a vitrine
 
 - **Arquivos:** `src/features/vitrine/LandingPage.tsx` na rota `/` (o `HomePlaceholder` sai).

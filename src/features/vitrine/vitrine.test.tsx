@@ -42,20 +42,15 @@ describe('E1 Monte seu banco', () => {
     expect(await axeViolations(container)).toEqual([])
   })
 
-  it('H1.1-b o botão abre o editor com a marca de exemplo', async () => {
+  it('H1.1-b o botão abre o editor em preto, cinza e branco, sem lista de marcas, nome ou slogan', async () => {
     renderWithBrand(<App />)
     await userEvent.click(screen.getByRole('link', { name: 'Monte seu banco' }))
     expect(screen.getByRole('heading', { level: 1, name: 'Monte seu banco' })).toBeInTheDocument()
-    expect(screen.getByLabelText('Nome')).toHaveValue('Sinergia Soft')
-  })
-
-  it('H1.2-a o nome aparece na pré-visualização na hora', async () => {
-    renderWithBrand(<BrandEditor />)
-    const nome = screen.getByLabelText('Nome')
-    await userEvent.clear(nome)
-    await userEvent.type(nome, 'Banco Aurora Azul')
-    const preview = screen.getByRole('region', { name: 'Pré-visualização' })
-    expect(preview).toHaveTextContent('Banco Aurora Azul')
+    expect(screen.getByText('#B5B5B5')).toBeInTheDocument()
+    expect(screen.queryByLabelText('Marca pronta')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Nome')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Slogan')).not.toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Pré-visualização' })).toHaveTextContent('Seu banco')
   })
 
   it('H1.2-e SVG com código embutido é recusado; imagem comum passa', () => {
@@ -66,13 +61,13 @@ describe('E1 Monte seu banco', () => {
     expect(isSafeSvgDataUrl('data:image/png;base64,AAAA')).toBe(true)
   })
 
-  it('H1.3-d voltar ao padrão devolve a marca de exemplo', async () => {
+  it('H1.3-d voltar ao padrão volta ao preto, cinza e branco', async () => {
     renderWithBrand(<BrandEditor />)
-    const nome = screen.getByLabelText('Nome')
-    await userEvent.clear(nome)
-    await userEvent.type(nome, 'Outro')
+    await userEvent.click(screen.getByLabelText('Roboto'))
+    expect(screen.getByLabelText('Roboto')).toBeChecked()
     await userEvent.click(screen.getByRole('button', { name: 'Voltar ao padrão' }))
-    expect(screen.getByLabelText('Nome')).toHaveValue('Sinergia Soft')
+    expect(screen.getByLabelText('Montserrat')).toBeChecked()
+    expect(screen.getByText('#B5B5B5')).toBeInTheDocument()
   })
 
   it('H1.4-a o layout de login escolhido aparece na pré-visualização', async () => {
@@ -90,7 +85,11 @@ describe('E1 Monte seu banco', () => {
     linkBrand.current = shared
     window.history.replaceState(null, '', '/montar#marca=codigo')
     renderWithBrand(<BrandEditor />)
-    await waitFor(() => expect(screen.getByLabelText('Nome')).toHaveValue('Banco do Link'))
+    await waitFor(() =>
+      expect(screen.getByRole('region', { name: 'Pré-visualização' })).toHaveTextContent(
+        'Banco do Link',
+      ),
+    )
     expect(window.location.hash).toBe('')
     window.history.replaceState(null, '', '/')
   })
@@ -98,12 +97,10 @@ describe('E1 Monte seu banco', () => {
   it('H1.6-a "Ver meu banco" leva ao login e H1.6-c a marca fica salva', async () => {
     renderWithBrand(<App />)
     await userEvent.click(screen.getByRole('link', { name: 'Monte seu banco' }))
-    const nome = screen.getByLabelText('Nome')
-    await userEvent.clear(nome)
-    await userEvent.type(nome, 'Banco Teste')
+    await userEvent.click(screen.getByLabelText('Imagem de fundo e cartão'))
     await userEvent.click(screen.getByRole('link', { name: /ver meu banco/i }))
     expect(screen.getByText('Tela de login')).toBeInTheDocument()
-    await waitFor(() => expect(JSON.stringify(localStorage)).toContain('Banco Teste'))
+    await waitFor(() => expect(JSON.stringify(localStorage)).toContain('background-card'))
   })
 
   it('editor sem violações de acessibilidade', async () => {

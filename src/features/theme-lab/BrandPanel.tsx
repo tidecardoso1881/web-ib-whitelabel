@@ -117,8 +117,18 @@ function Choice<T extends string>({
   )
 }
 
-/** Painel de teste para editar a marca ao vivo. */
-export function BrandPanel() {
+interface BrandPanelProps {
+  /**
+   * Mostra marca pronta, nome e slogan (página de teste /tema). No editor da vitrine fica
+   * desligado: o visitante monta a própria marca, e nome e slogan ficam para depois.
+   */
+  showIdentity?: boolean
+  /** Marca de "Voltar ao padrão". Sem ela, volta à marca padrão do site. */
+  resetTo?: BrandConfig
+}
+
+/** Painel para editar a marca ao vivo (página /tema e editor "Monte seu banco"). */
+export function BrandPanel({ showIdentity = true, resetTo }: BrandPanelProps = {}) {
   const {
     brand,
     presets,
@@ -189,43 +199,45 @@ export function BrandPanel() {
     >
       <h2 className="text-title text-content">Personalizar</h2>
 
-      <Group title="Marca">
-        <Field label="Marca pronta">
-          <select
-            className={inputClass}
-            value={presets.some((p) => p.id === brand.id) ? brand.id : ''}
-            onChange={(e) => {
-              const preset = presets.find((p) => p.id === e.target.value)
-              if (preset) setBrand(preset)
-            }}
-          >
-            <option value="" disabled>
-              Personalizada
-            </option>
-            {presets.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
+      {showIdentity && (
+        <Group title="Marca">
+          <Field label="Marca pronta">
+            <select
+              className={inputClass}
+              value={presets.some((p) => p.id === brand.id) ? brand.id : ''}
+              onChange={(e) => {
+                const preset = presets.find((p) => p.id === e.target.value)
+                if (preset) setBrand(preset)
+              }}
+            >
+              <option value="" disabled>
+                Personalizada
               </option>
-            ))}
-          </select>
-        </Field>
-        <Field label="Nome">
-          <input
-            className={inputClass}
-            maxLength={40}
-            value={brand.name}
-            onChange={(e) => set((b) => ({ ...b, id: 'personalizada', name: e.target.value }))}
-          />
-        </Field>
-        <Field label="Slogan">
-          <input
-            className={inputClass}
-            maxLength={60}
-            value={brand.tagline}
-            onChange={(e) => set((b) => ({ ...b, id: 'personalizada', tagline: e.target.value }))}
-          />
-        </Field>
-      </Group>
+              {presets.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <Field label="Nome">
+            <input
+              className={inputClass}
+              maxLength={40}
+              value={brand.name}
+              onChange={(e) => set((b) => ({ ...b, id: 'personalizada', name: e.target.value }))}
+            />
+          </Field>
+          <Field label="Slogan">
+            <input
+              className={inputClass}
+              maxLength={60}
+              value={brand.tagline}
+              onChange={(e) => set((b) => ({ ...b, id: 'personalizada', tagline: e.target.value }))}
+            />
+          </Field>
+        </Group>
+      )}
 
       <Group title="Tema">
         <Choice
@@ -391,7 +403,11 @@ export function BrandPanel() {
         <button type="button" className={buttonClass} onClick={copyLink}>
           Compartilhar
         </button>
-        <button type="button" className={buttonClass} onClick={resetBrand}>
+        <button
+          type="button"
+          className={buttonClass}
+          onClick={resetTo ? () => setBrand(resetTo) : resetBrand}
+        >
           Voltar ao padrão
         </button>
       </div>
