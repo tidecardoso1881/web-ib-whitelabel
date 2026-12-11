@@ -11,7 +11,7 @@
       ;(function () {
         try {
           var root = document.documentElement
-          var css = localStorage.getItem('ib-brand-css')
+          var css = localStorage.getItem('ib-brand-css-v2')
           if (css) {
             var style = document.createElement('style')
             style.id = 'ib-brand'
@@ -19,7 +19,7 @@
             document.head.appendChild(style)
           }
           var pref = localStorage.getItem('ib-theme')
-          var brand = JSON.parse(localStorage.getItem('ib-brand') || 'null')
+          var brand = JSON.parse(localStorage.getItem('ib-brand-v2') || 'null')
           var theme =
             pref === 'system'
               ? matchMedia('(prefers-color-scheme: light)').matches
