@@ -9,6 +9,8 @@ Mais recentes no topo. "Tide" = decidido pelo Tide; "proposta aceita" = recomend
 - **Fase 3 liberada:** biblioteca de componentes mostrada num catálogo visual, com troca de marca e tema ao vivo. (Tide)
 - **Git Flow por feature:** `main` (demonstração), `develop` (integração), `feature/<epico>-<feature>` com PR para `develop` e `hotfix/<nome>`; release `develop → main` depois da validação. Pensado para 3 ou 4 agentes em paralelo, cada um com branch, pasta (worktree) e porta próprias. (Tide)
 
+- **Plano da fase 3 aprovado** (Git Flow, catálogo, grupos e ordem, decisões A a E). **Sem agentes simultâneos por enquanto:** os grupos são feitos em sequência; o fluxo continua pronto para paralelo no futuro. (Tide)
+
 ### Gestão do projeto
 
 - **Pasta `gestao-projeto/`** com visão, roadmap, decisões, changelog, regras de trabalho, produto e cópia dos relatórios .html de cada entrega. Atualizada a cada entrega. (Tide)
