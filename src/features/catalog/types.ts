@@ -11,6 +11,7 @@ export const catalogGroups = [
   { id: 'feedback', label: 'Feedback', step: 4 },
   { id: 'sobreposicoes', label: 'Sobreposições', step: 5 },
   { id: 'dados', label: 'Dados', step: 6 },
+  { id: 'estados', label: 'Estados e segurança', step: 7 },
 ] as const
 
 export type CatalogGroupId = (typeof catalogGroups)[number]['id']

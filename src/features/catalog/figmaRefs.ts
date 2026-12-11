@@ -58,6 +58,10 @@ export const figmaRefs = {
   radio: { file: '429-1032.png', caption: 'Radio' },
   switch: { file: '429-1026.png', caption: 'Switch' },
   calendario: { file: '16933-90311.png', caption: 'Calendário' },
+  'sino-alerta': { file: '9150-97501.png', caption: 'Sino com contador e lista de notificações' },
+  notificacoes: { file: '16933-131864.png', caption: 'Página de notificações' },
+  'widget-vazio': { file: '16933-123807.png', caption: 'Card da Home cheio e vazio' },
+  carregando: { file: '16933-126824.png', caption: 'Home carregando' },
 } as const
 
 export type FigmaRefId = keyof typeof figmaRefs
