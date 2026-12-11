@@ -44,7 +44,7 @@ describe('página /componentes', () => {
     renderWithBrand(<CatalogPage />)
     const nav = screen.getByRole('navigation', { name: 'Componentes' })
     expect(within(nav).getByRole('link', { name: 'Ícones' })).toHaveAttribute('href', '#icones')
-    expect(within(nav).getByText('passo 3')).toBeInTheDocument()
+    expect(within(nav).getByText('passo 4')).toBeInTheDocument()
   })
 
   it('troca o tema pelo topo', async () => {
@@ -66,5 +66,6 @@ describe('página /componentes', () => {
   it('não tem problemas de acessibilidade detectáveis', async () => {
     const { container } = renderWithBrand(<CatalogPage />)
     expect(await axeViolations(container)).toEqual([])
-  })
+    // A página inteira cresce a cada grupo; o axe leva mais que os 5 s padrão.
+  }, 30_000)
 })

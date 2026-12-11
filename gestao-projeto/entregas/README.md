@@ -12,5 +12,6 @@ Cópias dos relatórios .html de cada entrega. Abra no navegador, a partir desta
 | 11/12/2026 | Fase 3, passo 0: catálogo /componentes | [relatorio-fase-3-passo-0.html](relatorio-fase-3-passo-0.html) |
 | 11/12/2026 | Fase 3, passo 1: Ações (botões e atalhos) | [relatorio-fase-3-passo-1.html](relatorio-fase-3-passo-1.html) |
 | 11/12/2026 | Fase 3, passo 2: Campos | [relatorio-fase-3-passo-2.html](relatorio-fase-3-passo-2.html) |
+| 11/12/2026 | Fase 3, passo 3: Controles | [relatorio-fase-3-passo-3.html](relatorio-fase-3-passo-3.html) |
 
 Os originais continuam em `design-system/docs/`. O da Fase 1 é gerado pelo script `design-system/scripts/report.py`.

@@ -62,6 +62,9 @@
   }
 }
 
+/* Ajustes só do tema claro (ex.: o que é branco no escuro vira cor da marca no claro). */
+@custom-variant light (&:where(html[data-theme='light'], html[data-theme='light'] *));
+
 @theme inline {
   /* Sem paleta padrão do Tailwind: só existem as cores da marca/sistema. */
   --color-*: initial;
