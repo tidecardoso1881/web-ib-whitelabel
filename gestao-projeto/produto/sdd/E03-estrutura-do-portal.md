@@ -1,0 +1,36 @@
+# SDD · E3 Estrutura do portal
+
+Épico: [E3](../epicos/E03-estrutura-do-portal.md) · Status: pronta para construir (depende de E2 para a sessão)
+
+## Decisões técnicas do épico
+
+- **Layout:** `src/features/portal/PortalLayout.tsx` com `Topbar`, `SideNav` (já no catálogo), `<Outlet />` e `Footer`, na rota `/banco`.
+- **Áreas:** `src/features/portal/areas.ts` lista as áreas do menu (id, nome, ícone, rota, `pronta: boolean`). Cada épico novo só muda `pronta` e registra a sua rota.
+- **Preferências:** `src/features/portal/preferences.ts` com `hideValues` (`ib:hide-values`) e o tema (já em `storage.ts`).
+- **Valor em dinheiro:** componente `Money` (`src/components/data/Money.tsx`) formata BRL e respeita `hideValues`; **toda tela usa `Money`**, o que garante H3.3 sem esforço em cada épico. Entra no catálogo.
+
+## H3.1 · Topo
+
+- **Arquivos:** `Topbar.tsx`: saldo (`Money`) com botão olho (`aria-pressed`), dados da conta da sessão, busca (placeholder até E12), tema, `NotificationBell`, avatar com menu (Editar marca, Trocar de conta, Sair).
+- **Responsivo:** abaixo de `lg`, os dados da conta vão para um `Popover` "Dados da conta".
+- **Testes:** `portal.test.tsx` · `H3.1-a mostra dados da conta`, `H3.1-b olho esconde o saldo`, `H3.1-c dados em menu na tela estreita`.
+
+## H3.2 · Menu
+
+- **Comportamento:** `SideNav` com as áreas de `areas.ts`; área atual por `NavLink` (`aria-current="page"`); área não pronta → rota `/banco/em-breve/:area` com `EmptyState` e atalho "Quero o meu banco".
+- **Testes:** `H3.2-a nomes e recolher`, `H3.2-b área atual destacada`, `H3.2-c área em breve sem erro`.
+
+## H3.3 · Ocultar valores
+
+- **Comportamento:** contexto `PreferencesContext`; `Money` mostra `R$ •••` com `aria-label="Valor oculto"`.
+- **Testes:** `H3.3-a todos os Money ocultos`, `H3.3-b persiste após recarregar`.
+
+## H3.4 · Tema
+
+- **Comportamento:** usa `BrandProvider` (`setTheme`) e `saveThemePreference`.
+- **Testes:** `H3.4-a troca sem recarregar`, `H3.4-b persiste`.
+
+## H3.5 · Rodapé
+
+- **Arquivos:** `Footer.tsx`: logo da marca, pesquisa de 1 a 5 (`ToggleButton` em grupo), "Fale conosco" e "Ficou com alguma dúvida?" (`Accordion` do catálogo).
+- **Testes:** `H3.5-a conteúdo do rodapé`, `H3.5-b nota mostra agradecimento`, axe na página.

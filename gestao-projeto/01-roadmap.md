@@ -26,7 +26,7 @@ Uma fase por vez, cada uma com plano aprovado antes, PR, revisão e validação 
 
 ## Fase 4: épicos (ordem a confirmar)
 
-Plano completo, com 13 épicos em 4 ondas e as histórias da onda 1: [plano-fase-4](entregas/plano-fase-4.html).
+Plano completo, com 13 épicos em 4 ondas e as histórias da onda 1: [plano-fase-4](entregas/plano-fase-4.html). Documentação de produto (PRD, épicos, histórias e SDD): [produto/](produto/README.md) e o resumo [produto-fase-4](entregas/produto-fase-4.html).
 
 - **Monte seu banco** (editor de marca da vitrine e compartilhamento)
 - **Login**, com os 3 layouts

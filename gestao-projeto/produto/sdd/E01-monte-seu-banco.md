@@ -1,0 +1,44 @@
+# SDD · E1 Monte seu banco
+
+Épico: [E1](../epicos/E01-monte-seu-banco.md) · Status: pronta para construir
+
+## Base existente
+
+`src/theme/brand/` já tem `schema.ts` (BrandConfig com zod, 3 layouts de login, fundos, fontes), `derive.ts` (cores OKLCH com contraste), `share.ts` (`encodeBrand`/`decodeBrand` no hash `#marca=`) e `storage.ts` (`saveBrand`/`loadBrand`). A página `/tema` (`src/features/theme-lab/`) é o ponto de partida do editor. Nada disso é reescrito; o épico monta a experiência por cima.
+
+## H1.1 · Entender a vitrine
+
+- **Arquivos:** `src/features/vitrine/LandingPage.tsx` na rota `/` (o `HomePlaceholder` sai).
+- **Comportamento:** título de uma frase, apoio curto, botão "Monte seu banco" → `/montar`; segue `prefers-color-scheme`.
+- **Testes:** `vitrine.test.tsx` · `H1.1-a frase e botão`, `H1.1-b botão abre o editor com a marca de exemplo`, axe.
+
+## H1.2 · Nome e logo
+
+- **Arquivos:** `src/features/vitrine/editor/BrandEditor.tsx` (rota `/montar`, painel + pré-visualização), `IdentitySection.tsx` usando `TextField` e `FileDrop`.
+- **Comportamento:** nome com limite do schema (40); logo PNG/JPG/SVG até 1 MB, lido como data URL; SVG passa por sanitização (remover `script`, `on*` e `href` externos) antes de entrar no schema; erro mantém o logo anterior; sem logo → `BrandLogo` mostra o nome.
+- **Testes:** `H1.2-a nome aparece na pré-visualização`, `H1.2-b logo válido substitui`, `H1.2-c tipo ou tamanho inválido avisa e mantém`, `H1.2-d sem logo mostra o nome`, `svg com script é limpo`.
+
+## H1.3 · Cores e fonte
+
+- **Arquivos:** `ColorSection.tsx` (seletor + campo hex), `FontSection.tsx` (`RadioGroup` com `brandFonts`).
+- **Comportamento:** a cor passa por `derive.ts`; se o contraste original não chega a AA, o tom ajustado é usado e um `Alert` informa; "Voltar ao padrão" aplica a marca Sinergia Soft.
+- **Testes:** `H1.3-a cor muda as variáveis`, `H1.3-b cor de baixo contraste é ajustada e avisa`, `H1.3-c fonte muda o --font-brand`, `H1.3-d voltar ao padrão`.
+
+## H1.4 · Login e fundo
+
+- **Arquivos:** `LoginSection.tsx` (3 opções com miniatura) e `BackgroundSection.tsx`; a pré-visualização renderiza o `LoginScreen` do E2 em modo `preview` (sem enviar nada).
+- **Testes:** `H1.4-a layout troca a pré-visualização`, `H1.4-b fundo degradê, sólido e imagem`.
+
+## H1.5 · Compartilhar
+
+- **Comportamento:** `encodeBrand` gera o hash; botão copia com `navigator.clipboard` e mostra toast "Link copiado"; ao abrir uma URL com `#marca=`, `decodeBrand` aplica a marca (já existe no `BrandProvider`). Logo ou imagem enviados que deixem o link acima de 8 KB são removidos pelo `shareableBrand` e o visitante é avisado (D4).
+- **Testes:** `H1.5-a copia e confirma`, `H1.5-b link reabre a mesma marca`, `H1.5-c aviso quando o logo não vai junto`.
+
+## H1.6 · Seguir e voltar
+
+- **Comportamento:** "Ver meu banco" → `/entrar`; "Editar marca" no menu do avatar (E3) → `/montar`; a marca persiste via `saveBrand`.
+- **Testes:** `H1.6-a ver meu banco abre o login com a marca`, `H1.6-b editar marca volta com o estado`, `H1.6-c marca persiste após recarregar`.
+
+## Riscos
+
+- Logo em data URL pesa no `localStorage` (limite ~5 MB): limite de 1 MB por imagem e aviso ao exceder.

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-11 · Documentação de produto da fase 4
+
+- `produto/prd.md`: PRD único da vitrine (problema, público, jornada, objetivos, métricas, fora do escopo, decisões).
+- `produto/epicos/`: 13 épicos, 85 features e 86 histórias; 83 critérios Dado/Quando/Então na onda 1, com o painel de widgets da Home.
+- `produto/sdd/`: modelo de spec e specs técnicas das histórias da onda 1.
+- Resumo: `entregas/produto-fase-4.html`.
+
 ## 2026-12-11 · Fase 3 concluída e plano da fase 4
 
 - Passo 7 (Estados e segurança) aprovado na tela e juntado ao `develop`; fase 3 concluída e levada ao `main`.

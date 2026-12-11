@@ -1,12 +1,12 @@
 # Produto
 
-Espaço para os trabalhos de produto da vitrine e do internet banking.
+Documentação de produto da vitrine e do internet banking. Cada técnica no seu nível, sem duplicar:
 
-| Pasta ou arquivo       | Conteúdo                                                                  |
-| ---------------------- | ------------------------------------------------------------------------- |
-| `epicos/`              | Uma spec por épico: objetivo, telas do Figma, regras, critérios de aceite |
-| `personas.md`          | Quem visita a vitrine e quem usa o internet banking                       |
-| `jornada-visitante.md` | Caminho da landing da vitrine até o formulário de contato                 |
-| `backlog.md`           | Ideias e pedidos ainda não priorizados                                    |
+| Nível     | Arquivo                     | Para quê                                                                              | Quem valida       |
+| --------- | --------------------------- | ------------------------------------------------------------------------------------- | ----------------- |
+| Produto   | [prd.md](prd.md)            | Visão, público, jornada do visitante, objetivos, métricas e escopo                    | Tide              |
+| Épicos    | [epicos/](epicos/README.md) | 13 épicos em 4 ondas, com features e histórias; critérios Dado/Quando/Então na onda 1 | Tide, na tela     |
+| Histórias | [sdd/](sdd/README.md)       | Spec técnica por história, de onde saem o código e os testes                          | Claude (o agente) |
+| Protótipo | Figma + `/componentes`      | Referência visual e componentes prontos                                               | —                 |
 
-Ainda vazio. Os arquivos são criados conforme os épicos forem planejados.
+Resumo para leitura rápida: [entregas/produto-fase-4.html](../entregas/produto-fase-4.html).
