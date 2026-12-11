@@ -1,17 +1,15 @@
 import { Link } from 'react-router'
 import { ArrowRight, Palette, Share2, MonitorSmartphone } from 'lucide-react'
 import { AppBackground } from '@/components/brand/AppBackground'
-import { BrandCard } from '@/components/brand/BrandCard'
 import { BrandLogo } from '@/components/brand/BrandLogo'
-import { LoginPreview } from '@/features/theme-lab/LoginPreview'
-import { useBrand } from '@/theme/BrandContext'
+import { NeutralShowcase } from './NeutralShowcase'
 
 const steps = [
   { icon: Palette, title: 'Monte', text: 'Nome, logo, cores, fonte e tela de login.' },
   {
     icon: MonitorSmartphone,
     title: 'Navegue',
-    text: 'Entre no banco com a sua marca, no computador ou no celular.',
+    text: 'Entre no banco com a sua marca, no computador ou no tablet.',
   },
   {
     icon: Share2,
@@ -22,7 +20,6 @@ const steps = [
 
 /** Página inicial da vitrine (H1.1): o que é, em uma frase, e o botão para começar. */
 export function LandingPage() {
-  const { brand } = useBrand()
   return (
     <div className="flex min-h-dvh flex-col font-base text-content">
       <AppBackground />
@@ -70,13 +67,7 @@ export function LandingPage() {
           </ol>
         </div>
 
-        {/* Prévia: o login e o cartão já com a marca de exemplo. */}
-        <div aria-hidden className="relative mx-auto w-full max-w-lg">
-          <div className="rotate-[-2deg] rounded-lg shadow-card">
-            <LoginPreview layout={brand.login.layout} active={false} />
-          </div>
-          <BrandCard className="absolute -right-2 -bottom-10 w-1/2 rotate-[6deg] sm:-right-6" />
-        </div>
+        <NeutralShowcase />
       </main>
     </div>
   )
