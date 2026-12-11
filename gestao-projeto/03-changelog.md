@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-11 · Fase 3, passo 1: Ações
+
+- PR 4 (catálogo, passo 0) juntado ao develop.
+- Botão (Principal, Secundário, Texto; 40 e 32 px), Botão de ícone (Contorno, Redondo, Só ícone), Botão liga e desliga e Atalho em bloco, a partir dos componentes do Figma.
+- Cores novas da marca: brand-action e on-action, para o degradê do botão com texto sempre legível.
+
 ## 2026-12-11 · Fase 3, passo 0 (ajustes da validação)
 
 - Menu lateral (SideNav, SideNavItem, SideNavToggle) com os 6 estados dos componentes "Menu - <épico>" do Figma, abrir e fechar.

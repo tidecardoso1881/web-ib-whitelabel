@@ -87,6 +87,7 @@
   --color-content-on-light: var(--ib-content-on-light);
   --color-content-on-light-secondary: var(--ib-content-on-light-secondary);
   --color-on-brand: var(--ib-content-on-brand);
+  --color-on-action: var(--ib-content-on-action);
 
   /* Marca */
   --color-brand-primary: var(--ib-brand-primary);
@@ -98,6 +99,7 @@
   --color-brand-strong: var(--ib-brand-strong);
   --color-brand-gradient-from: var(--ib-brand-gradient-from);
   --color-brand-gradient-to: var(--ib-brand-gradient-to);
+  --color-brand-action: var(--ib-brand-action);
 
   /* Linhas e bordas */
   --color-line-subtle: var(--ib-line-subtle);
