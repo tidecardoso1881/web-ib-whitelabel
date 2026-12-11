@@ -11,11 +11,14 @@ export function PeriodFilter({
   value,
   onChange,
   today: todayProp,
+  hideLabel,
 }: {
   value: Period
   onChange: (p: Period) => void
   /** Data de referência para "Hoje" (padrão: hoje de verdade). */
   today?: Date
+  /** Esconde o título "Período" (ex.: dentro da seção "Período" do painel de filtros). */
+  hideLabel?: boolean
 }) {
   // Hoje fica guardado na montagem, para não mudar a cada renderização.
   const [now] = useState(() => new Date())
@@ -26,6 +29,7 @@ export function PeriodFilter({
     <div className="flex flex-col gap-5">
       <RadioGroup
         label="Período"
+        hideLabel={hideLabel}
         value={value.preset}
         onValueChange={(v) => {
           const preset = v as PeriodPreset

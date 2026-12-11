@@ -40,7 +40,7 @@ const entries: CatalogEntry[] = [
   },
   {
     id: 'painel-lateral',
-    name: 'Painel lateral',
+    name: 'Painel lateral (shelf)',
     group: 'sobreposicoes',
     order: 3,
     description:
