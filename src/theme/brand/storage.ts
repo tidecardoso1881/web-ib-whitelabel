@@ -36,9 +36,10 @@ export function loadBrand(): BrandConfig | null {
 
 /** Salva a marca. Retorna false se não couber (ex.: imagens grandes demais). */
 export function saveBrand(brand: BrandConfig, css: string): boolean {
-  const ok = safeSet(BRAND_KEY, JSON.stringify(brand))
-  safeSet(CSS_CACHE_KEY, css)
-  return ok
+  // A marca e o CSS pronto precisam ficar iguais: se um falhar, nenhum dos dois fica salvo.
+  if (safeSet(BRAND_KEY, JSON.stringify(brand)) && safeSet(CSS_CACHE_KEY, css)) return true
+  clearBrand()
+  return false
 }
 
 export function clearBrand() {

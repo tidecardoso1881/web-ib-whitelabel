@@ -14,7 +14,6 @@ describe('parseBrand', () => {
   it.each([
     ['cor em outro formato', { ...valid, colors: { primary: 'red' } }],
     ['injeção de CSS na cor', { ...valid, colors: { primary: '#000000;}body{display:none' } }],
-    ['nome vazio', { ...valid, name: '' }],
     ['nome longo demais', { ...valid, name: 'x'.repeat(41) }],
     ['layout desconhecido', { ...valid, login: { layout: 'popup' } }],
     ['imagem de outro site', { ...valid, logo: { default: 'https://exemplo.com/logo.png' } }],

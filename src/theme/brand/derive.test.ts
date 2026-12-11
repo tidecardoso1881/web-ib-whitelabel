@@ -44,6 +44,20 @@ describe('deriveTokens', () => {
     }
   })
 
+  it.each(['#F0F0F0', '#FFFF00', '#808080'])(
+    'fundo escuro claro demais (%s) é escurecido e o texto continua legível',
+    (base) => {
+      const brand = brandSchema.parse({
+        name: 'T',
+        colors: { primary: '#3CC8C1', base, baseEnd: base },
+      })
+      const t = deriveTokens(brand, 'dark')
+      expect(wcagContrast(t['content-primary'], t['bg-app'])).toBeGreaterThanOrEqual(AA_TEXT)
+      expect(wcagContrast(t['brand-primary'], t['bg-app-end'])).toBeGreaterThanOrEqual(AA_TEXT)
+      expect(wcagContrast(t['content-muted'], t['bg-app-end'])).toBeGreaterThanOrEqual(AA_TEXT)
+    },
+  )
+
   it('texto do tema claro tem contraste com o fundo claro', () => {
     const t = deriveTokens(presetBrands[1], 'light')
     expect(wcagContrast(t['content-primary'], t['bg-app'])).toBeGreaterThanOrEqual(AA_TEXT)

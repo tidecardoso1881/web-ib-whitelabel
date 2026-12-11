@@ -30,8 +30,9 @@ export const brandSchema = z.object({
     .string()
     .regex(/^[a-z0-9-]{1,40}$/)
     .default('personalizada'),
-  name: z.string().trim().min(1).max(40),
-  tagline: z.string().trim().max(60).default(''),
+  // Sem trim aqui: o painel valida a cada tecla e precisa aceitar espaços e campo vazio.
+  name: z.string().max(40),
+  tagline: z.string().max(60).default(''),
   colors: z.object({
     primary: hexColor,
     secondary: hexColor.optional(),

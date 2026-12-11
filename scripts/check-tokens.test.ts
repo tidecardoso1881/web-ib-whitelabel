@@ -21,6 +21,7 @@ describe('check-tokens', () => {
     '<div style={{ background: "var(--ib-bg-app)" }} />',
     '<div className="w-[55%] grid-cols-[22rem_1fr]" />',
     '<a href="#marca">ir</a>',
+    '<a href="#add">Adicionar</a>',
     'const x = "#fff" // tokens-ignore',
     '&#123;',
   ])('permite %s', (src) => {

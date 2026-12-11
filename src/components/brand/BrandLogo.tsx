@@ -16,6 +16,7 @@ export function BrandLogo({ variant = 'auto', surface = 'auto', className }: Bra
   const { brand, theme } = useBrand()
   const onDark = surface === 'auto' ? theme === 'dark' : surface === 'dark'
   const { logo } = brand
+  const name = brand.name.trim() || 'Sua marca'
 
   let src: string | undefined
   if (variant === 'symbol') src = logo.symbol ?? logo.default ?? logo.negative
@@ -24,7 +25,7 @@ export function BrandLogo({ variant = 'auto', surface = 'auto', className }: Bra
   else src = onDark ? (logo.negative ?? logo.default) : (logo.default ?? logo.negative)
 
   if (src) {
-    return <img src={src} alt={brand.name} className={className} draggable={false} />
+    return <img src={src} alt={name} className={className} draggable={false} />
   }
 
   const color = onDark ? 'text-content' : 'text-content-on-light'
@@ -32,16 +33,16 @@ export function BrandLogo({ variant = 'auto', surface = 'auto', className }: Bra
     return (
       <span
         role="img"
-        aria-label={brand.name}
+        aria-label={name}
         className={`inline-grid aspect-square place-items-center rounded-lg bg-brand-fill font-brand text-title font-bold text-on-brand ${className ?? ''}`}
       >
-        {brand.name.trim().charAt(0).toUpperCase()}
+        {name.charAt(0).toUpperCase()}
       </span>
     )
   }
   return (
     <span className={`inline-flex flex-col leading-none ${color} ${className ?? ''}`}>
-      <span className="font-brand text-title font-bold">{brand.name}</span>
+      <span className="font-brand text-title font-bold">{name}</span>
       {brand.tagline && <span className="font-brand text-caption">{brand.tagline}</span>}
     </span>
   )

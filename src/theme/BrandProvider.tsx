@@ -1,4 +1,12 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react'
 import { defaultBrand, presetBrands } from '@/brands'
 import { BrandContext, type BrandContextValue } from './BrandContext'
 import { brandCss, deriveTokens } from './brand/derive'
@@ -14,6 +22,9 @@ import {
 } from './brand/storage'
 
 const STYLE_ID = 'ib-brand'
+const SAVE_DELAY_MS = 300
+/** Só a página de teste/editor aceita marca vinda de link. */
+const SHARE_ROUTES = ['/tema']
 
 function systemTheme(): ThemeMode {
   return window.matchMedia?.('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
@@ -45,31 +56,44 @@ export function BrandProvider({ children }: { children: ReactNode }) {
   const [themePreference, setThemePref] = useState<ThemePreference | null>(loadThemePreference)
   const [system, setSystem] = useState<ThemeMode>(systemTheme)
   const [storageWarning, setStorageWarning] = useState<string | null>(null)
+  // Marca mais recente, para edições assíncronas (ex.: envio de imagem) não usarem uma versão antiga.
+  const brandRef = useRef(brand)
+  const saveTimer = useRef<number | undefined>(undefined)
 
   const theme: ThemeMode =
     themePreference === 'system' ? system : (themePreference ?? brand.defaultTheme)
 
-  /** Valida, salva no navegador e aplica uma nova marca. Inválida = ignorada. */
+  /** Valida e aplica uma nova marca na hora; salva no navegador logo depois. Inválida = ignorada. */
   const commit = useCallback((candidate: unknown) => {
     const next = parseBrand(candidate)
     if (!next) return
-    setStorageWarning(
-      saveBrand(next, brandCss(next))
-        ? null
-        : 'Não foi possível salvar a marca neste navegador. Tente imagens menores.',
-    )
+    brandRef.current = next
     setBrandState(next)
+    window.clearTimeout(saveTimer.current)
+    saveTimer.current = window.setTimeout(() => {
+      setStorageWarning(
+        saveBrand(next, brandCss(next))
+          ? null
+          : 'Não foi possível salvar a marca neste navegador. Tente imagens menores.',
+      )
+    }, SAVE_DELAY_MS)
   }, [])
+
+  const updateBrand = useCallback(
+    (change: (current: BrandConfig) => BrandConfig) => commit(change(brandRef.current)),
+    [commit],
+  )
 
   // Marca vinda de link compartilhado (#marca=...) tem prioridade.
   useEffect(() => {
+    if (!SHARE_ROUTES.some((r) => window.location.pathname.startsWith(r))) return
     const code = readShareCode(window.location.hash)
     if (!code) return
     void decodeBrand(code).then((shared) => {
       if (shared) commit(shared)
       const url = new URL(window.location.href)
       url.hash = ''
-      window.history.replaceState(null, '', url)
+      window.history.replaceState(window.history.state, '', url)
     })
   }, [commit])
 
@@ -85,7 +109,7 @@ export function BrandProvider({ children }: { children: ReactNode }) {
   // Aplica a marca na página (antes de pintar, para não piscar).
   useLayoutEffect(() => {
     writeStyle(brandCss(brand))
-    document.title = `${brand.name} · Internet Banking`
+    document.title = brand.name ? `${brand.name} · Internet Banking` : 'Internet Banking'
     setFavicon(brand.logo.symbol ?? brand.logo.default)
   }, [brand])
 
@@ -99,8 +123,10 @@ export function BrandProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const resetBrand = useCallback(() => {
+    window.clearTimeout(saveTimer.current)
     clearBrand()
     setStorageWarning(null)
+    brandRef.current = defaultBrand
     setBrandState(defaultBrand)
   }, [])
 
@@ -116,7 +142,7 @@ export function BrandProvider({ children }: { children: ReactNode }) {
       presets: presetBrands,
       // Toda alteração passa pela validação; se for inválida, a marca atual continua.
       setBrand: commit,
-      updateBrand: (change) => commit(change(brand)),
+      updateBrand,
       resetBrand,
       themePreference,
       setThemePreference,
@@ -128,6 +154,7 @@ export function BrandProvider({ children }: { children: ReactNode }) {
     [
       brand,
       commit,
+      updateBrand,
       resetBrand,
       themePreference,
       setThemePreference,

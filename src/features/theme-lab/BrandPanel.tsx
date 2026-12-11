@@ -149,7 +149,15 @@ export function BrandPanel() {
     }
 
   const copyLink = async () => {
-    const link = await createShareLink()
+    let link: string
+    try {
+      link = await createShareLink()
+    } catch {
+      setMessage(
+        'Este navegador não consegue gerar o link. Use Chrome, Edge ou Firefox atualizados.',
+      )
+      return
+    }
     try {
       await navigator.clipboard.writeText(link)
       setMessage('Link copiado. Imagens enviadas por você não vão no link.')
@@ -190,9 +198,7 @@ export function BrandPanel() {
             className={inputClass}
             maxLength={40}
             value={brand.name}
-            onChange={(e) =>
-              set((b) => ({ ...b, id: 'personalizada', name: e.target.value || ' ' }))
-            }
+            onChange={(e) => set((b) => ({ ...b, id: 'personalizada', name: e.target.value }))}
           />
         </Field>
         <Field label="Slogan">
@@ -342,7 +348,7 @@ export function BrandPanel() {
             type="button"
             className={buttonClass}
             onClick={() =>
-              set((b) => ({ ...b, login: { layout: b.login.layout, image: undefined } }))
+              set((b) => ({ ...b, id: 'personalizada', login: { layout: b.login.layout } }))
             }
           >
             Voltar para a ilustração da marca
@@ -355,7 +361,7 @@ export function BrandPanel() {
           options={brandFonts}
           labels={{ Montserrat: 'Montserrat', Roboto: 'Roboto' }}
           value={brand.fonts.brand}
-          onChange={(font) => set((b) => ({ ...b, fonts: { brand: font } }))}
+          onChange={(font) => set((b) => ({ ...b, id: 'personalizada', fonts: { brand: font } }))}
         />
       </Group>
 

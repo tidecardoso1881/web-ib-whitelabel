@@ -101,6 +101,12 @@ function shift(color: string, dl: number, chromaFactor = 1): string {
   return hex({ ...c, l: Math.min(0.98, Math.max(0.05, c.l + dl)), c: c.c * chromaFactor })
 }
 
+/** Limita a luminosidade de um fundo do tema escuro, para o texto branco continuar legível. */
+function darkEnough(color: string, maxL = 0.34): string {
+  const c = parse(color)
+  return c.l <= maxL ? hex(c) : hex({ ...c, l: maxL })
+}
+
 /** Gera todas as variáveis de cor de uma marca para um tema. */
 export function deriveTokens(brand: BrandConfig, mode: ThemeMode): BrandTokens {
   const p = parse(brand.colors.primary)
@@ -119,8 +125,9 @@ export function deriveTokens(brand: BrandConfig, mode: ThemeMode): BrandTokens {
   const secondaryRaw = brand.colors.secondary ?? hex(oklch(0.72, 0.12, (h + 150) % 360))
 
   if (mode === 'dark') {
-    const base = brand.colors.base ?? hex(oklch(0.18, 0.04, h))
-    const baseEnd = brand.colors.baseEnd ?? hex(oklch(0.3, Math.min(p.c, 0.07), h))
+    // O fundo do tema escuro precisa ser escuro: cores claras escolhidas são escurecidas.
+    const base = darkEnough(brand.colors.base ?? hex(oklch(0.18, 0.04, h)))
+    const baseEnd = darkEnough(brand.colors.baseEnd ?? hex(oklch(0.3, Math.min(p.c, 0.07), h)))
     const bgs = [base, baseEnd]
     const primary = ensureContrast(brand.colors.primary, bgs, AA_TEXT, 'up')
     return {

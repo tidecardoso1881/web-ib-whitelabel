@@ -8,7 +8,7 @@
  *
  * Uso: node scripts/check-tokens.mjs [pasta]   (padrão: src)
  */
-import { readFileSync, readdirSync, statSync } from 'node:fs'
+import { readFileSync, readdirSync, realpathSync, statSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -19,7 +19,9 @@ const IGNORE_FILE = /\.test\.tsx?$/
 export const rules = [
   {
     id: 'cor-hex',
-    pattern: /(?<![\w&/-])#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![\w-])/g,
+    // Ignora âncoras como href="#add" e to="#cafe".
+    pattern:
+      /(?<![\w&/-])(?<!(?:href|to)=["'])#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![\w-])/g,
     hint: 'Use um token de cor (ex.: bg-surface, text-brand-primary, var(--ib-brand-primary)).',
   },
   {
@@ -76,4 +78,11 @@ function main() {
   console.log('check-tokens: nenhuma cor ou medida fixa encontrada.')
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) main()
+/** Roda só quando chamado pela linha de comando (não quando importado pelos testes). */
+function isCli() {
+  if (!process.argv[1]) return false
+  const norm = (p) => realpathSync(p).toLowerCase()
+  return norm(fileURLToPath(import.meta.url)) === norm(process.argv[1])
+}
+
+if (isCli()) main()
