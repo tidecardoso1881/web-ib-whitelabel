@@ -1,10 +1,39 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href="/brands/sinergia-soft/symbol.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Internet Banking</title>
+    <script>
+      // Aplica a marca e o tema salvos antes de a página aparecer (evita piscar).
+      // A lógica completa fica em src/theme/BrandProvider.tsx.
+      ;(function () {
+        try {
+          var root = document.documentElement
+          var css = localStorage.getItem('ib-brand-css')
+          if (css) {
+            var style = document.createElement('style')
+            style.id = 'ib-brand'
+            style.textContent = css
+            document.head.appendChild(style)
+          }
+          var pref = localStorage.getItem('ib-theme')
+          var brand = JSON.parse(localStorage.getItem('ib-brand') || 'null')
+          var theme =
+            pref === 'system'
+              ? matchMedia('(prefers-color-scheme: light)').matches
+                ? 'light'
+                : 'dark'
+              : pref === 'light' || pref === 'dark'
+                ? pref
+                : brand && brand.defaultTheme === 'light'
+                  ? 'light'
+                  : 'dark'
+          root.dataset.theme = theme
+        } catch (e) {}
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>
