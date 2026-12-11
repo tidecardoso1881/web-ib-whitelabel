@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relatório da Fase 2 · Tokens, temas e troca de marca</title>
+<style>
+:root{--ink:#1B1B2F;--muted:#5B6472;--line:#E3E8EC;--teal:#0F8385;--teal-d:#0A5457;--bg:#F7FAFA}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:linear-gradient(135deg,#0B1220,#0D3B40);color:#fff;padding:40px 48px}
+header img{height:52px} header h1{margin:18px 0 6px;font-size:30px} header p{margin:0;opacity:.85;max-width:920px}
+nav{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);padding:10px 48px;display:flex;gap:16px;flex-wrap:wrap;z-index:2}
+nav a{color:var(--teal-d);text-decoration:none;font-weight:600;font-size:14px}
+main{max-width:1180px;margin:0 auto;padding:24px 48px 80px}
+section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px 28px;margin:22px 0}
+h2{margin:0 0 6px;font-size:22px;color:var(--teal-d)} h3{margin:18px 0 6px;font-size:16px}
+.sub{color:var(--muted);margin:0 0 14px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0} th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#F1F6F6;font-weight:600}
+code{font:12.5px ui-monospace,Consolas,monospace;background:#F1F4F6;padding:1px 5px;border-radius:4px}
+pre{background:#0B1220;color:#D5F0EE;border-radius:10px;padding:12px 16px;font:13px/1.5 ui-monospace,Consolas,monospace;overflow:auto}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:10px 0}
+.kpi div{border:1px solid var(--line);border-radius:10px;padding:10px 12px} .kpi b{display:block;font-size:22px;color:var(--teal)}
+.ok{background:#E9F7F1;border:1px solid #BFE6D3;border-radius:10px;padding:12px 16px;margin:12px 0}
+.dec{background:#FFF8E6;border:1px solid #F3DFA8;border-radius:10px;padding:10px 14px;margin:10px 0}
+.tag{display:inline-block;border-radius:20px;padding:0 8px;font-size:12px;font-weight:600;background:#E3F4EE;color:#0A6B4F;margin-right:4px}
+ol.check li{margin:10px 0}
+</style>
+</head>
+<body>
+<header>
+  <img src="../brands/sinergia-soft/logo-negativo.svg" alt="Sinergia Soft">
+  <h1>Relatório da Fase 2: tokens, temas e troca de marca</h1>
+  <p>A fundação visual do portal está pronta. Cores, tipografia e medidas viraram tokens do Tailwind; existem temas escuro e claro; a marca inteira (logo, cores, fundo, imagem e layout do login, fonte e textos) pode ser trocada ao vivo, salva no navegador e compartilhada por link. Nenhuma tela do banco foi construída ainda: isso começa na Fase 3.</p>
+</header>
+<nav>
+  <a href="#resumo">Resumo</a><a href="#testar">Como testar</a><a href="#entregue">O que foi entregue</a><a href="#como">Como funciona</a>
+  <a href="#qualidade">Qualidade e revisão</a><a href="#decisoes">Decisões</a><a href="#skills">Skills</a><a href="#validar">Validar</a><a href="#proximos">Próximos passos</a>
+</nav>
+<main>
+
+<section id="resumo">
+<h2>Resumo</h2>
+<div class="kpi">
+  <div><b>70+</b>tokens no Tailwind (cores, 12 estilos de texto, raios, sombras, medidas)</div>
+  <div><b>2</b>temas, escuro e claro, calculados para qualquer cor</div>
+  <div><b>2</b>marcas prontas: Sinergia Soft e Banco Aurora (fictícia)</div>
+  <div><b>3</b>layouts de login configuráveis</div>
+  <div><b>51</b>testes automáticos passando</div>
+  <div><b>0</b>cores fixas no código das telas (regra no lint)</div>
+</div>
+<p>O plano aprovado está em <a href="plano-fase-2.html">plano-fase-2.html</a>. Tudo do plano foi feito, mais o <b>cartão da marca</b> pedido para o destaque da Home.</p>
+</section>
+
+<section id="testar">
+<h2>Como testar</h2>
+<p>No PowerShell, dentro da pasta do projeto:</p>
+<pre>npm install
+npm run dev</pre>
+<p>Abra <code>http://localhost:5173/tema</code>. À esquerda fica o painel "Personalizar"; à direita, o logo, o cartão, os 3 layouts de login e todos os tokens.</p>
+<p class="sub">Outros comandos: <code>npm test</code> (testes), <code>npm run lint</code> (inclui a regra contra cor fixa), <code>npm run build</code>.</p>
+</section>
+
+<section id="entregue">
+<h2>O que foi entregue</h2>
+<table>
+<thead><tr><th>Item</th><th>Onde</th></tr></thead>
+<tbody>
+<tr><td>Tokens no Tailwind (<code>@theme inline</code>): cores semânticas, 12 estilos de texto do Figma, raios, sombras, medidas aprovadas (controles 40/32, linhas 48/56, popups 440–960, painéis 753/471, toast 420), telas 1366 e 1920, movimento. A paleta padrão do Tailwind foi desligada.</td><td><code>src/theme/theme.css</code></td></tr>
+<tr><td>Formato da marca, com validação de tudo que entra (cores só <code>#RRGGBB</code>, imagens só do próprio site ou enviadas, textos com limite, layouts e fontes de uma lista)</td><td><code>src/theme/brand/schema.ts</code></td></tr>
+<tr><td>Cálculo das cores dos dois temas a partir de 1 ou 2 cores, em OKLCH, com contraste garantido (WCAG AA)</td><td><code>src/theme/brand/derive.ts</code></td></tr>
+<tr><td>Troca de marca e tema ao vivo, salva no navegador, sem piscar ao abrir a página</td><td><code>src/theme/BrandProvider.tsx</code>, <code>index.html</code></td></tr>
+<tr><td>Link compartilhável (<code>#marca=…</code>), aceito só na página <code>/tema</code></td><td><code>src/theme/brand/share.ts</code></td></tr>
+<tr><td>Componentes de marca: logo (escolhe a versão para fundo claro ou escuro), fundo da aplicação, ilustração do login nas cores da marca e <b>cartão da marca</b></td><td><code>src/components/brand/</code></td></tr>
+<tr><td>Marcas prontas: Sinergia Soft (padrão) e Banco Aurora</td><td><code>src/brands/index.ts</code>, <code>public/brands/</code></td></tr>
+<tr><td>Fontes Roboto e Montserrat servidas pelo projeto</td><td><code>src/theme/fonts.ts</code></td></tr>
+<tr><td>Regra contra cor e medida fixa, dentro do <code>npm run lint</code></td><td><code>scripts/check-tokens.mjs</code></td></tr>
+<tr><td>Página de teste</td><td><code>src/features/theme-lab/</code> → <code>/tema</code></td></tr>
+</tbody></table>
+</section>
+
+<section id="como">
+<h2>Como funciona, em uma frase por camada</h2>
+<ol>
+<li><b>Marca:</b> um objeto com nome, cores, logos, fundo, login, fonte e tema padrão.</li>
+<li><b>Tema:</b> a marca é transformada em variáveis CSS <code>--ib-…</code> para o escuro e para o claro.</li>
+<li><b>Tailwind:</b> as classes leem essas variáveis. <code>bg-brand-fill</code> é sempre "a cor da marca", qualquer que seja a marca.</li>
+<li><b>Telas:</b> só usam classes. Trocar a marca troca tudo na hora, sem mexer no código.</li>
+</ol>
+<h3>Nomes que as telas vão usar</h3>
+<table>
+<thead><tr><th>Grupo</th><th>Classes (exemplos)</th></tr></thead>
+<tbody>
+<tr><td>Fundos</td><td><code>bg-app</code> <code>bg-surface</code> <code>bg-surface-raised</code> <code>bg-overlay</code> <code>bg-light</code></td></tr>
+<tr><td>Textos</td><td><code>text-content</code> <code>text-content-secondary</code> <code>text-content-muted</code> <code>text-on-brand</code></td></tr>
+<tr><td>Marca</td><td><code>text-brand-primary</code> (texto e contorno legíveis) · <code>bg-brand-fill</code> (a cor escolhida, para preenchimentos) · <code>bg-brand-primary-subtle</code> · degradê <code>from-brand-gradient-from to-brand-gradient-to</code></td></tr>
+<tr><td>Linhas</td><td><code>border-line-subtle</code> <code>border-line-focus</code></td></tr>
+<tr><td>Feedback e gráficos</td><td><code>text-danger</code> <code>bg-success</code> … <code>bg-chart-1</code> a <code>bg-chart-12</code></td></tr>
+<tr><td>Texto</td><td><code>text-page-title</code> <code>text-title</code> <code>text-body</code> <code>text-input</code> <code>text-button</code> <code>text-label</code> <code>text-detail</code> <code>text-caption</code> …</td></tr>
+<tr><td>Medidas</td><td><code>h-control-md</code> <code>h-control-sm</code> <code>h-row</code> <code>max-w-dialog-md</code> <code>w-drawer</code> <code>max-w-toast</code></td></tr>
+</tbody></table>
+<div class="dec"><b>Um ajuste em relação ao plano:</b> a cor da marca ganhou dois tokens. <code>brand-primary</code> é a versão ajustada para texto (no tema claro, um laranja vira um laranja mais escuro para ser legível sobre branco). <code>brand-fill</code> é a cor exatamente como foi escolhida, usada em botões preenchidos, selos e no cartão. Sem isso, a cor da marca ficaria "apagada" no tema claro.</div>
+</section>
+
+<section id="qualidade">
+<h2>Qualidade e revisão</h2>
+<ul>
+<li><code>npm run build</code>, <code>npm run lint</code>, <code>npm run format:check</code> e <code>npm test</code> (51 testes) passando.</li>
+<li>Testes cobrem: contraste para 12 cores difíceis nos dois temas, fundo claro demais no tema escuro, validação de marca (cores inválidas, injeção de CSS, imagens de outros sites, <code>javascript:</code>), link compartilhado (ida e volta, códigos inválidos) e a própria regra contra cor fixa.</li>
+<li>Conferido no navegador: as duas marcas, os dois temas, troca ao vivo, link compartilhado abrindo a marca em outra sessão, envio de logo aparecendo no cartão, e recusa de imagem acima de 1 MB.</li>
+<li><b>Code review:</b> 10 pontos encontrados e corrigidos antes do PR (ex.: espaço no nome da marca não era aceito; link compartilhado aceito em qualquer página; fundo escuro claro demais deixava o texto ilegível; envio de imagem podia desfazer uma edição feita durante o envio). Detalhes no comentário do PR.</li>
+<li><b>Security review:</b> nenhuma vulnerabilidade. Conferido: injeção de CSS pelas cores e fontes, imagens enviadas (inclusive SVG, sempre exibidas como imagem e nunca como código), link compartilhado (validação, tamanho máximo, só na página /tema) e o CSS salvo no navegador.</li>
+</ul>
+</section>
+
+<section id="decisoes">
+<h2>Decisões tomadas (podem ser revistas na validação)</h2>
+<ul>
+<li>Segunda marca: <b>Banco Aurora</b>, laranja e rosa, tema claro como padrão.</li>
+<li>Imagem do login: <b>ilustração abstrata em código</b>, nas cores da marca, até alguém enviar uma foto.</li>
+<li>Tema padrão: escuro, e cada marca pode definir o seu.</li>
+<li>Link compartilhável sem servidor: leva cores, textos e layout; imagens enviadas pelo visitante ficam só no navegador dele.</li>
+<li>Cartão da marca sem bandeira real (só chip e aproximação genéricos).</li>
+<li>Fontes de título disponíveis por enquanto: Montserrat e Roboto.</li>
+</ul>
+</section>
+
+<section id="skills">
+<h2>Skills usadas</h2>
+<p><span class="tag">design-system</span> plano e estrutura dos tokens · <span class="tag">senior-frontend</span> implementação React/Tailwind · <span class="tag">code-review</span> revisão do código · <span class="tag">security-review</span> revisão de segurança. A acessibilidade (contraste WCAG, foco visível, movimento reduzido) foi aplicada dentro do plano e dos testes.</p>
+</section>
+
+<section id="validar">
+<h2>O que você precisa validar</h2>
+<p>Tudo em <code>http://localhost:5173/tema</code>. Responda com o número e "ok" ou o ajuste.</p>
+<ol class="check">
+<li><b>Sinergia Soft no tema escuro.</b> Bom: fundo azul-marinho com degradê para verde-petróleo e destaque verde-água, como aprovado na Fase 1. <i>Recomendo ok.</i></li>
+<li><b>Tema claro</b> (botão "Claro" no painel). Bom: tudo legível, nada some no branco; a cor de destaque fica um pouco mais escura para dar leitura. <i>Recomendo ok.</i></li>
+<li><b>Banco Aurora</b> (em "Marca pronta"). Bom: logo, cores, cartão, título da aba e ícone mudam na hora; abre no tema claro. <i>Recomendo ok.</i></li>
+<li><b>Cor qualquer</b> em "Cor principal". Bom: tudo continua legível; os selos da seção "Contraste" mostram "passa". <i>Recomendo ok.</i></li>
+<li><b>Seu logo</b> em "Logo para fundo escuro". Bom: aparece no cartão e no quadro escuro, e continua lá depois de recarregar a página. <i>Recomendo ok.</i></li>
+<li><b>Copiar link da marca</b> e abrir numa janela anônima. Bom: a mesma marca aparece (sem o logo que você enviou, que fica só no seu navegador). <i>Recomendo ok.</i></li>
+<li><b>Cartão da marca.</b> Bom: parece um cartão de verdade e acompanha logo e cor. Esse é o cartão que vai para o destaque da Home. <i>Recomendo ok.</i></li>
+<li><b>3 layouts de login.</b> Bom: imagem à esquerda, à direita, ou de fundo com cartão no meio; o escolhido fica marcado. <i>Recomendo ok.</i></li>
+<li><b>Banco Aurora como segunda marca de exemplo.</b> Se preferir outro nome ou cor, me diga. <i>Recomendo ok.</i></li>
+</ol>
+</section>
+
+<section id="proximos">
+<h2>Próximos passos (Fase 3, depois do seu ok)</h2>
+<ul>
+<li>Biblioteca de componentes por grupo, um PR por grupo, seguindo as decisões da normalização: botões, campos, select, tabela, paginação, filtros, modais, abas, mensagens, controles, datas, estados de vazio/carregando/erro.</li>
+<li>Catálogo dos componentes na mesma linha da página <code>/tema</code>, com troca de marca ao vivo.</li>
+</ul>
+</section>
+
+</main>
+</body>
+</html>

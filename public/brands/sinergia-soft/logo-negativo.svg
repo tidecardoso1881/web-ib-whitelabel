@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 104" role="img" aria-label="Sinergia Soft - Tecnologia e Inovação">
+  <defs>
+    <linearGradient id="ss-g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2FB3B3"/>
+      <stop offset="1" stop-color="#11868A"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(2 2)" fill="url(#ss-g)">
+    <path d="M30 6H94L84 22H46L24 58C10 52 6 38 12 26C16 16 22 10 30 6Z"/>
+    <path d="M55 31H77L51 69H29Z"/>
+    <path d="M70 94H6L16 78H54L76 42C90 48 94 62 88 74C84 84 78 90 70 94Z"/>
+  </g>
+  <g fill="#FFFFFF" font-family="Montserrat, 'Segoe UI', Arial, sans-serif">
+    <text x="114" y="54" font-size="52" font-weight="700" textLength="300" lengthAdjust="spacingAndGlyphs">Sinergia Soft</text>
+    <text x="116" y="92" font-size="27.5" font-weight="500" textLength="290" lengthAdjust="spacingAndGlyphs">Tecnologia e Inovação</text>
+  </g>
+</svg>

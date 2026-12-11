@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plano da Fase 2 · Tokens e white-label</title>
+<style>
+:root{--ink:#1B1B2F;--muted:#5B6472;--line:#E3E8EC;--teal:#0F8385;--teal-d:#0A5457;--bg:#F7FAFA}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:linear-gradient(135deg,#0B1220,#0D3B40);color:#fff;padding:40px 48px}
+header img{height:52px} header h1{margin:18px 0 6px;font-size:30px} header p{margin:0;opacity:.85;max-width:920px}
+nav{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);padding:10px 48px;display:flex;gap:16px;flex-wrap:wrap;z-index:2}
+nav a{color:var(--teal-d);text-decoration:none;font-weight:600;font-size:14px}
+main{max-width:1180px;margin:0 auto;padding:24px 48px 80px}
+section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px 28px;margin:22px 0}
+h2{margin:0 0 6px;font-size:22px;color:var(--teal-d)} h3{margin:20px 0 6px;font-size:16px}
+.sub{color:var(--muted);margin:0 0 14px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0} th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#F1F6F6;font-weight:600}
+code{font:12.5px ui-monospace,Consolas,monospace;background:#F1F4F6;padding:1px 5px;border-radius:4px}
+pre{background:#0B1220;color:#D5F0EE;border-radius:10px;padding:12px 16px;font:13px/1.5 ui-monospace,Consolas,monospace;overflow:auto;margin:10px 0}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0} @media(max-width:900px){.flow{grid-template-columns:1fr 1fr}}
+.flow div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#FAFDFD;font-size:14px}
+.flow b{display:block;color:var(--teal);font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+.step{border-left:4px solid var(--teal);padding:4px 0 4px 16px;margin:18px 0}
+.step h3{margin:0 0 4px}
+.step ul{margin:6px 0;padding-left:18px}
+.dec{background:#FFF8E6;border:1px solid #F3DFA8;border-radius:10px;padding:10px 14px;margin:10px 0}
+.dec b{color:#8A5300}
+.ok{background:#E9F7F1;border:1px solid #BFE6D3;border-radius:10px;padding:12px 16px;margin:12px 0}
+.no{background:#FDF1F1;border:1px solid #F2CACA;border-radius:10px;padding:12px 16px;margin:12px 0}
+.tag{display:inline-block;border-radius:20px;padding:0 8px;font-size:12px;font-weight:600;background:#E3F4EE;color:#0A6B4F;margin-right:4px}
+ol.check li{margin:8px 0}
+</style>
+</head>
+<body>
+<header>
+  <img src="../../design-system/brands/sinergia-soft/logo-negativo.svg" alt="Sinergia Soft">
+  <h1>Plano da Fase 2: tokens, temas e troca de marca</h1>
+  <p>Nesta fase nenhuma tela do banco é construída. Ela entrega a fundação que todas as telas vão usar: cores e medidas como variáveis, temas claro e escuro, a regra que proíbe cor fixa no código e a troca de marca (logo, cores, fundo e imagem do login) já pronta para ser editada ao vivo pelo visitante. No fim, uma página de teste mostra tudo funcionando.</p>
+</header>
+<nav>
+  <a href="#escopo">Escopo</a><a href="#arquitetura">Como funciona</a><a href="#passos">Passo a passo</a><a href="#arquivos">Arquivos</a>
+  <a href="#dependencias">Dependências</a><a href="#seguranca">Segurança e acessibilidade</a><a href="#pronto">Critérios de pronto</a>
+  <a href="#decisoes">Decisões</a><a href="#skills">Skills</a><a href="#validar">Validação</a>
+</nav>
+<main>
+
+<section id="escopo">
+<h2>1. Escopo</h2>
+<div class="ok"><b>Entra na Fase 2</b>
+<ul>
+<li>Os tokens da Fase 1 viram variáveis CSS e classes do Tailwind (<code>bg-surface</code>, <code>text-brand-primary</code>, <code>h-control-md</code>...).</li>
+<li>Tema escuro (padrão, como no Figma) e tema claro, com troca pelo usuário e respeito à preferência do sistema.</li>
+<li>Configuração de marca: nome, logo (normal, negativo e símbolo), cor principal e secundária, fundo, imagem e layout do login, fontes e textos curtos (nome e slogan).</li>
+<li>Troca de marca ao vivo no navegador, sem recarregar a página. A marca fica salva no navegador do visitante e pode ser compartilhada por link.</li>
+<li>Cálculo automático das variações de cor (mais clara, mais escura, hover, fundo suave) a partir de uma ou duas cores escolhidas, com checagem de contraste.</li>
+<li>Regra automática que barra cor fixa no código (<code>npm run lint</code> falha).</li>
+<li>Fontes Roboto e Montserrat servidas pelo próprio projeto, sem depender do Google Fonts.</li>
+<li>Uma segunda marca fictícia de exemplo, para provar que a troca funciona.</li>
+<li>Página de teste <code>/tema</code>: amostras de todos os tokens e um painel simples para trocar marca, cores, logo, fundo, imagem do login e tema.</li>
+<li>Testes automáticos do cálculo de cores, do contraste e da validação da configuração.</li>
+</ul></div>
+<div class="no"><b>Fica para depois</b>
+<ul>
+<li>Componentes (botão, tabela, modal...): Fase 3.</li>
+<li>Telas (login, home, extrato...): Fase 4. Na Fase 2 o login só tem o <i>campo</i> que escolhe um dos 3 layouts; o login em si é construído no épico Login.</li>
+<li>O editor de marca completo para o visitante (passo a passo, bonito) e o formulário de contato do seu time. Isso vira um épico próprio ("Monte seu banco"), que usa a fundação desta fase.</li>
+<li>Servidor ou banco de dados. Tudo roda no navegador.</li>
+</ul></div>
+</section>
+
+<section id="arquitetura">
+<h2>2. Como funciona</h2>
+<p class="sub">Três camadas. Só a primeira muda de cliente para cliente; o código das telas nunca muda.</p>
+<div class="flow">
+<div><b>1. Marca</b>Arquivo ou edição ao vivo: cores, logo, fundo, imagem do login, fontes, textos.</div>
+<div><b>2. Tema</b>Para escuro e claro, a marca é transformada em variáveis CSS (<code>--ib-…</code>) aplicadas na página.</div>
+<div><b>3. Tailwind</b>O <code>@theme</code> liga as classes às variáveis: <code>bg-brand-primary</code> lê <code>--ib-brand-primary</code>.</div>
+<div><b>4. Telas</b>Usam só as classes. Trocar a marca troca tudo na hora.</div>
+</div>
+<h3>Exemplo do que fica no código</h3>
+<pre>/* src/theme/theme.css */
+@import 'tailwindcss';
+@theme inline {
+  --color-*: initial;                       /* desliga a paleta padrão do Tailwind (red-500, blue-600...) */
+  --color-app: var(--ib-bg-app);
+  --color-surface: var(--ib-bg-surface);
+  --color-brand-primary: var(--ib-brand-primary);
+  --color-text-primary: var(--ib-text-primary);
+  --height-control-md: 40px;
+  --radius-md: 5px;
+  ...
+}
+
+/* Uso numa tela */
+&lt;button className="h-control-md rounded-md bg-brand-primary text-on-brand"&gt;Entrar&lt;/button&gt;</pre>
+<h3>Troca de marca ao vivo</h3>
+<ul>
+<li>Um <code>BrandProvider</code> do React guarda a marca atual e o tema. Quando algo muda, ele reescreve as variáveis <code>--ib-…</code> na página. Não precisa recarregar.</li>
+<li>O visitante escolhe <b>uma cor principal</b> (e, se quiser, uma secundária). O sistema calcula sozinho as outras: versão para fundo escuro e para fundo claro, hover, fundo suave, degradê e a cor do texto que fica legível por cima.</li>
+<li>Prioridade de carregamento: link compartilhado → marca salva no navegador → marca padrão (Sinergia Soft).</li>
+<li>O tema é aplicado antes de a página aparecer, para não piscar branco no tema escuro.</li>
+</ul>
+<h3>Formato da configuração de marca</h3>
+<pre>{
+  "id": "sinergia-soft",
+  "name": "Sinergia Soft",
+  "tagline": "Tecnologia e Inovação",
+  "colors": { "primary": "#3CC8C1", "secondary": "#7FA7FF" },
+  "logo": { "default": "...", "negative": "...", "symbol": "..." },
+  "background": { "type": "gradient", "from": "#0B1220", "to": "#0D3B40" },
+  "login": { "layout": "split-left | split-right | background-card", "image": "..." },
+  "fonts": { "base": "Roboto", "brand": "Montserrat" },
+  "defaultTheme": "dark"
+}</pre>
+</section>
+
+<section id="passos">
+<h2>3. Passo a passo</h2>
+<p class="sub">Uma branch (<code>feat/fase-2-tokens</code>) e um PR. Cada passo vira um commit próprio, para ficar fácil revisar.</p>
+
+<div class="step"><h3>Passo 1. Tokens no Tailwind</h3><ul>
+<li>Criar <code>src/theme/theme.css</code> com o <code>@theme inline</code>: cores semânticas, tipografia (os 12 estilos), espaços, raios, bordas, sombras, medidas aprovadas (controles 40/32, linhas 48/56, popups 440–960, painéis 753/471, toast 420) e <b>movimento</b> (durações e curvas de animação, que faltavam no inventário).</li>
+<li>Desligar a paleta padrão do Tailwind, para que <code>bg-red-500</code> nem exista.</li>
+<li>Os 12 estilos de texto viram classes prontas: <code>text-page-title</code>, <code>text-body</code>, <code>text-label</code>...</li>
+</ul></div>
+
+<div class="step"><h3>Passo 2. Temas escuro e claro</h3><ul>
+<li>Cada token de cor ganha um valor no tema escuro e outro no claro, usando o <code>brand.json</code> da Sinergia Soft aprovado na Fase 1.</li>
+<li>O tema fica no atributo <code>data-theme</code> da página. Opções: escuro, claro ou seguir o sistema.</li>
+<li>Script mínimo no <code>index.html</code> aplica o tema salvo antes de a página aparecer (sem piscar).</li>
+</ul></div>
+
+<div class="step"><h3>Passo 3. Configuração de marca e cálculo de cores</h3><ul>
+<li>Formato da marca em TypeScript, com validação (campos obrigatórios, cores válidas, tamanho de imagem, layout do login entre os 3 aprovados).</li>
+<li>Função que recebe a cor principal e gera as variações para os dois temas, usando o espaço de cor OKLCH (variações mais naturais que clarear/escurecer simples).</li>
+<li>Checagem de contraste: se a cor escolhida ficar ilegível sobre o fundo, o sistema ajusta a variação usada em texto e escolhe texto branco ou escuro por cima do botão.</li>
+<li>Migrar a Sinergia Soft para esse formato e criar a segunda marca fictícia.</li>
+</ul></div>
+
+<div class="step"><h3>Passo 4. Troca de marca ao vivo</h3><ul>
+<li><code>BrandProvider</code> + <code>useBrand()</code>: lê a marca atual, troca, edita um campo, volta ao padrão.</li>
+<li>Logo, fundo e imagem do login como componentes que leem a marca (<code>&lt;BrandLogo variant="negative" /&gt;</code>, <code>&lt;AppBackground /&gt;</code>).</li>
+<li>Salvar no navegador (localStorage). Imagens enviadas pelo visitante ficam no próprio navegador, com limite de tamanho.</li>
+<li>Link compartilhável: a configuração vai compactada no final do endereço (<code>#marca=…</code>), que nunca é enviado a servidor nenhum. Imagens enviadas não cabem no link; o link leva cores, textos, layout e as imagens de exemplo.</li>
+<li>Título da aba e ícone do navegador acompanham a marca.</li>
+<li><b>Cartão da marca</b> (pedido do Tide): o cartão de débito do destaque da Home passa a ser desenhado em código (<code>&lt;BrandCard /&gt;</code>), não mais uma foto. Ele usa o logo e as cores que o visitante escolher: fundo no degradê da marca e logo na versão que contrasta com esse fundo. Tem chip e ícone de aproximação genéricos, sem bandeira de cartão real. O banner completo da Home é feito no épico Home, usando esse cartão.</li>
+<li><b>Logo em três versões</b>: normal (para fundos claros), negativa (para fundos escuros) e símbolo. Os componentes escolhem sozinhos a versão certa para o fundo. Se o visitante enviar uma só, ela é usada nas três.</li>
+</ul></div>
+
+<div class="step"><h3>Passo 5. Fontes</h3><ul>
+<li>Roboto e Montserrat instaladas no projeto (pacotes Fontsource), só nos pesos usados (300, 400, 500, 700).</li>
+<li>Lista curta de fontes que o visitante pode escolher para títulos, todas servidas pelo projeto.</li>
+</ul></div>
+
+<div class="step"><h3>Passo 6. Regra contra cor fixa</h3><ul>
+<li>Script <code>scripts/check-tokens.mjs</code>, rodado dentro de <code>npm run lint</code>. Ele procura em <code>src/</code> cores escritas à mão (<code>#3CC8C1</code>, <code>rgb(...)</code>, <code>hsl(...)</code>, <code>oklch(...)</code>), classes com valor livre (<code>bg-[#fff]</code>, <code>text-[13px]</code>) e estilos inline com cor.</li>
+<li>Exceções só nos arquivos de tema e de marca. A mensagem de erro diz qual token usar no lugar.</li>
+<li>Teste do próprio script, com exemplos que devem passar e que devem falhar.</li>
+</ul></div>
+
+<div class="step"><h3>Passo 7. Página de teste /tema</h3><ul>
+<li>Amostras de todas as cores (com o nome do token), dos 12 estilos de texto, espaços, raios, sombras, medidas e do degradê de fundo.</li>
+<li>Painel simples: escolher marca (Sinergia Soft ou a de exemplo), trocar tema, escolher cor principal e secundária, enviar logo, trocar fundo e imagem do login, escolher o layout do login, copiar o link, voltar ao padrão.</li>
+<li>Selo de contraste ao lado de cada combinação de texto e fundo (passa ou não passa no padrão WCAG AA).</li>
+<li>Uma prévia em miniatura dos 3 layouts de login, só como caixas, para ver a imagem e o logo no lugar.</li>
+</ul></div>
+
+<div class="step"><h3>Passo 8. Testes, revisão e entrega</h3><ul>
+<li>Testes automáticos (Vitest): cálculo de cores, contraste, validação de marca, leitura do link compartilhado, regra contra cor fixa.</li>
+<li><code>npm run build</code>, <code>lint</code>, <code>format:check</code> e testes passando.</li>
+<li>Conferir no navegador: as duas marcas, os dois temas, troca ao vivo, recarregar a página mantendo a escolha, abrir o link compartilhado.</li>
+<li>Code review e security review, com comentário no PR. Relatório <code>design-system/docs/relatorio-fase-2.html</code> com prints e a lista de validação.</li>
+</ul></div>
+</section>
+
+<section id="arquivos">
+<h2>4. Arquivos que serão criados ou alterados</h2>
+<table>
+<thead><tr><th>Arquivo</th><th>O que é</th></tr></thead>
+<tbody>
+<tr><td><code>src/theme/theme.css</code></td><td>Tokens no <code>@theme</code> do Tailwind e variáveis dos temas</td></tr>
+<tr><td><code>src/theme/brand/types.ts</code>, <code>schema.ts</code></td><td>Formato e validação da marca</td></tr>
+<tr><td><code>src/theme/brand/derive.ts</code></td><td>Cálculo das variações de cor e contraste</td></tr>
+<tr><td><code>src/theme/brand/storage.ts</code>, <code>share.ts</code></td><td>Salvar no navegador e link compartilhável</td></tr>
+<tr><td><code>src/theme/BrandProvider.tsx</code>, <code>useBrand.ts</code></td><td>Troca de marca e tema ao vivo</td></tr>
+<tr><td><code>src/theme/components/BrandLogo.tsx</code>, <code>AppBackground.tsx</code></td><td>Logo e fundo que acompanham a marca</td></tr>
+<tr><td><code>src/brands/sinergia-soft/</code>, <code>src/brands/exemplo/</code></td><td>Marcas (configuração, logos, imagens de login)</td></tr>
+<tr><td><code>src/features/theme-lab/</code></td><td>Página de teste <code>/tema</code></td></tr>
+<tr><td><code>scripts/check-tokens.mjs</code></td><td>Regra contra cor fixa</td></tr>
+<tr><td><code>src/**/*.test.ts</code></td><td>Testes automáticos</td></tr>
+<tr><td><code>index.html</code>, <code>src/index.css</code>, <code>src/main.tsx</code>, <code>src/app/router.tsx</code></td><td>Script de tema sem piscar, import do tema, provider e rota</td></tr>
+<tr><td><code>package.json</code></td><td>Novas dependências e scripts <code>test</code> e <code>lint</code></td></tr>
+<tr><td><code>design-system/docs/relatorio-fase-2.html</code></td><td>Relatório da fase</td></tr>
+</tbody></table>
+<p class="sub">Os arquivos da Fase 1 em <code>design-system/</code> continuam como fonte de documentação. Nada será apagado.</p>
+</section>
+
+<section id="dependencias">
+<h2>5. Dependências novas</h2>
+<table>
+<thead><tr><th>Pacote</th><th>Para quê</th></tr></thead>
+<tbody>
+<tr><td><code>zod</code></td><td>Validar a configuração de marca, principalmente a que chega por link ou envio do visitante</td></tr>
+<tr><td><code>culori</code></td><td>Converter cores para OKLCH e calcular contraste</td></tr>
+<tr><td><code>lz-string</code></td><td>Compactar a configuração dentro do link compartilhável</td></tr>
+<tr><td><code>@fontsource/roboto</code>, <code>@fontsource/montserrat</code></td><td>Fontes servidas pelo projeto</td></tr>
+<tr><td><code>vitest</code> (desenvolvimento)</td><td>Testes automáticos</td></tr>
+</tbody></table>
+<p class="sub">Antes de instalar, confiro a versão atual de cada uma e a compatibilidade com TypeScript 7 e Vite 8.</p>
+</section>
+
+<section id="seguranca">
+<h2>6. Segurança e acessibilidade</h2>
+<ul>
+<li><b>Link compartilhado é tratado como dado de estranho.</b> Tudo passa pela validação; campo inválido é descartado e volta ao padrão. Cores só entram se forem cor válida, para não abrir brecha de injeção de CSS.</li>
+<li><b>Imagens enviadas</b> (logo, fundo, login): só PNG, JPG, WEBP e SVG, até 1 MB cada, sempre exibidas com <code>&lt;img&gt;</code>, nunca inseridas como código. Isso impede que um SVG malicioso rode script.</li>
+<li><b>Nada sai do navegador</b> nesta fase: sem servidor, sem envio de dados. O link usa a parte do endereço depois do <code>#</code>, que o navegador não envia.</li>
+<li><b>Contraste:</b> todas as combinações de texto e fundo dos dois temas da Sinergia Soft passam no WCAG AA (4,5:1 para texto, 3:1 para elementos grandes). Cores do visitante são ajustadas automaticamente quando ficariam ilegíveis.</li>
+<li><b>Foco visível</b> com token próprio (<code>border-focus</code>) e respeito a "reduzir movimento" do sistema nos tokens de animação.</li>
+</ul>
+</section>
+
+<section id="pronto">
+<h2>7. Critérios de pronto</h2>
+<ol>
+<li>Nenhuma cor fixa em <code>src/</code> fora dos arquivos de tema e marca; <code>npm run lint</code> falha se alguém colocar uma.</li>
+<li>Trocar de marca na página <code>/tema</code> muda cores, logo, fundo, imagem do login, fontes, título da aba e ícone, na hora.</li>
+<li>Trocar o tema muda tudo para claro ou escuro sem piscar, inclusive ao recarregar.</li>
+<li>Escolher uma cor principal qualquer gera um tema legível nos dois modos.</li>
+<li>A marca editada continua ao recarregar e abre igual em outro navegador pelo link.</li>
+<li>Build, lint, formatação e testes passando; revisão de código e segurança comentada no PR.</li>
+<li>Nenhuma referência à marca original no código, nas imagens ou nos textos.</li>
+</ol>
+</section>
+
+<section id="decisoes">
+<h2>8. Decisões</h2>
+<div class="ok">Tide deu o ok para começar em 11/12/2026. As decisões abaixo seguem a recomendação e podem ser revistas na validação.</div>
+<div class="dec"><b>A. Segunda marca de exemplo.</b> Proponho uma marca fictícia, "Banco Aurora", com cor principal laranja e fundo claro como padrão, bem diferente da Sinergia Soft, para a troca ficar evidente. Pode ser outro nome ou outra cor.</div>
+<div class="dec"><b>B. Imagens de login.</b> Proponho imagens abstratas geradas em SVG (formas e degradês na cor da marca), que mudam de cor junto com a marca e não têm problema de direito de uso. Fotos de pessoas ficam para quando você tiver um banco de imagens.</div>
+<div class="dec"><b>C. Tema padrão.</b> Escuro, como no Figma, com a opção de cada marca definir o próprio padrão.</div>
+<div class="dec"><b>D. Link compartilhável sem servidor.</b> Funciona para cores, textos e layout. Para levar também o logo enviado pelo visitante, mais tarde vamos precisar de um servidor simples. Proponho deixar isso para o épico "Monte seu banco".</div>
+</section>
+
+<section id="skills">
+<h2>9. Skills</h2>
+<p><span class="tag">design-system</span> usada para montar este plano (estrutura de tokens; incluí os tokens de movimento que ela aponta como parte do sistema).</p>
+<p>Na execução: <span class="tag">design-system</span> <span class="tag">senior-frontend</span> <span class="tag">web-accessibility</span> <span class="tag">code-review</span> <span class="tag">security-review</span></p>
+</section>
+
+<section id="validar">
+<h2>10. O que você vai validar na entrega</h2>
+<ol class="check">
+<li><b>Página /tema, Sinergia Soft escura:</b> as cores e o fundo batem com o que aprovamos na Fase 1.</li>
+<li><b>Tema claro:</b> fica bonito e legível; nada some no fundo branco.</li>
+<li><b>Trocar para a marca de exemplo:</b> tudo muda na hora (cores, logo, fundo, imagem do login, título da aba).</li>
+<li><b>Escolher uma cor qualquer</b> no painel: o resultado continua legível nos dois temas.</li>
+<li><b>Enviar um logo seu</b> no painel: aparece no lugar certo e continua ao recarregar a página.</li>
+<li><b>Copiar o link</b> e abrir em outra aba anônima: a marca aparece igual (menos o logo enviado, conforme a decisão D).</li>
+<li><b>Cartão da marca:</b> troque o logo e a cor no painel e veja o cartão mudar junto.</li>
+<li><b>Prévia dos 3 layouts de login:</b> a imagem e o logo ficam no lugar esperado em cada um.</li>
+<li><b>Relatório da Fase 2:</b> está claro o suficiente para seguir para a Fase 3.</li>
+</ol>
+</section>
+
+</main>
+</body>
+</html>

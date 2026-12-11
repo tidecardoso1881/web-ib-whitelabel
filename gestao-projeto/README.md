@@ -1,0 +1,15 @@
+# Gestão do projeto
+
+Tudo o que explica **o que** estamos construindo, **por quê**, **em que pé está** e **como trabalhamos**. O código fica no resto do repositório; aqui ficam as definições.
+
+| Arquivo                                        | Para que serve                                                    |
+| ---------------------------------------------- | ----------------------------------------------------------------- |
+| [00-visao-objetivo.md](00-visao-objetivo.md)   | Objetivo final da vitrine, público e funil até o contato          |
+| [01-roadmap.md](01-roadmap.md)                 | Fases, status de cada uma e próximos épicos                       |
+| [02-decisoes.md](02-decisoes.md)               | Registro de decisões, com data e quem decidiu                     |
+| [03-changelog.md](03-changelog.md)             | O que entrou em cada PR                                           |
+| [regras-de-trabalho.md](regras-de-trabalho.md) | Como trabalhamos: fases, validação, Git, skills                   |
+| [entregas/](entregas/)                         | Relatórios .html de cada entrega (abrir no navegador)             |
+| [produto/](produto/)                           | Trabalhos de produto: specs de épicos, personas, jornada, backlog |
+
+Esta pasta é atualizada a cada entrega: roadmap, decisões, changelog e uma cópia do relatório em `entregas/`.

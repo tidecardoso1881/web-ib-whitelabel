@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Normalização de componentes · Portal IB Whitelabel</title>
+<style>
+:root{--ink:#1B1B2F;--muted:#5B6472;--line:#E3E8EC;--teal:#0F8385;--teal-d:#0A5457;--bg:#F7FAFA}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:linear-gradient(135deg,#0B1220,#0D3B40);color:#fff;padding:40px 48px}
+header img{height:52px} header h1{margin:18px 0 6px;font-size:30px} header p{margin:0;opacity:.85;max-width:900px}
+nav{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);padding:10px 48px;display:flex;gap:16px;flex-wrap:wrap;z-index:2}
+nav a{color:var(--teal-d);text-decoration:none;font-weight:600;font-size:14px}
+main{max-width:1180px;margin:0 auto;padding:24px 48px 80px}
+section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px 28px;margin:22px 0}
+h2{margin:0 0 6px;font-size:22px;color:var(--teal-d)} h3{margin:20px 0 6px;font-size:16px}
+.sub{color:var(--muted);margin:0 0 14px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0} th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#F1F6F6;font-weight:600} td.num{text-align:right;white-space:nowrap}
+code{font:12.5px ui-monospace,Consolas,monospace;background:#F1F4F6;padding:1px 5px;border-radius:4px}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:18px} @media(max-width:900px){.cols2{grid-template-columns:1fr}}
+.box{border:1px solid var(--line);border-radius:10px;padding:12px 16px}
+.box h4{margin:0 0 6px;font-size:14px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.box ul{margin:0;padding-left:18px} .box li{margin:3px 0}
+.real h4{color:#0A6B4F} .inc h4{color:#A15C00}
+.api{background:#0B1220;color:#D5F0EE;border-radius:10px;padding:12px 16px;font:13px/1.5 ui-monospace,Consolas,monospace;white-space:pre;overflow:auto}
+.dec{background:#FFF8E6;border:1px solid #F3DFA8;border-radius:10px;padding:10px 14px;margin:12px 0}
+.dec b{color:#8A5300}
+.ok{background:#E9F7F1;border:1px solid #BFE6D3;border-radius:10px;padding:12px 16px;margin:12px 0}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:10px 0}
+.kpi div{border:1px solid var(--line);border-radius:10px;padding:10px 12px} .kpi b{display:block;font-size:22px;color:var(--teal)}
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:12px}
+.shots figure{margin:0} .shots img{width:100%;border-radius:8px;border:1px solid var(--line);background:#10123C;min-height:40px}
+.shots figcaption{font-size:12.5px;color:var(--muted)}
+.bar{height:8px;border-radius:5px;background:#E3E8EC;overflow:hidden;min-width:90px} .bar i{display:block;height:100%;background:var(--teal)}
+.tag{display:inline-block;border-radius:20px;padding:0 8px;font-size:12px;font-weight:600}
+.t-ok{background:#E3F4EE;color:#0A6B4F} .t-mid{background:#FFF1D6;color:#8A5300} .t-bad{background:#FDE5E5;color:#A12B2B}
+ol.check li{margin:8px 0}
+</style>
+</head>
+<body>
+<header>
+  <img src="../../design-system/brands/sinergia-soft/logo-negativo.svg" alt="Sinergia Soft">
+  <h1>Análise de normalização de componentes</h1>
+  <p>Varredura de todas as telas da página Internet Banking v5 do Figma, sem as seções marcadas como OLD. Para cada família de componente, este documento separa as <b>variações reais</b> (que viram propriedades) das <b>inconsistências</b> (que serão padronizadas) e propõe um componente único no código.</p>
+</header>
+<nav>
+  <a href="#resumo">Resumo</a><a href="#tabela">Tabela</a><a href="#paginacao">Paginação</a><a href="#filtros">Filtros</a><a href="#modais">Modais</a>
+  <a href="#select">Select e listbox</a><a href="#campos">Campos</a><a href="#botoes">Botões</a><a href="#abas">Abas e chips</a>
+  <a href="#feedback">Mensagens e tooltips</a><a href="#controles">Checkbox, radio, switch</a><a href="#datas">Datas</a><a href="#lacunas">Lacunas</a><a href="#validar">Validar</a>
+</nav>
+<main>
+
+<section id="resumo">
+<h2>Resumo</h2>
+<p class="sub">O inventário da Fase 1 listava os componentes que o Figma <i>declara</i>. Esta análise olha como eles são <i>usados</i> nas telas, incluindo o que foi desenhado à mão, sem ser componente.</p>
+<div class="kpi">
+  <div><b>187</b>tabelas</div>
+  <div><b>360</b>modais e popups, só 7% como componente</div>
+  <div><b>869</b>campos de texto, com 4 alturas diferentes</div>
+  <div><b>44</b>paginações copiadas à mão, todas iguais</div>
+  <div><b>43</b>painéis de filtro, nenhum como componente</div>
+  <div><b>150</b>mensagens (toasts) em 20+ larguras</div>
+</div>
+<h3>Quanto de cada família já é componente no Figma</h3>
+<table>
+<thead><tr><th>Família</th><th>Ocorrências</th><th>Já é componente</th><th></th><th>Situação</th><th>Vira no código</th></tr></thead>
+<tbody>
+<tr><td>Checkbox, radio, switch</td><td class=num>824</td><td class=num>98%</td><td><div class=bar><i style="width:98%"></i></div></td><td><span class="tag t-ok">consistente</span></td><td><code>Checkbox</code> <code>Radio</code> <code>Switch</code></td></tr>
+<tr><td>Status (selos)</td><td class=num>21</td><td class=num>100%</td><td><div class=bar><i style="width:100%"></i></div></td><td><span class="tag t-ok">consistente</span></td><td><code>Badge</code></td></tr>
+<tr><td>Abas e seletores</td><td class=num>52</td><td class=num>100%</td><td><div class=bar><i style="width:100%"></i></div></td><td><span class="tag t-mid">3 estilos</span></td><td><code>Tabs</code> <code>ChipGroup</code></td></tr>
+<tr><td>Botões</td><td class=num>1.400+</td><td class=num>~95%</td><td><div class=bar><i style="width:95%"></i></div></td><td><span class="tag t-mid">4 alturas</span></td><td><code>Button</code> <code>IconButton</code> <code>ToggleButton</code></td></tr>
+<tr><td>Seleção em massa</td><td class=num>60</td><td class=num>87%</td><td><div class=bar><i style="width:87%"></i></div></td><td><span class="tag t-mid">4 cópias do mesmo</span></td><td>parte de <code>DataTable</code></td></tr>
+<tr><td>Tooltips</td><td class=num>121</td><td class=num>24%</td><td><div class=bar><i style="width:24%"></i></div></td><td><span class="tag t-mid">3 estilos</span></td><td><code>Tooltip</code></td></tr>
+<tr><td>Modais e popups</td><td class=num>360</td><td class=num>7%</td><td><div class=bar><i style="width:7%"></i></div></td><td><span class="tag t-bad">30+ larguras, 6 estilos de título</span></td><td><code>Dialog</code> <code>Drawer</code></td></tr>
+<tr><td>Mensagens (toast)</td><td class=num>150</td><td class=num>2%</td><td><div class=bar><i style="width:2%"></i></div></td><td><span class="tag t-mid">mesmo visual, larguras livres</span></td><td><code>Toast</code></td></tr>
+<tr><td>Tabelas</td><td class=num>187</td><td class=num>quase 0%</td><td><div class=bar><i style="width:1%"></i></div></td><td><span class="tag t-bad">4 alturas de linha, 4 estilos de cabeçalho</span></td><td><code>DataTable</code> <code>DescriptionList</code></td></tr>
+<tr><td>Paginação</td><td class=num>44</td><td class=num>0%</td><td><div class=bar><i style="width:0"></i></div></td><td><span class="tag t-ok">visual igual</span></td><td><code>Pagination</code></td></tr>
+<tr><td>Painel de filtros</td><td class=num>43</td><td class=num>0%</td><td><div class=bar><i style="width:0"></i></div></td><td><span class="tag t-mid">estrutura igual, conteúdo varia</span></td><td><code>FilterDrawer</code></td></tr>
+<tr><td>Campos e selects</td><td class=num>900+</td><td class=num>~0%</td><td><div class=bar><i style="width:1%"></i></div></td><td><span class="tag t-bad">4 alturas; o Select do design system nunca é usado</span></td><td><code>TextField</code> <code>Select</code> <code>SearchField</code></td></tr>
+</tbody></table>
+<div class="ok"><b>Conclusão:</b> o visual do Figma é bem uniforme, mas a maior parte foi desenhada à mão em cada tela. Por isso aparecem pequenas diferenças de tamanho que não são intencionais. No código, cada família vira <b>um componente com poucas propriedades</b>, e essas diferenças somem. A lista abaixo traz as 25 famílias e as decisões que dependem de você.</div>
+<p class="small" style="color:var(--muted);font-size:13px">As imagens deste documento ficam em <code>.figma-cache/renders/norm/</code>, fora do Git. Elas aparecem quando você abre o arquivo na pasta do projeto.</p>
+</section>
+
+<section id="tabela">
+<h2>1. Tabela de dados</h2>
+<p class="sub">187 ocorrências em telas como Aprovações, Gestão de boletos, Pagadores, DDA, Extrato PIX, Notificações e Crédito. Quase todas foram desenhadas à mão, linha a linha.</p>
+<p>A análise mostrou que "tabela" no Figma são, na verdade, <b>4 coisas diferentes</b>:</p>
+<table>
+<thead><tr><th>Tipo</th><th>Onde</th><th>Como é</th><th>Componente</th></tr></thead>
+<tbody>
+<tr><td><b>Lista de dados</b></td><td>telas de lista (boletos, aprovações, pagadores, DDA...)</td><td>cabeçalho ordenável, linhas com divisor, checkbox, ações por linha, paginação</td><td><code>DataTable</code></td></tr>
+<tr><td><b>Lista de detalhes</b></td><td>modais laterais de detalhe (rótulo em cima, valor embaixo)</td><td>linhas de 31 a 41 px, sem divisor, rótulo na cor de destaque</td><td><code>DescriptionList</code></td></tr>
+<tr><td><b>Resumo com expansão</b></td><td>painel de cobrança, multicontas</td><td>2 ou 3 colunas, linha que abre subtotais (Hoje, Ontem...)</td><td><code>DataTable</code> com <code>expandable</code></td></tr>
+<tr><td><b>Tabela de preços</b></td><td>Tarifas</td><td>grade de 6 colunas, cabeçalho em negrito</td><td><code>DataTable</code> com <code>variant="grid"</code></td></tr>
+</tbody></table>
+<div class="cols2">
+<div class="box real"><h4>Variações reais → propriedades</h4><ul>
+<li>Barra de ferramentas acima da tabela: abas (Pendentes / Histórico), Exportar relatório, Filtros.</li>
+<li>Seleção em massa: "Selecionar tudo" + checkbox por linha + ações em lote (Aprovar / Reprovar selecionados). Aparece em 59 tabelas.</li>
+<li>Cabeçalho com ordenação (seta ao lado do nome da coluna).</li>
+<li>Ação por linha: seta "ver detalhes" (círculo com chevron, 428 usos), menu de três pontos, ícone de copiar.</li>
+<li>Célula com duas linhas (nome + CPF), valores alinhados à direita, coluna de status.</li>
+<li>Linha expansível (resumo de cobranças).</li>
+<li>Paginação embutida no rodapé.</li>
+</ul></div>
+<div class="box inc"><h4>Inconsistências → padronizar</h4><ul>
+<li><b>Altura de linha:</b> 41, 48, 51 e 56 px. Proposta: <code>48</code> padrão e <code>56</code> para células com duas linhas.</li>
+<li><b>Cabeçalho:</b> cor de destaque 18px em 102 tabelas, branco em 16, branco 50% em 4 e branco 16px em 6. Proposta: cor de destaque 18px.</li>
+<li><b>Padding da célula:</b> 10×12 é o padrão, mas aparecem 10×22, 10×10 e 0.</li>
+<li><b>Divisor:</b> branco 25% na maioria. Algumas tabelas usam 5% ou não têm divisor.</li>
+<li>O "Selecionar tudo" existe em 4 cópias diferentes (tudo, comprovantes, notificações, histórico).</li>
+</ul></div>
+</div>
+<div class="api">&lt;DataTable
+  columns={[{ key, header, sortable, align, width, render }]}
+  rows={...}
+  density="default | comfortable"      // 48 | 56 px
+  selectable  onSelectionChange        // checkbox + "Selecionar tudo"
+  bulkActions={[{ label, icon, onClick }]}
+  rowAction="details | menu"           // seta "ver detalhes" ou três pontos
+  expandable  renderExpanded
+  toolbar={{ tabs, onExport, onFilter }}
+  pagination={{ page, pageSize, total }}
+  emptyState={...}  loading
+/&gt;
+&lt;DescriptionList items={[{ label, value }]} columns={1 | 2 | 3} /&gt;</div>
+<div class="dec"><b>Decisão 1:</b> cabeçalho da tabela sempre na cor de destaque (recomendado) ou branco? <b>Decisão 2:</b> ação por linha, entre seta "ver detalhes" e menu de três pontos: as duas continuam (seta quando há uma ação só, três pontos quando há várias) ou fica só uma?</div>
+<div class="shots">
+<figure><img src="../../.figma-cache/renders/norm/16933-70747.png" alt=""><figcaption>Lista com abas, exportar, filtros, seleção e ação "ver detalhes"</figcaption></figure>
+<figure><img src="../../.figma-cache/renders/norm/16933-75314.png" alt=""><figcaption>Lista com menu de três pontos e ações em lote</figcaption></figure>
+<figure><img src="../../.figma-cache/renders/norm/16933-93917.png" alt=""><figcaption>Lista com copiar na célula</figcaption></figure>
+<figure><img src="../../.figma-cache/renders/norm/16933-90808.png" alt=""><figcaption>Resumo com linhas expansíveis</figcaption></figure>
+<figure><img src="../../.figma-cache/renders/norm/16933-110977.png" alt=""><figcaption>Tabela de preços (Tarifas)</figcaption></figure>
+<figure><img src="../../.figma-cache/renders/norm/16933-71979.png" alt=""><figcaption>Lista de detalhes num modal lateral</figcaption></figure>
+</div>
+</section>
+
+<section id="paginacao">
+<h2>2. Paginação</h2>
+<p class="sub">44 ocorrências. Nenhuma é componente, mas todas são idênticas: foram copiadas e coladas.</p>
+<div class="cols2">
+<div class="box real"><h4>Estrutura</h4><ul>
+<li>À esquerda, o seletor "25 linhas por página".</li>
+<li>No centro, o intervalo "1 - 6" com setas de anterior e próxima.</li>
+<li>À direita, um selo com o número da página atual.</li>
+</ul></div>
+<div class="box inc"><h4>Pontos de atenção</h4><ul>
+<li>Não existe um desenho para muitas páginas (1, 2, 3 ... 12). Só aparece o selo da página atual.</li>
+<li>O intervalo mostra "1 - 6", mas não mostra o total ("de 120").</li>
+</ul></div>
+</div>
+<div class="api">&lt;Pagination page pageSize total pageSizeOptions={[10, 25, 50, 100]} onChange /&gt;</div>
+<div class="dec"><b>Decisão 3:</b> manter o desenho atual e só acrescentar o total ("1 - 25 de 120"), que é o recomendado, ou trocar o selo da direita por números de página clicáveis?</div>
+<div class="shots"><figure><img src="../../.figma-cache/renders/norm/16933-68876.png" alt=""><figcaption>Paginação padrão</figcaption></figure></div>
+</section>
+
+<section id="filtros">
+<h2>3. Filtros</h2>
+<p class="sub">43 painéis de filtro e 110 botões "Filtros". O painel nunca foi feito como componente, mas a estrutura se repete em todos.</p>
+<div class="cols2">
+<div class="box real"><h4>Variações reais → propriedades</h4><ul>
+<li>Painel lateral à direita, com 471 px, título "Filtros" e botão de fechar.</li>
+<li>Seções em sanfona. O tipo muda conforme o filtro: lista de opções (radio), múltipla escolha (checkbox), período com datas, texto e endereço.</li>
+<li>Período: Hoje, Ontem, Últimos 7, 15 e 30 dias e Personalizado, que abre Início e Fim.</li>
+<li>Rodapé com "Limpar" e "Filtrar".</li>
+<li>Há uma tela que mostra o estado "filtro ativo" (Extrato PIX).</li>
+</ul></div>
+<div class="box inc"><h4>Inconsistências → padronizar</h4><ul>
+<li>A posição de "Limpar/Filtrar" varia: às vezes logo abaixo das seções, às vezes no rodapé.</li>
+<li>O peso do título das seções varia entre 18/500 e 18/400.</li>
+<li>Não há um padrão para mostrar quantos filtros estão ativos.</li>
+</ul></div>
+</div>
+<div class="api">&lt;FilterButton activeCount={2} onClick /&gt;
+&lt;FilterDrawer open onApply onClear&gt;
+  &lt;FilterSection type="radio | checkbox | dateRange | text | period" label options /&gt;
+&lt;/FilterDrawer&gt;</div>
+<div class="dec"><b>Decisão 4:</b> como mostrar filtros ativos? Minha recomendação é um número no botão Filtros e chips removíveis acima da tabela.</div>
+<div class="shots">
+<figure><img src="../../.figma-cache/renders/norm/16933-67095.png" alt=""><figcaption>Filtros com seções fechadas</figcaption></figure>
+<figure><img src="../../.figma-cache/renders/norm/16933-204663.png" alt=""><figcaption>Filtro de período com datas</figcaption></figure>
+</div>
+</section>
+
+<section id="modais">
+<h2>4. Modais, popups e painéis laterais</h2>
+<p class="sub">360 ocorrências, das quais só 26 são componente. Existem dois formatos claros.</p>
+<table>
+<thead><tr><th>Formato</th><th>Ocorrências</th><th>Uso</th><th>Componente</th></tr></thead>
+<tbody>
+<tr><td><b>Painel lateral</b> (753 × tela inteira)</td><td class=num>104</td><td>detalhes, cadastro e edição (boleto, pagador, usuário, aprovação)</td><td><code>Drawer</code></td></tr>
+<tr><td><b>Popup central</b></td><td class=num>229</td><td>confirmações, exportar, token, senha, avisos</td><td><code>Dialog</code></td></tr>
+</tbody></table>
+<div class="cols2">
+<div class="box real"><h4>Variações reais → propriedades e presets</h4><ul>
+<li><b>Confirmação:</b> pergunta, texto e "Não, voltar" / "Sim, excluir".</li>
+<li><b>Exportar relatório:</b> escolha de PDF, CSV ou Excel.</li>
+<li><b>Autenticação:</b> token de 6 dígitos ou senha com teclado virtual.</li>
+<li><b>Aviso:</b> só texto e um botão.</li>
+<li>Painel lateral com rodapé de ações (Fechar, Reprovar, Aprovar, Editar).</li>
+<li>Fundo em degradê da marca e raio de 10 px.</li>
+</ul></div>
+<div class="box inc"><h4>Inconsistências → padronizar</h4><ul>
+<li><b>Largura do popup:</b> mais de 30 valores (507 é o mais comum, mas aparecem 412, 435, 444, 456, 476, 508, 511, 544, 587, 614 e 639). Proposta: <code>sm</code> 440, <code>md</code> 520, <code>lg</code> 640 e <code>xl</code> 960.</li>
+<li><b>Título:</b> 6 estilos (28/400 destaque, 24/400, 18/500 branco, 18/700 branco, 20/700, 30/400). Proposta: popup com 24/400 na cor de destaque, confirmação com 18/700 branco e painel lateral com 28/400 na cor de destaque.</li>
+<li>Botões do rodapé às vezes centralizados e às vezes alinhados à esquerda.</li>
+</ul></div>
+</div>
+<div class="api">&lt;Dialog size="sm | md | lg | xl" title description actions /&gt;
+&lt;ConfirmDialog tone="default | danger" title message confirmLabel cancelLabel /&gt;
+&lt;AuthDialog method="token | password" /&gt;       // token 6 dígitos ou teclado virtual
+&lt;ExportDialog formats={['pdf','csv','xlsx']} /&gt;
+&lt;Drawer side="right" width={753 | 471} title footer /&gt;</div>
+<div class="dec"><b>Decisão 5:</b> aceitar as 4 larguras de popup e os 3 estilos de título propostos?</div>
+<div class="shots">
+<figure><img src="../../.figma-cache/renders/norm/16933-69996.png" alt=""><figcaption>Confirmação</figcaption></figure>
+<figure><img src="../../.figma-cache/renders/norm/16933-70559.png" alt=""><figcaption>Exportar relatório</figcaption></figure>
+<figure><img src="../../.figma-cache/renders/norm/16933-72562.png" alt=""><figcaption>Token</figcaption></figure>
+<figure><img src="../../.figma-cache/renders/norm/16933-72484.png" alt=""><figcaption>Senha com teclado virtual</figcaption></figure>
+<figure><img src="../../.figma-cache/renders/norm/16933-94925.png" alt=""><figcaption>Confirmação com outro estilo de título</figcaption></figure>
+<figure><img src="../../.figma-cache/renders/norm/16933-69418.png" alt=""><figcaption>Painel lateral de detalhes</figcaption></figure>
+</div>
+</section>
+
+<section id="select">
+<h2>5. Select e listbox</h2>
+<p class="sub">A página Design system tem um <b>Select</b> completo, com os estados vazio, foco, aberto com lista, erro e preenchido. Nas telas, porém, <b>ele nunca é usado como componente</b>: os 33 campos "Selecione" e os dropdowns foram redesenhados à mão.</p>
+<div class="cols2">
+<div class="box real"><h4>Variações reais</h4><ul>
+<li><b>Select simples:</b> linha inferior, seta para baixo, rótulo em cima.</li>
+<li><b>Lista aberta (listbox):</b> menu branco com texto escuro, com seta em cada opção.</li>
+<li><b>Busca com sugestões</b> (busca do header): campo em pílula + lista de atalhos (Enviar PIX, Receber PIX...).</li>
+<li><b>Seleção múltipla em modal</b> ("Selecione as informações que deseja ver", na Gestão de boletos).</li>
+<li>Upload: "Selecione ou arraste seu arquivo".</li>
+</ul></div>
+<div class="box inc"><h4>Inconsistências → padronizar</h4><ul>
+<li>A altura do campo varia: 30, 41, 46 e 51 px.</li>
+<li>Às vezes o rótulo fica em cima e às vezes vira o placeholder "Selecione".</li>
+<li>Os estados de erro e de desabilitado só existem no design system e não aparecem nas telas.</li>
+</ul></div>
+</div>
+<div class="api">&lt;Select label options value onChange error disabled placeholder="Selecione" /&gt;
+&lt;MultiSelect ... /&gt;                      // checkboxes dentro da lista
+&lt;Combobox suggestions onSearch /&gt;         // busca com sugestões (header)
+&lt;FileDrop accept onFiles /&gt;               // "Selecione ou arraste seu arquivo"</div>
+<div class="dec"><b>Decisão 6:</b> manter a lista aberta branca sobre o tema escuro, como no Figma, ou deixá-la escura, seguindo o tema? Recomendo seguir o Figma (branca), que dá mais contraste.</div>
+<div class="shots">
+<figure><img src="../../.figma-cache/renders/norm/487-5491.png" alt=""><figcaption>Select do design system (estados)</figcaption></figure>
+<figure><img src="../../.figma-cache/renders/norm/16933-77658.png" alt=""><figcaption>"Selecione" nas telas</figcaption></figure>
+<figure><img src="../../.figma-cache/renders/norm/16933-85400.png" alt=""><figcaption>Dropdown preenchido (46 px)</figcaption></figure>
+<figure><img src="../../.figma-cache/renders/norm/16933-131770.png" alt=""><figcaption>Busca com sugestões</figcaption></figure>
+</div>
+</section>
+
+<section id="campos">
+<h2>6. Campos de texto e busca</h2>
+<p class="sub">869 campos, todos desenhados à mão, com estilo "Input text" (18px leve) e linha inferior branca 25%.</p>
+<div class="cols2">
+<div class="box real"><h4>Variações reais</h4><ul>
+<li><b>Campo com linha</b> (padrão de formulário), com rótulo, valor, ícone opcional (calendário, seta) e mensagem de erro.</li>
+<li><b>Campo de busca</b> em pílula, com fundo branco 10% e lupa.</li>
+<li>Campo com unidade ("% ao dia", "dias").</li>
+<li>Campos com máscara: CPF/CNPJ, valor em R$, data, CEP, telefone.</li>
+</ul></div>
+<div class="box inc"><h4>Inconsistências → padronizar</h4><ul>
+<li><b>Altura:</b> 41 px (460 usos), 51 px (113), 30 px (63) e 46 px (26). Proposta: <code>md</code> 40 px (padrão) e <code>sm</code> 32 px (dentro de tabelas e filtros).</li>
+<li>O formato do rótulo varia entre negrito branco 14px, cor de destaque e sem rótulo.</li>
+</ul></div>
+</div>
+<div class="api">&lt;TextField label value onChange size="md | sm" mask="cpf | cnpj | money | date | cep | phone"
+           prefix suffix icon error helper disabled /&gt;
+&lt;SearchField placeholder="Buscar" onSearch /&gt;</div>
+<div class="dec"><b>Decisão 7:</b> padronizar os campos em duas alturas, 40 e 32 px?</div>
+<div class="shots">
+<figure><img src="../../.figma-cache/renders/norm/16933-83816.png" alt=""><figcaption>Campo 51 px</figcaption></figure>
+<figure><img src="../../.figma-cache/renders/norm/16933-79369.png" alt=""><figcaption>Campo 30 px com unidade</figcaption></figure>
+<figure><img src="../../.figma-cache/renders/norm/16933-68730.png" alt=""><figcaption>Busca em pílula</figcaption></figure>
+</div>
+</section>
+
+<section id="botoes">
+<h2>7. Botões</h2>
+<p class="sub">É a família mais bem componentizada: o botão padrão aparece 432 vezes como instância.</p>
+<div class="cols2">
+<div class="box real"><h4>Variações reais → propriedades</h4><ul>
+<li><b>Botão padrão:</b> contorno na cor de destaque, texto 16px, com ou sem ícone. 393 usos com ícone.</li>
+<li>O design system também tem os estilos <b>preenchido</b> e <b>degradê</b>, mas eles quase não aparecem nas telas.</li>
+<li><b>Botão de ícone:</b> círculo "ver detalhes" (428), ícone simples (417) e "Excluir" com lixeira.</li>
+<li><b>Botão alternável</b> (escolha de layout/colunas): contorno branco quando inativo e degradê quando ativo.</li>
+<li><b>Atalho em bloco</b> 140×140 (ícone + texto), nos painéis.</li>
+</ul></div>
+<div class="box inc"><h4>Inconsistências → padronizar</h4><ul>
+<li><b>Altura:</b> 40 px (397), 30 (16), 42 (13) e 29 (6). Proposta: <code>md</code> 40 e <code>sm</code> 32.</li>
+<li>"Baixar selecionados" foi desenhado como grupo solto em 16 lugares.</li>
+<li>Os botões de ação principal (Aprovar, Filtrar, Entrar) usam o mesmo contorno dos secundários, então não há destaque visual para a ação principal.</li>
+</ul></div>
+</div>
+<div class="api">&lt;Button variant="outline | solid | gradient | ghost" size="md | sm" icon iconPosition loading disabled /&gt;
+&lt;IconButton variant="circle | plain" icon label /&gt;
+&lt;ToggleButton pressed /&gt;
+&lt;ShortcutTile icon label /&gt;</div>
+<div class="dec"><b>Decisão 8:</b> usar o botão <b>preenchido</b> na ação principal de cada tela ou modal (Filtrar, Aprovar, Entrar, Confirmar) e o contorno nas secundárias? Isso melhora a leitura, mas muda um pouco o visual do Figma. Recomendo sim.</div>
+<div class="shots">
+<figure><img src="../../.figma-cache/renders/norm/3038-55181.png" alt=""><figcaption>Botões do design system</figcaption></figure>
+<figure><img src="../../.figma-cache/renders/norm/7070-40552.png" alt=""><figcaption>Botão "ver detalhes"</figcaption></figure>
+<figure><img src="../../.figma-cache/renders/norm/7070-40860.png" alt=""><figcaption>Atalho em bloco</figcaption></figure>
+</div>
+</section>
+
+<section id="abas">
+<h2>8. Abas, seletores e chips</h2>
+<div class="cols2">
+<div class="box real"><h4>Variações reais</h4><ul>
+<li><b>Abas sublinhadas:</b> Pendentes / Histórico, na barra das tabelas.</li>
+<li><b>Chips em pílula:</b> Últimos 7, 15 e 30 dias nos widgets; PIX / TED / TEF nos limites. O ativo fica branco e os inativos ficam translúcidos.</li>
+<li><b>Abas de texto:</b> A vencer / Vencidos (DDA).</li>
+</ul></div>
+<div class="box inc"><h4>Inconsistências → padronizar</h4><ul>
+<li>O texto dos chips varia entre 14 e 16 px, e a altura também.</li>
+<li>As abas de texto do DDA e as abas sublinhadas fazem a mesma coisa com visuais diferentes.</li>
+</ul></div>
+</div>
+<div class="api">&lt;Tabs variant="underline" items value onChange /&gt;
+&lt;ChipGroup items value onChange size="sm | md" /&gt;</div>
+<div class="dec"><b>Decisão 9:</b> unificar as abas de texto do DDA com as abas sublinhadas? Recomendo sim.</div>
+<div class="shots"><figure><img src="../../.figma-cache/renders/norm/16933-125364.png" alt=""><figcaption>Chips em pílula (estados)</figcaption></figure></div>
+</section>
+
+<section id="feedback">
+<h2>9. Mensagens, tooltips e selos</h2>
+<div class="cols2">
+<div class="box real"><h4>Variações reais</h4><ul>
+<li><b>Toast</b> (150): caixa branca com raio de 10 px, título em negrito 14px, texto opcional e X para fechar.</li>
+<li><b>Tooltip escuro</b> (preto 75%): textos de ajuda e "Aprovado por...".</li>
+<li><b>Tooltip de gráfico</b>, pequeno, com valor.</li>
+<li><b>Dica de destaque</b> na cor da marca ("Você tem boletos a receber. Clique aqui").</li>
+<li><b>Selo de status</b> (Ativo, Em análise, Limite temporário ativo).</li>
+<li>O "Alerta" do Figma, com 158 usos, é na verdade o <b>contador de notificações</b> do header.</li>
+</ul></div>
+<div class="box inc"><h4>Inconsistências → padronizar</h4><ul>
+<li>A largura do toast varia (289, 301, 307, 310, 387...). Proposta: largura automática, com máximo de 420 px.</li>
+<li>O toast não tem variação de tipo. Sucesso e erro são iguais, sem cor nem ícone.</li>
+<li>Tooltip com raio de 10 px e de 5 px.</li>
+</ul></div>
+</div>
+<div class="api">&lt;Toast tone="success | error | info | warning" title description /&gt;
+&lt;Tooltip variant="default | chart | highlight" content /&gt;
+&lt;Badge tone="neutral | success | warning | danger" /&gt;
+&lt;NotificationBell count /&gt;</div>
+<div class="dec"><b>Decisão 10:</b> dar ao toast um ícone e uma cor por tipo (verde para sucesso, vermelho para erro)? Recomendo sim, porque hoje o usuário não distingue um do outro.</div>
+<div class="shots">
+<figure><img src="../../.figma-cache/renders/norm/16933-67089.png" alt=""><figcaption>Toast</figcaption></figure>
+<figure><img src="../../.figma-cache/renders/norm/16933-119521.png" alt=""><figcaption>Toast com texto</figcaption></figure>
+<figure><img src="../../.figma-cache/renders/norm/16933-72474.png" alt=""><figcaption>Tooltip escuro</figcaption></figure>
+<figure><img src="../../.figma-cache/renders/norm/16933-75495.png" alt=""><figcaption>Dica de destaque</figcaption></figure>
+<figure><img src="../../.figma-cache/renders/norm/16933-99002.png" alt=""><figcaption>Selos de status</figcaption></figure>
+</div>
+</section>
+
+<section id="controles">
+<h2>10. Checkbox, radio e switch</h2>
+<p class="sub">98% são instâncias de componente. É a família mais consistente.</p>
+<ul>
+<li>O checkbox tem 3 estados: vazio, parcial e marcado.</li>
+<li>O switch tem 3 estados: desligado, ligado e desabilitado.</li>
+<li><b>Inconsistência:</b> existem <b>dois componentes de radio</b> diferentes ("Radio Button" com 76 usos e "radio-button" com 46). No código, viram um só.</li>
+<li>Alguns checkboxes usam um caractere de fonte de ícones (Font Awesome) no lugar do ícone. No código, viram SVG.</li>
+</ul>
+<div class="shots">
+<figure><img src="../../.figma-cache/renders/norm/421-1331.png" alt=""><figcaption>Checkbox</figcaption></figure>
+<figure><img src="../../.figma-cache/renders/norm/429-1032.png" alt=""><figcaption>Radio</figcaption></figure>
+<figure><img src="../../.figma-cache/renders/norm/429-1026.png" alt=""><figcaption>Switch</figcaption></figure>
+</div>
+</section>
+
+<section id="datas">
+<h2>11. Datas</h2>
+<ul>
+<li>Calendário branco que abre sobre o campo, com navegação por mês e dia atual destacado.</li>
+<li>Há um "Calendário - Período" no design system, mas nas telas o período é feito com dois campos (Início e Fim).</li>
+</ul>
+<div class="api">&lt;DatePicker value onChange min max /&gt;
+&lt;DateRangePicker value onChange presets={['hoje','ontem','7d','15d','30d']} /&gt;</div>
+<div class="shots"><figure><img src="../../.figma-cache/renders/norm/16933-90311.png" alt=""><figcaption>Calendário</figcaption></figure></div>
+</section>
+
+<section id="lacunas">
+<h2>12. O que falta no Figma</h2>
+<p>Estes estados não foram encontrados em nenhuma tela. Proponho criar uma versão simples no código, seguindo o visual existente:</p>
+<ul>
+<li><b>Estado vazio:</b> não há nenhuma tela de "nenhum resultado encontrado". Proposta: <code>EmptyState</code> com ícone, título e ação.</li>
+<li><b>Carregamento:</b> só a Home tem esqueleto de carregamento. Proposta: <code>Skeleton</code> genérico para tabelas e cards.</li>
+<li><b>Erro de página</b> (falha ao carregar), com opção de tentar de novo.</li>
+<li><b>Campo desabilitado e com erro</b> nas telas, que só existem no design system.</li>
+<li><b>Paginação com muitas páginas.</b></li>
+</ul>
+<div class="dec"><b>Decisão 11:</b> posso criar esses estados no código, já que não existem no Figma? Recomendo sim, porque uma demo com dados fictícios vai mostrar listas vazias e carregamento.</div>
+</section>
+
+<section id="validar">
+<h2>Decisões validadas</h2>
+<div class="ok"><b>Aprovadas por Tide em 11/12/2026</b>, todas conforme a recomendação. As medidas foram registradas em <code>tokens/tokens.json</code>, no grupo <code>size</code>.</div>
+<ol class="check">
+<li><b>Cabeçalho da tabela</b> sempre na cor de destaque, 18px. <i>Recomendo ok.</i></li>
+<li><b>Ação por linha:</b> seta quando há uma ação e três pontos quando há várias. <i>Recomendo ok.</i></li>
+<li><b>Paginação:</b> manter o visual e acrescentar o total ("1 - 25 de 120"). <i>Recomendo ok.</i></li>
+<li><b>Filtros ativos:</b> número no botão Filtros e chips removíveis acima da tabela. <i>Recomendo ok.</i></li>
+<li><b>Popups:</b> 4 larguras (440, 520, 640, 960) e 3 estilos de título. <i>Recomendo ok.</i></li>
+<li><b>Lista do select</b> branca sobre o tema escuro, como no Figma. <i>Recomendo ok.</i></li>
+<li><b>Campos</b> em duas alturas, 40 e 32 px. <i>Recomendo ok.</i></li>
+<li><b>Botão preenchido</b> na ação principal e contorno nas secundárias. <i>Recomendo ok. Muda um pouco o Figma.</i></li>
+<li><b>Abas:</b> unificar as abas de texto do DDA com as sublinhadas. <i>Recomendo ok.</i></li>
+<li><b>Toast</b> com cor e ícone por tipo (sucesso, erro, aviso). <i>Recomendo ok.</i></li>
+<li><b>Estados que faltam</b> (vazio, carregando, erro) criados no código. <i>Recomendo ok.</i></li>
+</ol>
+<div class="ok">Estas decisões valem para a Fase 3, a biblioteca de componentes.</div>
+</section>
+
+</main>
+</body>
+</html>

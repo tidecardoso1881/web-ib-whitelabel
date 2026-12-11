@@ -1,0 +1,12 @@
+# Entregas
+
+Cópias dos relatórios .html de cada entrega. Abra no navegador, a partir desta pasta do projeto. As imagens de referência do Figma só aparecem no computador que tem o cache local (`.figma-cache/`).
+
+| Data | Entrega | Arquivo |
+| --- | --- | --- |
+| 11/12/2026 | Fase 1: inventário do design system | [relatorio-fase-1.html](relatorio-fase-1.html) |
+| 11/12/2026 | Análise de normalização de componentes | [normalizacao-componentes.html](normalizacao-componentes.html) |
+| 11/12/2026 | Fase 2: plano | [plano-fase-2.html](plano-fase-2.html) |
+| 11/12/2026 | Fase 2: relatório | [relatorio-fase-2.html](relatorio-fase-2.html) |
+
+Os originais continuam em `design-system/docs/`. O da Fase 1 é gerado pelo script `design-system/scripts/report.py`.

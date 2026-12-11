@@ -1,0 +1,62 @@
+# Registro de decisões
+
+Mais recentes no topo. "Tide" = decidido pelo Tide; "proposta aceita" = recomendação aprovada pelo Tide.
+
+## 11/12/2026
+
+### Gestão do projeto
+
+- **Pasta `gestao-projeto/`** com visão, roadmap, decisões, changelog, regras de trabalho, produto e cópia dos relatórios .html de cada entrega. Atualizada a cada entrega. (Tide)
+
+### Fase 2: tokens e white-label
+
+- **Escopo da fase 2:** só fundação (tokens, temas claro e escuro, regra contra cor fixa, troca de marca, fundo e logo). Nenhuma tela. (Tide)
+- **Marca editável ao vivo pelo visitante**, não só por arquivo, por causa do objetivo da vitrine. (Tide)
+- **Logo do cartão da Home** acompanha o logo enviado pela pessoa, e as cores do cartão acompanham a marca. (Tide)
+- **Login configurável por marca com 3 layouts:** imagem à esquerda, imagem à direita, ou imagem de fundo com cartão centralizado. (Tide)
+- **Landing:** cada cliente tem a própria. A landing do Figma é só referência e aponta para o login. (Tide)
+- Segunda marca de exemplo: **Banco Aurora** (fictícia). (Tide, item 9 da validação da fase 2)
+- Imagem padrão do login: **ilustração abstrata em código** nas cores da marca. (Proposta aceita na validação da fase 2)
+- Tema padrão **escuro**, e cada marca pode definir o seu. (Proposta aceita na validação da fase 2)
+- **Link compartilhável sem servidor**: leva cores, textos e layout. Imagens enviadas ficam só no navegador do visitante. (Proposta aceita na validação da fase 2)
+- Cor da marca em dois tokens: `brand-primary` (texto legível) e `brand-fill` (cor exata, para preenchimentos). (Técnica, fase 2)
+
+### Normalização de componentes (11 itens aprovados: "tudo ok")
+
+1. Cabeçalho de tabela na cor de destaque, 18px.
+2. Ação por linha: seta para uma ação, três pontos para várias.
+3. Paginação com o total ("1 - 25 de 120").
+4. Filtros ativos: número no botão e chips removíveis.
+5. Popups em 4 larguras (440, 520, 640, 960) e 3 estilos de título.
+6. Lista do select branca sobre o tema escuro.
+7. Campos em 2 alturas: 40 e 32 px.
+8. Botão preenchido na ação principal, contorno nas secundárias.
+9. Abas do DDA unificadas com as abas sublinhadas.
+10. Toast com cor e ícone por tipo.
+11. Estados de vazio, carregando e erro criados no código.
+
+### Fase 1: identidade (7 itens aprovados: "tudo ok")
+
+1. Logo da Sinergia Soft recriado em SVG.
+2. Cor de destaque verde-água `#3CC8C1` sobre azul-marinho.
+3. De-para das cores do Figma para os tokens.
+4. Fontes: Roboto; Montserrat no logo e em títulos de marca.
+5. Telas adaptadas para notebooks de 1366 a 1440 px (Figma em 1920).
+6. Ícones: lucide-react (continuação do Feather do Figma).
+7. 6 grupos e 36 componentes.
+
+### Git e identidade
+
+- **Claude cuida de todo o Git** (branches, commits, PRs, merges). Aprovar a lista de validação de um PR = autorização para o merge. Nunca reescrever o histórico da `main` nem apagar nada sem perguntar. (Tide)
+- **Autor dos commits:** usuário `tidecardoso1881`, com o e-mail pessoal da conta do GitHub. O nome antigo deixou de ser usado; commits antigos ficam como estão. (Tide)
+
+### Marca e conteúdo
+
+- **Nenhuma referência à marca original do Figma** em nome, logo, textos, fotos, cores ou nomes de token. Marca padrão: **Sinergia Soft**. (Tide)
+
+### Abordagem
+
+- **Fonte da verdade: Figma.** Primeiro a biblioteca de componentes, depois épico a épico. (Tide)
+- **React + Tailwind com tokens em variáveis CSS**, para trocar fundo, cores e logo por cliente. (Tide)
+- **Oxlint em vez de ESLint**, porque o typescript-eslint ainda não suporta TypeScript 7. (Técnica, fase 0)
+- **Leitura do Figma pela API REST com cache local**, por causa do limite de chamadas do plano. (Técnica, fase 1)
