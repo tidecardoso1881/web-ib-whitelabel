@@ -67,7 +67,7 @@ export function StateGrid({
                 {row.label}
               </th>
               {row.cells.map((cell, i) => (
-                <td key={states[i]} className="p-3 align-middle">
+                <td key={`${row.label}-${i}`} className="p-3 align-middle">
                   {cell}
                 </td>
               ))}

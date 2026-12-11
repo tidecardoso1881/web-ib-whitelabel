@@ -103,7 +103,7 @@ const entries: CatalogEntry[] = [
           <Spinner className="text-content" />
           <Spinner className="text-brand-primary" />
           <span className="flex items-center gap-2 rounded-md bg-brand-fill px-3 py-2 text-button text-on-brand">
-            <Spinner className="size-4" label="Enviando" /> Enviando
+            <Spinner className="size-4" label={null} /> Enviando
           </span>
         </Demo>
         <Demo title="Sobre fundo claro" surface="light">

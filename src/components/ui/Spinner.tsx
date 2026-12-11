@@ -1,17 +1,20 @@
 import { cn } from '@/lib/cn'
 
 export interface SpinnerProps {
-  /** Texto lido pelo leitor de tela. */
-  label?: string
+  /**
+   * Texto lido pelo leitor de tela. Use `null` quando já houver texto visível ao lado
+   * (ex.: dentro de um botão "Enviando"): o ícone vira só decoração.
+   */
+  label?: string | null
   className?: string
 }
 
 /** Indicador de carregando. Usa a cor do texto em volta (currentColor). */
 export function Spinner({ label = 'Carregando', className }: SpinnerProps) {
+  const a11y = label === null ? { 'aria-hidden': true } : { role: 'img', 'aria-label': label }
   return (
     <svg
-      role="status"
-      aria-label={label}
+      {...a11y}
       viewBox="0 0 24 24"
       fill="none"
       className={cn('size-5 shrink-0 motion-safe:animate-spin', className)}

@@ -27,7 +27,11 @@ export function CatalogPage({ entries = catalogEntries }: { entries?: CatalogEnt
 
   useEffect(() => {
     if (!hash) return
-    document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView()
+    try {
+      document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView()
+    } catch {
+      // Endereço com # malformado: só não rola a página.
+    }
   }, [hash])
 
   const activeTheme = themePreference ?? theme
@@ -37,10 +41,10 @@ export function CatalogPage({ entries = catalogEntries }: { entries?: CatalogEnt
       <AppBackground />
 
       <header className="sticky top-0 z-10 flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-line-subtle bg-app/90 px-6 py-3 backdrop-blur">
-        <Link to="/" className="flex items-center gap-3" aria-label={`${brand.name}: início`}>
+        <div className="flex items-center gap-3">
           <BrandLogo variant="symbol" className="size-9" />
           <span className="text-subtitle text-content">Componentes</span>
-        </Link>
+        </div>
 
         <div className="flex flex-wrap items-center gap-4">
           <label className="flex items-center gap-2 text-detail text-content-secondary">
@@ -53,7 +57,9 @@ export function CatalogPage({ entries = catalogEntries }: { entries?: CatalogEnt
                 if (preset) setBrand(preset)
               }}
             >
-              {!presets.some((p) => p.id === brand.id) && <option value="">{brand.name}</option>}
+              {!presets.some((p) => p.id === brand.id) && (
+                <option value="">{brand.name} (personalizada)</option>
+              )}
               {presets.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.name}

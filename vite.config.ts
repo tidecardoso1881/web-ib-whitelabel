@@ -1,4 +1,5 @@
 import { createReadStream, existsSync } from 'node:fs'
+import type { ServerResponse } from 'node:http'
 import { join } from 'node:path'
 import { fileURLToPath, URL } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
@@ -19,22 +20,39 @@ function figmaRefs(): Plugin {
     name: 'figma-refs-local',
     apply: 'serve',
     configureServer(server) {
-      // O cache bruto do Figma nunca é servido direto (o Vite serve a pasta do projeto em dev).
-      server.middlewares.use('/.figma-cache', (_req, res) => {
+      const notFound = (res: ServerResponse) => {
         res.statusCode = 404
         res.end()
+      }
+      // O cache bruto do Figma nunca é servido direto, em nenhuma forma de endereço
+      // (/.figma-cache, /%2Efigma-cache, /@fs/...). O server.fs.deny abaixo cobre o /@fs.
+      server.middlewares.use((req, res, next) => {
+        let path = req.url ?? ''
+        try {
+          path = decodeURIComponent(path)
+        } catch {
+          return notFound(res)
+        }
+        if (path.toLowerCase().includes('.figma-cache')) return notFound(res)
+        next()
       })
       server.middlewares.use(FIGMA_REF_PREFIX, (req, res) => {
-        const name = decodeURIComponent((req.url ?? '').replace(/^\//, '').split('?')[0])
-        const file = join(FIGMA_REF_DIR, name)
-        if (!SAFE_NAME.test(name) || !existsSync(file)) {
-          res.statusCode = 404
-          res.end()
-          return
+        let name: string
+        try {
+          name = decodeURIComponent((req.url ?? '').replace(/^\//, '').split('?')[0])
+        } catch {
+          return notFound(res)
         }
+        const file = join(FIGMA_REF_DIR, name)
+        if (!SAFE_NAME.test(name) || !existsSync(file)) return notFound(res)
         res.setHeader('Content-Type', 'image/png')
         res.setHeader('Cache-Control', 'no-store')
-        createReadStream(file).pipe(res)
+        createReadStream(file)
+          .on('error', () => {
+            if (!res.headersSent) res.statusCode = 404
+            res.end()
+          })
+          .pipe(res)
       })
     },
   }
@@ -43,6 +61,10 @@ function figmaRefs(): Plugin {
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss(), figmaRefs()],
+  server: {
+    // Padrões do Vite + o cache do Figma (tem a marca original e não pode ser servido).
+    fs: { deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/.figma-cache/**'] },
+  },
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
