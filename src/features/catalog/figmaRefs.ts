@@ -4,6 +4,10 @@
  * Aqui ficam apenas o nome do arquivo e a legenda.
  */
 export const figmaRefs = {
+  'menu-lateral': {
+    file: 'menu-lateral.png',
+    caption: 'Menu lateral recolhido (ícones dos épicos)',
+  },
   'tabela-lista': {
     file: '16933-70747.png',
     caption: 'Lista com abas, exportar, filtros e seleção',

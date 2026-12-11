@@ -45,7 +45,7 @@ npm run dev</pre>
 <tr><td>Registro automático: cada componente tem um arquivo <code>*.catalog.tsx</code> ao lado dele e aparece sozinho. Não existe lista central (é o que permite agentes em paralelo no futuro)</td><td><code>registry.ts</code></td></tr>
 <tr><td>Peças de demonstração: quadro com título (sobre o fundo, sobre superfície ou sobre branco) e grade de estados</td><td><code>Showcase.tsx</code></td></tr>
 <tr><td>Referência do Figma ao lado, ligada e desligada no topo. As imagens vêm do cache local e só aparecem no seu computador; não vão para o Git nem para a versão publicada</td><td><code>FigmaRef.tsx</code>, <code>figmaRefs.ts</code>, <code>vite.config.ts</code></td></tr>
-<tr><td>Fundamentos: ícones (lucide-react) e indicador de carregando</td><td><code>src/components/ui/</code></td></tr>
+<tr><td>Fundamentos: ícones do menu, um por épico, na ordem do Figma (Pix e Multicontas com desenho próprio); ícones de ação (lucide-react); indicador de carregando</td><td><code>src/components/ui/</code></td></tr>
 <tr><td>Bibliotecas de todos os grupos já instaladas: radix-ui, lucide-react, TanStack Table, react-day-picker, date-fns e clsx; para testes, Testing Library, jsdom e axe</td><td><code>package.json</code></td></tr>
 <tr><td>Testes de componente com verificação automática de acessibilidade</td><td><code>src/test/</code>, <code>catalog.test.tsx</code></td></tr>
 </tbody></table>
@@ -68,7 +68,7 @@ npm run dev</pre>
 <ol class="check">
 <li><b>Topo:</b> trocar marca, cor principal e tema muda a página na hora. <i>Recomendo ok.</i></li>
 <li><b>Menu lateral:</b> Fundamentos com Ícones e Carregando; os outros grupos mostram em qual passo chegam. <i>Recomendo ok.</i></li>
-<li><b>Ícones:</b> o conjunto parece o do Figma (mesmo traço fino). <i>Recomendo ok.</i></li>
+<li><b>Ícones do menu:</b> os 13 ícones dos épicos aparecem na ordem do Figma, inclusive Pix e Multicontas. <i>Recomendo ok.</i></li><li><b>Carregando:</b> o indicador gira. Se o Windows estiver com os efeitos de animação desligados, ele gira mais devagar, mas não para. <i>Recomendo ok.</i></li>
 <li><b>Referência do Figma:</b> a caixa "Referência do Figma" no topo existe. As imagens aparecem a partir do passo 1, ao lado de cada componente. <i>Recomendo ok.</i></li>
 </ol>
 <p>Com o seu ok, faço o merge na <code>develop</code> e começo o passo 1 (botões).</p>
