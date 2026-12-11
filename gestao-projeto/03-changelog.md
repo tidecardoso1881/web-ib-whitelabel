@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-11 · Validação geral das fases 0 a 3
+
+- Sanfona (accordion) e painel de filtros adicionados ao PR 10.
+- Relatório de validação com achados por gravidade, Git Flow atual e proposta de pipeline (aguardando ok).
+- Roadmap atualizado com o status de cada grupo da fase 3.
+
 ## 2026-12-11 · Fase 3, passo 6: Dados
 
 - Tabela (seleção, ordenação, ações em lote, linhas que abrem), Copiar na célula, Paginação, Calendário, Campo de data e Filtro de período.
