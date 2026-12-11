@@ -4,6 +4,11 @@ Mais recentes no topo. "Tide" = decidido pelo Tide; "proposta aceita" = recomend
 
 ## 11/12/2026
 
+### Git Flow e fase 3
+
+- **Fase 3 liberada:** biblioteca de componentes mostrada num catálogo visual, com troca de marca e tema ao vivo. (Tide)
+- **Git Flow por feature:** `main` (demonstração), `develop` (integração), `feature/<epico>-<feature>` com PR para `develop` e `hotfix/<nome>`; release `develop → main` depois da validação. Pensado para 3 ou 4 agentes em paralelo, cada um com branch, pasta (worktree) e porta próprias. (Tide)
+
 ### Gestão do projeto
 
 - **Pasta `gestao-projeto/`** com visão, roadmap, decisões, changelog, regras de trabalho, produto e cópia dos relatórios .html de cada entrega. Atualizada a cada entrega. (Tide)

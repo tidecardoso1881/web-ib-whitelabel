@@ -158,3 +158,6 @@ vite.config.ts.timestamp-*
 
 # Cópia local do Figma (grande, não versionar)
 .figma-cache/
+
+# pastas de trabalho de agentes em paralelo (git worktree)
+.worktrees/

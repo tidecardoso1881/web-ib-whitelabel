@@ -15,11 +15,48 @@
 
 ## Pull requests e Git
 
-- O Claude cuida de todo o Git: uma branch por fase ou grupo (`feat/fase-N-...`), commits pequenos e PR.
+- O Claude cuida de todo o Git: branches, commits pequenos, PRs e merges, seguindo o Git Flow abaixo.
 - Em todo PR: **code review** e **security review**, com os achados num comentário do PR, e bugs corrigidos antes da entrega.
 - Quando o Tide aprova a lista de validação, o Claude faz o merge (merge commit) e avisa em uma linha.
 - Nunca: force-push na `main`, reescrever histórico ou apagar branches e arquivos sem perguntar.
 - Autor dos commits: `tidecardoso1881`.
+
+## Git Flow (a partir da fase 3)
+
+```
+main ─────────●──────────────────────────●──────────  (versão de demonstração, sempre estável)
+               \                        / release
+develop ────────●────●─────●─────●─────●────────────  (integração)
+                 \  /     /     /
+feature/componentes-botoes      feature/componentes-campos   feature/login-layouts ...
+```
+
+| Branch                      | Para que serve                                                                    | Sai de    | Volta para           |
+| --------------------------- | --------------------------------------------------------------------------------- | --------- | -------------------- |
+| `main`                      | Versão estável para demonstração a clientes                                       | —         | —                    |
+| `develop`                   | Onde as features prontas se juntam                                                | `main`    | `main`, numa release |
+| `feature/<epico>-<feature>` | Uma feature por branch (ex.: `feature/componentes-botoes`, `feature/home-cartao`) | `develop` | `develop`, por PR    |
+| `hotfix/<nome>`             | Correção urgente da demonstração                                                  | `main`    | `main` e `develop`   |
+
+Como funciona:
+
+1. **Uma feature = uma branch = um PR para `develop`.** O PR traz o relatório e a lista de validação. Com o ok do Tide, o Claude faz o merge em `develop`.
+2. **Release:** quando uma fase ou épico fecha, o Claude abre o PR `develop → main` com o resumo do que entra. Com o ok do Tide, faz o merge, e a `main` vira a nova demonstração.
+3. **Hotfix:** se a demonstração quebrar, a correção sai da `main`, volta para a `main` e também para a `develop`.
+4. A `main` e a `develop` só mudam por PR. Nunca há commit direto, force-push ou histórico reescrito.
+5. Branches de feature podem ser apagadas depois do merge, mas só com o ok do Tide.
+
+### Vários agentes ao mesmo tempo
+
+Para 3 ou 4 agentes trabalharem em paralelo sem se atrapalhar:
+
+- **Cada agente fica com uma feature**, ou seja, uma branch própria a partir da `develop`.
+- **Cada agente usa sua própria pasta de trabalho** (`git worktree`), em `D:\06. Portal IB Whitelabel\.worktrees\<feature>`. Assim um não troca a branch do outro.
+- **Cada agente usa sua própria porta** do servidor de teste: 5173 (principal), depois 5174, 5175, 5176.
+- **Features não mexem nos mesmos arquivos.** Cada componente fica na sua pasta (`src/components/<grupo>/`) e se registra sozinho no catálogo. Não existe uma lista central que todo mundo precise editar.
+- Arquivos compartilhados, como tokens, `theme.css`, rotas e `package.json`, só mudam numa feature própria (ex.: `feature/tokens-ajuste`), uma de cada vez.
+- Antes do PR, cada feature traz a `develop` mais recente para dentro dela e resolve o que for preciso ali, nunca na `develop`.
+- **Depois de trocar de branch, o servidor de teste é reiniciado.** Senão o Tailwind continua mostrando o estilo antigo.
 
 ## Qualidade
 

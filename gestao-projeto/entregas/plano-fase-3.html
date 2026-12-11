@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plano da Fase 3 · Biblioteca de componentes e Git Flow</title>
+<style>
+:root{--ink:#1B1B2F;--muted:#5B6472;--line:#E3E8EC;--teal:#0F8385;--teal-d:#0A5457;--bg:#F7FAFA}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:linear-gradient(135deg,#0B1220,#0D3B40);color:#fff;padding:40px 48px}
+header img{height:52px} header h1{margin:18px 0 6px;font-size:30px} header p{margin:0;opacity:.85;max-width:920px}
+nav{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);padding:10px 48px;display:flex;gap:16px;flex-wrap:wrap;z-index:2}
+nav a{color:var(--teal-d);text-decoration:none;font-weight:600;font-size:14px}
+main{max-width:1180px;margin:0 auto;padding:24px 48px 80px}
+section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px 28px;margin:22px 0}
+h2{margin:0 0 6px;font-size:22px;color:var(--teal-d)} h3{margin:18px 0 6px;font-size:16px}
+.sub{color:var(--muted);margin:0 0 14px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0} th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#F1F6F6;font-weight:600}
+code{font:12.5px ui-monospace,Consolas,monospace;background:#F1F4F6;padding:1px 5px;border-radius:4px}
+pre{background:#0B1220;color:#D5F0EE;border-radius:10px;padding:12px 16px;font:13px/1.5 ui-monospace,Consolas,monospace;overflow:auto}
+.dec{background:#FFF8E6;border:1px solid #F3DFA8;border-radius:10px;padding:10px 14px;margin:10px 0}
+.tag{display:inline-block;border-radius:20px;padding:0 8px;font-size:12px;font-weight:600;background:#E3F4EE;color:#0A6B4F;margin-right:4px}
+.mock{border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:13px}
+.mock .bar{background:#0B1220;color:#cfe;padding:8px 12px;display:flex;gap:10px;align-items:center}
+.mock .bar span{background:#ffffff1a;border-radius:6px;padding:2px 8px}
+.mock .body{display:grid;grid-template-columns:180px 1fr}
+.mock aside{background:#F1F6F6;padding:10px 12px;line-height:1.9}
+.mock .cnt{padding:12px 14px}
+.mock .row{display:grid;grid-template-columns:1fr 220px;gap:12px}
+.mock .ref{border:1px dashed #b9c6cc;border-radius:8px;padding:8px;color:var(--muted);text-align:center}
+.btn{display:inline-block;border-radius:6px;padding:4px 12px;margin:3px;font-size:12px;border:1.5px solid #3CC8C1;color:#0A5457}
+.btn.solid{background:#3CC8C1;color:#0B1220}
+ol.check li{margin:10px 0}
+</style>
+</head>
+<body>
+<header>
+  <img src="../../design-system/brands/sinergia-soft/logo-negativo.svg" alt="Sinergia Soft">
+  <h1>Plano da Fase 3: biblioteca de componentes e Git Flow</h1>
+  <p>Construir os componentes do portal, todos nas cores da marca, e mostrá-los numa página de catálogo onde você vê cada variação e cada estado, com a referência do Figma ao lado e a troca de marca e tema ao vivo. A partir desta fase o Git passa a seguir um Git Flow por feature.</p>
+</header>
+<nav>
+  <a href="#gitflow">Git Flow</a><a href="#catalogo">Catálogo</a><a href="#grupos">Grupos e ordem</a><a href="#regras">Regras dos componentes</a>
+  <a href="#decisoes">Decisões</a><a href="#skills">Skills</a><a href="#validar">Validar</a>
+</nav>
+<main>
+
+<section id="gitflow">
+<h2>1. Git Flow (já criado)</h2>
+<p class="sub">A branch <code>develop</code> já existe no GitHub. Este plano chega até você pelo primeiro PR do novo fluxo: <code>feature/fase3-plano-gitflow</code> → <code>develop</code>.</p>
+<pre>main      ●────────────────────────────●   versão de demonstração (só muda por release)
+           \                          /
+develop     ●───●─────●─────●─────●──●     integração
+                 \   /     /     /
+          feature/componentes-acoes   feature/componentes-campos   ...</pre>
+<table>
+<thead><tr><th>Branch</th><th>Uso</th><th>Sai de → volta para</th></tr></thead>
+<tbody>
+<tr><td><code>main</code></td><td>Demonstração estável para clientes</td><td>—</td></tr>
+<tr><td><code>develop</code></td><td>Junta as features aprovadas</td><td><code>main</code> → <code>main</code> (release)</td></tr>
+<tr><td><code>feature/&lt;epico&gt;-&lt;feature&gt;</code></td><td>Uma feature, um PR, uma lista de validação</td><td><code>develop</code> → <code>develop</code></td></tr>
+<tr><td><code>hotfix/&lt;nome&gt;</code></td><td>Correção urgente da demonstração</td><td><code>main</code> → <code>main</code> e <code>develop</code></td></tr>
+</tbody></table>
+<h3>Para 3 ou 4 agentes em paralelo</h3>
+<ul>
+<li>Cada agente fica com <b>uma feature, uma branch e uma pasta própria</b> (<code>git worktree</code> em <code>.worktrees/&lt;feature&gt;</code>, fora do Git) e uma <b>porta própria</b> do servidor (5173 a 5176). Um nunca troca a branch do outro.</li>
+<li><b>Nenhuma lista central para editar:</b> cada componente fica na sua pasta e se registra sozinho no catálogo. Duas features nunca mexem no mesmo arquivo.</li>
+<li>Arquivos compartilhados (tokens, rotas, <code>package.json</code>) só mudam numa feature própria, uma de cada vez. Por isso o passo 0 abaixo instala de uma vez as bibliotecas de todos os grupos.</li>
+<li>Depois de trocar de branch, o servidor de teste é reiniciado.</li>
+</ul>
+<p>As regras completas estão em <code>gestao-projeto/regras-de-trabalho.md</code>.</p>
+</section>
+
+<section id="catalogo">
+<h2>2. A página de catálogo <code>/componentes</code></h2>
+<div class="mock">
+  <div class="bar"><b>Sinergia Soft</b><span>Marca: Sinergia ▾</span><span>Cor principal ■</span><span>Escuro | Claro</span><span>Grade de estados ☐</span></div>
+  <div class="body">
+    <aside><b>Ações</b><br>Button<br>IconButton<br>ToggleButton<br>ShortcutTile<br><b>Campos</b><br>TextField<br>…</aside>
+    <div class="cnt"><b>Button</b> · quando usar: preenchido na ação principal, contorno nas secundárias
+      <div class="row"><div>
+        <span class="btn solid">Filtrar</span><span class="btn">Exportar</span><span class="btn">⟳ Carregando</span><span class="btn" style="opacity:.5">Desabilitado</span><br>
+        <small>Variante × tamanho × estado (normal, hover, foco, carregando, desabilitado)</small></div>
+        <div class="ref">Referência do Figma<br>(imagem só no seu computador)</div></div>
+    </div>
+  </div>
+</div>
+<ul>
+<li><b>Barra fixa no topo:</b> marca pronta, cor principal, tema claro/escuro. Tudo muda na hora, como em <code>/tema</code>.</li>
+<li><b>Menu lateral por grupo</b>, com link direto para cada componente (<code>/componentes#button</code>).</li>
+<li><b>Cada componente mostra:</b> para que serve e quando usar; todas as variantes e tamanhos; os estados lado a lado (normal, hover, foco, carregando, desabilitado, erro); um exemplo de uso real; e a referência do Figma ao lado.</li>
+<li><b>Referência do Figma:</b> as imagens que já recortei na normalização ficam só no cache local (<code>.figma-cache</code>), porque mostram a marca original. O catálogo as mostra quando roda no seu computador e nunca as coloca no Git nem na versão publicada. Não gasta chamadas da API do Figma.</li>
+</ul>
+</section>
+
+<section id="grupos">
+<h2>3. Grupos, ordem e branches</h2>
+<p class="sub">Um PR por grupo, cada um com relatório, lista de validação, code review e security review. Os grupos 1 a 4 são independentes e podem rodar em paralelo.</p>
+<table>
+<thead><tr><th>#</th><th>Branch</th><th>Entrega</th><th>Depende de</th></tr></thead>
+<tbody>
+<tr><td>0</td><td><code>feature/componentes-catalogo</code></td><td>Página <code>/componentes</code> com barra de marca e tema, menu, registro automático, referência do Figma só local. Base comum: ícones (lucide-react), indicador de carregando, texto só para leitor de tela e utilitário de classes. Instala as bibliotecas de todos os grupos.</td><td>—</td></tr>
+<tr><td>1</td><td><code>feature/componentes-acoes</code></td><td>Button (preenchido, contorno, degradê, fantasma; md 40 / sm 32; ícone; carregando; desabilitado), IconButton, ToggleButton, ShortcutTile</td><td>0</td></tr>
+<tr><td>2</td><td><code>feature/componentes-campos</code></td><td>TextField, SearchField, Select, MultiSelect, Combobox, FileDrop (lista branca sobre o escuro; 40 e 32 px)</td><td>0</td></tr>
+<tr><td>3</td><td><code>feature/componentes-controles</code></td><td>Checkbox, Radio, Switch, Tabs (sublinhadas, inclusive as do DDA), ChipGroup</td><td>0</td></tr>
+<tr><td>4</td><td><code>feature/componentes-feedback</code></td><td>Toast (cor e ícone por tipo), Tooltip, Badge, NotificationBell, EmptyState, Skeleton, estado de erro</td><td>0</td></tr>
+<tr><td>5</td><td><code>feature/componentes-sobreposicoes</code></td><td>Dialog (440/520/640/960, 3 estilos de título) e modelos Confirmar, Exportar e Autenticar; Drawer (753/471); FilterDrawer com contador e chips</td><td>1, 2</td></tr>
+<tr><td>6</td><td><code>feature/componentes-dados</code></td><td>DataTable (cabeçalho na cor de destaque, ação por linha), Pagination ("1 - 25 de 120"), DescriptionList, DatePicker, DateRangePicker</td><td>1, 2, 3</td></tr>
+<tr><td>R</td><td><code>develop</code> → <code>main</code></td><td>Release da fase 3, depois da validação de todos os grupos</td><td>0 a 6</td></tr>
+</tbody></table>
+</section>
+
+<section id="regras">
+<h2>4. Regras de todos os componentes</h2>
+<ul>
+<li><b>Cores da marca:</b> só tokens. Botão preenchido usa <code>bg-brand-fill</code> com texto <code>text-on-brand</code>; contorno usa <code>border-brand-primary</code>. Trocar a marca muda todos os componentes.</li>
+<li><b>Acessibilidade:</b> teclado completo (Tab, Enter, Espaço, setas e Esc onde couber), foco visível, rótulos para leitor de tela, contraste AA e "reduzir movimento".</li>
+<li><b>Medidas:</b> só as aprovadas na normalização (controles 40/32, linhas 48/56, popups 440 a 960, painéis 753/471, toast 420).</li>
+<li><b>Testes:</b> comportamento de cada componente com Testing Library (clique, teclado, estados) e checagem de acessibilidade automática.</li>
+<li>Nada de cor ou medida fixa: o <code>npm run lint</code> continua barrando.</li>
+</ul>
+</section>
+
+<section id="decisoes">
+<h2>5. Decisões para você (com minha recomendação)</h2>
+<div class="dec"><b>A. Base de acessibilidade.</b> Usar <b>Radix UI</b> por baixo de select, modal, abas, tooltip, checkbox e menus. Ele resolve teclado, foco e leitor de tela, e o visual continua 100% nosso, com os tokens. A alternativa é escrever tudo do zero, o que leva mais tempo e traz mais risco de falha de acessibilidade. <i>Recomendo Radix.</i></div>
+<div class="dec"><b>B. Tabela e datas.</b> <b>TanStack Table</b> para a tabela (ordenar, selecionar, paginar) e <b>react-day-picker</b> com <b>date-fns</b> em português para as datas. <i>Recomendo.</i></div>
+<div class="dec"><b>C. Referência do Figma só local</b>, como descrito acima, para não levar a marca original para o Git. <i>Recomendo.</i></div>
+<div class="dec"><b>D. Ritmo.</b> Eu faço o passo 0 e depois os grupos em sequência, um PR por grupo. Se você quiser mais velocidade, depois do passo 0 coloco 3 agentes em paralelo nos grupos 1 a 4. Isso gasta mais tokens, mas o Git Flow já está pronto para isso. <i>Recomendo sequência agora e paralelo quando você pedir.</i></div>
+<div class="dec"><b>E. Release.</b> A <code>main</code> recebe a fase 3 inteira de uma vez, depois que todos os grupos forem validados. Até lá, a demonstração continua estável. <i>Recomendo.</i></div>
+</section>
+
+<section id="skills">
+<h2>6. Skills que vou usar</h2>
+<p><span class="tag">ux-design-systems</span> API e variantes dos componentes · <span class="tag">figma-design-to-code</span> fidelidade ao Figma · <span class="tag">web-accessibility</span> teclado, foco e leitor de tela · <span class="tag">senior-frontend</span> implementação e testes · <span class="tag">code-review</span> e <span class="tag">security-review</span> em todo PR. Este plano usou ux-design-systems e design-system.</p>
+</section>
+
+<section id="validar">
+<h2>7. O que você valida neste PR</h2>
+<ol class="check">
+<li><b>Git Flow</b> (seção 1): <code>main</code> para a demonstração, <code>develop</code> para integração e uma branch por feature. <i>Recomendo ok.</i></li>
+<li><b>Catálogo <code>/componentes</code></b> como no esboço da seção 2. <i>Recomendo ok.</i></li>
+<li><b>Grupos e ordem</b> da seção 3. <i>Recomendo ok.</i></li>
+<li><b>Decisões A a E</b>: responda "A a E ok" ou diga qual quer mudar. <i>Recomendo ok em todas.</i></li>
+</ol>
+<p>Com o seu ok, faço o merge deste PR na <code>develop</code> e começo o passo 0.</p>
+</section>
+
+</main>
+</body>
+</html>
