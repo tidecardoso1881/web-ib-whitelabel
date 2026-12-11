@@ -1,0 +1,8 @@
+#!/bin/sh
+# Antes de cada envio para o GitHub: as mesmas checagens rápidas da pipeline.
+# Para pular numa emergência: git push --no-verify (e avisar no PR).
+echo "pre-push: conferindo formatação, lint, marca, tipos e testes..."
+npm run --silent check || {
+  echo "pre-push: alguma checagem falhou; o envio foi cancelado."
+  exit 1
+}

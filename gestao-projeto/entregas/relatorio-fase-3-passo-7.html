@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fase 3 · Passo 7: Estados e segurança</title>
+<style>
+:root{--ink:#1B1B2F;--muted:#5B6472;--line:#E3E8EC;--teal:#0F8385;--teal-d:#0A5457;--bg:#F7FAFA}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:linear-gradient(135deg,#0B1220,#0D3B40);color:#fff;padding:40px 48px}
+header img{height:52px} header h1{margin:18px 0 6px;font-size:30px} header p{margin:0;opacity:.85;max-width:920px}
+main{max-width:1180px;margin:0 auto;padding:24px 48px 80px}
+section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px 28px;margin:22px 0}
+h2{margin:0 0 6px;font-size:22px;color:var(--teal-d)}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0} th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#F1F6F6;font-weight:600}
+code{font:12.5px ui-monospace,Consolas,monospace;background:#F1F4F6;padding:1px 5px;border-radius:4px}
+pre{background:#0B1220;color:#D5F0EE;border-radius:10px;padding:12px 16px;font:13px/1.5 ui-monospace,Consolas,monospace}
+.tag{display:inline-block;border-radius:20px;padding:0 8px;font-size:12px;font-weight:600;background:#E3F4EE;color:#0A6B4F;margin-right:4px}
+ol.check li{margin:10px 0}
+</style>
+</head>
+<body>
+<header>
+  <img src="../../design-system/brands/sinergia-soft/logo-negativo.svg" alt="Sinergia Soft">
+  <h1>Fase 3 · Passo 7: Estados e segurança</h1>
+  <p>Os quatro componentes que faltavam do plano, antes dos épicos: sino de notificações, estados vazio e de erro, esqueleto de carregamento e as janelas de senha e de token. Eles ficam no novo grupo "Estados e segurança" do catálogo.</p>
+</header>
+<main>
+
+<section>
+<h2>Como ver</h2>
+<pre>npm run dev</pre>
+<p>Abra <code>http://localhost:5173/componentes#sino-notificacoes</code> e desça pelo grupo "Estados e segurança".</p>
+</section>
+
+<section>
+<h2>O que foi entregue</h2>
+<table>
+<tr><th>Componente</th><th>Do Figma</th><th>O que faz</th></tr>
+<tr><td><b>Sino de notificações</b></td><td>Alerta e página de notificações</td><td>Círculo com o sino na cor da marca e o número de novas. Abre as 3 mais recentes, com marcar como lida, abrir e "Ver todas as notificações"</td></tr>
+<tr><td><b>Estado vazio e de erro</b></td><td>Card da Home vazio</td><td>Três versões: vazio, sem resultado do filtro e erro. Sempre diz o que fazer a seguir, como "Limpar filtros" ou "Tentar de novo"</td></tr>
+<tr><td><b>Carregando (esqueleto)</b></td><td>Home carregando</td><td>Blocos translúcidos no formato do conteúdo, pulsando devagar. Com "reduzir movimento" ligado, ficam parados</td></tr>
+<tr><td><b>Senha com teclado virtual</b></td><td>Modal de senha</td><td>Teclas com dois números ("0 ou 1"), embaralhadas a cada abertura para proteger de quem espia. A senha aparece só como pontos e o botão Confirmar libera com 6 dígitos</td></tr>
+<tr><td><b>Token</b></td><td>Modal de token</td><td>Seis caixas. O foco anda sozinho, apagar volta para a anterior e colar o código preenche todas. O texto usa o nome da marca ativa ("aplicativo Sinergia Soft")</td></tr>
+</table>
+<p>As notificações e os nomes das demonstrações são fictícios. Na demonstração do token, o código 000000 mostra a mensagem de erro.</p>
+</section>
+
+<section>
+<h2>Qualidade</h2>
+<p><span class="tag">115 testes</span><span class="tag">lint</span><span class="tag">tipos</span><span class="tag">build</span><span class="tag">acessibilidade (axe)</span><span class="tag">pipeline no GitHub</span></p>
+<p>Skills usadas: figma-design-to-code, ux-design-systems, senior-frontend, web-accessibility, code-review, security-review.</p>
+</section>
+
+<section>
+<h2>Para validar na tela</h2>
+<ol class="check">
+<li><b>Sino:</b> clique no sino; aparecem 3 notificações. Clique no visto de uma e ela some, e o número diminui. <i>Recomendo ok.</i></li>
+<li><b>Estados vazio e de erro:</b> veja os três cards lado a lado; o de erro tem o ícone vermelho e o botão "Tentar de novo". <i>Recomendo ok.</i></li>
+<li><b>Carregando:</b> os três cards pulsam devagar, como a Home do Figma ao lado. <i>Recomendo ok.</i></li>
+<li><b>Senha:</b> clique em "Aprovar com senha", toque 6 teclas e veja os pontos aparecerem. Feche e abra de novo: a ordem das teclas muda. <i>Recomendo ok.</i></li>
+<li><b>Token:</b> clique em "Aprovar com token" e digite 6 números; o texto fala do aplicativo da marca escolhida no topo. Com 000000 aparece o erro. <i>Recomendo ok.</i></li>
+</ol>
+</section>
+
+</main>
+</body>
+</html>

@@ -2,25 +2,31 @@
 
 Uma fase por vez, cada uma com plano aprovado antes, PR, revisão e validação do Tide antes do merge.
 
-| Fase | Entrega                                                                                 | Status                   | PR                                                                | Relatório                                                                         |
-| ---- | --------------------------------------------------------------------------------------- | ------------------------ | ----------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| 0    | Setup: Vite, React, TypeScript, Tailwind, React Router, Oxlint, Prettier                | Concluída (11/12/2026)   | commit `a836917`                                                  | —                                                                                 |
-| 1    | Inventário do design system, marca Sinergia Soft, de-para de cores                      | Concluída (11/12/2026)   | [#1](https://github.com/tidecardoso1881/web-ib-whitelabel/pull/1) | [relatorio-fase-1](entregas/relatorio-fase-1.html)                                |
-| 1b   | Análise de normalização de componentes                                                  | Concluída (11/12/2026)   | [#1](https://github.com/tidecardoso1881/web-ib-whitelabel/pull/1) | [normalizacao-componentes](entregas/normalizacao-componentes.html)                |
-| 2    | Tokens, temas claro/escuro, troca de marca ao vivo, regra contra cor fixa, página /tema | Concluída (11/12/2026) | [#2](https://github.com/tidecardoso1881/web-ib-whitelabel/pull/2) | [plano](entregas/plano-fase-2.html) · [relatório](entregas/relatorio-fase-2.html) |
-| 3    | Biblioteca de componentes, um PR por grupo, com catálogo                                | Próxima                  | —                                                                 | —                                                                                 |
-| 4    | Épicos de telas                                                                         | Depois da fase 3         | —                                                                 | —                                                                                 |
+| Fase | Entrega                                                                                 | Status                 | PR                                                                                                                                      | Relatório                                                                                        |
+| ---- | --------------------------------------------------------------------------------------- | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| 0    | Setup: Vite, React, TypeScript, Tailwind, React Router, Oxlint, Prettier                | Concluída (11/12/2026) | commit `a836917`                                                                                                                        | —                                                                                                |
+| 1    | Inventário do design system, marca Sinergia Soft, de-para de cores                      | Concluída (11/12/2026) | [#1](https://github.com/tidecardoso1881/web-ib-whitelabel/pull/1)                                                                       | [relatorio-fase-1](entregas/relatorio-fase-1.html)                                               |
+| 1b   | Análise de normalização de componentes                                                  | Concluída (11/12/2026) | [#1](https://github.com/tidecardoso1881/web-ib-whitelabel/pull/1)                                                                       | [normalizacao-componentes](entregas/normalizacao-componentes.html)                               |
+| 2    | Tokens, temas claro/escuro, troca de marca ao vivo, regra contra cor fixa, página /tema | Concluída (11/12/2026) | [#2](https://github.com/tidecardoso1881/web-ib-whitelabel/pull/2)                                                                       | [plano](entregas/plano-fase-2.html) · [relatório](entregas/relatorio-fase-2.html)                |
+| 3    | Biblioteca de componentes, um PR por grupo, com catálogo /componentes                   | Concluída (11/12/2026) | [#3](https://github.com/tidecardoso1881/web-ib-whitelabel/pull/3) a [#12](https://github.com/tidecardoso1881/web-ib-whitelabel/pull/12) | [plano](entregas/plano-fase-3.html) · [validação geral](entregas/validacao-geral-fases-0-3.html) |
+| 4    | Épicos de telas                                                                         | Plano em revisão       | —                                                                                                                                       | —                                                                                                |
 
-## Fase 3: grupos de componentes (proposta)
+## Fase 3: grupos de componentes
 
-1. Ações: Button, IconButton, ToggleButton, ShortcutTile
-2. Campos: TextField, SearchField, Select, MultiSelect, Combobox, FileDrop
-3. Controles: Checkbox, Radio, Switch, Tabs, ChipGroup
-4. Feedback: Toast, Tooltip, Badge, NotificationBell, EmptyState, Skeleton
-5. Sobreposições: Dialog (e presets Confirm, Export, Auth), Drawer, FilterDrawer
-6. Dados: DataTable, Pagination, DescriptionList, DatePicker, DateRangePicker
+| Passo | Grupo                 | Entregue                                                                                     | PR                            | Status             |
+| ----- | --------------------- | -------------------------------------------------------------------------------------------- | ----------------------------- | ------------------ |
+| 0     | Catálogo /componentes | Página do catálogo, fundamentos, navegação                                                   | #4                            | No develop         |
+| 1     | Ações                 | Button, IconButton, ToggleButton, ShortcutTile                                               | #5                            | No develop         |
+| 2     | Campos                | TextField, SearchField, Select, Combobox, MultiSelect, FileDrop                              | #6                            | No develop         |
+| 3     | Controles             | Checkbox, RadioGroup, Switch, Tabs, ChipGroup, Sanfona (accordion)                           | #7 (sanfona no #10)           | No develop (11/12) |
+| 4     | Feedback              | Toast, Badge, Alert, Highlight, HelpCard                                                     | #8                            | No develop (11/12) |
+| 5     | Sobreposições         | Confirmação, Modal, Painel lateral (shelf), Menu de ações, Popup, Tooltip, Painel de filtros | #9 (painel de filtros no #10) | No develop (11/12) |
+| 6     | Dados                 | DataTable, CopyButton, Pagination, Calendar, DateField, PeriodFilter                         | #10                           | No develop (11/12) |
+| 7     | Estados e segurança   | Sino de notificações, estado vazio/erro, esqueleto de carregamento, janela de token/senha    | #12                           | No develop (11/12) |
 
 ## Fase 4: épicos (ordem a confirmar)
+
+Plano completo, com 13 épicos em 4 ondas e as histórias da onda 1: [plano-fase-4](entregas/plano-fase-4.html).
 
 - **Monte seu banco** (editor de marca da vitrine e compartilhamento)
 - **Login**, com os 3 layouts

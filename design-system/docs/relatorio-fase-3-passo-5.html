@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fase 3 · Passo 5: Sobreposições</title>
+<style>
+:root{--ink:#1B1B2F;--muted:#5B6472;--line:#E3E8EC;--teal:#0F8385;--teal-d:#0A5457;--bg:#F7FAFA}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:linear-gradient(135deg,#0B1220,#0D3B40);color:#fff;padding:40px 48px}
+header img{height:52px} header h1{margin:18px 0 6px;font-size:30px} header p{margin:0;opacity:.85;max-width:920px}
+main{max-width:1180px;margin:0 auto;padding:24px 48px 80px}
+section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px 28px;margin:22px 0}
+h2{margin:0 0 6px;font-size:22px;color:var(--teal-d)}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0} th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#F1F6F6;font-weight:600}
+code{font:12.5px ui-monospace,Consolas,monospace;background:#F1F4F6;padding:1px 5px;border-radius:4px}
+pre{background:#0B1220;color:#D5F0EE;border-radius:10px;padding:12px 16px;font:13px/1.5 ui-monospace,Consolas,monospace}
+.tag{display:inline-block;border-radius:20px;padding:0 8px;font-size:12px;font-weight:600;background:#E3F4EE;color:#0A6B4F;margin-right:4px}
+ol.check li{margin:10px 0}
+</style>
+</head>
+<body>
+<header>
+  <img src="../brands/sinergia-soft/logo-negativo.svg" alt="Sinergia Soft">
+  <h1>Fase 3 · Passo 5: Sobreposições</h1>
+  <p>Tudo que abre por cima da tela: confirmação, janela, painel lateral de detalhes, menu de três pontos, popup de escolha e dica, a partir das telas e componentes do Figma.</p>
+</header>
+<main>
+
+<section>
+<h2>Como ver</h2>
+<pre>npm run dev</pre>
+<p>Abra <code>http://localhost:5173/componentes#confirmacao</code>.</p>
+</section>
+
+<section>
+<h2>O que foi entregue</h2>
+<table>
+<tr><th>Componente</th><th>Do Figma</th><th>O que faz</th></tr>
+<tr><td><b>Confirmação</b></td><td>"Tem certeza que deseja excluir…?"</td><td>Não fecha clicando fora; o foco começa em "Não, voltar"; botão de confirmar com carregando</td></tr>
+<tr><td><b>Janela (modal)</b></td><td>Exportar relatório e token</td><td>Título, frase de apoio, conteúdo e botões; fecha com Esc, X ou clicando fora</td></tr>
+<tr><td><b>Painel lateral</b></td><td>Detalhes do pagador</td><td>Entra pela direita, seções com nome e valor, botões fixos embaixo</td></tr>
+<tr><td><b>Menu de ações</b></td><td>Três pontos no fim da linha</td><td>Lista branca de ações com ícones e separador</td></tr>
+<tr><td><b>Popup de escolha</b></td><td>"Popup - Baixar ou Enviar"</td><td>Título na cor da marca, opções e botão para seguir</td></tr>
+<tr><td><b>Dica (tooltip)</b></td><td>Tooltip escuro</td><td>Aparece com o mouse ou com o teclado</td></tr>
+</table>
+<p>Ao fechar qualquer janela, o foco volta para o botão que a abriu, para quem usa teclado ou leitor de tela não se perder.</p>
+</section>
+
+<section>
+<h2>Qualidade</h2>
+<p><span class="tag">97 testes</span><span class="tag">lint</span><span class="tag">tipos</span><span class="tag">build</span><span class="tag">acessibilidade (axe)</span></p>
+<p>Skills usadas: figma-design-to-code, ux-design-systems, senior-frontend, web-accessibility, code-review, security-review.</p>
+</section>
+
+<section>
+<h2>Para validar</h2>
+<ol class="check">
+<li><b>Confirmação:</b> o texto e os dois botões ficam como no Figma, e clicar fora não fecha. <i>Recomendo ok.</i></li>
+<li><b>Janela:</b> "Exportar relatório" abre com o campo de e-mail; Esc fecha. <i>Recomendo ok.</i></li>
+<li><b>Painel lateral:</b> "Ver pagador" abre pela direita, com os botões fixos embaixo. <i>Recomendo ok.</i></li>
+<li><b>Menu de ações:</b> os três pontos abrem a lista branca de ações. <i>Recomendo ok.</i></li>
+<li><b>Popup:</b> "Comprovantes" abre a escolha entre baixar e enviar. <i>Recomendo ok.</i></li>
+<li><b>Dica:</b> passar o mouse em "Aprovado" mostra quem aprovou e quando. <i>Recomendo ok.</i></li>
+</ol>
+</section>
+
+</main>
+</body>
+</html>

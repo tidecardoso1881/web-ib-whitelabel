@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fase 3 · Passo 0: catálogo de componentes</title>
+<style>
+:root{--ink:#1B1B2F;--muted:#5B6472;--line:#E3E8EC;--teal:#0F8385;--teal-d:#0A5457;--bg:#F7FAFA}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:linear-gradient(135deg,#0B1220,#0D3B40);color:#fff;padding:40px 48px}
+header img{height:52px} header h1{margin:18px 0 6px;font-size:30px} header p{margin:0;opacity:.85;max-width:920px}
+main{max-width:1180px;margin:0 auto;padding:24px 48px 80px}
+section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px 28px;margin:22px 0}
+h2{margin:0 0 6px;font-size:22px;color:var(--teal-d)}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0} th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#F1F6F6;font-weight:600}
+code{font:12.5px ui-monospace,Consolas,monospace;background:#F1F4F6;padding:1px 5px;border-radius:4px}
+pre{background:#0B1220;color:#D5F0EE;border-radius:10px;padding:12px 16px;font:13px/1.5 ui-monospace,Consolas,monospace}
+.tag{display:inline-block;border-radius:20px;padding:0 8px;font-size:12px;font-weight:600;background:#E3F4EE;color:#0A6B4F;margin-right:4px}
+ol.check li{margin:10px 0}
+</style>
+</head>
+<body>
+<header>
+  <img src="../../design-system/brands/sinergia-soft/logo-negativo.svg" alt="Sinergia Soft">
+  <h1>Fase 3 · Passo 0: catálogo de componentes</h1>
+  <p>A página <code>/componentes</code> está no ar, com troca de marca, cor e tema no topo, menu por grupo e referência do Figma ao lado. Cada grupo de componentes que vier agora aparece nela sozinho.</p>
+</header>
+<main>
+
+<section>
+<h2>Como ver</h2>
+<pre>npm install
+npm run dev</pre>
+<p>Abra <code>http://localhost:5173/componentes</code>. Também há um botão "Ver os componentes" na página inicial.</p>
+</section>
+
+<section>
+<h2>O que foi entregue</h2>
+<table>
+<thead><tr><th>Item</th><th>Onde</th></tr></thead>
+<tbody>
+<tr><td>Página <code>/componentes</code>: topo com marca pronta, cor principal e tema (escuro, claro e sistema); menu lateral por grupo, com "Chega no passo N" nos grupos que ainda vêm; uma seção por componente com descrição, quando usar e demonstrações</td><td><code>src/features/catalog/</code></td></tr>
+<tr><td>Registro automático: cada componente tem um arquivo <code>*.catalog.tsx</code> ao lado dele e aparece sozinho. Não existe lista central (é o que permite agentes em paralelo no futuro)</td><td><code>registry.ts</code></td></tr>
+<tr><td>Peças de demonstração: quadro com título (sobre o fundo, sobre superfície ou sobre branco) e grade de estados</td><td><code>Showcase.tsx</code></td></tr>
+<tr><td>Referência do Figma ao lado, ligada e desligada no topo. As imagens vêm do cache local e só aparecem no seu computador; não vão para o Git nem para a versão publicada</td><td><code>FigmaRef.tsx</code>, <code>figmaRefs.ts</code>, <code>vite.config.ts</code></td></tr>
+<tr><td>Fundamentos: ícones do menu, um por épico, na ordem do Figma (Pix e Multicontas com desenho próprio); ícones de ação (lucide-react); indicador de carregando</td><td><code>src/components/ui/</code></td></tr>
+<tr><td>Bibliotecas de todos os grupos já instaladas: radix-ui, lucide-react, TanStack Table, react-day-picker, date-fns e clsx; para testes, Testing Library, jsdom e axe</td><td><code>package.json</code></td></tr>
+<tr><td>Testes de componente com verificação automática de acessibilidade</td><td><code>src/test/</code>, <code>catalog.test.tsx</code></td></tr>
+</tbody></table>
+</section>
+
+<section>
+<h2>Qualidade e revisão</h2>
+<ul>
+<li><code>npm test</code> (58 testes), <code>npm run lint</code>, <code>npm run format:check</code>, <code>tsc</code> e <code>npm run build</code> passando. O build não contém nada da referência do Figma.</li>
+<li>Conferido no navegador: tema escuro e claro, menu e imagens da referência.</li>
+<li><b>Code review:</b> 8 pontos, todos corrigidos. O mais importante: o servidor de teste servia o cache bruto do Figma por alguns endereços. Agora qualquer endereço com <code>.figma-cache</code> responde "não encontrado" (testado em 3 formas de endereço). Os outros foram ajustes de acessibilidade e robustez.</li>
+<li><b>Security review:</b> nenhuma vulnerabilidade. Conferido: endereço da referência do Figma (só nomes simples de .png, sem pastas), nada do cache no build publicado, nenhum HTML injetado e o # do endereço. Um ajuste extra: um # malformado não quebra mais a página.</li>
+</ul>
+<p><span class="tag">ux-design-systems</span><span class="tag">senior-frontend</span><span class="tag">web-accessibility</span><span class="tag">code-review</span><span class="tag">security-review</span></p>
+</section>
+
+<section>
+<h2>O que você valida</h2>
+<p>Em <code>http://localhost:5173/componentes</code>:</p>
+<ol class="check">
+<li><b>Topo:</b> trocar marca, cor principal e tema muda a página na hora. <i>Recomendo ok.</i></li>
+<li><b>Menu lateral:</b> Fundamentos com Ícones e Carregando; os outros grupos mostram em qual passo chegam. <i>Recomendo ok.</i></li>
+<li><b>Ícones do menu:</b> os 13 ícones dos épicos aparecem na ordem do Figma, inclusive Pix e Multicontas. <i>Recomendo ok.</i></li><li><b>Carregando:</b> clicar em "Salvar" e em "Atualizar" mostra o indicador em uso real. Com as animações do Windows desligadas, ele gira mais devagar, mas não para. <i>Recomendo ok.</i></li><li><b>Menu lateral:</b> em Navegação, o menu funciona (selecionar, abrir e fechar) e o item mostra os 6 estados do Figma. <i>Recomendo ok.</i></li><li><b>Layout do catálogo:</b> seções compactas, demonstrações lado a lado e a referência do Figma em miniatura (clique para ampliar). <i>Recomendo ok.</i></li>
+<li><b>Referência do Figma:</b> a caixa "Referência do Figma" no topo existe. As imagens aparecem a partir do passo 1, ao lado de cada componente. <i>Recomendo ok.</i></li>
+</ol>
+<p>Com o seu ok, faço o merge na <code>develop</code> e começo o passo 1 (botões).</p>
+</section>
+
+</main>
+</body>
+</html>

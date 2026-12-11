@@ -1,5 +1,77 @@
 # Changelog
 
+## 2026-12-11 · Fase 3 concluída e plano da fase 4
+
+- Passo 7 (Estados e segurança) aprovado na tela e juntado ao `develop`; fase 3 concluída e levada ao `main`.
+- Branches de feature já juntadas foram apagadas.
+- Plano da fase 4: 13 épicos em 4 ondas, cerca de 70 features e as histórias da onda 1, para revisão.
+
+## 2026-12-11 · Fase 3, passo 7: Estados e segurança
+
+- Sino de notificações, estados vazio e de erro, esqueleto de carregamento, senha com teclado virtual e token.
+- Novo grupo "Estados e segurança" no catálogo.
+
+## 2026-12-11 · Pipeline de testes
+
+- Grupos Controles, Feedback, Sobreposições e Dados juntados ao `develop` (PRs 7 a 10).
+- Pipeline no GitHub Actions em todo PR e envio para `develop` e `main`, checagem da marca original e gancho antes de cada envio.
+- Regras: o Tide valida só a tela; o Claude só faz merge com a pipeline verde e apaga branches já juntadas.
+
+## 2026-12-11 · Validação geral das fases 0 a 3
+
+- Sanfona (accordion) e painel de filtros adicionados ao PR 10.
+- Relatório de validação com achados por gravidade, Git Flow atual e proposta de pipeline (aguardando ok).
+- Roadmap atualizado com o status de cada grupo da fase 3.
+
+## 2026-12-11 · Fase 3, passo 6: Dados
+
+- Tabela (seleção, ordenação, ações em lote, linhas que abrem), Copiar na célula, Paginação, Calendário, Campo de data e Filtro de período.
+- Todos os grupos do catálogo prontos.
+
+## 2026-12-11 · Fase 3, passo 5: Sobreposições
+
+- Confirmação, Janela (modal), Painel lateral, Menu de ações, Popup de escolha e Dica (tooltip).
+- O foco volta para quem abriu a janela.
+
+## 2026-12-11 · Fase 3, passo 4: Feedback
+
+- Aviso rápido (toast), Selo de status, Aviso na tela, Dica de destaque e Ajuda da tela.
+
+## 2026-12-11 · Fase 3, passo 3: Controles
+
+- PR 6 (Campos) juntado ao develop.
+- Caixa de marcação, Opção única, Chave liga e desliga, Abas e Chips, a partir do Figma.
+- Variante `light:` no tema.
+
+## 2026-12-11 · Fase 3, passo 2: Campos
+
+- PR 5 (Ações) juntado ao develop.
+- Campo de texto, Busca, Seleção, Busca com sugestões, Seleção múltipla e Enviar arquivo, a partir do "Select" e das buscas do Figma.
+
+## 2026-12-11 · Fase 3, passo 1: Ações
+
+- PR 4 (catálogo, passo 0) juntado ao develop.
+- Botão (Principal, Secundário, Texto; 40 e 32 px), Botão de ícone (Contorno, Redondo, Só ícone), Botão liga e desliga e Atalho em bloco, a partir dos componentes do Figma.
+- Cores novas da marca: brand-action e on-action, para o degradê do botão com texto sempre legível.
+
+## 2026-12-11 · Fase 3, passo 0 (ajustes da validação)
+
+- Menu lateral (SideNav, SideNavItem, SideNavToggle) com os 6 estados dos componentes "Menu - <épico>" do Figma, abrir e fechar.
+- Ícone de Crédito com desenho próprio (mão com cifrão), como no Figma.
+- Catálogo redesenhado: seções compactas, demonstrações em duas colunas, referência do Figma em miniatura.
+- Carregando com exemplos de uso real (botão Salvar e área que atualiza).
+
+## Fase 3, passo 0: catálogo /componentes (PR para develop, aguardando validação)
+
+- Página `/componentes` com troca de marca, cor e tema, menu por grupo e registro automático dos componentes (`*.catalog.tsx`).
+- Referência do Figma ao lado, servida só no computador local a partir do cache; o servidor de teste bloqueia o cache bruto.
+- Fundamentos: ícones (lucide-react) e Spinner.
+- Bibliotecas da fase 3 instaladas e testes de componente com Testing Library e axe.
+
+## Fase 3: plano e Git Flow (PR #3, mergeado na develop em 11/12/2026)
+
+- Git Flow por feature e plano da biblioteca de componentes.
+
 ## PR #2: Fase 2, tokens, temas e troca de marca (mergeado em 11/12/2026, 9 itens validados)
 
 - Tokens do design system no Tailwind (`@theme inline` sobre variáveis `--ib-*`), com a paleta padrão do Tailwind desligada.
