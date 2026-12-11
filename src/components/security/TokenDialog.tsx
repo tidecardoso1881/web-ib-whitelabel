@@ -93,7 +93,15 @@ function TokenFields({
                   setDigits((d) => d.map((x, j) => (j === i ? '' : x)))
                 } else {
                   // Vários números de uma vez = código colado ou sugerido pelo celular.
-                  fillFrom(i, typed.length > 2 ? typed : typed.slice(-1))
+                  fillFrom(
+                    i,
+                    typed.length > 2
+                      ? typed
+                      : // Caixa já preenchida: fica o número novo, de qualquer lado do antigo.
+                        typed.length === 2 && typed[0] !== value
+                        ? typed[0]
+                        : typed.slice(-1),
+                  )
                 }
               }}
               onKeyDown={(e) => {
