@@ -1,7 +1,6 @@
 import { Link } from 'react-router'
 import { ArrowRight, Palette, Share2, MonitorSmartphone } from 'lucide-react'
 import { AppBackground } from '@/components/brand/AppBackground'
-import { BrandLogo } from '@/components/brand/BrandLogo'
 import { NeutralShowcase } from './NeutralShowcase'
 
 const steps = [
@@ -23,8 +22,7 @@ export function LandingPage() {
   return (
     <div className="flex min-h-dvh flex-col font-base text-content">
       <AppBackground />
-      <header className="flex items-center justify-between gap-4 px-5 py-5 sm:px-10">
-        <BrandLogo className="h-10 max-w-40 object-contain sm:h-12" />
+      <header className="flex items-center justify-end gap-4 px-5 py-5 sm:px-10">
         <Link
           to="/componentes"
           className="rounded-md px-3 py-2 text-detail text-content-secondary underline-offset-4 hover:underline"
