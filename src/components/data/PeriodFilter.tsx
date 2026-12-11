@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { RadioGroup } from '@/components/controls/RadioGroup'
 import { DateField } from './DateField'
 import { periodPresets, presetRange, type Period, type PeriodPreset } from './dates'
@@ -9,13 +10,16 @@ import { periodPresets, presetRange, type Period, type PeriodPreset } from './da
 export function PeriodFilter({
   value,
   onChange,
-  today = new Date(),
+  today: todayProp,
 }: {
   value: Period
   onChange: (p: Period) => void
   /** Data de referência para "Hoje" (padrão: hoje de verdade). */
   today?: Date
 }) {
+  // Hoje fica guardado na montagem, para não mudar a cada renderização.
+  const [now] = useState(() => new Date())
+  const today = todayProp ?? now
   const custom = value.preset === 'personalizado'
   const backwards = custom && value.from && value.to && value.to < value.from
   return (

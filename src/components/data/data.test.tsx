@@ -107,6 +107,17 @@ describe('Filtro de período', () => {
     expect(await axeViolations(container)).toEqual([])
   })
 
+  it('não filtra com uma data pela metade', async () => {
+    const user = userEvent.setup()
+    render(<PeriodFilterDemo />)
+    await user.click(screen.getByRole('radio', { name: 'Personalizado' }))
+    await user.type(screen.getByRole('textbox', { name: 'Fim' }), '{Backspace}{Backspace}')
+    expect((screen.getByRole('textbox', { name: 'Fim' }) as HTMLInputElement).value).toMatch(
+      /^\d{2}\/\d{2}\/\d{2}$/,
+    )
+    expect(screen.getByRole('button', { name: /Filtrar/ })).toBeDisabled()
+  })
+
   it('avisa quando o fim vem antes do início', async () => {
     const user = userEvent.setup()
     render(<PeriodFilterDemo />)

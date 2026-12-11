@@ -68,11 +68,10 @@ export function DateField({
             onChange={(e) => {
               const masked = maskDate(e.target.value)
               setText(masked)
+              // Data incompleta ou inválida conta como vazia, para não filtrar pela anterior.
               const d = parseDate(masked)
-              if (d || masked === '') {
-                setShown(d)
-                onChange(d)
-              }
+              setShown(d)
+              onChange(d)
             }}
             className="h-full min-w-0 flex-1 bg-transparent outline-none placeholder:text-content-muted disabled:cursor-not-allowed"
           />
