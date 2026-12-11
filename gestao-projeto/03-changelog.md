@@ -1,6 +1,6 @@
 # Changelog
 
-## 2026-12-11 Â· Fase 3, passo 3: Controles
+## 2026-12-11 · Fase 3, passo 3: Controles
 
 - PR 6 (Campos) juntado ao develop.
 - Caixa de marcação, Opção única, Chave liga e desliga, Abas e Chips, a partir do Figma.
