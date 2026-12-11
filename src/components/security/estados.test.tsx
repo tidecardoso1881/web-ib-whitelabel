@@ -102,7 +102,7 @@ describe('Token', () => {
     const onConfirm = vi.fn()
     renderWithBrand(<TokenDialog open onOpenChange={vi.fn()} onConfirm={onConfirm} />)
     const dialog = screen.getByRole('dialog', { name: 'Autenticação' })
-    expect(dialog).toHaveAccessibleDescription(/no seu aplicativo Sinergia Soft/)
+    expect(dialog).toHaveAccessibleDescription(/no seu aplicativo Seu banco/)
     const first = within(dialog).getByRole('textbox', { name: 'Número 1 de 6' })
     expect(first).toHaveFocus()
     await user.keyboard('12')

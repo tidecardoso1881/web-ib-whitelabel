@@ -1,7 +1,6 @@
 import { useSyncExternalStore, type ReactNode } from 'react'
 import { MonitorSmartphone } from 'lucide-react'
 import { AppBackground } from '@/components/brand/AppBackground'
-import { BrandLogo } from '@/components/brand/BrandLogo'
 
 /** Largura mínima suportada: tablet em pé (768 px). Decisão do Tide: computador e tablet. */
 export const MIN_WIDTH_QUERY = '(min-width: 768px)'
@@ -23,10 +22,10 @@ export function ScreenSizeGuard({ children }: { children: ReactNode }) {
   const wide = useSyncExternalStore(subscribe, isWideEnough, () => true)
   if (wide) return children
   return (
-    <main className="grid min-h-dvh place-items-center p-6 text-center font-base">
+    <main className="ib-tool grid min-h-dvh place-items-center bg-app p-6 text-center font-base text-content">
       <AppBackground />
       <div className="flex max-w-sm flex-col items-center gap-5">
-        <BrandLogo className="h-12 max-w-44 object-contain" />
+        <img src="/brands/sinergia-soft/logo-negativo.svg" alt="Sinergia Soft" className="h-12" />
         <MonitorSmartphone aria-hidden className="size-10 text-brand-primary" />
         <h1 className="text-title text-content">
           Esta demonstração foi feita para computador e tablet

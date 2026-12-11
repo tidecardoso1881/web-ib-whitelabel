@@ -20,7 +20,7 @@ const steps = [
 /** Página inicial da vitrine (H1.1): o que é, em uma frase, e o botão para começar. */
 export function LandingPage() {
   return (
-    <div className="flex min-h-dvh flex-col font-base text-content">
+    <div className="ib-tool flex min-h-dvh flex-col bg-app font-base text-content">
       <AppBackground />
       <header className="flex items-center justify-end gap-4 px-5 py-5 sm:px-10">
         <Link

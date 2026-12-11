@@ -209,7 +209,7 @@ export function brandCss(brand: BrandConfig): string {
   const fonts = `--ib-font-brand:'${brand.fonts.brand}';`
   return (
     // .ib-brand: devolve as cores da marca a um trecho dentro de uma área neutra
-    // (.ib-neutral), como as prévias do editor "Monte seu banco".
+    // (.ib-tool, a ferramenta), como as prévias do editor "Monte seu banco".
     `:root,:root[data-theme='dark'],.ib-brand{${block('dark')}${fonts}}` +
     `:root[data-theme='light'],:root[data-theme='light'] .ib-brand{${block('light')}${fonts}}`
   )

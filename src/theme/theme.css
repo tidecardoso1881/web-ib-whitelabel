@@ -12,44 +12,49 @@
  */
 
 /*
- * Área neutra (editor "Monte seu banco"): cores fixas do sistema, em preto, cinza e branco,
- * que não mudam com a marca nem com o tema. Dentro dela, .ib-brand volta às cores da marca.
+ * Ferramenta "Monte seu banco" (página inicial e painel do editor): sempre nas cores da
+ * Sinergia Soft, fornecedora da vitrine, sem mudar com a marca do visitante nem com o tema.
+ * Mesmos valores que deriveTokens(Sinergia Soft, 'dark'); o teste tool-tokens.test.ts confere.
+ * Dentro dela, .ib-brand volta às cores do internet banking do visitante (as prévias).
  */
-.ib-neutral {
+.ib-tool {
   color-scheme: dark;
-  --ib-bg-app: #121212;
-  --ib-bg-app-end: #1e1e1e;
-  --ib-bg-surface: rgb(255 255 255 / 6%);
-  --ib-bg-surface-raised: rgb(255 255 255 / 10%);
-  --ib-content-primary: #ffffff;
-  --ib-content-secondary: rgb(255 255 255 / 72%);
-  --ib-content-muted: #9e9e9e;
-  --ib-content-on-light: #111111;
-  --ib-content-on-light-secondary: #4a4a4a;
-  --ib-content-on-brand: #111111;
-  --ib-content-on-action: #ffffff;
-  --ib-brand-primary: #e6e6e6;
-  --ib-brand-fill: #e6e6e6;
-  --ib-brand-primary-hover: #ffffff;
-  --ib-brand-primary-soft: #d4d4d4;
-  --ib-brand-primary-subtle: rgb(255 255 255 / 12%);
-  --ib-brand-secondary: #a3a3a3;
-  --ib-brand-strong: #bdbdbd;
-  --ib-brand-gradient-from: #3a3a3a;
-  --ib-brand-gradient-to: #1a1a1a;
-  --ib-brand-action: #3a3a3a;
-  --ib-line-subtle: rgb(255 255 255 / 22%);
-  --ib-line-focus: #ffffff;
-  --ib-line-light: #d4d4d4;
-  --ib-font-brand: var(--ib-font-base);
-}
-
-/* Valores iniciais da marca padrão, só para evitar piscar antes do React montar. */
-:root {
   --ib-bg-app: #0b1220;
   --ib-bg-app-end: #0d3b40;
+  --ib-bg-surface: rgb(255 255 255 / 5%);
+  --ib-bg-surface-raised: rgb(255 255 255 / 10%);
+  --ib-bg-overlay: rgb(0 0 0 / 75%);
+  --ib-bg-light: #ffffff;
+  --ib-bg-light-subtle: #ecf6f5;
   --ib-content-primary: #ffffff;
+  --ib-content-secondary: rgb(255 255 255 / 75%);
+  --ib-content-muted: #9e9e9e;
+  --ib-content-on-light: #071f1e;
+  --ib-content-on-light-secondary: #4c5c5a;
+  --ib-content-on-brand: #071f1e;
+  --ib-content-on-action: #ffffff;
   --ib-brand-primary: #3cc8c1;
+  --ib-brand-fill: #3cc8c1;
+  --ib-brand-primary-hover: #55dcd4;
+  --ib-brand-primary-soft: #a7ede8;
+  --ib-brand-primary-subtle: #3cc8c126;
+  --ib-brand-secondary: #7fa7ff;
+  --ib-brand-strong: #008d87;
+  --ib-brand-gradient-from: #00a8a2;
+  --ib-brand-gradient-to: #005350;
+  --ib-brand-action: #00807b;
+  --ib-line-subtle: rgb(255 255 255 / 25%);
+  --ib-line-focus: #3cc8c1;
+  --ib-line-light: #d7e0df;
+  --ib-font-brand: 'Montserrat';
+}
+
+/* Valores iniciais do banco neutro, só para evitar piscar antes do React montar. */
+:root {
+  --ib-bg-app: #111111;
+  --ib-bg-app-end: #2b2b2b;
+  --ib-content-primary: #ffffff;
+  --ib-brand-primary: #b5b5b5;
   --ib-font-base: 'Roboto';
   --ib-font-brand: 'Montserrat';
 

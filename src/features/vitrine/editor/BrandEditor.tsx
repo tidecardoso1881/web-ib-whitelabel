@@ -17,7 +17,7 @@ export function BrandEditor() {
   }, [startsNeutral, setBrand])
 
   return (
-    <div className="ib-neutral min-h-dvh bg-app font-base text-content">
+    <div className="ib-tool min-h-dvh bg-app font-base text-content">
       <AppBackground />
       <header className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 sm:px-8">
         <div className="flex items-center gap-3">

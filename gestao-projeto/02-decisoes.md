@@ -13,7 +13,7 @@ Mais recentes no topo. "Tide" = decidido pelo Tide; "proposta aceita" = recomend
 ### Ajustes da tela "Monte seu banco" (Tide, 11/12/2026)
 
 - Página inicial: ilustração neutra (preto, cinza e branco) com "Logo do seu banco"; sem o bloco da marca no topo.
-- Editor: painel e página em cores fixas (preto, cinza e branco); só as prévias do Portal e do Login mudam com a marca. Tema só Escuro e Claro.
+- **Ferramenta x internet banking (regra do Tide):** a ferramenta que customiza o banco (página inicial, editor e aviso de tela pequena) usa sempre as cores da Sinergia Soft, fixas (classe `.ib-tool`). O internet banking (prévias do Portal e do Login e o próprio banco) nasce em preto, cinza e branco e só muda com o que o visitante escolhe (classe `.ib-brand`, marca `neutralBrand`). Tema só Escuro e Claro.
 - Editor: sem lista de marcas prontas, sem nome e slogan (ficam para depois, H1.7) e começando em preto, cinza e branco.
 
 ### Git Flow e fase 3

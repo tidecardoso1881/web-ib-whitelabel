@@ -1,6 +1,6 @@
 import { brandSchema, type BrandConfig } from '@/theme/brand/schema'
 
-/** Marcas prontas (logos em public/brands). A primeira é a padrão. */
+/** Marcas prontas (logos em public/brands), usadas na página de teste /tema. */
 export const presetBrands: BrandConfig[] = [
   brandSchema.parse({
     id: 'sinergia-soft',
@@ -34,11 +34,10 @@ export const presetBrands: BrandConfig[] = [
   }),
 ]
 
-export const defaultBrand = presetBrands[0]
-
 /**
- * Ponto de partida do editor "Monte seu banco" (pedido do Tide): preto, cinza e branco, sem
- * logo e sem a cor de nenhuma marca, para a primeira cor que o visitante vê ser a dele.
+ * Marca inicial do internet banking (pedido do Tide): o banco nasce em preto, cinza e branco,
+ * sem logo, e só muda com o que o visitante escolhe. A ferramenta que o customiza usa as cores
+ * da Sinergia Soft (classe .ib-tool em theme.css).
  */
 export const neutralBrand: BrandConfig = brandSchema.parse({
   id: 'neutra',
@@ -51,3 +50,5 @@ export const neutralBrand: BrandConfig = brandSchema.parse({
   fonts: { brand: 'Montserrat' },
   defaultTheme: 'dark',
 })
+
+export const defaultBrand = neutralBrand
