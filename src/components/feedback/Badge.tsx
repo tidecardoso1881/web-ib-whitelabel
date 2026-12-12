@@ -1,3 +1,4 @@
+import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { cn } from '@/lib/cn'
 
@@ -11,6 +12,14 @@ const dot: Record<BadgeTone, string | null> = {
   info: 'bg-info',
 }
 
+const iconColor: Record<BadgeTone, string> = {
+  neutro: 'text-content-secondary',
+  sucesso: 'text-success',
+  atencao: 'text-warning',
+  erro: 'text-danger',
+  info: 'text-info',
+}
+
 /**
  * Selo de status (Figma, telas de limites e solicitações): etiqueta discreta com
  * fundo translúcido. A cor aparece só num ponto, e o texto sempre diz o status,
@@ -18,10 +27,13 @@ const dot: Record<BadgeTone, string | null> = {
  */
 export function Badge({
   tone = 'neutro',
+  icon: Icon,
   children,
   className,
 }: {
   tone?: BadgeTone
+  /** Ícone do status no lugar do ponto (molde de lista PJ: status com ícone e texto). */
+  icon?: LucideIcon
   children: ReactNode
   className?: string
 }) {
@@ -33,7 +45,11 @@ export function Badge({
         className,
       )}
     >
-      {color && <span aria-hidden className={cn('size-2 shrink-0 rounded-full', color)} />}
+      {Icon ? (
+        <Icon aria-hidden className={cn('size-4 shrink-0', iconColor[tone])} />
+      ) : (
+        color && <span aria-hidden className={cn('size-2 shrink-0 rounded-full', color)} />
+      )}
       {children}
     </span>
   )

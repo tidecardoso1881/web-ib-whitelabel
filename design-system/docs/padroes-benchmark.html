@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Padrões do benchmark no IB</title>
+<style>
+:root{--ink:#1B1B2F;--muted:#5B6472;--line:#E3E8EC;--teal:#0F8385;--teal-d:#0A5457;--bg:#F7FAFA}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:linear-gradient(135deg,#0B1220,#0D3B40);color:#fff;padding:40px 48px}
+header img{height:52px} header h1{margin:18px 0 6px;font-size:30px} header p{margin:0;opacity:.85;max-width:920px}
+nav{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);padding:10px 48px;display:flex;gap:16px;flex-wrap:wrap;z-index:2}
+nav a{color:var(--teal-d);text-decoration:none;font-weight:600;font-size:14px}
+main{max-width:1180px;margin:0 auto;padding:24px 48px 80px}
+section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px 28px;margin:22px 0}
+h2{margin:0 0 6px;font-size:22px;color:var(--teal-d)} h3{margin:18px 0 6px;font-size:16px}
+.sub{color:var(--muted);margin:0 0 14px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0} th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#F1F6F6;font-weight:600}
+code{font:12.5px ui-monospace,Consolas,monospace;background:#F1F4F6;padding:1px 5px;border-radius:4px}
+pre{background:#0B1220;color:#D5F0EE;border-radius:10px;padding:12px 16px;font:13px/1.5 ui-monospace,Consolas,monospace;overflow:auto}
+.dec{background:#FFF8E6;border:1px solid #F3DFA8;border-radius:10px;padding:10px 14px;margin:10px 0}
+.tag{display:inline-block;border-radius:20px;padding:0 8px;font-size:12px;font-weight:600;background:#E3F4EE;color:#0A6B4F;margin-right:4px}
+.mock{border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:13px}
+.mock .bar{background:#0B1220;color:#cfe;padding:8px 12px;display:flex;gap:10px;align-items:center}
+.mock .bar span{background:#ffffff1a;border-radius:6px;padding:2px 8px}
+.mock .body{display:grid;grid-template-columns:180px 1fr}
+.mock aside{background:#F1F6F6;padding:10px 12px;line-height:1.9}
+.mock .cnt{padding:12px 14px}
+.mock .row{display:grid;grid-template-columns:1fr 220px;gap:12px}
+.mock .ref{border:1px dashed #b9c6cc;border-radius:8px;padding:8px;color:var(--muted);text-align:center}
+.btn{display:inline-block;border-radius:6px;padding:4px 12px;margin:3px;font-size:12px;border:1.5px solid #3CC8C1;color:#0A5457}
+.btn.solid{background:#3CC8C1;color:#0B1220}
+ol.check li{margin:10px 0}
+</style>
+</head>
+<body>
+<header>
+  <img src="../../design-system/brands/sinergia-soft/logo-negativo.svg" alt="Sinergia Soft">
+  <h1>Padrões do benchmark no IB</h1>
+  <p>As 6 melhorias prioritárias do estudo de um IB PJ de mercado, aplicadas no nosso banco sem copiar marca, textos ou imagens, mantendo o IB neutro e os temas Escuro e Claro. Os outros padrões do estudo ficam registrados como backlog do design system.</p>
+</header>
+<nav><a href="#feito">O que mudou</a><a href="#backlog">Padrões no backlog</a><a href="#validar">Para validar</a><a href="#tecnico">Parte técnica</a></nav>
+<main>
+<section id="feito"><h2>O que mudou</h2>
+<table><tr><th>Melhoria</th><th>Como ficou</th><th>Onde ver</th></tr>
+<tr><td>1 Tipografia mais leve</td><td>No banco: títulos de tela 24px, texto de leitura 16px, menu lateral 16px regular e o item ativo marcado só pelo fundo. Negrito fica para valores e títulos de card. A ferramenta (Monte seu banco, catálogo) continua com os tamanhos de antes.</td><td>Menu e Home em <code>/banco</code></td></tr><tr><td>2 Cabeçalho padrão com trilha</td><td>Toda tela do banco tem trilha (Início › Área › Tela), título, uma linha dizendo para que serve, ações à direita e Ajuda no canto. A tela atual na trilha não é link.</td><td>Home, qualquer área do menu, Comprovante; catálogo › Navegação › Cabeçalho de página e trilha</td></tr><tr><td>3 Ocultar valores em tudo</td><td>As notificações do sino passaram a esconder os valores. Um teste novo liga "Ocultar valores", abre a Home e o sino e falha se qualquer valor em reais aparecer.</td><td>Olho do topo e depois o sino</td></tr><tr><td>4 Faixa de atalhos por área</td><td>Cada área do menu abre com os atalhos das tarefas mais comuns, selo "Novidade" e o bloco "Organizar atalhos", que deixa escolher quais aparecem (guardado no navegador, por área).</td><td>Pix, Transferências, Cobrança e as outras áreas; catálogo › Ações › Faixa de atalhos da área</td></tr><tr><td>5 Molde de lista PJ</td><td>Abas por situação com total, barra à direita (Configurações para baixar a tabela, Recarregar, Filtrar), status com ícone e texto, segunda linha cinza, três pontos com Detalhes e Baixar comprovante, ações fixas ao rolar de lado e uma só paginação. Vira o padrão das listas do E5 em diante.</td><td>Catálogo › Dados › Molde de lista PJ</td></tr><tr><td>6 Comprovante em página</td><td>Página própria com a conta de origem, status, grade de rótulo e valor, copiar o código de autenticação, faixa do valor e "Baixar comprovante".</td><td>Home › card Extrato médio ou grande › clique num lançamento</td></tr>
+</table>
+<div class="dec">Risco aceito: a tipografia mais leve se afasta um pouco do Figma (títulos de 30 para 24px, texto de 18 para 16px, menu sem negrito). Se não gostar, volta com uma linha no tema.</div>
+</section>
+<section id="backlog"><h2>Padrões no backlog do design system</h2>
+<p class="sub">Da seção "Componentes e padrões que valem aprender". Entram no catálogo <code>/componentes</code> quando o épico que os usa for feito.</p>
+<table><tr><th>Padrão</th><th>Entra em</th></tr>
+<tr><td>Busca como paleta de comandos (Ctrl+K, filtros por tipo, resultados agrupados)</td><td>E12 Conta e configurações (busca do topo)</td></tr><tr><td>Organizar colunas (contador, arrastar, remover)</td><td>E5 Extrato, junto com o molde de lista</td></tr><tr><td>Extrato por dia (faixa do dia com saldo do dia)</td><td>E5 Extrato</td></tr><tr><td>Cartões-resumo que filtram</td><td>E9 Aprovações</td></tr><tr><td>Formulário em seções, cartões-rádio, contador 0/140</td><td>E7 Transferir e pagar</td></tr><tr><td>Ajuda que explica a consequência</td><td>E7 Transferir e pagar</td></tr><tr><td>Revelação progressiva ("Selecionar um favorecido cadastrado ›")</td><td>E7 Transferir e pagar</td></tr><tr><td>Etapas de status (rastreio)</td><td>E10 Cartões</td></tr><tr><td>Estado vazio que orienta (título, texto, ação e link)</td><td>E5 em diante (o componente já existe; falta o link secundário)</td></tr><tr><td>Notificações agrupadas por data, com origem e preferências</td><td>E12 Conta e configurações</td></tr><tr><td>Central de ajustes (cartão de identidade e listas com seta)</td><td>E12 Conta e configurações</td></tr><tr><td>Tabela comparativa de planos</td><td>E12 Conta e configurações (Tarifas)</td></tr><tr><td>Ativação por passos nas áreas "Em breve"</td><td>E3 (melhoria) ou a área de cada épico</td></tr><tr><td>Dica Ctrl+0 no aviso de zoom; escolha de fixar ou ocultar o menu</td><td>E3 (melhoria)</td></tr>
+</table></section>
+<section id="validar"><h2>Para validar na tela</h2>
+<p class="sub">Entre no banco pelo Monte seu banco ou por <code>/entrar</code>. Confira em Escuro e Claro.</p>
+<ol class="check">
+<li><b>Tipografia:</b> o menu lateral aberto tem nomes em 16px sem negrito; o item ativo aparece só pelo fundo. O título da Home ficou menor (24px). <i>Recomendo ok.</i></li>
+<li><b>Trilha na Home:</b> acima do título aparece "Início". Ao lado de "Organizar tela" tem "Ajuda". <i>Recomendo ok.</i></li>
+<li><b>Trilha nas áreas:</b> clique em Pix no menu. A trilha mostra "Início › Pix" e "Início" volta para a Home. Repita em outra área. <i>Recomendo ok.</i></li>
+<li><b>Atalhos:</b> na área Pix aparecem 5 atalhos, "Pix agendado" com o selo Novidade, e "Organizar atalhos" no fim. Abra, desmarque um, salve: ele some e continua sumido ao voltar. <i>Recomendo ok.</i></li>
+<li><b>Ocultar valores:</b> clique no olho do topo e abra o sino. Nenhum valor em reais aparece, nem nas notificações. <i>Recomendo ok.</i></li>
+<li><b>Comprovante:</b> na Home, aumente o card Extrato para Médio pelo "Organizar tela" e salve. Clique no nome de qualquer lançamento (ou no ícone de folha ao lado do valor). Abre a página com trilha "Início › Extrato › Comprovante", status, dados, copiar código e "Baixar comprovante". <i>Recomendo ok.</i></li>
+<li><b>Molde de lista:</b> em <code>/componentes</code>, Dados › Molde de lista PJ. Troque as abas, filtre por tipo (o botão mostra quantos filtros), abra os três pontos de uma linha. <i>Recomendo ok.</i></li>
+<li><b>Ferramenta sem mudança:</b> o Monte seu banco e o catálogo continuam com os tamanhos de texto de antes. <i>Recomendo ok.</i></li>
+</ol></section>
+<section id="tecnico"><h2>Parte técnica (não precisa validar)</h2>
+<p>181 testes passando (5 novos, um por melhoria, com acessibilidade conferida). Componentes novos: <code>PageHeader</code> e <code>Breadcrumb</code> (navegação), <code>ShortcutStrip</code> (ações), <code>ListToolbar</code> e <code>TwoLineCell</code> (dados). <code>Badge</code> ganhou ícone; a coluna de ações da <code>DataTable</code> fica fixa à direita. Rota nova <code>/banco/comprovante/:id</code>. Os tamanhos da ferramenta são preservados por <code>.ib-tool</code> no tema. Atalhos guardados em <code>ib:atalhos:&lt;área&gt;</code>.</p>
+</section>
+</main>
+</body>
+</html>

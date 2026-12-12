@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Bell, ChevronRight, SquareCheck } from 'lucide-react'
 import { Popover } from 'radix-ui'
 import { useState } from 'react'
@@ -6,7 +7,8 @@ import { cn } from '@/lib/cn'
 export interface NotificationItem {
   id: string
   title: string
-  message: string
+  /** Texto do aviso; valores em dinheiro entram com <Money> para respeitar "Ocultar valores". */
+  message: ReactNode
 }
 
 export interface NotificationBellProps {
