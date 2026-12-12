@@ -9,8 +9,22 @@ import {
   PeriodFilterDemo,
   SelectableTableDemo,
 } from './dados.demos'
+import { PjListDemo } from './lista.demos'
 
 const entries: CatalogEntry[] = [
+  {
+    id: 'molde-lista-pj',
+    name: 'Molde de lista PJ',
+    group: 'dados',
+    order: 0,
+    description:
+      'O jeito padrão de toda lista do banco: abas por situação com o total, barra à direita sempre no mesmo lugar (Configurações para baixar a tabela, Recarregar e Filtrar), status com ícone e texto, segunda linha cinza com o complemento, três pontos por linha com Detalhes e Baixar comprovante, ações fixas ao rolar de lado e uma só paginação.',
+    render: () => (
+      <Demo title="Transações (troque a aba, filtre por tipo, abra os três pontos)" wide>
+        <PjListDemo />
+      </Demo>
+    ),
+  },
   {
     id: 'tabela',
     name: 'Tabela',

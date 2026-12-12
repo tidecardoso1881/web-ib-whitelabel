@@ -25,6 +25,25 @@ Tamanho: **P** até 3 features, **M** de 4 a 6, **G** 7 ou mais.
 
 Ficam de fora por enquanto: o Chat (só esboço no Figma) e as seções marcadas como antigas ("OLD").
 
+## Backlog de padrões do benchmark
+
+Padrões da seção "Componentes e padrões que valem aprender" do estudo de IB PJ (`entregas/benchmark-ib-btg.html`). Viram componentes do catálogo `/componentes` quando o épico for feito. Já entraram: cabeçalho com trilha, faixa de atalhos, molde de lista PJ, comprovante em página e ocultar valores em tudo ([relatório](../../entregas/padroes-benchmark.html)).
+
+| Padrão                                                                                          | Épico         |
+| ----------------------------------------------------------------------------------------------- | ------------- |
+| Organizar colunas (contador, arrastar, remover)                                                 | E5            |
+| Extrato por dia (faixa do dia com o saldo do dia)                                               | E5            |
+| Estado vazio com ação e link secundário                                                         | E5 em diante  |
+| Formulário em seções, cartões-rádio, contador de caracteres                                     | E7            |
+| Ajuda que explica a consequência                                                                | E7            |
+| Revelação progressiva ("Selecionar um favorecido cadastrado ›")                                 | E7            |
+| Cartões-resumo que filtram                                                                      | E9            |
+| Etapas de status (rastreio)                                                                     | E10           |
+| Busca como paleta de comandos (Ctrl+K)                                                          | E12           |
+| Notificações por data, com origem e preferências                                                | E12           |
+| Central de ajustes e tabela comparativa de planos                                               | E12           |
+| Ativação por passos nas áreas "Em breve"; dica Ctrl+0 no aviso de zoom; fixar ou ocultar o menu | E3 (melhoria) |
+
 ## Telas suportadas
 
 Regra do Tide: cada tela funciona em **desktop** (1920, 1440, 1366 px) e **tablet** (a partir de 768 px), sem rolagem lateral. Abaixo de 768 px (celular, ou janela estreita ou com zoom alto) aparece o aviso de tela pequena (história H3.6) no lugar do portal. Cada checklist de validação confere desktop, tablet e o aviso.

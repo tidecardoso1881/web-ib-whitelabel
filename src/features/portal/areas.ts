@@ -26,6 +26,8 @@ export function areaPath(area: PortalArea) {
 /** Área do endereço atual, para destacar no menu. */
 export function areaFromPath(pathname: string) {
   const rest = pathname.replace(/^\/banco\/?/, '').replace(/^em-breve\//, '')
-  const id = rest.split('/')[0] || 'home'
+  const first = rest.split('/')[0] || 'home'
+  // O comprovante é aberto a partir do Extrato.
+  const id = first === 'comprovante' ? 'extrato' : first
   return findArea(id)?.id ?? ''
 }
