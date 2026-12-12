@@ -17,37 +17,16 @@ import { useNavigate } from 'react-router'
 import { IconButton } from '@/components/actions/IconButton'
 import { Money } from '@/components/data/Money'
 import { setHideValues, useHideValues } from '@/components/data/hideValues'
-import { NotificationBell, type NotificationItem } from '@/components/feedback/NotificationBell'
+import { NotificationBell } from '@/components/feedback/NotificationBell'
 import { Skeleton } from '@/components/feedback/Skeleton'
 import { SearchField } from '@/components/fields/SearchField'
+import { ConfirmDialog } from '@/components/overlays/ConfirmDialog'
 import { menuItemClass, menuPanelClass, panelClass } from '@/components/overlays/overlayStyles'
 import { modoAdmin } from '@/config/recursos'
-import { contaMenu } from '@/features/conta/rotas'
+import { DESTINO_NOTIFICACAO, contaMenu, contaMenuLista } from '@/features/conta/rotas'
 import { demoUser, endSession, findAccount, servicos, type DemoAccount } from '@/servicos'
 import { useConsulta, useSession } from '@/servicos/react'
 import { useBrand } from '@/theme/BrandContext'
-
-const NOTIFICATIONS: NotificationItem[] = [
-  {
-    id: 'n1',
-    title: 'Pix recebido',
-    message: (
-      <>
-        Você recebeu <Money value={1250} /> de Comercial Sol Ltda.
-      </>
-    ),
-  },
-  { id: 'n2', title: 'Aprovação pendente', message: '2 pagamentos esperam a sua aprovação.' },
-  {
-    id: 'n3',
-    title: 'Boleto vence amanhã',
-    message: (
-      <>
-        Fornecedor Alfa Ltda., <Money value={3480.9} />.
-      </>
-    ),
-  },
-]
 
 const lastAccessFmt = new Intl.DateTimeFormat('pt-BR', {
   day: '2-digit',
@@ -92,7 +71,28 @@ export function Topbar({ onOpenMenu }: { onOpenMenu?: () => void }) {
   const hidden = useHideValues()
   const { theme, setThemePreference } = useBrand()
   const [search, setSearch] = useState('')
-  const [notifications, setNotifications] = useState(NOTIFICATIONS)
+  const usuario = session?.userId ?? ''
+  const perfil = useConsulta(
+    usuario ? ['usuario', usuario] : null,
+    () => servicos.usuario.perfil({ usuario }),
+    [usuario],
+  )
+  const naoLidas = useConsulta(
+    usuario ? ['notificacoes', usuario] : null,
+    () => servicos.notificacoes.listar({ usuario, naoLidas: true, tamanho: 100 }),
+    [usuario],
+  )
+  const [encerrando, setEncerrando] = useState(false)
+  const nome = perfil.dados?.nome ?? demoUser.nome
+  const iniciais =
+    perfil.dados?.iniciais ??
+    nome
+      .split(' ')
+      .map((p) => p[0])
+      .slice(0, 2)
+      .join('')
+  const marcarLida = (id: string) =>
+    servicos.notificacoes.marcarLidas({ usuario, ids: [id] }).catch(() => undefined)
   if (!account || !session) return null
   const dark = theme === 'dark'
 
@@ -158,28 +158,33 @@ export function Topbar({ onOpenMenu }: { onOpenMenu?: () => void }) {
           onClick={() => setThemePreference(dark ? 'light' : 'dark')}
         />
         <NotificationBell
-          items={notifications}
-          onMarkRead={(id) => setNotifications((l) => l.filter((n) => n.id !== id))}
-          onOpen={() => navigate(contaMenu.notificacoes.path)}
+          max={5}
+          items={(naoLidas.dados?.itens ?? []).map((n) => ({
+            id: n.id,
+            title: n.titulo,
+            message: n.mensagem,
+          }))}
+          onMarkRead={(id) => void marcarLida(id)}
+          onOpen={(id) => {
+            const destino = naoLidas.dados?.itens.find((n) => n.id === id)?.destino
+            void marcarLida(id)
+            navigate(destino ? DESTINO_NOTIFICACAO[destino] : contaMenu.notificacoes.path)
+          }}
           onSeeAll={() => navigate(contaMenu.notificacoes.path)}
         />
         <DropdownMenu.Root>
           <DropdownMenu.Trigger
-            aria-label={`Menu de ${demoUser.nome}`}
+            aria-label={`Menu de ${nome}`}
             className="flex size-12 items-center justify-center rounded-full bg-brand-fill text-label font-bold text-on-brand focus-visible:outline-2 focus-visible:outline-line-focus"
           >
-            {demoUser.nome
-              .split(' ')
-              .map((p) => p[0])
-              .slice(0, 2)
-              .join('')}
+            {iniciais}
           </DropdownMenu.Trigger>
           <DropdownMenu.Portal>
             <DropdownMenu.Content align="end" sideOffset={8} className={menuPanelClass}>
               <DropdownMenu.Label className="px-3 py-2 text-detail font-bold">
-                {demoUser.nome}
+                {nome}
               </DropdownMenu.Label>
-              {Object.values(contaMenu).map(({ label, path, Icon }) => (
+              {contaMenuLista.map(({ label, path, Icon }) => (
                 <DropdownMenu.Item
                   key={path}
                   className={menuItemClass}
@@ -211,20 +216,25 @@ export function Topbar({ onOpenMenu }: { onOpenMenu?: () => void }) {
                 Trocar de conta
               </DropdownMenu.Item>
               <DropdownMenu.Separator className="my-1 h-px bg-line-light" />
-              <DropdownMenu.Item
-                className={menuItemClass}
-                onSelect={() => {
-                  endSession()
-                  navigate('/entrar', { replace: true })
-                }}
-              >
+              <DropdownMenu.Item className={menuItemClass} onSelect={() => setEncerrando(true)}>
                 <LogOut aria-hidden className="size-4" />
-                Sair
+                Encerrar sessão
               </DropdownMenu.Item>
             </DropdownMenu.Content>
           </DropdownMenu.Portal>
         </DropdownMenu.Root>
       </div>
+      <ConfirmDialog
+        open={encerrando}
+        onOpenChange={setEncerrando}
+        title="Deseja encerrar a sessão?"
+        confirmLabel="Encerrar sessão"
+        cancelLabel="Continuar no banco"
+        onConfirm={() => {
+          endSession()
+          navigate('/entrar', { replace: true })
+        }}
+      />
     </header>
   )
 }

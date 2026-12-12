@@ -121,7 +121,12 @@ describe('E3 Estrutura do portal', () => {
     const user = userEvent.setup()
     render(<App />)
     await user.click(screen.getByRole('button', { name: `Menu de ${demoUser.nome}` }))
-    await user.click(await screen.findByRole('menuitem', { name: 'Sair' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Encerrar sessão' }))
+    await user.click(
+      within(
+        await screen.findByRole('alertdialog', { name: 'Deseja encerrar a sessão?' }),
+      ).getByRole('button', { name: 'Encerrar sessão' }),
+    )
     expect(await screen.findByText('Tela de login')).toBeInTheDocument()
     expect(sessionStorage.getItem('ib:session')).toBeNull()
   })

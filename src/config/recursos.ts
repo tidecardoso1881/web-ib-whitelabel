@@ -33,6 +33,11 @@ export type RecursoId =
   | 'ajuda'
   | 'multicontas'
   | 'conta'
+  | 'conta.perfil'
+  | 'conta.dados'
+  | 'conta.seguranca'
+  | 'conta.acessos'
+  | 'conta.notificacoes'
 
 export interface Recurso {
   id: RecursoId
@@ -95,6 +100,16 @@ export const RECURSOS: readonly Recurso[] = [
   { id: 'ajuda', nome: 'Ajuda', rota: '/banco/ajuda' },
   { id: 'multicontas', nome: 'Multicontas', rota: '/banco/multicontas' },
   { id: 'conta', nome: 'Minha conta', rota: '/banco/conta' },
+  { id: 'conta.perfil', nome: 'Meu perfil', rota: '/banco/conta/perfil', pai: 'conta' },
+  { id: 'conta.dados', nome: 'Dados cadastrais', rota: '/banco/conta/dados', pai: 'conta' },
+  { id: 'conta.seguranca', nome: 'Segurança', rota: '/banco/conta/seguranca', pai: 'conta' },
+  { id: 'conta.acessos', nome: 'Gestão de acessos', rota: '/banco/conta/acessos', pai: 'conta' },
+  {
+    id: 'conta.notificacoes',
+    nome: 'Notificações',
+    rota: '/banco/conta/notificacoes',
+    pai: 'conta',
+  },
 ]
 
 export const RECURSO_IDS = RECURSOS.map((r) => r.id) as readonly RecursoId[]

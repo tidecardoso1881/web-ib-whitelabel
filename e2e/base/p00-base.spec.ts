@@ -317,15 +317,15 @@ test('P00-d agendamento ativo aparece no razão como futuro e sai ao cancelar', 
   )
 })
 
-test('P00-e o menu do avatar abre as seis telas da conta', async ({ page }) => {
+test('P00-e o menu do avatar abre as telas da conta (menu novo do P13; Notificações pelo sino)', async ({
+  page,
+}) => {
   await entrarDireto(page)
   const destinos = [
-    ['Perfil', 'perfil'],
+    ['Meu perfil', 'perfil'],
+    ['Dados cadastrais', 'dados'],
     ['Segurança', 'seguranca'],
-    ['Notificações', 'notificacoes'],
-    ['Acessos', 'acessos'],
-    ['Dados', 'dados'],
-    ['Documentos', 'documentos'],
+    ['Gestão de acessos', 'acessos'],
   ]
   for (const [titulo, rota] of destinos) {
     await page.getByRole('button', { name: /^Menu de / }).click()

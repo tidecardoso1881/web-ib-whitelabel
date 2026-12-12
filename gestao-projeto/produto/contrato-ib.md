@@ -70,6 +70,19 @@ Use `servicos.<dominio>` e os hooks de `src/servicos/react.ts`. Passe a conta se
 | `usuario`      | `dadosCadastrais`         | `GET /usuarios/{usuario}/dados-cadastrais?conta=`                                |
 | `usuario`      | `seguranca`               | `GET /usuarios/{usuario}/seguranca`                                              |
 | `usuario`      | `dispositivos`            | `GET /usuarios/{usuario}/dispositivos`                                           |
+| `usuario`      | `atualizarPerfil`         | `PATCH /usuarios/{usuario}/perfil`                                               |
+| `usuario`      | `solicitacoes`            | `GET /usuarios/{usuario}/solicitacoes-alteracao?conta=`                          |
+| `usuario`      | `solicitarAlteracao`      | `POST /usuarios/{usuario}/solicitacoes-alteracao`                                |
+| `usuario`      | `trocarSenha`             | `POST /usuarios/{usuario}/senha`                                                 |
+| `usuario`      | `removerDispositivo`      | `DELETE /usuarios/{usuario}/dispositivos/{dispositivo}`                          |
+| `usuario`      | `bloquearToken`           | `POST /usuarios/{usuario}/token/bloqueio`                                        |
+| `usuario`      | `ativarNovoToken`         | `POST /usuarios/{usuario}/token/ativacao`                                        |
+| `acessos`      | `listar`                  | `GET /contas/{conta}/usuarios?busca=&status=`                                    |
+| `acessos`      | `criar`                   | `POST /contas/{conta}/usuarios`                                                  |
+| `acessos`      | `atualizar`               | `PATCH /contas/{conta}/usuarios/{id}`                                            |
+| `acessos`      | `bloquear`                | `POST /contas/{conta}/usuarios/{id}/bloqueio`                                    |
+| `acessos`      | `perfis`                  | `GET /contas/{conta}/perfis`                                                     |
+| `acessos`      | `historico`               | `GET /contas/{conta}/acessos/historico`                                          |
 | `notificacoes` | `listar`                  | `GET /usuarios/{usuario}/notificacoes?pagina=&tamanho=&tipo=&naoLidas=`          |
 | `notificacoes` | `marcarLidas`             | `PATCH /usuarios/{usuario}/notificacoes`                                         |
 | `notificacoes` | `limpar`                  | `DELETE /usuarios/{usuario}/notificacoes`                                        |
@@ -113,5 +126,7 @@ Registro em `src/config/recursos.ts`. Um id por área e por tela com rota própr
 | `pix.pagar`, `pix.cobrar`, `pix.ler-qr`, `pix.chaves`, `pix.agendado`, `pix.extrato`, `pix.devolver`                     | `/banco/pix/<feature>`                                                 | `pix`            |
 | `transferencias`                                                                                                         | `/banco/transferencias`                                                |                  |
 | `transferencias.ted`, `transferencias.tef`, `transferencias.favorecidos`, `pagar`, `transferencias.planilha`             | `/banco/transferencias/ted`, `tef`, `favorecidos`, `pagar`, `planilha` | `transferencias` |
+
+A área do usuário registra `conta.perfil`, `conta.dados`, `conta.seguranca`, `conta.acessos` e `conta.notificacoes` (pai `conta`, rotas em `/banco/conta/...`).
 
 Pacote novo com rota própria acrescenta o id no registro (arquivo do P00/P00b) e diz isso na "Entrega" do cartão.
