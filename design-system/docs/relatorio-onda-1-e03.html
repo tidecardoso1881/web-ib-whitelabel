@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Onda 1 · E3 Estrutura do portal</title>
+<style>
+:root{--ink:#1B1B2F;--muted:#5B6472;--line:#E3E8EC;--teal:#0F8385;--teal-d:#0A5457;--bg:#F7FAFA}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:linear-gradient(135deg,#0B1220,#0D3B40);color:#fff;padding:40px 48px}
+header img{height:52px} header h1{margin:18px 0 6px;font-size:30px} header p{margin:0;opacity:.85;max-width:920px}
+nav{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);padding:10px 48px;display:flex;gap:16px;flex-wrap:wrap;z-index:2}
+nav a{color:var(--teal-d);text-decoration:none;font-weight:600;font-size:14px}
+main{max-width:1180px;margin:0 auto;padding:24px 48px 80px}
+section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px 28px;margin:22px 0}
+h2{margin:0 0 6px;font-size:22px;color:var(--teal-d)} h3{margin:18px 0 6px;font-size:16px}
+.sub{color:var(--muted);margin:0 0 14px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0} th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#F1F6F6;font-weight:600}
+code{font:12.5px ui-monospace,Consolas,monospace;background:#F1F4F6;padding:1px 5px;border-radius:4px}
+pre{background:#0B1220;color:#D5F0EE;border-radius:10px;padding:12px 16px;font:13px/1.5 ui-monospace,Consolas,monospace;overflow:auto}
+.dec{background:#FFF8E6;border:1px solid #F3DFA8;border-radius:10px;padding:10px 14px;margin:10px 0}
+.tag{display:inline-block;border-radius:20px;padding:0 8px;font-size:12px;font-weight:600;background:#E3F4EE;color:#0A6B4F;margin-right:4px}
+.mock{border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:13px}
+.mock .bar{background:#0B1220;color:#cfe;padding:8px 12px;display:flex;gap:10px;align-items:center}
+.mock .bar span{background:#ffffff1a;border-radius:6px;padding:2px 8px}
+.mock .body{display:grid;grid-template-columns:180px 1fr}
+.mock aside{background:#F1F6F6;padding:10px 12px;line-height:1.9}
+.mock .cnt{padding:12px 14px}
+.mock .row{display:grid;grid-template-columns:1fr 220px;gap:12px}
+.mock .ref{border:1px dashed #b9c6cc;border-radius:8px;padding:8px;color:var(--muted);text-align:center}
+.btn{display:inline-block;border-radius:6px;padding:4px 12px;margin:3px;font-size:12px;border:1.5px solid #3CC8C1;color:#0A5457}
+.btn.solid{background:#3CC8C1;color:#0B1220}
+ol.check li{margin:10px 0}
+</style>
+</head>
+<body>
+<header>
+  <img src="../../design-system/brands/sinergia-soft/logo-negativo.svg" alt="Sinergia Soft">
+  <h1>Onda 1 · E3 Estrutura do portal</h1>
+  <p>A moldura de todas as telas do banco: menu lateral, topo com saldo e conta, ocultar valores, tema, sino, menu do usuário e rodapé. Cada épico novo só encaixa a sua área.</p>
+</header>
+<nav><a href="#feito">O que foi feito</a><a href="#validar">Para validar</a><a href="#tecnico">Parte técnica</a></nav>
+<main>
+<section id="feito"><h2>O que foi feito</h2>
+<table><tr><th>História</th><th>Na tela</th></tr>
+<tr><td>H3.1 Saber onde estou</td><td>Topo com saldo disponível e o olho; empresa, agência, conta, categoria e último acesso. Em tela mais estreita, os dados vão para o botão "Dados da conta" e o saldo continua visível. À direita: busca, tema, sino com 3 notificações fictícias e o menu do usuário (Editar marca, Trocar de conta, Sair).</td></tr>
+<tr><td>H3.2 Menu</td><td>Menu lateral com o logo e as 12 áreas. Área atual destacada. As áreas ainda não construídas mostram "Em breve nesta demonstração" e o botão "Quero o meu banco". No tablet o menu começa só com ícones e abre por cima da tela.</td></tr>
+<tr><td>H3.3 Ocultar valores</td><td>O olho do topo troca todos os valores por "R$ •••" e continua ligado depois de sair e entrar.</td></tr>
+<tr><td>H3.4 Tema</td><td>Botão de sol e lua no topo troca o portal inteiro na hora e fica guardado.</td></tr>
+<tr><td>H3.5 Rodapé</td><td>Logo, pesquisa de 1 a 5 com "Obrigado pela sua opinião", Fale conosco (contatos fictícios) e 3 dúvidas comuns.</td></tr>
+<tr><td>H3.6 Tela pequena</td><td>Já feito no E1; vale também para o banco.</td></tr>
+</table>
+<div class="dec"><b>Para decidir depois:</b> o nome do banco não aparece no topo (regra: o nome do banco nunca em texto, só o logo). O botão "Quero o meu banco" leva para a página inicial da vitrine até o E13 Contato existir. A Início ainda é provisória: o painel de widgets é o E4.</div></section>
+<section id="validar"><h2>Para validar</h2>
+<p class="sub">Entre pelo login (http://localhost:5173/entrar) com o CPF 123.456.789-09, qualquer senha e token diferente de 000000, e escolha uma conta.</p>
+<ol class="check">
+<li><b>Topo:</b> mostra o saldo, a empresa, agência, conta, categoria e último acesso da conta escolhida. <i>Recomendo ok.</i></li>
+<li><b>Ocultar valores:</b> clique no olho ao lado do saldo: o saldo do topo e o da Início viram "R$ •••". Saia e entre de novo: continuam ocultos. Clique outra vez para mostrar. <i>Recomendo ok.</i></li>
+<li><b>Menu:</b> clique em Cobrança: aparece "Em breve nesta demonstração", sem erro, e Cobrança fica destacada. Volte em Início. <i>Recomendo ok.</i></li>
+<li><b>Recolher o menu:</b> no pé do menu, "Fechar menu" deixa só os ícones; passando o mouse aparece o nome. <i>Recomendo ok.</i></li>
+<li><b>Tema:</b> clique no sol/lua: o portal inteiro troca na hora. Recarregue: o tema continua. <i>Recomendo ok.</i></li>
+<li><b>Sino:</b> abre 3 notificações; marcar como lida tira da lista. <i>Recomendo ok.</i></li>
+<li><b>Menu do usuário (círculo com as iniciais):</b> Editar marca abre o editor e "Voltar ao meu banco" volta direto, sem refazer o login ("Ver o login" continua lá); Trocar de conta volta à lista; Sair volta ao login. <i>Recomendo ok.</i></li>
+<li><b>Fundo:</b> o banco usa o fundo escolhido no editor (sólido, degradê ou malha) no tema escuro. <i>Recomendo ok.</i></li>
+<li><b>Rodapé:</b> uma faixa fina. Escolha uma nota de 1 a 5: abre um balão com um comentário opcional e "Enviar"; depois de enviar aparece "Obrigado pela sua opinião". "Ficou com alguma dúvida?" abre as perguntas num balão. <i>Recomendo ok.</i></li>
+<li><b>Notebook 1366 e monitor 1920:</b> tudo cabe, sem rolagem lateral. <i>Recomendo ok.</i></li>
+<li><b>Zoom do navegador (Ctrl e +):</b> até 125% o menu fica completo; em 150% ele mostra só os ícones e abre por cima; em 175% some e aparece o botão ☰ no topo, que abre o menu como gaveta; acima de 200% aparece o aviso de tela pequena, inteiro na tela. <i>Recomendo ok.</i></li>
+</ol></section>
+<section id="tecnico"><h2>Parte técnica (não precisa validar)</h2>
+<p>163 testes automáticos passando (6 novos do portal), sem violações de acessibilidade. Novo componente "Valor em dinheiro" no catálogo: toda tela usa ele, então "Ocultar valores" vale para os próximos épicos sem trabalho extra. As áreas do menu ficam numa lista única; cada épico só marca a sua como pronta.</p></section>
+</main>
+</body>
+</html>

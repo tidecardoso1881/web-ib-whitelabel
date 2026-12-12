@@ -13,6 +13,8 @@ export interface AccordionSection {
 interface CommonProps {
   sections: AccordionSection[]
   className?: string
+  /** sm: compacto, para balões e listas curtas (texto menor e menos espaço). */
+  size?: 'md' | 'sm'
 }
 
 type AccordionProps = CommonProps &
@@ -31,7 +33,8 @@ type AccordionProps = CommonProps &
  * com a seta à direita; clicar abre o conteúdo logo abaixo. `single` deixa uma seção
  * aberta por vez; `multiple`, várias. Setas do teclado andam entre os títulos.
  */
-export function Accordion({ sections, className, ...props }: AccordionProps) {
+export function Accordion({ sections, className, size = 'md', ...props }: AccordionProps) {
+  const sm = size === 'sm'
   const items = sections.map((s) => (
     <R.Item
       key={s.value}
@@ -40,7 +43,14 @@ export function Accordion({ sections, className, ...props }: AccordionProps) {
       className="border-b border-line-subtle data-disabled:opacity-50"
     >
       <R.Header>
-        <R.Trigger className="group/acc flex w-full items-center gap-3 px-2.5 py-3.5 text-left text-subtitle font-medium text-content outline-none hover:text-brand-primary focus-visible:outline-2 focus-visible:outline-line-focus disabled:cursor-not-allowed">
+        <R.Trigger
+          className={cn(
+            'group/acc flex w-full items-center gap-3 text-left text-content outline-none hover:text-brand-primary focus-visible:outline-2 focus-visible:outline-line-focus disabled:cursor-not-allowed',
+            sm
+              ? 'px-1 py-2 text-detail font-normal group-data-[state=open]/acc:font-medium'
+              : 'px-2.5 py-3.5 text-subtitle font-medium',
+          )}
+        >
           <span className="flex-1">{s.title}</span>
           <ChevronDown
             aria-hidden
@@ -48,7 +58,9 @@ export function Accordion({ sections, className, ...props }: AccordionProps) {
           />
         </R.Trigger>
       </R.Header>
-      <R.Content className="px-2.5 pb-4">{s.content}</R.Content>
+      <R.Content className={sm ? 'px-1 pb-2 text-caption text-content-secondary' : 'px-2.5 pb-4'}>
+        {s.content}
+      </R.Content>
     </R.Item>
   ))
   const cls = cn('flex w-full flex-col', className)

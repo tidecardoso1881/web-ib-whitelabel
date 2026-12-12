@@ -3,13 +3,28 @@ import type { CatalogEntry } from '@/features/catalog/types'
 import {
   CalendarDemo,
   CopyTableDemo,
+  MoneyDemo,
   ExpandableTableDemo,
   PaginationDemo,
   PeriodFilterDemo,
   SelectableTableDemo,
 } from './dados.demos'
+import { PjListDemo } from './lista.demos'
 
 const entries: CatalogEntry[] = [
+  {
+    id: 'molde-lista-pj',
+    name: 'Molde de lista PJ',
+    group: 'dados',
+    order: 0,
+    description:
+      'O jeito padrão de toda lista do banco: abas por situação com o total, barra à direita sempre no mesmo lugar (Configurações para baixar a tabela, Recarregar e Filtrar), status com ícone e texto, segunda linha cinza com o complemento, três pontos por linha com Detalhes e Baixar comprovante, ações fixas ao rolar de lado e uma só paginação.',
+    render: () => (
+      <Demo title="Transações (troque a aba, filtre por tipo, abra os três pontos)" wide>
+        <PjListDemo />
+      </Demo>
+    ),
+  },
   {
     id: 'tabela',
     name: 'Tabela',
@@ -91,6 +106,19 @@ const entries: CatalogEntry[] = [
     render: () => (
       <Demo title="Filtrar por período">
         <PeriodFilterDemo />
+      </Demo>
+    ),
+  },
+  {
+    id: 'valor-em-dinheiro',
+    name: 'Valor em dinheiro',
+    group: 'dados',
+    order: 7,
+    description:
+      'Todo valor em reais do banco usa este componente. "Ocultar valores" (o olho do topo) troca todos por "R$ •••" de uma vez e fica guardado no navegador.',
+    render: () => (
+      <Demo title="Clique em Ocultar valores">
+        <MoneyDemo />
       </Demo>
     ),
   },

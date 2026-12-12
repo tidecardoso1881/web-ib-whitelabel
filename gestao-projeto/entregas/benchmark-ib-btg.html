@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Benchmark: internet banking empresas do BTG x nosso IB</title>
+<style>
+:root{--ink:#1B1B2F;--muted:#5B6472;--line:#E3E8EC;--teal:#0F8385;--teal-d:#0A5457;--bg:#F7FAFA;--hi:#E3F4EE;--mid:#FFF4D6;--lo:#EEF1F4;--bad:#FDE7E7}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:linear-gradient(135deg,#0B1220,#0D3B40);color:#fff;padding:40px 48px}
+header img{height:52px} header h1{margin:18px 0 6px;font-size:30px} header p{margin:0;opacity:.85;max-width:960px}
+nav.toc{max-width:1180px;margin:0 auto;padding:18px 48px 0;font-size:14px}
+nav.toc{display:flex;flex-wrap:wrap;gap:4px 14px} nav.toc a{color:var(--teal-d);text-decoration:none;white-space:nowrap}
+main{max-width:1180px;margin:0 auto;padding:8px 48px 80px}
+section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px 28px;margin:22px 0}
+h2{margin:0 0 8px;font-size:22px;color:var(--teal-d)}
+h3{margin:18px 0 6px;font-size:16px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0} th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#F1F6F6;font-weight:600}
+code{font:12.5px ui-monospace,Consolas,monospace;background:#F1F4F6;padding:1px 5px;border-radius:4px}
+.tag{display:inline-block;border-radius:20px;padding:0 8px;font-size:12px;font-weight:600;margin-right:4px;white-space:nowrap}
+.alto{background:var(--hi);color:#0A6B4F}.medio{background:var(--mid);color:#7A5600}.baixo{background:var(--lo);color:#44505C}.ruim{background:var(--bad);color:#9B1C1C}
+.box{border-left:4px solid var(--teal);background:#F1F8F8;padding:12px 16px;border-radius:6px;margin:12px 0}
+.warn{border-left-color:#C0392B;background:#FDF3F2}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+ul{margin:6px 0 6px 20px;padding:0} li{margin:4px 0}
+.small{font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <img src="../../design-system/brands/sinergia-soft/logo-negativo.svg" alt="Sinergia Soft">
+  <h1>Benchmark: internet banking empresas do BTG x nosso IB</h1>
+  <p>Navegação completa, só de leitura, no internet banking para empresas (PJ) do BTG, em 12/12/2026, para aprender boas práticas visuais e de uso. Nada foi confirmado, enviado ou alterado na conta. Este relatório descreve padrões, não dados: não há valores, nomes, documentos nem capturas da conta. Nenhuma melhoria foi implementada; a lista priorizada no fim espera o ok do Tide.</p>
+</header>
+<nav class="toc">
+  <a href="#resumo">Resumo</a><a href="#inventario">Inventário de telas</a><a href="#fundamentos">Fundamentos visuais</a><a href="#componentes">Componentes</a><a href="#responsivo">Responsividade e zoom</a><a href="#a11y">Acessibilidade</a><a href="#evitar">O que não copiar</a><a href="#comparacao">Comparação com o nosso IB</a><a href="#melhorias">Melhorias priorizadas</a>
+</nav>
+<main>
+
+<section id="resumo">
+<h2>Resumo para decidir</h2>
+<p>O IB do BTG parece "profissional" menos pela estética e mais pela <b>disciplina de padrões</b>: toda tela tem o mesmo cabeçalho (trilha de navegação, título, subtítulo que explica a tela, ação à direita), toda lista tem a mesma barra de ferramentas e a mesma gaveta de filtros, toda área começa com uma faixa de atalhos, e a tipografia é calma (quase tudo em peso regular, hierarquia feita por tamanho e cinza). Por baixo há um design system com cerca de 625 variáveis CSS, todas com par claro/escuro e com a marca parametrizada, que é exatamente a arquitetura de um whitelabel.</p>
+<p>Ao mesmo tempo ele tem falhas que não devemos repetir: o "ocultar valores" não vale em todas as telas, há três estilos de paginação e de botão de filtro, dois assistentes diferentes na mesma tela, modal e dica de novidade abertos juntos, e muita propaganda dentro do banco.</p>
+<div class="box"><b>Recomendação:</b> adotar 6 padrões de alto impacto (5 de esforço baixo e 1 médio) antes de construir as telas da onda 2 (Extrato, Pix, Transferir): cabeçalho de página, peso tipográfico mais leve, "ocultar valores" valendo em tudo, faixa de atalhos por área, barra de lista padrão e detalhe de transação. Eles dão o ganho de "banco de verdade" sem mudar a nossa essência (ferramenta Sinergia + IB neutro, tema Escuro/Claro, desktop e tablet).</div>
+<p class="small">Cobertura: as 19 áreas do menu lateral, o topo (busca, notificações, ajuda, plano, menu do usuário), perfil, configurações da empresa, atividades de login, planos, fluxos de transferência e de emissão de boleto até antes de confirmar, gavetas de filtro, modais, dicas de novidade, estados vazio, carregando e bloqueio por zoom. Ficaram de fora telas que só aparecem depois de confirmar uma operação ou que exigiriam token, e os estados de erro de formulário (o BTG só valida ao enviar, e não enviamos nada).</p>
+</section>
+
+<section id="inventario">
+<h2>Inventário de telas</h2>
+<table>
+<tr><th>Área</th><th>Telas e estados vistos</th><th>Padrão principal</th></tr>
+<tr><td>Moldura</td><td>Topo, menu lateral, menu recolhido (gaveta), busca, notificações, menu do usuário, ajuda em chat, botão flutuante do assistente de IA</td><td>Topo branco 72 px, menu 300 px na cor do fundo, item ativo como "cartão" branco</td></tr>
+<tr><td>Início</td><td>Assistente de IA (pede aceite de termos; não aceitamos)</td><td>Campo de conversa centralizado; não há painel</td></tr>
+<tr><td>Conta digital</td><td>Saldo, carrossel, atalhos, abas Movimentações / Consolidado diário / mensal / Lançamentos futuros, gaveta de filtros, modal de exportar extrato, dica de novidade, barra de conta fixa ao rolar</td><td>Extrato agrupado por dia com saldo do dia</td></tr>
+<tr><td>Aprovações</td><td>Atalhos, abas Pendentes (você / outros), cartões-resumo selecionáveis, tabela vazia, paginação, gaveta de filtros</td><td>Cartões que filtram a lista</td></tr>
+<tr><td>Pix</td><td>Atalhos + "Organizar atalhos", campo de chave, abas por status, tabela, menu de ações da linha, detalhe da transação</td><td>Tabela com chip de status e linha secundária</td></tr>
+<tr><td>Pagamentos e transferências</td><td>Modal de novidade + dica simultâneos, 11 atalhos, tabela, formulário de transferência (chave e dados bancários)</td><td>Formulário em cartões por seção</td></tr>
+<tr><td>Cobranças</td><td>Painel de dados, tabelas-resumo, abas, tabela de 12 colunas, menu Configurações, modal "Organização de colunas", emissão de boleto, página de produto (Split)</td><td>Personalização de colunas</td></tr>
+<tr><td>Folha, CNAB</td><td>Estado "não ativado": destaque + passo a passo numerado + modelos para baixar</td><td>Onboarding por passos</td></tr>
+<tr><td>Cartões</td><td>Seletor de cartão, rastreio de entrega em etapas, miniatura do cartão, histórico vazio com ação</td><td>Linha do tempo de status</td></tr>
+<tr><td>Crédito, Câmbio, Energia, Seguros, Previdência, Open Finance, Integrações, BTG Pay, Antecipações</td><td>Vitrines de produto, páginas de benefícios, estado vazio "sem maquininhas"</td><td>Destaque + grade de benefícios + rodapé de ações</td></tr>
+<tr><td>Perfil e empresa</td><td>Meu perfil, Atividades de login, Configurações da empresa, Planos (tabela comparativa)</td><td>"Central de ajustes" em lista de duas colunas</td></tr>
+<tr><td>Sistema</td><td>Carregando (spinner), bloqueio por zoom, erros escondidos na página (erro ao carregar saldo, cancelar operação)</td><td>Bloqueio com a marca e dica de Ctrl+0</td></tr>
+</table>
+</section>
+
+<section id="fundamentos">
+<h2>Fundamentos visuais</h2>
+<div class="grid2">
+<div>
+<h3>Tipografia</h3>
+<ul>
+<li>Uma família sem serifa própria para toda a interface, uma segunda só em títulos de login e uma monoespaçada carregada para números e códigos.</li>
+<li>Escala: 10, 12, 14, <b>16 (base)</b>, 18, 24, 28, 32, 48, 64 px. Títulos de página com 24 px.</li>
+<li><b>Todos os estilos em peso regular.</b> A hierarquia vem do tamanho e do cinza (preto 100%, 80%, 60%), não do negrito. Menu lateral em 16 px regular, item ativo sem negrito.</li>
+<li>Rótulos de campo em 12 px acima do campo; ajudas e textos legais em 12 px.</li>
+</ul>
+<h3>Cores</h3>
+<ul>
+<li>Fundo da aplicação cinza muito claro; cartões brancos sem sombra; divisórias pretas a 16%.</li>
+<li>Uma cor de ação (azul) com estados nomeados: normal, passar o mouse, pressionado, foco, selecionado, desabilitado.</li>
+<li>Texto sobre cor com três ênfases (alta, média, baixa) e versões para cinco superfícies de marca.</li>
+<li>Status com dupla cor: forte (texto, ícone) e superfície clara (fundo do chip). Doze cores de apoio para gráficos e categorias.</li>
+<li>Cada variável tem a versão "inversa" para tema escuro, mas o tema escuro não está liberado na tela.</li>
+</ul>
+</div>
+<div>
+<h3>Grade, espaço e densidade</h3>
+<ul>
+<li>Topo 72 px, menu 300 px, conteúdo com respiro de 32 px em cima e 24 px nas laterais.</li>
+<li>Raios 4, 8 e 16 px; botões e cartões com 4 px (visual sóbrio).</li>
+<li>Espaços em múltiplos de 4 e 8; linhas de tabela de 46 a 48 px; atalhos de cerca de 105 x 100 px.</li>
+<li>Densidade alta e uniforme: muita informação por tela, sem parecer apertada, porque tudo está alinhado à mesma grade.</li>
+</ul>
+<h3>Ícones e imagens</h3>
+<ul>
+<li>Ícones de traço fino, 20 px, na cor de ação dentro dos atalhos e na cor do texto no menu.</li>
+<li>Fotos e ilustrações só em destaques de produto; nas telas de operação, nenhuma imagem.</li>
+</ul>
+<h3>Movimento</h3>
+<ul>
+<li>Gavetas entram pela direita, dicas de novidade com fundo escurecido, carrossel com pontos. Nada chamativo nas telas de operação.</li>
+</ul>
+</div>
+</div>
+</section>
+
+<section id="componentes">
+<h2>Componentes e padrões que valem aprender</h2>
+<table>
+<tr><th>Padrão</th><th>Como funciona lá</th><th>Por que é bom</th></tr>
+<tr><td><b>Cabeçalho de página</b></td><td>Trilha (Início &gt; Área &gt; Tela), título 24 px, subtítulo de uma linha que diz para que serve a tela, ação secundária à direita, link de ajuda no canto</td><td>Orienta em qualquer tela; mesmo lugar para a mesma coisa</td></tr>
+<tr><td><b>Faixa de atalhos</b></td><td>Cartões pequenos com ícone no canto e rótulo em até 3 linhas, selo "Novidade", último cartão "Organizar atalhos"</td><td>Entrada rápida às tarefas da área; o usuário escolhe quais mostrar</td></tr>
+<tr><td><b>Busca como paleta de comandos</b></td><td>Ctrl+K abre um campo largo; filtros por tipo (Navegação, Empresas, Movimentações, Agendamentos); resultados agrupados com trilha; dicas de teclado no rodapé; estado "Nenhum resultado"</td><td>Chega a qualquer tela ou lançamento em dois toques; muito valorizado por usuários PJ</td></tr>
+<tr><td><b>Barra da lista</b></td><td>À direita: automação, Configurações (baixar tabela, organizar colunas), recarregar, Filtrar</td><td>Ações da lista sempre no mesmo lugar</td></tr>
+<tr><td><b>Gaveta de filtros</b></td><td>Painel à direita, grupos em sanfona, rodapé fixo "Limpar" e "Filtrar"</td><td>Muitos filtros sem poluir a tela</td></tr>
+<tr><td><b>Organizar colunas</b></td><td>Modal com contador (11/18), arrastar para ordenar, remover coluna</td><td>Cada empresa vê o que importa para ela</td></tr>
+<tr><td><b>Tabela PJ</b></td><td>Seleção por linha, data, origem e favorecido com segunda linha cinza, chip de status com ícone, valor, menu "..." com Detalhes e Baixar comprovante; coluna de ações fixa ao rolar de lado</td><td>Lê-se em diagonal; ações sem poluir cada linha</td></tr>
+<tr><td><b>Extrato por dia</b></td><td>Faixa do dia com o número grande, mês e dia da semana pequenos e o saldo do dia à direita; lançamentos abaixo</td><td>Conferência de caixa natural para empresas</td></tr>
+<tr><td><b>Cartões-resumo que filtram</b></td><td>Em Aprovações, "Transações" e "Documentos" mostram total e quantidade; o selecionado ganha borda e título na cor de ação</td><td>Resumo e filtro no mesmo lugar</td></tr>
+<tr><td><b>Detalhe de transação</b></td><td>Página com contexto da conta de origem, chip de status, grade de duas colunas rótulo e valor, botão copiar em códigos, faixa de total destacada, "Download do comprovante"</td><td>Pronto para auditoria e para conferir com o favorecido</td></tr>
+<tr><td><b>Formulário em seções</b></td><td>Cartão por assunto com título e instrução; escolha de modo em cartões-rádio com descrição; campos com rótulo acima, formato de exemplo, ajuda abaixo, contador 0/140; "Continuar" só libera quando válido</td><td>Formulários longos ficam previsíveis</td></tr>
+<tr><td><b>Ajuda que explica a consequência</b></td><td>"Identificação para aprovadores, não sai no comprovante" / "Essa descrição estará visível ao favorecido"; alerta azul explica por que uma opção está desabilitada</td><td>Evita erro e ligação para o suporte</td></tr>
+<tr><td><b>Revelação progressiva</b></td><td>Links "Selecionar um favorecido cadastrado &gt;" e "Desejo cadastrar endereço &gt;" em vez de campos sempre abertos</td><td>Formulário curto para o caso comum</td></tr>
+<tr><td><b>Etapas de status</b></td><td>Rastreio do cartão: solicitado, em produção, enviado, entregue, com marca de feito</td><td>Mostra onde o processo está sem texto longo</td></tr>
+<tr><td><b>Estado vazio que orienta</b></td><td>Ícone, título que explica a situação, texto, ação principal e link secundário</td><td>Tela vazia vira próximo passo</td></tr>
+<tr><td><b>Notificações</b></td><td>Contador de não lidas, "Ir para notificações", grupos por data, etiqueta de origem, preferências no rodapé</td><td>Dá contexto antes de abrir</td></tr>
+<tr><td><b>Central de ajustes</b></td><td>Cartão de identidade (avatar, nome, documento, selo) e listas de duas colunas com ícone, título, descrição e seta</td><td>Perfil e empresa limpos e fáceis de achar</td></tr>
+<tr><td><b>Tabela comparativa de planos</b></td><td>Coluna do plano atual destacada com bordas, título na cor de ação e "Plano contratado atualmente"</td><td>Comparação clara</td></tr>
+<tr><td><b>Ativação por passos</b></td><td>Áreas não ativadas mostram destaque, passos numerados, botão de ativar e modelos para baixar</td><td>Bom modelo para as nossas áreas "Em breve"</td></tr>
+</table>
+</section>
+
+<section id="responsivo">
+<h2>Responsividade e zoom</h2>
+<p>Medido simulando a largura que a tela teria em cada zoom, a partir de 1920 px: 125% = 1536, 150% = 1280, 175% = 1097, 200% = 960 px.</p>
+<table>
+<tr><th>Largura</th><th>BTG</th><th>Nosso IB (regra de 12/12)</th></tr>
+<tr><td>1920 a 1150</td><td>Menu fixo de 300 px; conteúdo reflui (atalhos quebram linha, carrossel encolhe)</td><td>Menu completo de 240 px</td></tr>
+<tr><td>1150 a 1000</td><td>Igual; o menu continua com 300 px e aperta o conteúdo</td><td>Trilho só de ícones (melhor que o BTG)</td></tr>
+<tr><td>abaixo de ~1000 px</td><td>Tela de bloqueio com a marca: "para continuar, é preciso resetar o zoom", com a dica Ctrl+0 / Cmd+0</td><td>720 a 820: gaveta pelo ☰; abaixo disso, aviso de "não disponível"</td></tr>
+<tr><td>Escolha do usuário</td><td>"Ocultar menu" e "Fixar menu"; o estado vale em todas as telas</td><td>Botão de recolher no menu</td></tr>
+<tr><td>Tabelas largas</td><td>Rolagem horizontal dentro da tabela, com seleção e ações fixas; a página nunca rola de lado</td><td>A definir no E5</td></tr>
+</table>
+<div class="box">A nossa regra de zoom já é mais completa que a do BTG (ele não tem trilho de ícones e bloqueia antes). Vale copiar dois detalhes: a dica de atalho (Ctrl+0) na tela de bloqueio e a escolha do usuário de fixar ou ocultar o menu valendo em todas as telas.</div>
+</section>
+
+<section id="a11y">
+<h2>Acessibilidade (amostra)</h2>
+<ul>
+<li><b>Bom:</b> idioma pt-BR declarado; regiões de topo, menu e conteúdo; foco do teclado com contorno de 2 px numa cor de alto contraste fora da marca, visível em qualquer fundo; imagens com texto alternativo.</li>
+<li><b>Fraco:</b> sem link "pular para o conteúdo"; o menu não diz qual item é a página atual para leitores de tela; duas manchetes principais na mesma página; cerca de 24 botões só de ícone sem nome.</li>
+<li><b>Nós:</b> já marcamos a página atual no menu, usamos números com largura fixa nos valores e respeitamos "reduzir movimento". Falta o "pular para o conteúdo". O nosso foco usa a cor primária da marca, que pode ficar fraca com algumas marcas que o visitante escolher.</li>
+</ul>
+</section>
+
+<section id="evitar">
+<h2>O que não copiar</h2>
+<table>
+<tr><th>Problema visto</th><th>Por que evitar</th></tr>
+<tr><td>"Ocultar valores" não vale na barra de conta fixa, na busca nem nos cartões</td><td>Quebra a confiança; o usuário acha que escondeu e o valor aparece</td></tr>
+<tr><td>Modal de novidade e dica de novidade abertos juntos; dica que continua aberta ao trocar de tela</td><td>Sobrecarga e sensação de bagunça</td></tr>
+<tr><td>Dois assistentes (botão flutuante de IA e chat da ajuda), e o botão flutuante cobre o botão principal no canto da tela</td><td>Confunde e esconde a ação mais importante</td></tr>
+<tr><td>Três paginações diferentes, três estilos de "Filtrar" (contorno, azul-escuro, ícone de funil ou de ajustes), dois formatos de chip de status, três estilos de "Adicionar automação"</td><td>Inconsistência que o usuário sente sem saber dizer</td></tr>
+<tr><td>Trilha com "Home" numa tela e "Início" nas outras; telas sem título; detalhe do Pix acende "Pagamentos" no menu</td><td>Perde-se a orientação</td></tr>
+<tr><td>Menu com 19 itens soltos, sem grupos</td><td>Difícil de varrer; produtos e operações misturados</td></tr>
+<tr><td>Muita propaganda dentro do banco (carrosséis, faixas de venda no fim das listas)</td><td>Disputa atenção com a tarefa</td></tr>
+<tr><td>Validação de formulário só ao enviar; carregamento com um único spinner em tela vazia</td><td>Erros descobertos tarde; espera sem forma</td></tr>
+</table>
+</section>
+
+<section id="comparacao">
+<h2>Comparação com o nosso IB atual</h2>
+<p class="small">Base: branch develop (E1 a E3 prontos, E4 em andamento), rodando localmente em 1920, 1536, 1280, 1097 e 960 px, temas Escuro e Claro.</p>
+<table>
+<tr><th>Aspecto</th><th>BTG</th><th>Nosso IB</th><th>Leitura</th></tr>
+<tr><td>Identidade</td><td>Uma marca, tema claro</td><td>Neutro preto/cinza/branco que vira a marca do visitante; Escuro e Claro</td><td><span class="tag alto">nosso diferencial</span> manter</td></tr>
+<tr><td>Tokens</td><td>Semânticos com estados e par claro/escuro</td><td>Semânticos gerados da marca (derive.ts), com feedback e gráficos</td><td>Faltam estados nomeados (pressionado, selecionado, desabilitado) e superfície clara de status</td></tr>
+<tr><td>Peso da letra</td><td>Quase tudo regular; menu 16 px regular</td><td>Menu 18 px em negrito em todos os itens; corpo 18 px; título 30 px</td><td><span class="tag ruim">mais pesado</span> é o que mais afasta do "profissional"</td></tr>
+<tr><td>Cabeçalho de página</td><td>Trilha + título + subtítulo + ação</td><td>Não existe padrão; só a saudação da Início</td><td>Criar antes da onda 2</td></tr>
+<tr><td>Topo</td><td>Busca, sino, ajuda, plano, empresa</td><td>Saldo com olho, dados da conta, busca, tema, sino, avatar</td><td>O nosso é mais útil; mas os botões têm tamanhos diferentes (48, 32, 48, 48 px)</td></tr>
+<tr><td>Menu</td><td>300 px, item ativo como cartão, ícone colorido</td><td>240 px, trilho de ícones por zoom, item ativo com fundo</td><td>Equivalente; o nosso responde melhor ao zoom</td></tr>
+<tr><td>Ocultar valores</td><td>Inconsistente</td><td>Estado global (hideValues) usado pelo componente de valor</td><td>Garantir que tudo passe por ele, inclusive busca e notificações</td></tr>
+<tr><td>Busca</td><td>Paleta de comandos com grupos e teclado</td><td>Campo que abre no topo</td><td>Evoluir para paleta</td></tr>
+<tr><td>Listas e filtros</td><td>Barra, gaveta, organizar colunas, ações por linha</td><td>Temos tabela, gaveta de filtro, filtro de período, paginação e copiar no catálogo</td><td>Faltam o "molde" da barra e organizar colunas</td></tr>
+<tr><td>Áreas não prontas</td><td>Ativação por passos</td><td>"Em breve" com ícone e "Quero o meu banco"</td><td>O nosso cumpre o papel da vitrine; pode ganhar prévia do que vem</td></tr>
+<tr><td>Rodapé</td><td>Não tem dentro do banco</td><td>Logo, avaliação, Fale conosco, dúvidas</td><td>Manter; é parte da experiência que vendemos</td></tr>
+</table>
+</section>
+
+<section id="melhorias">
+<h2>Melhorias priorizadas (impacto x esforço)</h2>
+<p>Ordem sugerida. Nada foi implementado; cada item espera o seu ok. Esforço: Baixo = até meio dia; Médio = 1 a 2 dias; Alto = mais de 2 dias.</p>
+<table>
+<tr><th>#</th><th>Melhoria</th><th>Impacto</th><th>Esforço</th><th>Onde entra no nosso projeto</th></tr>
+<tr><td>1</td><td><b>Tipografia mais leve:</b> menu em 16 px regular com o ativo marcado só pelo fundo; títulos de página em 24 px; corpo de operação em 16 px; negrito só em valores e títulos de cartão</td><td><span class="tag alto">Alto</span></td><td><span class="tag baixo">Baixo</span></td><td>Tokens de texto (theme.css), SideNavItem. Muda os estilos que vieram do Figma, por isso é decisão sua</td></tr>
+<tr><td>2</td><td><b>Cabeçalho de página padrão:</b> trilha, título, subtítulo de uma linha, ação à direita e link de ajuda</td><td><span class="tag alto">Alto</span></td><td><span class="tag baixo">Baixo</span></td><td>Novos componentes PageHeader e Breadcrumb; E3 Estrutura e todos os épicos seguintes</td></tr>
+<tr><td>3</td><td><b>"Ocultar valores" valendo em tudo:</b> saldo, cartões, tabelas, busca, notificações e qualquer barra fixa</td><td><span class="tag alto">Alto</span></td><td><span class="tag baixo">Baixo</span></td><td>Money e hideValues; regra no catálogo e um teste que falha se um valor escapar</td></tr>
+<tr><td>4</td><td><b>Faixa de atalhos por área</b> com selo "Novidade" e "Organizar atalhos"</td><td><span class="tag alto">Alto</span></td><td><span class="tag baixo">Baixo</span></td><td>ShortcutTile (já existe); E5 Extrato, E6 Pix, E7 Transferir, E8 Cobrança</td></tr>
+<tr><td>5</td><td><b>Molde de lista PJ:</b> abas por status, barra à direita (Configurações, recarregar, Filtrar), chip de status com ícone, segunda linha cinza, menu "..." por linha, ações fixas ao rolar de lado, <u>uma só</u> paginação</td><td><span class="tag alto">Alto</span></td><td><span class="tag medio">Médio</span></td><td>DataTable, FilterSheet, Pagination, Badge; base de E5 a E9</td></tr>
+<tr><td>6</td><td><b>Detalhe de transação em página:</b> contexto da conta, status, grade rótulo/valor, copiar, faixa de total, baixar comprovante</td><td><span class="tag alto">Alto</span></td><td><span class="tag baixo">Baixo</span></td><td>CopyButton, Money; E5 Extrato e comprovantes, E6 Pix</td></tr>
+<tr><td>7</td><td><b>Extrato agrupado por dia</b> com saldo do dia e consolidado diário em sanfona</td><td><span class="tag alto">Alto</span></td><td><span class="tag medio">Médio</span></td><td>E5 Extrato; Accordion já existe</td></tr>
+<tr><td>8</td><td><b>Formulário em seções:</b> cartão por assunto, escolha de modo em cartões-rádio, ajuda que explica a consequência, contador, revelação progressiva. Melhor que o BTG: validar ao sair do campo, não só ao enviar</td><td><span class="tag alto">Alto</span></td><td><span class="tag medio">Médio</span></td><td>Field, TextField, RadioGroup (variante cartão); E6 Pix, E7 Transferir, E8 Cobrança</td></tr>
+<tr><td>9</td><td><b>Busca como paleta de comandos</b> (Ctrl+K), com grupos Telas e Lançamentos, setas e Enter, e "Nenhum resultado"</td><td><span class="tag alto">Alto</span></td><td><span class="tag medio">Médio</span></td><td>SearchField e Topbar; E3 (ajuste) ou E4</td></tr>
+<tr><td>10</td><td><b>Estados de token completos:</b> pressionado, selecionado, desabilitado, foco; superfície clara de status; texto sobre cor com três ênfases; foco de alto contraste que não dependa da cor da marca</td><td><span class="tag alto">Alto</span></td><td><span class="tag medio">Médio</span></td><td>derive.ts e schema da marca (F2); protege qualquer marca escolhida na vitrine</td></tr>
+<tr><td>11</td><td><b>Topo consistente:</b> todos os botões de ícone do mesmo tamanho e com nome; barra fixa compacta ao rolar (conta + saldo, respeitando o ocultar)</td><td><span class="tag medio">Médio</span></td><td><span class="tag baixo">Baixo</span></td><td>Topbar, IconButton; E3</td></tr>
+<tr><td>12</td><td><b>Cartões-resumo que filtram a lista</b></td><td><span class="tag medio">Médio</span></td><td><span class="tag baixo">Baixo</span></td><td>E9 Aprovações; E8 Cobrança</td></tr>
+<tr><td>13</td><td><b>Estado vazio que orienta</b> em toda lista (título que explica, ação e link)</td><td><span class="tag medio">Médio</span></td><td><span class="tag baixo">Baixo</span></td><td>EmptyState (já existe); regra de uso em todos os épicos</td></tr>
+<tr><td>14</td><td><b>Central de ajustes</b> com cartão de identidade e listas de duas colunas</td><td><span class="tag medio">Médio</span></td><td><span class="tag baixo">Baixo</span></td><td>E12 Conta e configurações</td></tr>
+<tr><td>15</td><td><b>Notificações agrupadas por data</b>, com etiqueta de origem e atalho para preferências</td><td><span class="tag medio">Médio</span></td><td><span class="tag baixo">Baixo</span></td><td>NotificationBell; E12</td></tr>
+<tr><td>16</td><td><b>Organizar colunas</b> da tabela (escolher e ordenar)</td><td><span class="tag medio">Médio</span></td><td><span class="tag medio">Médio</span></td><td>DataTable; E8 Cobrança primeiro</td></tr>
+<tr><td>17</td><td><b>Etapas de status</b> (linha do tempo horizontal)</td><td><span class="tag medio">Médio</span></td><td><span class="tag medio">Médio</span></td><td>Novo componente Stepper; E10 Cartões e status de pagamentos</td></tr>
+<tr><td>18</td><td><b>Link "pular para o conteúdo"</b> e dica Ctrl+0 na tela de "não disponível"</td><td><span class="tag medio">Médio</span></td><td><span class="tag baixo">Baixo</span></td><td>PortalLayout; E3</td></tr>
+<tr><td>19</td><td><b>Agrupar o menu</b> se passar de 12 itens (Operações / Produtos)</td><td><span class="tag baixo">Baixo</span></td><td><span class="tag baixo">Baixo</span></td><td>SideNav; só se surgirem novas áreas</td></tr>
+<tr><td>20</td><td><b>"Em breve" com prévia</b> do que a área terá (passos ou benefícios), no lugar do ícone de obra</td><td><span class="tag baixo">Baixo</span></td><td><span class="tag baixo">Baixo</span></td><td>ComingSoonArea; E3</td></tr>
+</table>
+<div class="box warn"><b>Risco do item 1:</b> os 12 estilos de texto vieram do Figma. Deixar a letra mais leve aproxima do padrão de mercado, mas afasta o portal do Figma, que é o nosso protótipo. Sugiro testar numa tela (Início) e decidir olhando.</div>
+<p><b>Próximo passo sugerido:</b> você escolhe os itens; eu atualizo o PRD e as histórias da onda 2 com os escolhidos e mostro o primeiro (cabeçalho de página e tipografia) numa tela para você validar.</p>
+</section>
+
+</main>
+</body>
+</html>

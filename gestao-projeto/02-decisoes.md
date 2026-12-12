@@ -2,7 +2,79 @@
 
 Mais recentes no topo. "Tide" = decidido pelo Tide; "proposta aceita" = recomendação aprovada pelo Tide.
 
-## 11/12/2026
+## 12/12/2026
+
+### E6 Pix: finalizado (Tide: tela inicial, Receber, Enviar, Minhas chaves e Pix agendado "Aprovado"; Ler QR Code e área branca: "ok para as 2 perguntas")
+
+- PRs 24, 27, 31, 30, 29, 28 e 36 juntados no develop. H6.7 Extrato Pix e H6.8 Devolver Pix ficam para a próxima rodada.
+- O Ler QR Code passou a aceitar PNG, JPG, WEBP e GIF: a sigla de um formato de imagem coincidia com um termo proibido do projeto e foi retirada.
+
+### E6 Pix em 6 agentes paralelos (Tide: "Pode seguir assim")
+
+- Agente 1 entrega a base (tela inicial, rotas, dados, componentes comuns) e o contrato; depois os agentes 2 a 6 constroem Pagar, Ler QR Code, Cobrar, Minhas chaves e Pix agendado ao mesmo tempo, cada um na sua pasta e branch. Um agente de QA testa no navegador contra os critérios.
+- Histórias reorganizadas pelas 6 features. Códigos antigos mantidos (H6.3 e H6.4 entraram em H6.2; Ler QR Code é H6.10). Extrato Pix (H6.7) e Devolver Pix (H6.8) ficam para a próxima rodada.
+- Para não haver conflito, os agentes não editam roadmap, changelog e decisões: cada um escreve no próprio relatório e o coordenador consolida.
+- **Pix agendado ≠ Pix Automático.** O atalho "Pix automático" (produto do Bacen, débito autorizado ao recebedor) mostra "Em breve"; o Pix agendado abre pelo link do Resumo das transações. Agendados ativos devem aparecer como lançamentos futuros no Extrato Pix e no Extrato da conta. (Tide, 12/12, revendo a decisão anterior)
+- Dependências novas na base, para os agentes não mexerem no `package.json`: `qrcode` (desenhar o QR Code) e `jsqr` (ler QR Code de imagem). Tudo roda no navegador.
+
+### E4 Home e padrões do benchmark: finalizados (Tide: "o restante aprovado", "Aprovado comprovante")
+
+- Todos os itens validados na tela. O comprovante passou a abrir pelo nome de qualquer lançamento do Extrato.
+- Próximo: "Baixar comprovante" gera um PDF de verdade a partir de um modelo com o logo e as cores da marca (Tide: "seria melhor montar um template que gere um pdf e não um print da Tela"), reaproveitado nos comprovantes do Pix.
+
+### Padrões do benchmark aplicados no IB (Tide: "Aceito aplicar sua recomendação já")
+
+- As 6 melhorias prioritárias do estudo de um IB PJ de mercado entram no banco: tipografia mais leve (títulos 24px, texto 16px, menu 16px regular com o ativo só pelo fundo), cabeçalho padrão com trilha em todas as telas (Tide: "importante implementar a trilha"), ocultar valores em tudo com teste, faixa de atalhos por área, molde de lista PJ e comprovante em página.
+- Sem copiar marca, textos ou imagens do banco estudado. A ferramenta (Monte seu banco, catálogo) mantém os tamanhos de texto do Figma.
+- Risco aceito: a tipografia do banco se afasta um pouco do Figma.
+- Os outros padrões da seção "Componentes e padrões que valem aprender" (Tide gostou dela para a componentização) ficam no backlog, cada um ligado ao épico que vai usá-lo. Relatório: `entregas/padroes-benchmark.html`.
+
+### E4: cards fiéis aos prints de 3 alturas (Tide)
+
+- Cada card tem as 3 alturas do Figma, com o conteúdo crescendo por altura. Cartão da empresa e Aprovações têm um tamanho só. Todos começam pequenos (Tide: "como padrão todos iniciam com visão de 1x3"); o Resetar volta a isso.
+- Controles do modo organizar na coluna à direita do card, como no Figma: tamanho, mover, lápis (largura em 1, 2 ou 3 colunas) e X. Card pequeno com 240px de altura.
+- No notebook (card estreito), Extrato e Pix pequenos usam um arranjo compacto para caber.
+
+### E4: grade da Home e dados fictícios (proposta)
+
+- 3 colunas a partir de 1280px de largura (notebook com o menu aberto), 2 a partir de 768px e 1 abaixo. A largura salva não muda em telas menores.
+- Dados de cada conta numa fonte só (`src/demo/conta.ts`), proporcionais ao saldo; a conta Ateliê Verde fica sem boletos nem aprovações para mostrar os cards vazios.
+- Arrastar com a biblioteca dnd-kit (mouse, toque e teclado, avisos em português).
+
+### E3 Estrutura do portal: finalizado (Tide: "seguir para o próximo épico")
+
+- Aprovado depois dos ajustes: fundo da marca no banco, rodapé fino, balão de dúvidas compacto, avaliação com comentário opcional e Enviar, Editar marca voltando direto ao banco e menu por nível de zoom. Próximo: E4 Home e painel de widgets.
+
+### Responsividade do portal por zoom (Tide: "pode seguir")
+
+- O navegador não informa o zoom, só a largura útil; a regra usa larguras equivalentes a um notebook de 1440 px.
+- Até ~125% (1150 px ou mais): menu lateral completo. De 125% a ~175% (820 a 1150 px): menu só com ícones, abrindo por cima. De 175% a 200% (720 a 820 px): menu escondido atrás do botão ☰ do topo, abrindo como gaveta. Acima de 200% (menos de 720 px): aviso de tela pequena, que cabe inteiro na tela, sem rolagem.
+- Sem barra de menu embaixo: é padrão de celular, que a demonstração não atende, e não comporta 12 áreas.
+- **Ressalva aceita para a demonstração:** a norma de acessibilidade WCAG 1.4.10 (reflow) pede que o site funcione até 400% de zoom. Um banco de verdade precisaria funcionar além de 200%.
+
+### E2 Acesso: finalizado (Tide: "Testado e aprovado")
+
+- Login nos 3 layouts, token, escolha da conta, esqueci a senha e sair aprovados na tela. Próximo: E3 Estrutura do portal.
+
+### E1 Monte seu banco: parcialmente aprovado (Tide: "quero deixar essa parte parcialmente aprovada [...] Somente deixe registrado que não está 100% finalizado")
+
+- **Situação:** E1 aprovado em parte para seguir com a onda 1 e ganhar mais insumo. **Não está 100% finalizado.**
+- **Pendência:** os componentes da prévia do Portal (cartões, atalhos, gráfico, listas) ainda incomodam o Tide; voltam a ser revisados depois, com o que as próximas telas ensinarem.
+- **Ajustes de 12/12 já feitos:** sem nome do banco em texto (só o logo ou o lugar dele); logo normal, negativo e símbolo em 3 quadrados; imagem do login em retângulo; tudo em Roboto (escolha de fonte vai para H1.8); tipos de degradê em miniaturas, sem Repetido; degradês suaves (curva suave em Oklab, alças a 20% no mínimo) e "Tamanho do centro" em radial, cônico e diamante; botão inverter cores; "Sugerir cores" pelo logo; sugestões de fundo e de degradê da paleta da marca; alerta de fundo parecido com a marca; cor do texto em tons claros no tema escuro; botão Compartilhar para o fim da jornada (H1.9).
+- **Próximo:** E2 Acesso.
+
+### Onda 1 (Tide: "Sim para as 2", "Importante que a página seja responsiva", depois "desktop e tablet, celular não")
+
+- **D1:** a construção começa pela onda 1 (Monte seu banco, Acesso, Estrutura, Home, Contato).
+- **D5:** os cards da Home mudam de altura **e de largura** (1, 2 ou 3 colunas), além do que o Figma mostra.
+- **Telas suportadas:** desktop (1920/1440/1366) e tablet (768 px ou mais). Abaixo disso, inclusive celular, aparece um aviso com a marca pedindo tela maior ou menos zoom; não há layout de celular. (Tide corrigiu: "funcionar em desktop e tablet, celular não".)
+
+### Ajustes da tela "Monte seu banco" (Tide, 11/12/2026)
+
+- Página inicial: ilustração neutra (preto, cinza e branco) com "Logo do seu banco"; sem o bloco da marca no topo.
+- **Tema claro e login (regra do Tide, 12/12/2026):** no tema claro o fundo do IB é sempre branco e a cor secundária vai para os textos; a cor principal continua como destaque. O fundo escolhido (sólido ou degradê) vale só no tema escuro. A tela de login é sempre branca (classe `.ib-brand-light`): muda só a imagem e, no layout com cartão, a transparência do cartão.
+- **Ferramenta x internet banking (regra do Tide):** a ferramenta que customiza o banco (página inicial, editor e aviso de tela pequena) usa sempre as cores da Sinergia Soft, fixas (classe `.ib-tool`). O internet banking (prévias do Portal e do Login e o próprio banco) nasce em preto, cinza e branco e só muda com o que o visitante escolhe (classe `.ib-brand`, marca `neutralBrand`). Tema só Escuro e Claro.
+- Editor: sem lista de marcas prontas, sem nome e slogan (ficam para depois, H1.7) e começando em preto, cinza e branco.
 
 ### Git Flow e fase 3
 
@@ -59,6 +131,8 @@ Mais recentes no topo. "Tide" = decidido pelo Tide; "proposta aceita" = recomend
 
 - **O Tide valida só a tela**; "tela ok" aprova a entrega e o Claude cuida de PRs e merges sem pedir validação de Git. (Tide, 11/12/2026)
 - **Pipeline sem GitHub Pro:** o GitHub Actions confere todo PR, mas o bloqueio de merge é regra do Claude (só junta com tudo verde), porque o plano gratuito não tem proteção de branch em repositório privado. (Tide, 11/12/2026)
+
+- **Documentação de produto em 4 níveis:** um PRD para o produto, histórias com critérios Dado/Quando/Então por feature (o Tide valida na tela), uma spec técnica (SDD) por história (o agente constrói e testa a partir dela) e o Figma com o catálogo como protótipo. (Tide, 11/12/2026)
 
 ### Marca e conteúdo
 

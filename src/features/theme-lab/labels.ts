@@ -1,4 +1,4 @@
-import type { BackgroundStyle, LoginLayout } from '@/theme/brand/schema'
+import type { BackgroundStyle, GradientType, LoginLayout } from '@/theme/brand/schema'
 import type { ThemePreference } from '@/theme/brand/storage'
 
 export const layoutLabels: Record<LoginLayout, string> = {
@@ -17,4 +17,13 @@ export const themeLabels: Record<ThemePreference, string> = {
   dark: 'Escuro',
   light: 'Claro',
   system: 'Sistema',
+}
+
+export const gradientLabels: Record<GradientType, string> = {
+  linear: 'Linear',
+  radial: 'Radial',
+  conic: 'Cônico',
+  diamond: 'Diamante',
+  mesh: 'Malha',
+  repeating: 'Repetido',
 }

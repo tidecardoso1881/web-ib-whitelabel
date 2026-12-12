@@ -1,6 +1,6 @@
 import { ChevronDown, ChevronUp } from 'lucide-react'
 import { useTable, type RowData, type RowSelectionState } from '@tanstack/react-table'
-import { Fragment, useMemo, useState, type ReactNode } from 'react'
+import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Checkbox } from '@/components/controls/Checkbox'
 import { cn } from '@/lib/cn'
 import { Pagination } from './Pagination'
@@ -47,6 +47,21 @@ export function DataTable<T extends RowData>({
   emptyText = 'Nada para mostrar.',
 }: DataTableProps<T>) {
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({})
+  // A coluna de ações só fica fixa (com fundo) quando a tabela é mais larga que o espaço.
+  // Sem rolagem lateral ela fica transparente, sobre o fundo que a tabela tiver.
+  const scroller = useRef<HTMLDivElement>(null)
+  const [overflow, setOverflow] = useState(false)
+  useEffect(() => {
+    const el = scroller.current
+    if (!el || typeof ResizeObserver === 'undefined') return
+    const check = () => setOverflow(el.scrollWidth > el.clientWidth + 1)
+    const ro = new ResizeObserver(check)
+    ro.observe(el)
+    if (el.firstElementChild) ro.observe(el.firstElementChild)
+    check()
+    return () => ro.disconnect()
+  }, [])
+  const stuck = overflow && 'sticky right-0 border-l border-line-subtle bg-surface'
   const paginate = pageSize > 0
   const table = useTable({
     features: dataTableFeatures,
@@ -82,7 +97,7 @@ export function DataTable<T extends RowData>({
           onCheckedChange={(c) => table.toggleAllRowsSelected(c)}
         />
       )}
-      <div className="overflow-x-auto">
+      <div ref={scroller} className="overflow-x-auto">
         <table className="w-full border-collapse text-left">
           <caption className="sr-only">{caption}</caption>
           <thead>
@@ -132,7 +147,10 @@ export function DataTable<T extends RowData>({
               {(renderDetail || rowActions) && (
                 <th
                   scope="col"
-                  className="h-row px-3 text-right text-body font-normal text-brand-primary"
+                  className={cn(
+                    'h-row px-3 text-right text-body font-normal text-brand-primary',
+                    stuck,
+                  )}
                 >
                   {rowActions ? 'Ações' : <span className="sr-only">Detalhes</span>}
                 </th>
@@ -181,7 +199,8 @@ export function DataTable<T extends RowData>({
                       </td>
                     ))}
                     {(renderDetail || rowActions) && (
-                      <td className="px-3">
+                      // Ações fixas à direita: continuam à mão ao rolar a tabela de lado.
+                      <td className={cn('px-3', stuck)}>
                         <div className="flex items-center justify-end gap-2">
                           {rowActions?.(row.original)}
                           {renderDetail && (

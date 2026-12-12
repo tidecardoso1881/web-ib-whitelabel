@@ -82,3 +82,20 @@ Cada entrega diz quais skills foram usadas. Referência:
 - Nenhuma referência à marca original do Figma no projeto. Marca padrão: Sinergia Soft.
 - O Figma é lido pela API e guardado em `.figma-cache/`, fora do Git. O limite é de cerca de 20 chamadas por mês, então o trabalho é feito a partir do cache.
 - O token do Figma fica numa variável de ambiente do Windows e nunca vai para arquivos.
+
+## Ferramenta e internet banking são coisas diferentes
+
+- **A ferramenta** que customiza o banco (página inicial, editor "Monte seu banco", aviso de tela pequena) é da Sinergia Soft e usa sempre as cores dela, fixas. Ela não muda com as escolhas do visitante.
+- **O internet banking** (as prévias do Portal e do Login, e o próprio banco) nasce em preto, cinza e branco, sem logo, e só muda com o que o visitante escolhe.
+- No código: `.ib-tool` (cores fixas em `src/theme/theme.css`) para a ferramenta e `.ib-brand` para o banco. O teste `scripts/tool-tokens.test.ts` confere que `.ib-tool` continua igual às cores da Sinergia.
+
+## Status dos épicos sempre registrado
+
+- O quadro de status dos 13 épicos fica em `01-roadmap.md` (Finalizado, Parcialmente aprovado, Em andamento, Não iniciado), com a pendência de cada um. Atualizar a cada entrega e a cada aprovação. (Tide, 12/12/2026: "importante registrar quais épicos estão sendo finalizados e quais estão sendo trabalhados")
+
+## QA (a partir do épico Pix)
+
+- Um agente de QA testa cada feature contra os critérios Dado / Quando / Então das histórias, com testes de navegador (Playwright), antes de a tela chegar ao Tide. (Tide, 12/12/2026)
+- Os testes rodam no CI em computador e tablet, temas Escuro e Claro. Convenção em `e2e/README.md`.
+- O QA comenta no PR o resultado (passou, ou falhou com passos para reproduzir) e não corrige código de feature: reporta ao agente da feature.
+- História sem critério Dado / Quando / Então não vira teste: o QA aponta a lacuna, não inventa critério.

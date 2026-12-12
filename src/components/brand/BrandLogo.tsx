@@ -1,3 +1,4 @@
+import { ImageIcon } from 'lucide-react'
 import { useBrand } from '@/theme/BrandContext'
 
 interface BrandLogoProps {
@@ -11,12 +12,15 @@ interface BrandLogoProps {
   className?: string
 }
 
-/** Logo da marca atual. Sem imagem enviada, mostra o nome da marca em texto. */
+/**
+ * Logo da marca atual. Sem imagem enviada, mostra o lugar do logo ("Logo do seu banco"):
+ * no internet banking o nome do banco nunca aparece escrito, só o logo.
+ */
 export function BrandLogo({ variant = 'auto', surface = 'auto', className }: BrandLogoProps) {
   const { brand, theme } = useBrand()
   const onDark = surface === 'auto' ? theme === 'dark' : surface === 'dark'
   const { logo } = brand
-  const name = brand.name.trim() || 'Sua marca'
+  const name = brand.name.trim() || 'Logo do seu banco'
 
   let src: string | undefined
   if (variant === 'symbol') src = logo.symbol ?? logo.default ?? logo.negative
@@ -34,16 +38,20 @@ export function BrandLogo({ variant = 'auto', surface = 'auto', className }: Bra
       <span
         role="img"
         aria-label={name}
-        className={`inline-grid aspect-square place-items-center rounded-lg bg-brand-fill font-brand text-title font-bold text-on-brand ${className ?? ''}`}
+        className={`inline-grid aspect-square place-items-center rounded-lg border border-dashed border-current ${color} ${className ?? ''}`}
       >
-        {name.charAt(0).toUpperCase()}
+        <ImageIcon aria-hidden className="size-1/2" />
       </span>
     )
   }
   return (
-    <span className={`inline-flex flex-col leading-none ${color} ${className ?? ''}`}>
-      <span className="font-brand text-title font-bold">{name}</span>
-      {brand.tagline && <span className="font-brand text-caption">{brand.tagline}</span>}
+    <span
+      role="img"
+      aria-label={name}
+      className={`inline-flex h-auto! w-fit max-w-none! shrink-0 items-center justify-center gap-2 rounded-md border border-dashed border-current px-3 py-1.5 text-detail leading-none whitespace-nowrap opacity-80 ${color} ${className ?? ''}`}
+    >
+      <ImageIcon aria-hidden className="size-4" />
+      Logo do seu banco
     </span>
   )
 }

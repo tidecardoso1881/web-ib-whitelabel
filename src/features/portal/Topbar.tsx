@@ -1,0 +1,195 @@
+import { DropdownMenu, Popover } from 'radix-ui'
+import {
+  ArrowLeftRight,
+  Building2,
+  ChevronDown,
+  Eye,
+  EyeOff,
+  LogOut,
+  Menu,
+  Moon,
+  Palette,
+  Sun,
+} from 'lucide-react'
+import { useState } from 'react'
+import { useNavigate } from 'react-router'
+import { IconButton } from '@/components/actions/IconButton'
+import { Money } from '@/components/data/Money'
+import { setHideValues, useHideValues } from '@/components/data/hideValues'
+import { NotificationBell, type NotificationItem } from '@/components/feedback/NotificationBell'
+import { SearchField } from '@/components/fields/SearchField'
+import { menuItemClass, menuPanelClass, panelClass } from '@/components/overlays/overlayStyles'
+import { endSession, useSession } from '@/demo/session'
+import { demoUser, findAccount, type DemoAccount } from '@/demo/usuarios'
+import { useBrand } from '@/theme/BrandContext'
+
+const NOTIFICATIONS: NotificationItem[] = [
+  {
+    id: 'n1',
+    title: 'Pix recebido',
+    message: (
+      <>
+        Você recebeu <Money value={1250} /> de Comercial Sol Ltda.
+      </>
+    ),
+  },
+  { id: 'n2', title: 'Aprovação pendente', message: '2 pagamentos esperam a sua aprovação.' },
+  {
+    id: 'n3',
+    title: 'Boleto vence amanhã',
+    message: (
+      <>
+        Fornecedor Alfa Ltda., <Money value={3480.9} />.
+      </>
+    ),
+  },
+]
+
+const lastAccessFmt = new Intl.DateTimeFormat('pt-BR', {
+  day: '2-digit',
+  month: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+})
+
+/** Último acesso fictício: um dia antes de entrar agora. */
+const lastAccess = (startedAt: number) => lastAccessFmt.format(startedAt - 86_400_000)
+
+function AccountData({ account, startedAt }: { account: DemoAccount; startedAt: number }) {
+  return (
+    <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-detail">
+      <dt className="text-content-secondary">Empresa</dt>
+      <dd className="font-bold text-content">{account.razaoSocial}</dd>
+      <dt className="text-content-secondary">Agência e conta</dt>
+      <dd className="text-content">
+        {account.agencia} · {account.conta}
+      </dd>
+      <dt className="text-content-secondary">Categoria</dt>
+      <dd className="text-content">{account.categoria}</dd>
+      <dt className="text-content-secondary">Último acesso</dt>
+      <dd className="text-content">{lastAccess(startedAt)}</dd>
+    </dl>
+  )
+}
+
+/**
+ * Topo do portal (H3.1): saldo com o olho de ocultar valores, dados da conta, busca, tema,
+ * sino e o menu do usuário. Em tela estreita os dados da conta ficam num menu.
+ */
+export function Topbar({ onOpenMenu }: { onOpenMenu?: () => void }) {
+  const navigate = useNavigate()
+  const session = useSession()
+  const account = findAccount(session?.accountId)
+  const hidden = useHideValues()
+  const { theme, setThemePreference } = useBrand()
+  const [search, setSearch] = useState('')
+  const [notifications, setNotifications] = useState(NOTIFICATIONS)
+  if (!account || !session) return null
+  const dark = theme === 'dark'
+
+  return (
+    <header className="flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-line-subtle px-6 py-4">
+      {onOpenMenu && (
+        <IconButton
+          variant="plain"
+          icon={Menu}
+          label="Abrir menu"
+          labelSide="right"
+          onClick={onOpenMenu}
+        />
+      )}
+      <div className="flex flex-col">
+        <span className="text-caption text-content-secondary">Saldo disponível</span>
+        <div className="flex items-center gap-2">
+          <Money value={account.saldo} className="text-subtitle font-bold text-content" />
+          <IconButton
+            variant="plain"
+            icon={hidden ? EyeOff : Eye}
+            label={hidden ? 'Mostrar valores' : 'Ocultar valores'}
+            aria-pressed={hidden}
+            labelSide="right"
+            onClick={() => setHideValues(!hidden)}
+          />
+        </div>
+      </div>
+
+      <div className="hidden border-l border-line-subtle pl-6 xl:block">
+        <p className="text-detail font-bold text-content">{account.razaoSocial}</p>
+        <p className="text-caption text-content-secondary">
+          Ag. {account.agencia} · Conta {account.conta} · {account.categoria} · Último acesso{' '}
+          {lastAccess(session.startedAt)}
+        </p>
+      </div>
+
+      <Popover.Root>
+        <Popover.Trigger className="flex items-center gap-1 rounded-md px-2 py-1 text-detail text-content hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-line-focus xl:hidden">
+          <Building2 aria-hidden className="size-4" />
+          Dados da conta
+          <ChevronDown aria-hidden className="size-4" />
+        </Popover.Trigger>
+        <Popover.Portal>
+          <Popover.Content align="start" sideOffset={8} className={`${panelClass} rounded-lg p-4`}>
+            <AccountData account={account} startedAt={session.startedAt} />
+          </Popover.Content>
+        </Popover.Portal>
+      </Popover.Root>
+
+      <div className="ml-auto flex items-center gap-3">
+        <SearchField label="Buscar no banco" value={search} onValueChange={setSearch} collapsible />
+        <IconButton
+          variant="round"
+          icon={dark ? Sun : Moon}
+          label={dark ? 'Usar tema claro' : 'Usar tema escuro'}
+          onClick={() => setThemePreference(dark ? 'light' : 'dark')}
+        />
+        <NotificationBell
+          items={notifications}
+          onMarkRead={(id) => setNotifications((l) => l.filter((n) => n.id !== id))}
+          onOpen={() => navigate('/banco/em-breve/notificacoes')}
+          onSeeAll={() => navigate('/banco/em-breve/notificacoes')}
+        />
+        <DropdownMenu.Root>
+          <DropdownMenu.Trigger
+            aria-label={`Menu de ${demoUser.nome}`}
+            className="flex size-12 items-center justify-center rounded-full bg-brand-fill text-label font-bold text-on-brand focus-visible:outline-2 focus-visible:outline-line-focus"
+          >
+            {demoUser.nome
+              .split(' ')
+              .map((p) => p[0])
+              .slice(0, 2)
+              .join('')}
+          </DropdownMenu.Trigger>
+          <DropdownMenu.Portal>
+            <DropdownMenu.Content align="end" sideOffset={8} className={menuPanelClass}>
+              <DropdownMenu.Label className="px-3 py-2 text-detail font-bold">
+                {demoUser.nome}
+              </DropdownMenu.Label>
+              <DropdownMenu.Item className={menuItemClass} onSelect={() => navigate('/montar')}>
+                <Palette aria-hidden className="size-4" />
+                Editar marca
+              </DropdownMenu.Item>
+              <DropdownMenu.Item
+                className={menuItemClass}
+                onSelect={() => navigate('/entrar/conta')}
+              >
+                <ArrowLeftRight aria-hidden className="size-4" />
+                Trocar de conta
+              </DropdownMenu.Item>
+              <DropdownMenu.Separator className="my-1 h-px bg-line-light" />
+              <DropdownMenu.Item
+                className={menuItemClass}
+                onSelect={() => {
+                  endSession()
+                  navigate('/entrar', { replace: true })
+                }}
+              >
+                <LogOut aria-hidden className="size-4" />
+                Sair
+              </DropdownMenu.Item>
+            </DropdownMenu.Content>
+          </DropdownMenu.Portal>
+        </DropdownMenu.Root>
+      </div>
+    </header>
+  )
+}

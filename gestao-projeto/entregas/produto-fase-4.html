@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Produto · PRD, épicos e histórias</title>
+<style>
+:root{--ink:#1B1B2F;--muted:#5B6472;--line:#E3E8EC;--teal:#0F8385;--teal-d:#0A5457;--bg:#F7FAFA}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:linear-gradient(135deg,#0B1220,#0D3B40);color:#fff;padding:40px 48px}
+header img{height:52px} header h1{margin:18px 0 6px;font-size:30px} header p{margin:0;opacity:.85;max-width:920px}
+nav{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);padding:10px 48px;display:flex;gap:16px;flex-wrap:wrap;z-index:2}
+nav a{color:var(--teal-d);text-decoration:none;font-weight:600;font-size:14px}
+main{max-width:1180px;margin:0 auto;padding:24px 48px 80px}
+section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px 28px;margin:22px 0}
+h2{margin:0 0 6px;font-size:22px;color:var(--teal-d)} h3{margin:18px 0 6px;font-size:16px}
+.sub{color:var(--muted);margin:0 0 14px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0} th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#F1F6F6;font-weight:600}
+code{font:12.5px ui-monospace,Consolas,monospace;background:#F1F4F6;padding:1px 5px;border-radius:4px}
+pre{background:#0B1220;color:#D5F0EE;border-radius:10px;padding:12px 16px;font:13px/1.5 ui-monospace,Consolas,monospace;overflow:auto}
+.dec{background:#FFF8E6;border:1px solid #F3DFA8;border-radius:10px;padding:10px 14px;margin:10px 0}
+.tag{display:inline-block;border-radius:20px;padding:0 8px;font-size:12px;font-weight:600;background:#E3F4EE;color:#0A6B4F;margin-right:4px}
+.mock{border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:13px}
+.mock .bar{background:#0B1220;color:#cfe;padding:8px 12px;display:flex;gap:10px;align-items:center}
+.mock .bar span{background:#ffffff1a;border-radius:6px;padding:2px 8px}
+.mock .body{display:grid;grid-template-columns:180px 1fr}
+.mock aside{background:#F1F6F6;padding:10px 12px;line-height:1.9}
+.mock .cnt{padding:12px 14px}
+.mock .row{display:grid;grid-template-columns:1fr 220px;gap:12px}
+.mock .ref{border:1px dashed #b9c6cc;border-radius:8px;padding:8px;color:var(--muted);text-align:center}
+.btn{display:inline-block;border-radius:6px;padding:4px 12px;margin:3px;font-size:12px;border:1.5px solid #3CC8C1;color:#0A5457}
+.btn.solid{background:#3CC8C1;color:#0B1220}
+ol.check li{margin:10px 0}
+</style>
+</head>
+<body>
+<header>
+  <img src="../../design-system/brands/sinergia-soft/logo-negativo.svg" alt="Sinergia Soft">
+  <h1>Produto: PRD, épicos e histórias</h1>
+  <p>A documentação de produto da fase 4, no formato combinado: um PRD para o produto inteiro, histórias com critérios de aceite por feature e uma spec técnica por história. Aqui está o resumo do que você valida; os arquivos completos ficam em <code>gestao-projeto/produto/</code>.</p>
+</header>
+<nav><a href="#niveis">Como está organizado</a><a href="#prd">PRD</a><a href="#epicos">Épicos</a><a href="#onda1">Histórias da onda 1</a><a href="#decisoes">Decisões</a><a href="#validar">Para validar</a></nav>
+<main>
+<section id="niveis"><h2>Como está organizado</h2>
+<table><tr><th>Nível</th><th>Arquivo</th><th>O que tem</th><th>Quem valida</th></tr>
+<tr><td><b>Produto</b></td><td><code>produto/prd.md</code></td><td>Problema, solução, público, jornada do visitante, objetivos, métricas e o que fica fora</td><td>Você</td></tr>
+<tr><td><b>Épicos e histórias</b></td><td><code>produto/epicos/</code></td><td>13 épicos, 85 features e 86 histórias; 83 critérios Dado/Quando/Então na onda 1</td><td>Você, na tela</td></tr>
+<tr><td><b>Specs (SDD)</b></td><td><code>produto/sdd/</code></td><td>Modelo e uma spec técnica por história da onda 1; cada critério vira um teste automático</td><td>Eu (você não precisa ler)</td></tr>
+<tr><td><b>Protótipo</b></td><td>Figma + <code>/componentes</code></td><td>Referência visual e componentes prontos</td><td>Já validado</td></tr>
+</table></section>
+
+<section id="prd"><h2>PRD em uma página</h2>
+<p><b>Problema:</b> quem quer um banco digital PJ com marca própria não consegue ver o resultado antes de contratar, e cada demonstração sob medida custa semanas ao time.</p>
+<p><b>Solução:</b> uma vitrine on-line onde a pessoa monta o próprio internet banking em minutos, navega com dados fictícios, compartilha e pede para contratar.</p>
+<pre>Landing → Monte seu banco → Login com a marca → Portal com a marca → Compartilhar → Contato</pre>
+<table><tr><th>Objetivo</th><th>Como medimos</th></tr>
+<tr><td>Ver o banco com a própria marca em menos de 3 minutos</td><td>Tempo da landing até entrar no portal</td></tr>
+<tr><td>Gerar contatos qualificados</td><td>Formulários enviados com o link da marca</td></tr>
+<tr><td>Demo ao vivo sem preparação</td><td>Demos feitas só com a vitrine</td></tr>
+<tr><td>Provar qualidade técnica</td><td>WCAG AA, testes verdes, tema claro e escuro</td></tr></table>
+<p><b>Fica fora:</b> transações reais, cadastro de visitantes, app nativo, landing de cada cliente e chat.</p>
+<p><b>Público:</b> o decisor (diretor ou gerente de produto), o avaliador técnico, o comercial do Tide e, nas telas, o usuário que opera a conta da empresa.</p></section>
+
+<section id="epicos"><h2>Os 13 épicos</h2>
+<table><tr><th>Onda</th><th>Épico</th><th>Tam.</th><th>Features</th><th>Histórias</th><th>Critérios de aceite</th></tr><tr><td>1</td><td><b>E1 Monte seu banco</b></td><td>M</td><td>5</td><td>6</td><td>19</td></tr><tr><td>1</td><td><b>E2 Acesso</b></td><td>M</td><td>5</td><td>5</td><td>15</td></tr><tr><td>1</td><td><b>E3 Estrutura do portal</b></td><td>M</td><td>6</td><td>5</td><td>12</td></tr><tr><td>1</td><td><b>E4 Home e painel de widgets</b></td><td>G</td><td>8</td><td>9</td><td>28</td></tr><tr><td>1</td><td><b>E13 Contato</b></td><td>P</td><td>3</td><td>3</td><td>9</td></tr><tr><td>2</td><td><b>E05 Extrato e comprovantes</b></td><td>M</td><td>6</td><td>6</td><td>na hora do épico</td></tr><tr><td>2</td><td><b>E06 PIX</b></td><td>G</td><td>9</td><td>9</td><td>na hora do épico</td></tr><tr><td>2</td><td><b>E07 Transferir e pagar</b></td><td>G</td><td>7</td><td>7</td><td>na hora do épico</td></tr><tr><td>3</td><td><b>E08 Cobrança</b></td><td>G</td><td>11</td><td>11</td><td>na hora do épico</td></tr><tr><td>3</td><td><b>E09 Aprovações</b></td><td>M</td><td>5</td><td>5</td><td>na hora do épico</td></tr><tr><td>4</td><td><b>E10 Cartões</b></td><td>M</td><td>5</td><td>5</td><td>na hora do épico</td></tr><tr><td>4</td><td><b>E11 Crédito</b></td><td>G</td><td>5</td><td>5</td><td>na hora do épico</td></tr><tr><td>4</td><td><b>E12 Conta e configurações</b></td><td>G</td><td>10</td><td>10</td><td>na hora do épico</td></tr></table>
+<p>Nas ondas 2 a 4, os critérios e as specs são escritos quando cada épico começar, com você decidindo o detalhe.</p></section>
+
+<section id="onda1"><h2>Histórias da onda 1</h2>
+<p class="sub">Cada uma tem de 1 a 5 critérios Dado/Quando/Então no arquivo do épico. Exemplo, da história H4.5:</p>
+<p class="dec"><b>Dado</b> que estou organizando a Home, <b>quando</b> escolho nos 3 tracinhos a altura pequena, média ou grande, <b>então</b> o card muda de altura e mostra mais ou menos conteúdo, como no Figma.</p>
+<h3>E1 Monte seu banco</h3><ul><li><b>H1.1</b> Entender a vitrine</li><li><b>H1.2</b> Nome e logo da minha empresa</li><li><b>H1.3</b> Cores e fonte</li><li><b>H1.4</b> Login e fundo</li><li><b>H1.5</b> Compartilhar o meu banco</li><li><b>H1.6</b> Seguir para o banco e voltar ao editor</li></ul><h3>E2 Acesso</h3><ul><li><b>H2.1</b> Entrar no banco</li><li><b>H2.2</b> Confirmar com token</li><li><b>H2.3</b> Escolher a conta</li><li><b>H2.4</b> Esqueci a senha</li><li><b>H2.5</b> Sair</li></ul><h3>E3 Estrutura do portal</h3><ul><li><b>H3.1</b> Saber onde estou</li><li><b>H3.2</b> Navegar pelo menu</li><li><b>H3.3</b> Esconder todos os valores</li><li><b>H3.4</b> Tema claro e escuro</li><li><b>H3.5</b> Rodapé</li></ul><h3>E4 Home e painel de widgets</h3><ul><li><b>H4.1</b> Resumo da conta</li><li><b>H4.2</b> Cartão da marca</li><li><b>H4.3</b> Organizar a tela</li><li><b>H4.4</b> Mover os cards</li><li><b>H4.5</b> Mudar o tamanho dos cards</li><li><b>H4.6</b> Tirar e colocar widgets</li><li><b>H4.7</b> Guardar a minha Home</li><li><b>H4.8</b> Home em telas menores</li><li><b>H4.9</b> Carregando e vazio</li></ul><h3>E13 Contato</h3><ul><li><b>H13.1</b> Pedir o meu banco a qualquer momento</li><li><b>H13.2</b> Deixar o meu contato</li><li><b>H13.3</b> Saber que deu certo</li></ul></section>
+
+<section id="decisoes"><h2>Decisões em aberto</h2>
+<table><tr><th>#</th><th>Pergunta</th><th>Quando</th></tr>
+<tr><td>D1</td><td>Ordem das ondas (recomendo a do plano)</td><td>Agora</td></tr>
+<tr><td>D5</td><td>Deixar os cards da Home alargarem para 2 ou 3 colunas, além de mudar a altura (recomendo sim)</td><td>Agora</td></tr>
+<tr><td>D2</td><td>Para onde vai o formulário de contato</td><td>Antes do E13</td></tr>
+<tr><td>D3</td><td>Onde a vitrine fica no ar</td><td>Fim da onda 1</td></tr>
+<tr><td>D4</td><td>Logo do visitante no link compartilhado</td><td>Junto com a D3</td></tr></table></section>
+
+<section id="validar"><h2>Para validar</h2>
+<ol class="check">
+<li><b>PRD:</b> leia o problema, a solução, os objetivos e o que fica fora. É o texto que também serve para vender. <i>Recomendo ok.</i></li>
+<li><b>Épicos:</b> confira se os 13 épicos e as ondas cobrem o que você quer mostrar. <i>Recomendo ok.</i></li>
+<li><b>Histórias da onda 1:</b> leia os critérios Dado/Quando/Então, principalmente os da Home (E4), porque são eles que você vai conferir na tela. <i>Recomendo ok, ajustando o que quiser.</i></li>
+<li><b>D1 e D5:</b> responda a ordem das ondas e se os cards podem alargar. <i>Recomendo sim nas duas.</i></li>
+</ol></section>
+</main>
+</body>
+</html>

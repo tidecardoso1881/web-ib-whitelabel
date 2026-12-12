@@ -1,14 +1,13 @@
+import { X } from 'lucide-react'
 import { useId, useState, type ChangeEvent, type ReactNode } from 'react'
 import { useBrand } from '@/theme/BrandContext'
-import {
-  backgroundStyles,
-  brandFonts,
-  imageSource,
-  loginLayouts,
-  type BrandConfig,
-} from '@/theme/brand/schema'
-import { deriveTokens } from '@/theme/brand/derive'
-import { backgroundLabels, themeLabels, layoutLabels } from './labels'
+import { brandFonts, imageSource, loginLayouts, type BrandConfig } from '@/theme/brand/schema'
+import { AA_TEXT, deriveTokens, wcagContrast } from '@/theme/brand/derive'
+import { isSafeSvgDataUrl } from './svgSafety'
+import { BackgroundEditor, GradientTypePicker } from './BackgroundEditor'
+import { ColorSuggestions } from './ColorSuggestions'
+import { TextColorField } from './TextColorField'
+import { themeLabels, layoutLabels } from './labels'
 
 const MAX_UPLOAD_BYTES = 1_000_000
 const ACCEPTED = ['image/png', 'image/jpeg', 'image/webp', 'image/svg+xml']
@@ -21,8 +20,10 @@ function readImage(file: File): Promise<string> {
     const reader = new FileReader()
     reader.onload = () => {
       const result = String(reader.result)
-      if (imageSource.safeParse(result).success) resolve(result)
-      else reject(new Error('Imagem inválida.'))
+      if (!imageSource.safeParse(result).success) reject(new Error('Imagem inválida.'))
+      else if (!isSafeSvgDataUrl(result))
+        reject(new Error('Este SVG tem código embutido. Exporte o logo de novo ou use PNG.'))
+      else resolve(result)
     }
     reader.onerror = () => reject(new Error('Não foi possível ler o arquivo.'))
     reader.readAsDataURL(file)
@@ -114,8 +115,84 @@ function Choice<T extends string>({
   )
 }
 
-/** Painel de teste para editar a marca ao vivo. */
-export function BrandPanel() {
+/**
+ * Quadrado de envio: mostra a miniatura do arquivo enviado ou um X quando ainda não há
+ * arquivo. Clicar no quadrado envia ou troca o arquivo.
+ */
+function UploadTile({
+  label,
+  hint,
+  src,
+  surface,
+  wide = false,
+  onChange,
+}: {
+  label: string
+  hint: string
+  src?: string
+  surface: 'light' | 'dark'
+  /** Retângulo (imagem) em vez de quadrado (logo). */
+  wide?: boolean
+  onChange: (e: ChangeEvent<HTMLInputElement>) => void
+}) {
+  return (
+    <label className="group flex cursor-pointer flex-col items-center gap-1 text-center">
+      <input
+        type="file"
+        accept={ACCEPTED.join(',')}
+        aria-label={`${src ? 'Trocar' : 'Enviar'} ${wide ? label.toLowerCase() : `logo ${label.toLowerCase()}`}`}
+        onChange={onChange}
+        className="peer sr-only"
+      />
+      <span
+        className={`grid w-full place-items-center overflow-hidden rounded-md border-2 ${wide ? 'aspect-video' : 'aspect-square p-2'} peer-focus-visible:outline-2 peer-focus-visible:outline-line-focus ${
+          src
+            ? `border-brand-primary ${surface === 'dark' ? 'bg-overlay' : 'bg-light'}`
+            : 'border-dashed border-line-subtle text-content-secondary group-hover:border-brand-primary'
+        }`}
+      >
+        {src ? (
+          <img
+            src={src}
+            alt=""
+            className={wide ? 'size-full object-cover' : 'max-h-full max-w-full object-contain'}
+          />
+        ) : (
+          <X aria-hidden className="size-8" />
+        )}
+      </span>
+      <span className="text-caption font-bold text-content">{label}</span>
+      <span className="text-caption text-content-secondary">
+        {src ? 'Enviado' : 'Sem arquivo'} · {hint}
+      </span>
+    </label>
+  )
+}
+
+interface BrandPanelProps {
+  /**
+   * Mostra marca pronta, nome e slogan (página de teste /tema). No editor da vitrine fica
+   * desligado: o visitante monta a própria marca, e nome e slogan ficam para depois.
+   */
+  showIdentity?: boolean
+  /** Mostra a escolha da fonte dos títulos (no editor fica tudo em Roboto; escolha no backlog). */
+  showFont?: boolean
+  /** Mostra o botão Compartilhar (no editor, fica para o fim da jornada; backlog). */
+  showShare?: boolean
+  /** Mostra o grupo Login (no editor, o layout é escolhido acima da prévia). */
+  showLogin?: boolean
+  /** Marca de "Voltar ao padrão". Sem ela, volta à marca padrão do site. */
+  resetTo?: BrandConfig
+}
+
+/** Painel para editar a marca ao vivo (página /tema e editor "Monte seu banco"). */
+export function BrandPanel({
+  showIdentity = true,
+  showLogin = true,
+  showFont = true,
+  showShare = true,
+  resetTo,
+}: BrandPanelProps = {}) {
   const {
     brand,
     presets,
@@ -127,9 +204,18 @@ export function BrandPanel() {
     theme,
     createShareLink,
     storageWarning,
+    tokens,
   } = useBrand()
   const [message, setMessage] = useState<string | null>(null)
-  const darkTokens = deriveTokens(brand, 'dark')
+  const lowContrast =
+    wcagContrast(brand.colors.primary, deriveTokens(brand, theme)['bg-app']) < AA_TEXT
+  const hasUploads = [
+    brand.logo.default,
+    brand.logo.negative,
+    brand.logo.symbol,
+    brand.background.image,
+    brand.login.image,
+  ].some((v) => v?.startsWith('data:'))
 
   const set = (change: (b: BrandConfig) => BrandConfig) => updateBrand((b) => change(b))
 
@@ -160,7 +246,11 @@ export function BrandPanel() {
     }
     try {
       await navigator.clipboard.writeText(link)
-      setMessage('Link copiado. Imagens enviadas por você não vão no link.')
+      setMessage(
+        hasUploads
+          ? 'Link copiado. As imagens que você enviou não cabem no link: quem abrir verá o nome no lugar do logo.'
+          : 'Link copiado.',
+      )
     } catch {
       setMessage(link)
     }
@@ -171,56 +261,70 @@ export function BrandPanel() {
       aria-label="Personalizar marca"
       className="flex flex-col gap-5 rounded-lg bg-surface p-5 shadow-card"
     >
-      <h2 className="text-title text-content">Personalizar</h2>
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="text-title text-content">Personalizar</h2>
+        <button
+          type="button"
+          className={buttonClass}
+          onClick={resetTo ? () => setBrand(resetTo) : resetBrand}
+        >
+          {resetTo ? 'Resetar' : 'Voltar ao padrão'}
+        </button>
+      </div>
 
-      <Group title="Marca">
-        <Field label="Marca pronta">
-          <select
-            className={inputClass}
-            value={presets.some((p) => p.id === brand.id) ? brand.id : ''}
-            onChange={(e) => {
-              const preset = presets.find((p) => p.id === e.target.value)
-              if (preset) setBrand(preset)
-            }}
-          >
-            <option value="" disabled>
-              Personalizada
-            </option>
-            {presets.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
+      {showIdentity && (
+        <Group title="Marca">
+          <Field label="Marca pronta">
+            <select
+              className={inputClass}
+              value={presets.some((p) => p.id === brand.id) ? brand.id : ''}
+              onChange={(e) => {
+                const preset = presets.find((p) => p.id === e.target.value)
+                if (preset) setBrand(preset)
+              }}
+            >
+              <option value="" disabled>
+                Personalizada
               </option>
-            ))}
-          </select>
-        </Field>
-        <Field label="Nome">
-          <input
-            className={inputClass}
-            maxLength={40}
-            value={brand.name}
-            onChange={(e) => set((b) => ({ ...b, id: 'personalizada', name: e.target.value }))}
-          />
-        </Field>
-        <Field label="Slogan">
-          <input
-            className={inputClass}
-            maxLength={60}
-            value={brand.tagline}
-            onChange={(e) => set((b) => ({ ...b, id: 'personalizada', tagline: e.target.value }))}
-          />
-        </Field>
-      </Group>
+              {presets.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <Field label="Nome">
+            <input
+              className={inputClass}
+              maxLength={40}
+              value={brand.name}
+              onChange={(e) => set((b) => ({ ...b, id: 'personalizada', name: e.target.value }))}
+            />
+          </Field>
+          <Field label="Slogan">
+            <input
+              className={inputClass}
+              maxLength={60}
+              value={brand.tagline}
+              onChange={(e) => set((b) => ({ ...b, id: 'personalizada', tagline: e.target.value }))}
+            />
+          </Field>
+        </Group>
+      )}
 
       <Group title="Tema">
         <Choice
-          options={['dark', 'light', 'system'] as const}
+          options={['dark', 'light'] as const}
           labels={themeLabels}
-          value={themePreference ?? theme}
+          value={
+            themePreference === 'light' || themePreference === 'dark' ? themePreference : theme
+          }
           onChange={setThemePreference}
         />
       </Group>
 
       <Group title="Cores">
+        <ColorSuggestions set={set} />
         <ColorField
           label="Cor principal"
           value={brand.colors.primary}
@@ -228,6 +332,12 @@ export function BrandPanel() {
             set((b) => ({ ...b, id: 'personalizada', colors: { ...b.colors, primary: v } }))
           }
         />
+        {lowContrast && (
+          <p className="text-detail text-content-secondary">
+            Esta cor some um pouco sobre o fundo. Por isso, nos textos e links ela aparece num tom
+            ajustado; nos botões, fica igual.
+          </p>
+        )}
         <ColorField
           label="Cor secundária"
           value={brand.colors.secondary ?? brand.colors.primary}
@@ -235,144 +345,174 @@ export function BrandPanel() {
             set((b) => ({ ...b, id: 'personalizada', colors: { ...b.colors, secondary: v } }))
           }
         />
-        <ColorField
-          label="Fundo (tema escuro), início"
-          value={brand.colors.base ?? darkTokens['bg-app']}
-          onChange={(v) =>
-            set((b) => ({ ...b, id: 'personalizada', colors: { ...b.colors, base: v } }))
-          }
-        />
-        <ColorField
-          label="Fundo (tema escuro), fim"
-          value={brand.colors.baseEnd ?? darkTokens['bg-app-end']}
-          onChange={(v) =>
-            set((b) => ({ ...b, id: 'personalizada', colors: { ...b.colors, baseEnd: v } }))
-          }
-        />
+        {theme === 'dark' && <TextColorField set={set} />}
       </Group>
 
-      <Group title="Logo">
-        <Field label="Logo para fundo claro">
-          <input
-            type="file"
-            accept={ACCEPTED.join(',')}
-            className="text-detail text-content"
+      <Group title="Fundo">
+        {theme === 'light' ? (
+          <p className="text-detail text-content-secondary">
+            No tema claro o fundo é sempre branco e a cor secundária vai para os textos. Troque para
+            o tema escuro para escolher o fundo.
+          </p>
+        ) : (
+          <>
+            <Choice
+              options={['gradient', 'solid'] as const}
+              labels={{ gradient: 'Degradê', solid: 'Cor sólida' }}
+              value={brand.background.style === 'solid' ? 'solid' : 'gradient'}
+              onChange={(style) =>
+                set((b) => ({ ...b, id: 'personalizada', background: { ...b.background, style } }))
+              }
+            />
+            {brand.background.style !== 'solid' && (
+              <GradientTypePicker
+                value={brand.background.gradient}
+                colors={[
+                  brand.colors.primary,
+                  tokens['bg-app'],
+                  brand.colors.secondary ?? brand.colors.primary,
+                  tokens['bg-app-end'],
+                ]}
+                onChange={(gradient) =>
+                  set((b) => ({
+                    ...b,
+                    id: 'personalizada',
+                    background: { ...b.background, style: 'gradient', gradient },
+                  }))
+                }
+              />
+            )}
+            <BackgroundEditor set={set} />
+          </>
+        )}
+      </Group>
+
+      {showFont && (
+        <Group title="Fonte dos títulos">
+          <Choice
+            options={brandFonts}
+            labels={{ Montserrat: 'Montserrat', Roboto: 'Roboto' }}
+            value={brand.fonts.brand}
+            onChange={(font) => set((b) => ({ ...b, id: 'personalizada', fonts: { brand: font } }))}
+          />
+        </Group>
+      )}
+
+      {showLogin && (
+        <Group title="Login">
+          <Choice
+            options={loginLayouts}
+            labels={layoutLabels}
+            value={brand.login.layout}
+            onChange={(layout) =>
+              set((b) => ({ ...b, id: 'personalizada', login: { ...b.login, layout } }))
+            }
+          />
+          {brand.login.layout === 'background-card' && (
+            <Field label={`Transparência do cartão: ${100 - brand.login.cardOpacity}%`}>
+              <input
+                type="range"
+                min={0}
+                max={60}
+                value={100 - brand.login.cardOpacity}
+                onChange={(e) =>
+                  set((b) => ({
+                    ...b,
+                    id: 'personalizada',
+                    login: { ...b.login, cardOpacity: 100 - Number(e.target.value) },
+                  }))
+                }
+                className="accent-brand-primary"
+              />
+            </Field>
+          )}
+        </Group>
+      )}
+
+      <Group title="Importar logo">
+        <div className="grid grid-cols-3 gap-2">
+          <UploadTile
+            label="Normal"
+            hint="fundo claro"
+            src={brand.logo.default}
+            surface="light"
             onChange={upload((b, src) => ({
               ...b,
               id: 'personalizada',
               logo: { ...b.logo, default: src },
             }))}
           />
-        </Field>
-        <Field label="Logo para fundo escuro (negativo)">
-          <input
-            type="file"
-            accept={ACCEPTED.join(',')}
-            className="text-detail text-content"
+          <UploadTile
+            label="Negativo"
+            hint="fundo escuro"
+            src={brand.logo.negative}
+            surface="dark"
             onChange={upload((b, src) => ({
               ...b,
               id: 'personalizada',
               logo: { ...b.logo, negative: src },
             }))}
           />
-        </Field>
-        <Field label="Símbolo (ícone da aba)">
-          <input
-            type="file"
-            accept={ACCEPTED.join(',')}
-            className="text-detail text-content"
+          <UploadTile
+            label="Símbolo"
+            hint="menu e aba"
+            src={brand.logo.symbol}
+            surface="light"
             onChange={upload((b, src) => ({
               ...b,
               id: 'personalizada',
               logo: { ...b.logo, symbol: src },
             }))}
           />
-        </Field>
-        <button
-          type="button"
-          className={buttonClass}
-          onClick={() => set((b) => ({ ...b, id: 'personalizada', logo: {} }))}
-        >
-          Usar o nome no lugar do logo
-        </button>
-      </Group>
-
-      <Group title="Fundo">
-        <Choice
-          options={backgroundStyles}
-          labels={backgroundLabels}
-          value={brand.background.style}
-          onChange={(style) =>
-            set((b) => ({ ...b, id: 'personalizada', background: { ...b.background, style } }))
-          }
-        />
-        {brand.background.style === 'image' && (
-          <Field label="Imagem de fundo">
-            <input
-              type="file"
-              accept={ACCEPTED.join(',')}
-              className="text-detail text-content"
-              onChange={upload((b, src) => ({
-                ...b,
-                id: 'personalizada',
-                background: { style: 'image', image: src },
-              }))}
-            />
-          </Field>
+        </div>
+        {(brand.logo.default || brand.logo.negative || brand.logo.symbol) && (
+          <button
+            type="button"
+            className={buttonClass}
+            onClick={() => set((b) => ({ ...b, id: 'personalizada', logo: {} }))}
+          >
+            Remover os logos
+          </button>
         )}
       </Group>
 
-      <Group title="Login">
-        <Choice
-          options={loginLayouts}
-          labels={layoutLabels}
-          value={brand.login.layout}
-          onChange={(layout) =>
-            set((b) => ({ ...b, id: 'personalizada', login: { ...b.login, layout } }))
-          }
+      <Group title="Importar imagem">
+        <UploadTile
+          label="Imagem do login"
+          hint="opcional"
+          src={brand.login.image}
+          surface="light"
+          wide
+          onChange={upload((b, src) => ({
+            ...b,
+            id: 'personalizada',
+            login: { ...b.login, image: src },
+          }))}
         />
-        <Field label="Imagem do login (opcional)">
-          <input
-            type="file"
-            accept={ACCEPTED.join(',')}
-            className="text-detail text-content"
-            onChange={upload((b, src) => ({
-              ...b,
-              id: 'personalizada',
-              login: { ...b.login, image: src },
-            }))}
-          />
-        </Field>
         {brand.login.image && (
           <button
             type="button"
             className={buttonClass}
             onClick={() =>
-              set((b) => ({ ...b, id: 'personalizada', login: { layout: b.login.layout } }))
+              set((b) => ({
+                ...b,
+                id: 'personalizada',
+                login: { layout: b.login.layout, cardOpacity: b.login.cardOpacity },
+              }))
             }
           >
-            Voltar para a ilustração da marca
+            Remover a imagem
           </button>
         )}
       </Group>
 
-      <Group title="Fonte dos títulos">
-        <Choice
-          options={brandFonts}
-          labels={{ Montserrat: 'Montserrat', Roboto: 'Roboto' }}
-          value={brand.fonts.brand}
-          onChange={(font) => set((b) => ({ ...b, id: 'personalizada', fonts: { brand: font } }))}
-        />
-      </Group>
-
-      <div className="flex flex-wrap gap-2 border-t border-line-subtle pt-4">
-        <button type="button" className={buttonClass} onClick={copyLink}>
-          Copiar link da marca
-        </button>
-        <button type="button" className={buttonClass} onClick={resetBrand}>
-          Voltar ao padrão
-        </button>
-      </div>
+      {showShare && (
+        <div className="flex flex-wrap gap-2 border-t border-line-subtle pt-4">
+          <button type="button" className={buttonClass} onClick={copyLink}>
+            Compartilhar
+          </button>
+        </div>
+      )}
 
       {(message ?? storageWarning) && (
         <p role="status" className="text-detail break-all text-content-secondary">

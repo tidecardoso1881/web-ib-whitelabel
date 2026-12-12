@@ -63,7 +63,7 @@ ol.check li{margin:10px 0}
 <tr><td><b>Feature</b></td><td>Uma tela ou um fluxo dentro do épico, como "Transferir por chave PIX". Cada feature vira uma branch e um PR.</td></tr>
 <tr><td><b>História</b></td><td>O que a pessoa consegue fazer, escrito do ponto de vista dela, com critérios de aceite que você confere na tela.</td></tr>
 </table>
-<p>São <b>13 épicos</b> e <b>cerca de 70 features</b>. As histórias estão detalhadas aqui só para a primeira entrega. As dos outros épicos são escritas quando cada um começar, porque é aí que você decide o detalhe.</p>
+<p>São <b>13 épicos</b> e <b>cerca de 85 features</b>. As histórias estão detalhadas aqui só para a primeira entrega. As dos outros épicos são escritas quando cada um começar, porque é aí que você decide o detalhe.</p>
 </section>
 
 <section id="mvp">
@@ -72,7 +72,7 @@ ol.check li{margin:10px 0}
 <p>A ideia é ter cedo uma demonstração que percorre o funil inteiro, mesmo com poucas telas do banco. Depois cada épico novo deixa a demo mais rica, sem quebrar o que já funciona.</p>
 <table>
 <tr><th>Onda</th><th>Épicos</th><th>Resultado na tela</th></tr>
-<tr><td><b>1. Funil completo</b></td><td>E1 Monte seu banco · E2 Acesso · E3 Estrutura do portal · E4 Home · E13 Contato</td><td>Visitante cria a marca, entra no banco, vê a Home, compartilha e deixa o contato</td></tr>
+<tr><td><b>1. Funil completo</b></td><td>E1 Monte seu banco · E2 Acesso · E3 Estrutura do portal · E4 Home e painel de widgets · E13 Contato</td><td>Visitante cria a marca, entra no banco, monta a própria Home, compartilha e deixa o contato</td></tr>
 <tr><td><b>2. O dia a dia</b></td><td>E5 Extrato · E6 PIX · E7 Transferir e pagar</td><td>As telas que todo cliente pergunta primeiro numa demo</td></tr>
 <tr><td><b>3. O que diferencia</b></td><td>E8 Cobrança · E9 Aprovações</td><td>Gestão de boletos, emissão e aprovação em alçadas, o forte do produto PJ</td></tr>
 <tr><td><b>4. Completar o banco</b></td><td>E10 Cartões · E11 Crédito · E12 Conta e configurações</td><td>Cartões, crédito, limites, acessos, segurança, tarifas e ajuda</td></tr>
@@ -90,7 +90,7 @@ ol.check li{margin:10px 0}
 <tr><td><b>E1 Monte seu banco</b><br>(vitrine)</td><td>Landing da vitrine · Editor de marca (nome, logo, cores, fonte, fundo) · Escolha do layout do login · Pré-visualização ao vivo · Link para compartilhar · Voltar e editar a qualquer momento</td><td>Não tem tela no Figma: usa a página /tema da fase 2 como base</td><td>M</td></tr>
 <tr><td><b>E2 Acesso</b></td><td>Login nos 3 layouts · Senha com teclado virtual · Token · Esqueci a senha (demo) · Escolher a conta (multicontas) · Sair</td><td>Login, Multicontas</td><td>M</td></tr>
 <tr><td><b>E3 Estrutura do portal</b></td><td>Topo com saldo, dados da conta, busca, tema e sino · Menu lateral com os épicos · Rodapé com pesquisa, fale conosco e dúvidas · Ocultar valores · Busca geral · Telas "em breve" para épicos ainda não feitos</td><td>Presente em todas as telas</td><td>M</td></tr>
-<tr><td><b>E4 Home</b></td><td>Home com widgets (saldo, extrato, PIX, atalhos) · Cartão da marca em destaque · Organizar a tela · Banner · Valores escondidos · Carregando</td><td>Home, Home - Widgets, Home - Edição</td><td>M</td></tr>
+<tr><td><b>E4 Home e painel de widgets</b></td><td>Home com 9 widgets (Extrato, Pagar, Cobrança, Multicontas, Limites, Transferir, PIX, Aprovações e cartão da marca) · Modo "Organizar tela" · Mover os cards arrastando ou pelo teclado · Mudar o tamanho de cada card · Adicionar e remover widgets · Salvar, cancelar e voltar ao padrão · Layout guardado por usuário e por marca · Valores escondidos · Carregando e vazio</td><td>Home, Home - Edição, Home - Widgets (cada widget em 3 alturas e na versão vazia)</td><td>G</td></tr>
 <tr><td><b>E13 Contato</b></td><td>Chamada "Quero o meu banco" ao longo da demo · Formulário de contato · Confirmação de envio · Envio para o time (ver decisões)</td><td>Não tem tela no Figma</td><td>P</td></tr>
 </table>
 
@@ -152,13 +152,19 @@ ol.check li{margin:10px 0}
 <tr><td>3.4</td><td>Como usuário, quero trocar entre tema claro e escuro.</td><td>A troca vale para o portal inteiro e é lembrada na próxima visita.</td></tr>
 </table>
 
-<h3>E4 Home</h3>
+<h3>E4 Home e painel de widgets</h3>
+<p>O Figma já desenha o painel: na tela "Home - Edição" cada card ganha, no canto, os controles de tamanho (três alturas), de mover, de editar e de remover, e a lateral tem "Organizar tela" e "Salvar". Cada widget existe em três alturas (1, 2 ou 3 linhas da grade) e numa versão vazia. A grade tem 3 colunas.</p>
 <table>
 <tr><th>#</th><th>História</th><th>Critérios de aceite (na tela)</th></tr>
-<tr><td>4.1</td><td>Como usuário, quero ver um resumo da conta na Home, para entender o dia em segundos.</td><td>Os widgets de saldo, extrato, PIX e atalhos seguem o Figma, com dados fictícios coerentes entre si.</td></tr>
-<tr><td>4.2</td><td>Como usuário, quero ver o cartão da empresa em destaque, com a marca do banco.</td><td>O cartão usa as cores e o logo da marca escolhida.</td></tr>
-<tr><td>4.3</td><td>Como usuário, quero organizar os widgets, para deixar a Home do meu jeito.</td><td>"Organizar tela" permite mostrar, esconder e reordenar; a escolha é lembrada.</td></tr>
-<tr><td>4.4</td><td>Como usuário, quero ver que a tela está carregando ou vazia, para não achar que travou.</td><td>Ao entrar aparece o esqueleto de carregamento; um widget sem dados mostra o estado vazio.</td></tr>
+<tr><td>4.1</td><td>Como usuário, quero ver um resumo da conta na Home, para entender o dia em segundos.</td><td>Os widgets de Extrato, Pagar, Cobrança, Multicontas, Limites, Transferir, PIX e Aprovações seguem o Figma, com dados fictícios coerentes entre si.</td></tr>
+<tr><td>4.2</td><td>Como usuário, quero ver o cartão da empresa em destaque, com a marca do banco.</td><td>O banner do cartão usa as cores e o logo da marca escolhida.</td></tr>
+<tr><td>4.3</td><td>Como usuário, quero entrar no modo "Organizar tela", para mexer na Home sem medo de estragar.</td><td>O botão lateral abre o modo de edição: os controles aparecem em cada card e surgem "Salvar" e "Cancelar". Fora desse modo a Home não muda por acidente.</td></tr>
+<tr><td>4.4</td><td>Como usuário, quero arrastar os cards para outro lugar, para deixar perto o que uso mais.</td><td>Ao arrastar pelo ícone de mover, os outros cards abrem espaço; ao soltar, o card encaixa na grade. Pelo teclado também funciona: foco no ícone, setas movem e Enter confirma, com aviso para leitor de tela.</td></tr>
+<tr><td>4.5</td><td>Como usuário, quero mudar o tamanho de cada card, para ver mais ou menos detalhe.</td><td>Os três tracinhos do card escolhem a altura: pequena (só o resumo), média (com a lista do dia) e grande (com a lista de dois dias), como no Figma. Os cards abaixo se ajustam sozinhos.</td></tr>
+<tr><td>4.6</td><td>Como usuário, quero tirar e colocar widgets, para a Home mostrar só o que importa.</td><td>O X tira o card; "Adicionar widget" mostra a galeria com os que estão fora, e o escolhido entra no fim da grade.</td></tr>
+<tr><td>4.7</td><td>Como usuário, quero que a minha arrumação fique guardada, para encontrar a Home igual amanhã.</td><td>"Salvar" guarda o layout; ao sair e entrar de novo, ele continua igual. Cada usuário e cada marca têm o seu. "Cancelar" desfaz o que foi mexido; "Voltar ao padrão" restaura a Home original.</td></tr>
+<tr><td>4.8</td><td>Como usuário no celular ou numa tela menor, quero que a Home continue legível.</td><td>Em telas estreitas os cards ficam em 1 ou 2 colunas, na mesma ordem salva.</td></tr>
+<tr><td>4.9</td><td>Como usuário, quero ver que a tela está carregando ou vazia, para não achar que travou.</td><td>Ao entrar aparece o esqueleto de carregamento; um widget sem dados mostra a versão vazia.</td></tr>
 </table>
 
 <h3>E13 Contato</h3>
@@ -187,6 +193,7 @@ ol.check li{margin:10px 0}
 <div class="dec"><b>D2. Para onde vai o formulário de contato.</b> O portal roda sem servidor. Opções: (a) um serviço gratuito de formulários que manda e-mail para você; (b) abrir o e-mail do visitante já preenchido; (c) uma planilha do Google. Recomendo (a), que é simples e sem custo no início. Escolhemos o serviço quando o épico E13 começar.</div>
 <div class="dec"><b>D3. Onde a demo fica no ar.</b> Para clientes abrirem o link, a demo precisa estar publicada (por exemplo, Vercel ou GitHub Pages, ambos com plano gratuito). Recomendo decidir no fim da onda 1.</div>
 <div class="dec"><b>D4. Logo e imagem enviados pelo visitante.</b> No começo eles ficam só no navegador de quem enviou. Para o link compartilhado levar o logo junto, vai precisar de um armazenamento simples. Recomendo começar sem e decidir junto com a D3.</div>
+<div class="dec"><b>D5. Largura dos cards.</b> O Figma muda só a altura dos cards; a largura é sempre um terço da tela. Posso deixar também alargar um card para dois terços ou para a tela inteira, bom para o Extrato e a Cobrança. Recomendo permitir, porque deixa o painel mais flexível sem fugir do visual do Figma.</div>
 </section>
 
 <section id="validar">
@@ -195,7 +202,8 @@ ol.check li{margin:10px 0}
 <li><b>Épicos:</b> veja se os 13 épicos cobrem o que você quer mostrar aos clientes, e se falta ou sobra algum. <i>Recomendo ok.</i></li>
 <li><b>Primeira entrega:</b> confirme a onda 1 (Monte seu banco, Acesso, Estrutura, Home e Contato) como ponto de partida. <i>Recomendo ok.</i></li>
 <li><b>Histórias da onda 1:</b> leia os critérios de aceite; são eles que você vai conferir na tela. <i>Recomendo ok, ajustando o que quiser.</i></li>
-<li><b>Decisões D1 a D4:</b> só a D1 precisa de resposta agora; as outras chegam com seus épicos. <i>Recomendo seguir as recomendações.</i></li>
+<li><b>Painel de widgets na Home:</b> veja as histórias 4.3 a 4.8 (organizar, mover, mudar o tamanho, tirar e colocar, guardar). <i>Recomendo ok.</i></li>
+<li><b>Decisões D1 a D5:</b> D1 e D5 precisam de resposta agora; as outras chegam com seus épicos. <i>Recomendo seguir as recomendações.</i></li>
 </ol>
 </section>
 

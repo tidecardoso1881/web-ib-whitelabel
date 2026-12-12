@@ -1,15 +1,51 @@
 import { createBrowserRouter } from 'react-router'
 import { RootLayout } from '@/app/RootLayout'
-import { HomePlaceholder } from '@/app/HomePlaceholder'
 import { CatalogPage } from '@/features/catalog/CatalogPage'
 import { ThemeLab } from '@/features/theme-lab/ThemeLab'
+import { AccountPicker } from '@/features/acesso/AccountPicker'
+import { ForgotPassword } from '@/features/acesso/ForgotPassword'
+import { LoginScreen } from '@/features/acesso/LoginScreen'
+import { ComingSoonArea } from '@/features/portal/ComingSoonArea'
+import { HomePage } from '@/features/home/HomePage'
+import { TransactionDetail } from '@/features/comprovante/TransactionDetail'
+import { PortalLayout } from '@/features/portal/PortalLayout'
+import { pixRoutes } from '@/features/pix/PixRoutes'
+import { RequireSession } from '@/features/acesso/RequireSession'
+import { LandingPage } from '@/features/vitrine/LandingPage'
+import { BrandEditor } from '@/features/vitrine/editor/BrandEditor'
 
 export const router = createBrowserRouter([
   {
     path: '/',
     element: <RootLayout />,
     children: [
-      { index: true, element: <HomePlaceholder /> },
+      { index: true, element: <LandingPage /> },
+      { path: 'montar', element: <BrandEditor /> },
+      { path: 'entrar', element: <LoginScreen /> },
+      {
+        path: 'entrar/conta',
+        element: (
+          <RequireSession needAccount={false}>
+            <AccountPicker />
+          </RequireSession>
+        ),
+      },
+      { path: 'esqueci-a-senha', element: <ForgotPassword /> },
+      {
+        path: 'banco',
+        element: (
+          <RequireSession>
+            <PortalLayout />
+          </RequireSession>
+        ),
+        children: [
+          { index: true, element: <HomePage /> },
+          { path: 'em-breve/:area', element: <ComingSoonArea /> },
+          pixRoutes,
+          { path: 'comprovante/:id', element: <TransactionDetail /> },
+          { path: '*', element: <ComingSoonArea /> },
+        ],
+      },
       { path: 'tema', element: <ThemeLab /> },
       { path: 'componentes', element: <CatalogPage /> },
     ],

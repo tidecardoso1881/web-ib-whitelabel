@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 104" role="img" aria-label="Nimbuz">
+  <g transform="translate(2 2)"><circle cx="36" cy="56" r="24" fill="#4F46E5"/><circle cx="62" cy="44" r="30" fill="#4F46E5"/><rect x="12" y="56" width="76" height="24" rx="12" fill="#4F46E5"/><circle cx="62" cy="44" r="12" fill="#22D3EE"/></g>
+  <g font-family="Roboto, 'Segoe UI', Arial, sans-serif">
+    <text x="112" y="62" font-size="44" font-weight="700" fill="#14163D">Nimbuz</text>
+    <text x="114" y="88" font-size="14" font-weight="500" letter-spacing="3" fill="#4F46E5">PAY</text>
+  </g>
+</svg>

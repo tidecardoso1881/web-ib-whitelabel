@@ -1,9 +1,10 @@
 import { parseBrand, type BrandConfig } from './schema'
 
-const BRAND_KEY = 'ib-brand'
+// v2: o banco passou a nascer neutro; marcas salvas antes disso não valem mais.
+const BRAND_KEY = 'ib-brand-v2'
 const THEME_KEY = 'ib-theme'
 /** CSS pronto da marca, lido pelo script do index.html antes do React (evita piscar). */
-export const CSS_CACHE_KEY = 'ib-brand-css'
+export const CSS_CACHE_KEY = 'ib-brand-css-v2'
 
 export type ThemePreference = 'dark' | 'light' | 'system'
 

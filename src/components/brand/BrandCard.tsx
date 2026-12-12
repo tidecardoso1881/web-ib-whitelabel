@@ -25,7 +25,7 @@ export function BrandCard({ label = 'Débito', lastDigits = '4321', className }:
     <svg
       viewBox="0 0 856 540"
       role="img"
-      aria-label={`Cartão ${label} ${brand.name}`}
+      aria-label={`Cartão ${label}${brand.name.trim() ? ` ${brand.name}` : ''}`}
       className={`drop-shadow-xl ${className ?? ''}`}
     >
       <defs>
@@ -53,16 +53,21 @@ export function BrandCard({ label = 'Débito', lastDigits = '4321', className }:
           preserveAspectRatio="xMaxYMid meet"
         />
       ) : (
-        <text
-          x="808"
-          y="120"
-          textAnchor="end"
-          className="fill-card-ink font-brand"
-          fontSize="56"
-          fontWeight="700"
-        >
-          {brand.name}
-        </text>
+        <g className="fill-card-ink stroke-card-ink" opacity="0.8">
+          <rect
+            x="456"
+            y="64"
+            width="352"
+            height="76"
+            rx="14"
+            fill="none"
+            strokeWidth="3"
+            strokeDasharray="12 8"
+          />
+          <text x="632" y="114" textAnchor="middle" fontSize="30" stroke="none">
+            Logo do seu banco
+          </text>
+        </g>
       )}
 
       <rect x="72" y="210" width="112" height="86" rx="14" fill={`url(#${chip})`} />

@@ -1,4 +1,5 @@
 import { clampChroma, converter, formatHex, wcagContrast, type Oklch } from 'culori'
+import { backgroundColors } from './background'
 import type { BrandConfig, ThemeMode } from './schema'
 
 const toOklch = converter('oklch')
@@ -109,15 +110,30 @@ function darkEnough(color: string, maxL = 0.34): string {
   return c.l <= maxL ? hex(c) : hex({ ...c, l: maxL })
 }
 
+/** Cores que o fundo do tema escuro realmente mostra (sólida, degradê ou malha). */
+export function darkBackgrounds(brand: BrandConfig): string[] {
+  const p = parse(brand.colors.primary)
+  const h = p.h ?? 0
+  const tint = p.c < 0.02 ? 0 : 1
+  const base = darkEnough(brand.colors.base ?? hex(oklch(0.18, 0.04 * tint, h)))
+  const baseEnd = darkEnough(brand.colors.baseEnd ?? hex(oklch(0.3, Math.min(p.c, 0.07), h)))
+  if (brand.background.style === 'image') return [base, baseEnd]
+  const all = backgroundColors(brand, { start: base, end: baseEnd })
+  const used = brand.background.style === 'solid' ? 1 : brand.background.gradient === 'mesh' ? 4 : 2
+  return all.slice(0, used)
+}
+
 /** Gera todas as variáveis de cor de uma marca para um tema. */
 export function deriveTokens(brand: BrandConfig, mode: ThemeMode): BrandTokens {
   const p = parse(brand.colors.primary)
   const h = p.h ?? 0
   const chroma = Math.min(p.c, 0.16)
+  // Cor principal cinza (sem matiz): os neutros ficam cinza puro, sem puxar para o vermelho.
+  const tint = p.c < 0.02 ? 0 : 1
 
-  const ink = hex(oklch(0.22, 0.03, h))
-  const inkSecondary = hex(oklch(0.46, 0.02, h))
-  const lightSubtle = hex(oklch(0.965, 0.01, h))
+  const ink = hex(oklch(0.22, 0.03 * tint, h))
+  const inkSecondary = hex(oklch(0.46, 0.02 * tint, h))
+  const lightSubtle = hex(oklch(0.965, 0.01 * tint, h))
   const strong = hex(oklch(0.58, chroma, h))
   const deep = hex(oklch(0.4, chroma * 0.8, h))
   // Cor de preenchimento (botões, selos): a cor escolhida, sem ajuste de contraste.
@@ -130,9 +146,10 @@ export function deriveTokens(brand: BrandConfig, mode: ThemeMode): BrandTokens {
 
   if (mode === 'dark') {
     // O fundo do tema escuro precisa ser escuro: cores claras escolhidas são escurecidas.
-    const base = darkEnough(brand.colors.base ?? hex(oklch(0.18, 0.04, h)))
+    const base = darkEnough(brand.colors.base ?? hex(oklch(0.18, 0.04 * tint, h)))
     const baseEnd = darkEnough(brand.colors.baseEnd ?? hex(oklch(0.3, Math.min(p.c, 0.07), h)))
-    const bgs = [base, baseEnd]
+    const bgs = darkBackgrounds(brand)
+    const text = brand.colors.text ?? WHITE
     const primary = ensureContrast(brand.colors.primary, bgs, AA_TEXT, 'up')
     return {
       'bg-app': base,
@@ -142,8 +159,8 @@ export function deriveTokens(brand: BrandConfig, mode: ThemeMode): BrandTokens {
       'bg-overlay': 'rgb(0 0 0 / 75%)',
       'bg-light': WHITE,
       'bg-light-subtle': lightSubtle,
-      'content-primary': WHITE,
-      'content-secondary': 'rgb(255 255 255 / 75%)',
+      'content-primary': text,
+      'content-secondary': brand.colors.text ? withAlpha(text, 0.75) : 'rgb(255 255 255 / 75%)',
       'content-muted': ensureContrast('#8f8f8f', bgs, AA_TEXT, 'up'),
       'content-on-light': ink,
       'content-on-light-secondary': inkSecondary,
@@ -161,25 +178,28 @@ export function deriveTokens(brand: BrandConfig, mode: ThemeMode): BrandTokens {
       'brand-action': action,
       'line-subtle': 'rgb(255 255 255 / 25%)',
       'line-focus': primary,
-      'line-light': hex(oklch(0.9, 0.01, h)),
+      'line-light': hex(oklch(0.9, 0.01 * tint, h)),
     }
   }
 
-  const baseEnd = hex(oklch(0.975, 0.012, h))
-  const raised = lightSubtle
-  const bgs = [WHITE, baseEnd, raised]
+  // Tema claro no padrão do IB: fundo sempre branco e a cor secundária vai para o texto.
+  // Os blocos (atalhos, cartões de conteúdo) ganham um cinza bem claro para não sumir no branco.
+  const baseEnd = WHITE
+  const surface = hex(oklch(0.97, 0.006 * tint, h))
+  const raised = hex(oklch(0.935, 0.01 * tint, h))
+  const bgs = [WHITE, baseEnd, surface, raised]
   const primary = ensureContrast(brand.colors.primary, bgs, AA_TEXT, 'down')
   return {
     'bg-app': WHITE,
     'bg-app-end': baseEnd,
-    'bg-surface': WHITE,
+    'bg-surface': surface,
     'bg-surface-raised': raised,
     'bg-overlay': 'rgb(0 0 0 / 75%)',
     'bg-light': WHITE,
     'bg-light-subtle': lightSubtle,
-    'content-primary': ink,
+    'content-primary': ensureContrast(secondaryRaw, bgs, AA_TEXT, 'down'),
     'content-secondary': ensureContrast(inkSecondary, bgs, AA_TEXT, 'down'),
-    'content-muted': ensureContrast(hex(oklch(0.55, 0.015, h)), bgs, AA_TEXT, 'down'),
+    'content-muted': ensureContrast(hex(oklch(0.55, 0.015 * tint, h)), bgs, AA_TEXT, 'down'),
     'content-on-light': ink,
     'content-on-light-secondary': inkSecondary,
     'content-on-brand': onFill,
@@ -194,9 +214,9 @@ export function deriveTokens(brand: BrandConfig, mode: ThemeMode): BrandTokens {
     'brand-gradient-from': gradientFrom,
     'brand-gradient-to': deep,
     'brand-action': action,
-    'line-subtle': hex(oklch(0.9, 0.01, h)),
+    'line-subtle': hex(oklch(0.9, 0.01 * tint, h)),
     'line-focus': primary,
-    'line-light': hex(oklch(0.9, 0.01, h)),
+    'line-light': hex(oklch(0.9, 0.01 * tint, h)),
   }
 }
 
@@ -208,8 +228,12 @@ export function brandCss(brand: BrandConfig): string {
       .join('')
   const fonts = `--ib-font-brand:'${brand.fonts.brand}';`
   return (
-    `:root,:root[data-theme='dark']{${block('dark')}${fonts}}` +
-    `:root[data-theme='light']{${block('light')}${fonts}}`
+    // .ib-brand: devolve as cores da marca a um trecho dentro de uma área neutra
+    // (.ib-tool, a ferramenta), como as prévias do editor "Monte seu banco".
+    `:root,:root[data-theme='dark'],.ib-brand{${block('dark')}${fonts}}` +
+    `:root[data-theme='light'],:root[data-theme='light'] .ib-brand{${block('light')}${fonts}}` +
+    // .ib-brand-light: sempre no tema claro (a tela de login do IB é sempre branca).
+    `.ib-brand-light{${block('light')}${fonts}}`
   )
 }
 

@@ -22,6 +22,8 @@ export const imageSource = z
 
 export const loginLayouts = ['split-left', 'split-right', 'background-card'] as const
 export const backgroundStyles = ['gradient', 'solid', 'image'] as const
+/** Tipos de degradê do fundo (pedido do Tide). Diamante e malha são montados com camadas. */
+export const gradientTypes = ['linear', 'radial', 'conic', 'diamond', 'mesh', 'repeating'] as const
 export const brandFonts = ['Montserrat', 'Roboto'] as const
 export const themeModes = ['dark', 'light'] as const
 
@@ -40,6 +42,8 @@ export const brandSchema = z.object({
     base: hexColor.optional(),
     /** Fim do degradê de fundo no tema escuro */
     baseEnd: hexColor.optional(),
+    /** Cor do texto no tema escuro (sempre clara; sem valor, branco). */
+    text: hexColor.optional(),
   }),
   logo: z
     .object({
@@ -52,14 +56,28 @@ export const brandSchema = z.object({
     .object({
       style: z.enum(backgroundStyles).default('gradient'),
       image: imageSource.optional(),
+      gradient: z.enum(gradientTypes).default('linear'),
+      /** Direção do degradê em graus (linear, cônico e repetido). */
+      angle: z.number().int().min(0).max(359).default(135),
+      /** Limites do degradê linear, em % da régua: onde a transição começa e termina. */
+      stops: z
+        .tuple([z.number().int().min(0).max(100), z.number().int().min(0).max(100)])
+        .default([0, 100]),
+      /**
+       * Cores do fundo: sólida usa a 1ª; degradê usa início e fim; malha usa até 4 pontos.
+       * Sem cores, o fundo usa as cores do tema.
+       */
+      colors: z.array(hexColor).min(1).max(4).optional(),
     })
-    .default({ style: 'gradient' }),
+    .default({ style: 'gradient', gradient: 'linear', angle: 135, stops: [0, 100] }),
   login: z
     .object({
       layout: z.enum(loginLayouts).default('split-left'),
       image: imageSource.optional(),
+      /** Opacidade do cartão branco no layout "imagem de fundo e cartão", em %. */
+      cardOpacity: z.number().int().min(40).max(100).default(100),
     })
-    .default({ layout: 'split-left' }),
+    .default({ layout: 'split-left', cardOpacity: 100 }),
   fonts: z
     .object({
       brand: z.enum(brandFonts).default('Montserrat'),
@@ -70,6 +88,7 @@ export const brandSchema = z.object({
 
 export type BrandConfig = z.infer<typeof brandSchema>
 export type BrandInput = z.input<typeof brandSchema>
+export type GradientType = (typeof gradientTypes)[number]
 export type LoginLayout = (typeof loginLayouts)[number]
 export type ThemeMode = (typeof themeModes)[number]
 export type BackgroundStyle = (typeof backgroundStyles)[number]

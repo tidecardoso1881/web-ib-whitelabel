@@ -5,6 +5,8 @@ import type { CatalogEntry } from '@/features/catalog/types'
 import { Button, type ButtonVariant } from './Button'
 import { IconButton } from './IconButton'
 import { ShortcutTile } from './ShortcutTile'
+import { ShortcutStrip } from './ShortcutStrip'
+import { areaShortcuts } from '@/features/portal/areaShortcuts'
 import { FilterDemo, PeriodDemo, SendDemo, ShortcutTabsDemo } from './acoes.demos'
 
 const variantLabels: Record<ButtonVariant, string> = {
@@ -210,6 +212,23 @@ const entries: CatalogEntry[] = [
           <ShortcutTabsDemo />
         </Demo>
       </>
+    ),
+  },
+  {
+    id: 'faixa-de-atalhos',
+    name: 'Faixa de atalhos da área',
+    group: 'acoes',
+    order: 5,
+    description:
+      'Toda área começa com uma faixa de atalhos para as tarefas mais usadas. O selo "Novidade" marca o que é novo e o último bloco, "Organizar atalhos", deixa cada pessoa escolher quais aparecem (fica guardado no navegador).',
+    render: () => (
+      <Demo title="Atalhos de Pix (abra Organizar atalhos)" wide>
+        <ShortcutStrip
+          label="Atalhos de Pix"
+          items={areaShortcuts.pix}
+          storageKey="ib:atalhos:catalogo"
+        />
+      </Demo>
     ),
   },
 ]

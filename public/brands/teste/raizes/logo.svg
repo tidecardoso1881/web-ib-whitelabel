@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 104" role="img" aria-label="Raízes">
+  <g transform="translate(2 2)"><path d="M50 92C50 60 20 52 14 20 46 22 60 44 50 92Z" fill="#1F7A4D"/><path d="M50 92C50 58 74 46 88 14 58 22 46 50 50 92Z" fill="#C8A951"/></g>
+  <g font-family="Roboto, 'Segoe UI', Arial, sans-serif">
+    <text x="112" y="62" font-size="44" font-weight="700" fill="#10261A">Raízes</text>
+    <text x="114" y="88" font-size="14" font-weight="500" letter-spacing="3" fill="#1F7A4D">COOPERATIVA DO VALE</text>
+  </g>
+</svg>

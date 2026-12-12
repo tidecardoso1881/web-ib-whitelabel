@@ -1,10 +1,86 @@
 # Changelog
 
+## 2026-12-12 · Onda 2 · E6 Pix finalizado
+
+- Tela inicial do Pix, Receber (Cobrar com QR Code), Enviar (Pagar com Pix, inclusive recorrente), Ler QR Code, Minhas chaves e Pix agendado, aprovados na tela pelo Tide.
+- Coluna de ações das tabelas sem fundo branco: só fica fixa, com fundo, quando a tabela rola de lado.
+
+## 2026-12-12 · Onda 2 · E6 Pix: base e tela inicial (para validar)
+
+- Tela inicial do Pix em `/banco/pix` (Figma "PIX - Painel"): atalhos, Enviar com busca de favorecido e 4 jeitos de enviar, Minhas chaves, Contatos recorrentes, Fluxo de caixa Pix (1D a 1A), Resumo das transações, Aprovações e Limites.
+- Pix passa a abrir pelo menu. As 5 telas internas (Pagar, Ler QR Code, Cobrar, Minhas chaves, Agendado) já têm endereço e mostram "Em breve" até os agentes 2 a 6 entregarem.
+- Base comum: dados fictícios do Pix guardados no navegador, leitura e geração de código Pix (BR Code) e QR Code, confirmação com senha e token, comprovante e cabeçalho com trilha.
+- O atalho "Pix automático" passa a mostrar "Em breve", porque é outro produto do Bacen; o Pix agendado abre pelo link do Resumo.
+- Épico E6 reorganizado nas 6 features do Tide, com critérios Dado/Quando/Então; contrato para os agentes em `produto/pix-contrato.md`.
+
+## 2026-12-12 · Comprovante em PDF (em validação)
+
+- "Baixar comprovante" gera um arquivo .pdf a partir de um modelo, sem menu nem rodapé: logo e cores da marca, conta de origem, status, dados da transação, código de autenticação, valor e data e hora de emissão.
+- Modelo único em `src/features/comprovante/receiptPdf.ts`, para os comprovantes do Pix usarem também.
+
+## 2026-12-12 · Padrões do benchmark no IB finalizado
+
+- Banco com tipografia mais leve, cabeçalho padrão com trilha em todas as telas, ocultar valores também nas notificações, faixa de atalhos com "Novidade" e "Organizar atalhos" em cada área e comprovante em página aberto pelo Extrato.
+- Catálogo: Cabeçalho de página e trilha, Faixa de atalhos da área e Molde de lista PJ; selo de status com ícone; ações da tabela fixas ao rolar de lado.
+- Padrões restantes do estudo registrados no backlog dos épicos. Relatório: `entregas/padroes-benchmark.html`.
+
+## 2026-12-12 · Onda 1 · E4 Home e painel de widgets finalizado
+
+- Home do banco com 9 cards: Extrato, Pagar, cartão da marca, Cobrança, Multicontas, Limites, Transferir, Pix e Aprovações. Saldo igual ao do topo.
+- "Organizar tela": mover (mouse, toque e teclado), altura em 3 tamanhos, largura de 1 a 3 colunas, tirar e colocar pela galeria, Salvar, Cancelar e Resetar.
+- Arrumação guardada por marca e por usuário; pergunta antes de sair sem salvar.
+- Carregando e versões vazias por card. Relatório: `entregas/relatorio-onda-1-e04.html`.
+
+## 2026-12-12 · QA · Testes de navegador (E2E) no CI
+
+- Playwright testa o banco num navegador de verdade em 4 combinações: computador e tablet, temas Escuro e Claro.
+- Regressão dos épicos entregues: E2 Acesso, E3 Estrutura e a Home atual (58 testes), com checagem de acessibilidade nos dois temas.
+- Novo job no CI: "Testes de navegador (E2E)". Convenção dos testes por feature em `e2e/README.md`.
+- Achado de acessibilidade aberto: o botão do avatar mostra "MD" mas se chama "Menu de Marina Duarte" (WCAG 2.5.3).
+
+## 2026-12-12 · Onda 1 · E3 Estrutura do portal finalizado
+
+- Banco em `/banco` com menu lateral, topo (saldo, ocultar valores, dados da conta, busca, tema, sino, menu do usuário) e rodapé fino (avaliação com comentário opcional, Fale conosco, dúvidas num balão).
+- Áreas ainda não construídas mostram "Em breve nesta demonstração".
+- Menu por nível de zoom: completo, só ícones, gaveta pelo ☰; aviso de tela pequena a partir de 200%.
+- Componente "Valor em dinheiro" no catálogo; sanfona ganhou o tamanho compacto.
+- Aprovado pelo Tide. Relatório: `entregas/relatorio-onda-1-e03.html`.
+
+## 2026-12-12 · Onda 1 · E2 Acesso finalizado
+
+- Aprovado na tela pelo Tide ("Testado e aprovado"). Próximo: E3 Estrutura do portal.
+
+## 2026-12-12 · Onda 1 · E1 Monte seu banco parcialmente aprovado
+
+- **Parcialmente aprovado pelo Tide, não 100% finalizado:** os componentes da prévia do Portal ainda serão revisados.
+- Logos (normal, negativo e símbolo) e imagem do login em quadros com miniatura ou X; nome do banco nunca em texto.
+- Fundo: degradês suaves (linear, radial, cônico, diamante e malha) com régua de limites e "Tamanho do centro", inverter cores, sugestões da paleta da marca e alerta de fundo parecido com a marca.
+- Cores: "Sugerir cores" a partir do logo (monocromática, análoga, complementar e tríade, com teste de contraste); cor do texto em tons claros no tema escuro.
+- Tema claro: fundo sempre branco, texto na cor secundária e blocos em cinza bem claro; login sempre branco.
+- Saíram do painel: fonte dos títulos (H1.8), seção Login (fica acima da prévia) e Compartilhar (H1.9).
+
+## 2026-12-11 · Onda 1 · E1 Monte seu banco
+
+- Página inicial da vitrine (`/`) e editor "Monte seu banco" (`/montar`) com prévia ao vivo do portal e do login.
+- Logo SVG com código embutido é recusado; aviso de contraste baixo; aviso de imagens que não vão no link.
+- Link compartilhado aceito na vitrine (`/`, `/montar`, `/entrar`); marca gravada na hora ao fechar a aba.
+- Regra de telas: computador e tablet; abaixo de 768 px aparece o aviso de tela pequena (H3.6).
+- Decisões D1 (onda 1 primeiro) e D5 (cards da Home mudam de largura) registradas.
+- Relatório: `entregas/relatorio-onda-1-e01.html`.
+
+## 2026-12-11 · Documentação de produto da fase 4
+
+- `produto/prd.md`: PRD único da vitrine (problema, público, jornada, objetivos, métricas, fora do escopo, decisões).
+- `produto/epicos/`: 13 épicos, 85 features e 86 histórias; 83 critérios Dado/Quando/Então na onda 1, com o painel de widgets da Home.
+- `produto/sdd/`: modelo de spec e specs técnicas das histórias da onda 1.
+- Resumo: `entregas/produto-fase-4.html`.
+
 ## 2026-12-11 · Fase 3 concluída e plano da fase 4
 
 - Passo 7 (Estados e segurança) aprovado na tela e juntado ao `develop`; fase 3 concluída e levada ao `main`.
 - Branches de feature já juntadas foram apagadas.
-- Plano da fase 4: 13 épicos em 4 ondas, cerca de 70 features e as histórias da onda 1, para revisão.
+- Plano da fase 4: 13 épicos em 4 ondas, cerca de 75 features e as histórias da onda 1, para revisão.
+- Plano da fase 4 revisado: a Home ganhou o painel de widgets (organizar, mover, mudar o tamanho, tirar e colocar, layout guardado por usuário e marca).
 
 ## 2026-12-11 · Fase 3, passo 7: Estados e segurança
 

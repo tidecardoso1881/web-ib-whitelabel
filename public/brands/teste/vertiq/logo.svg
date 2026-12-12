@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 104" role="img" aria-label="Vertiq">
+  <g transform="translate(2 2)"><path d="M50 6 90 50 50 94 10 50Z" fill="#C9A227"/><path d="M50 26 74 50 50 74 26 50Z" fill="#8C7A5B"/></g>
+  <g font-family="Montserrat, 'Segoe UI', Arial, sans-serif">
+    <text x="112" y="62" font-size="44" font-weight="700" fill="#1A1712">Vertiq</text>
+    <text x="114" y="88" font-size="14" font-weight="500" letter-spacing="3" fill="#C9A227">PRIVATE BANK</text>
+  </g>
+</svg>

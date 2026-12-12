@@ -18,6 +18,14 @@ Cópias dos relatórios .html de cada entrega. Abra no navegador, a partir desta
 | 11/12/2026 | Fase 3, passo 6: Dados | [relatorio-fase-3-passo-6.html](relatorio-fase-3-passo-6.html) |
 | 11/12/2026 | Fase 3, passo 7: Estados e segurança | [relatorio-fase-3-passo-7.html](relatorio-fase-3-passo-7.html) |
 | 11/12/2026 | Plano da fase 4: épicos, features e histórias | [plano-fase-4.html](plano-fase-4.html) |
+| 11/12/2026 | Produto: PRD, épicos e histórias | [produto-fase-4.html](produto-fase-4.html) |
+| 11/12/2026 | Onda 1 · E1 Monte seu banco (parcialmente aprovado em 12/12; falta revisar os componentes da prévia do Portal) | [relatorio-onda-1-e01.html](relatorio-onda-1-e01.html) |
+| 11/12/2026 | Onda 1 · E2 Acesso (finalizado em 12/12) | [relatorio-onda-1-e02.html](relatorio-onda-1-e02.html) |
+| 12/12/2026 | Padrões do benchmark aplicados no IB (finalizado em 12/12) | [padroes-benchmark.html](padroes-benchmark.html) |
+| 12/12/2026 | Onda 1 · E4 Home e painel de widgets (finalizado em 12/12) | [relatorio-onda-1-e04.html](relatorio-onda-1-e04.html) |
+| 12/12/2026 | Onda 1 · E3 Estrutura do portal (finalizado em 12/12) | [relatorio-onda-1-e03.html](relatorio-onda-1-e03.html) |
+| 12/12/2026 | Benchmark do IB empresas do BTG x nosso IB (melhorias aguardando ok) | [benchmark-ib-btg.html](benchmark-ib-btg.html) |
+| 12/12/2026 | Onda 2 · E6 Pix · base e tela inicial (para validar) | [relatorio-onda-2-e06-base.html](relatorio-onda-2-e06-base.html) |
 | 11/12/2026 | Validação geral das fases 0 a 3 e proposta de pipeline | [validacao-geral-fases-0-3.html](validacao-geral-fases-0-3.html) |
 
 Os originais continuam em `design-system/docs/`. O da Fase 1 é gerado pelo script `design-system/scripts/report.py`.
