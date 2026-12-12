@@ -18,13 +18,13 @@ import { IconButton } from '@/components/actions/IconButton'
 import { Money } from '@/components/data/Money'
 import { setHideValues, useHideValues } from '@/components/data/hideValues'
 import { NotificationBell, type NotificationItem } from '@/components/feedback/NotificationBell'
+import { Skeleton } from '@/components/feedback/Skeleton'
 import { SearchField } from '@/components/fields/SearchField'
 import { menuItemClass, menuPanelClass, panelClass } from '@/components/overlays/overlayStyles'
-import { endSession, useSession } from '@/demo/session'
-import { useSaldoAtual } from '@/demo/lancamentos'
-import { demoUser, findAccount, type DemoAccount } from '@/demo/usuarios'
 import { modoAdmin } from '@/config/recursos'
 import { contaMenu } from '@/features/conta/rotas'
+import { demoUser, endSession, findAccount, servicos, type DemoAccount } from '@/servicos'
+import { useConsulta, useSession } from '@/servicos/react'
 import { useBrand } from '@/theme/BrandContext'
 
 const NOTIFICATIONS: NotificationItem[] = [
@@ -84,7 +84,11 @@ export function Topbar({ onOpenMenu }: { onOpenMenu?: () => void }) {
   const navigate = useNavigate()
   const session = useSession()
   const account = findAccount(session?.accountId)
-  const saldo = useSaldoAtual(account?.id)
+  const saldo = useConsulta(
+    account ? ['lancamentos', account.id] : null,
+    () => servicos.lancamentos.saldo({ conta: account?.id ?? '' }),
+    [account?.id],
+  )
   const hidden = useHideValues()
   const { theme, setThemePreference } = useBrand()
   const [search, setSearch] = useState('')
@@ -106,7 +110,13 @@ export function Topbar({ onOpenMenu }: { onOpenMenu?: () => void }) {
       <div className="flex flex-col">
         <span className="text-caption text-content-secondary">Saldo disponível</span>
         <div className="flex items-center gap-2">
-          <Money value={saldo} className="text-subtitle font-bold text-content" />
+          {saldo.dados ? (
+            <Money value={saldo.dados.saldo} className="text-subtitle font-bold text-content" />
+          ) : saldo.carregando ? (
+            <Skeleton className="h-6 w-24" />
+          ) : (
+            <span className="text-detail text-content-secondary">Saldo indisponível</span>
+          )}
           <IconButton
             variant="plain"
             icon={hidden ? EyeOff : Eye}

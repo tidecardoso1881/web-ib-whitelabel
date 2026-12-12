@@ -52,7 +52,6 @@ const loja = criarLojaConta<Favorecido[]>('favorecidos', () =>
 
 const VAZIO: Favorecido[] = []
 export const lerFavorecidos = (conta: ContaId) => loja.ler(conta) ?? VAZIO
-export const useFavorecidos = (conta: ContaId) => loja.useDados(conta) ?? VAZIO
 
 export function salvarFavorecido(
   conta: string,

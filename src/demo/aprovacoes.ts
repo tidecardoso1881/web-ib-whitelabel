@@ -62,7 +62,6 @@ const loja = criarLojaConta('aprovacoes', iniciais)
 const VAZIO: Pendencia[] = []
 
 export const lerAprovacoes = (conta: ContaId) => loja.ler(conta) ?? VAZIO
-export const useAprovacoes = (conta: ContaId) => loja.useDados(conta) ?? VAZIO
 
 export function enfileirar(conta: string, dados: NovaPendencia): Pendencia {
   const atuais = loja.ler(conta)

@@ -5,8 +5,8 @@ import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { axeViolations } from '@/test/render'
 import { BrandProvider } from '@/theme/BrandProvider'
-import { chooseAccount, startSession } from '@/demo/session'
-import { demoUser } from '@/demo/usuarios'
+import { chooseAccount, startSession } from '@/servicos'
+import { demoUser } from '@/servicos'
 import { RequireSession } from '@/features/acesso/RequireSession'
 import { ComingSoonArea } from './ComingSoonArea'
 import { HomeProvisoria } from './HomeProvisoria'
@@ -53,7 +53,7 @@ describe('E3 Estrutura do portal', () => {
   it('H3.1-a topo mostra saldo e dados da conta, sem violações de acessibilidade', async () => {
     const { container } = render(<App />)
     const header = screen.getByRole('banner')
-    expect(within(header).getByText('R$ 248.930,15')).toBeInTheDocument()
+    expect(await within(header).findByText('R$ 248.930,15')).toBeInTheDocument()
     expect(within(header).getByText(atlas.razaoSocial)).toBeInTheDocument()
     expect(within(header).getByText(/Conta 12345-6/)).toBeInTheDocument()
     expect(screen.getByTestId('fundo')).toBeInTheDocument()
@@ -72,6 +72,7 @@ describe('E3 Estrutura do portal', () => {
     )
     unmount()
     render(<App />)
+    await within(screen.getByRole('banner')).findByLabelText('Valor oculto')
     expect(screen.getAllByLabelText('Valor oculto').length).toBeGreaterThanOrEqual(2)
   })
 

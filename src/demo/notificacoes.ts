@@ -1,0 +1,56 @@
+import type { Notificacao } from '@/servicos/contratos/notificacoes'
+
+export const notificacoesIniciais: readonly Notificacao[] = [
+  {
+    id: 'notificacao-1',
+    tipo: 'aprovacoes',
+    titulo: 'Pagamento aguarda aprovação',
+    mensagem: 'Confira os dados antes de aprovar a operação.',
+    criadaEm: '2026-12-11T15:20:00Z',
+    lida: false,
+    destino: 'aprovacoes',
+  },
+  {
+    id: 'notificacao-2',
+    tipo: 'transacoes',
+    titulo: 'Pix recebido',
+    mensagem: 'Confira o crédito no extrato da sua conta.',
+    criadaEm: '2026-12-11T14:10:00Z',
+    lida: false,
+    destino: 'extrato',
+  },
+  {
+    id: 'notificacao-3',
+    tipo: 'seguranca',
+    titulo: 'Novo acesso à conta',
+    mensagem: 'Confira seus dispositivos autorizados.',
+    criadaEm: '2026-12-11T12:40:00Z',
+    lida: false,
+    destino: 'seguranca',
+  },
+  {
+    id: 'notificacao-4',
+    tipo: 'avisos',
+    titulo: 'Feriado bancário',
+    mensagem: 'Alguns pagamentos serão processados no próximo dia útil.',
+    criadaEm: '2026-12-10T18:00:00Z',
+    lida: true,
+  },
+  {
+    id: 'notificacao-5',
+    tipo: 'transacoes',
+    titulo: 'Boleto pago',
+    mensagem: 'O comprovante está disponível no extrato.',
+    criadaEm: '2026-12-10T17:30:00Z',
+    lida: true,
+    destino: 'extrato',
+  },
+  {
+    id: 'notificacao-6',
+    tipo: 'avisos',
+    titulo: 'Dados da conta',
+    mensagem: 'Mantenha o cadastro da sua empresa atualizado.',
+    criadaEm: '2026-12-09T12:15:00Z',
+    lida: true,
+  },
+]
