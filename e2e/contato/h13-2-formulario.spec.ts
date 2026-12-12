@@ -71,4 +71,29 @@ test.describe('H13.2 Formulário de contato', () => {
     )
     await expect(painel.getByRole('button', { name: 'Enviar' })).toBeInViewport()
   })
+
+  test('H13.2-f dentro do portal, o link enviado vai para /entrar#marca= e aplica a marca', async ({
+    page,
+    context,
+  }) => {
+    await entrarDireto(page, '/banco/extrato')
+    await page.getByRole('button', { name: 'Quero o meu banco' }).click()
+    const painel = page.getByRole('dialog', { name: 'Quero o meu banco' })
+    await painel.getByRole('textbox', { name: 'Nome' }).fill('Ana Souza')
+    await painel.getByRole('textbox', { name: 'Empresa' }).fill('Loja Exemplo')
+    await painel.getByRole('textbox', { name: 'E-mail' }).fill('ana@empresa.com')
+    await painel.getByRole('checkbox').click()
+    await painel.getByRole('button', { name: 'Enviar' }).click()
+    await expect(painel.getByText('Recebemos seu pedido')).toBeVisible()
+    const enviado = await page.evaluate(() => sessionStorage.getItem('ib:lead-enviado'))
+    const { linkMarca } = JSON.parse(enviado!) as { linkMarca: string }
+    const origem = new URL(page.url()).origin
+    expect(linkMarca.startsWith(`${origem}/entrar#marca=`)).toBe(true)
+
+    // Em outra aba, o link abre a entrada e a marca é aplicada (o código sai do endereço).
+    const outra = await context.newPage()
+    await outra.goto(linkMarca)
+    await expect(outra.getByLabel('CPF')).toBeVisible()
+    await expect.poll(() => new URL(outra.url()).hash).toBe('')
+  })
 })
