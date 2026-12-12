@@ -1,6 +1,6 @@
 import { useBrand } from '@/theme/BrandContext'
 import { darkBackgrounds } from '@/theme/brand/derive'
-import { textSuggestions } from '@/theme/brand/palette'
+import { isWhite, textSuggestions } from '@/theme/brand/palette'
 import type { BrandConfig } from '@/theme/brand/schema'
 
 /**
@@ -24,7 +24,7 @@ export function TextColorField({
     set((b) => ({
       ...b,
       id: 'personalizada',
-      colors: { ...b.colors, text: c === options[0] ? undefined : c },
+      colors: { ...b.colors, text: isWhite(c) ? undefined : c },
     }))
 
   return (

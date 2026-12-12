@@ -191,3 +191,6 @@ export function gradientSuggestions(primary: string, secondary: string): string[
   const all = [...solidSuggestions(primary, secondary), ...backgroundFor({ primary, secondary })]
   return [...new Set(all)].filter((c) => !tooSimilar(c, primary) && !tooSimilar(c, secondary))
 }
+
+/** O texto é o branco padrão (não precisa ser salvo). */
+export const isWhite = (c: string) => c.toUpperCase() === WHITE
