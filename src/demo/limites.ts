@@ -1,6 +1,8 @@
 import { dadosDaConta, type DadosConta } from './conta'
 import { criarLojaConta, type ContaId } from './lojaConta'
 import { findAccount } from './usuarios'
+import { registros } from './lancamentosRegistros'
+import { lerEnviosPix } from './pix'
 
 export type Limites = DadosConta['limites']
 export type TipoLimite = keyof Limites['tipos']
@@ -11,8 +13,28 @@ export const ALCADA_DEMO = 50_000
 export const excedeAlcada = (valor: number) => Math.abs(valor) > ALCADA_DEMO
 
 const loja = criarLojaConta('limites', (conta) => dadosDaConta(conta).limites)
-export const lerLimites = (conta: ContaId) => loja.ler(conta)
-export const useLimites = (conta: ContaId) => loja.useDados(conta)
+export const lerLimitesConfigurados = loja.ler
+
+function descontarEnviosPix(conta: string, limites: Limites) {
+  const valores = new Map(lerEnviosPix(conta).map(({ id, valor }) => [id, valor]))
+  for (const item of registros.ler(conta) ?? []) {
+    if (item.canal === 'Pix' && item.status === 'efetivado' && item.valor < 0) {
+      valores.set(item.id, -item.valor)
+    }
+  }
+  const pix = limites.tipos.Pix
+  const enviado = [...valores.values()].reduce((soma, valor) => soma + Math.round(valor * 100), 0)
+  const disponivel = Math.max(0, Math.round(pix.pj.disponivel * 100) - enviado) / 100
+  return {
+    ...limites,
+    tipos: { ...limites.tipos, Pix: { ...pix, pj: { ...pix.pj, disponivel } } },
+  }
+}
+
+export function lerLimites(conta: ContaId): Limites | null {
+  const limites = loja.ler(conta)
+  return conta && limites ? descontarEnviosPix(conta, limites) : null
+}
 
 function tipoDoLimite(tipo: TipoOperacaoComLimite): TipoLimite {
   if (tipo === 'Cartão') return 'Compras'
@@ -36,7 +58,7 @@ export function ajustarLimite(
   total: number,
   pessoa: PessoaLimite = 'pj',
 ) {
-  const limites = lerLimites(conta)
+  const limites = loja.ler(conta)
   const account = findAccount(conta)
   if (!limites || !account || !Number.isFinite(total) || total < 0) return null
   const chave = tipoDoLimite(tipo)
@@ -56,5 +78,5 @@ export function ajustarLimite(
     ...limites,
     tipos: { ...limites.tipos, [chave]: { ...tipoAtual, [pessoa]: novo } },
   })
-  return novo
+  return lerLimites(conta)?.tipos[chave][pessoa] ?? null
 }

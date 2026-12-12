@@ -3,6 +3,7 @@ import type { Page } from '@playwright/test'
 import { build } from 'vite'
 import type { Operacoes } from './p00-operacoes'
 import {
+  digitarToken,
   entrarDireto,
   expect,
   semRolagemLateral,
@@ -61,6 +62,113 @@ async function mostrarUltimasTransacoes(page: Page) {
     .click()
   await page.getByRole('button', { name: 'Salvar', exact: true }).click()
 }
+
+function saidasDaHome(page: Page) {
+  const extrato = page.getByRole('region', { name: 'Extrato', exact: true })
+  return extrato.locator('dl').filter({ visible: true }).locator('dd').nth(1)
+}
+
+function centavos(texto: string | null) {
+  return Number(texto?.replace(/\D/g, ''))
+}
+
+async function pagarMilReais(page: Page) {
+  await page.goto('/banco/pix/pagar')
+  await page
+    .getByRole('textbox', { name: 'Chave Pix', exact: true })
+    .fill('financeiro@exemplo.com.br')
+  await page.getByRole('textbox', { name: 'Valor', exact: true }).fill('100000')
+  await page.getByRole('button', { name: 'Continuar', exact: true }).click()
+  await page.getByRole('button', { name: 'Confirmar Pix' }).click()
+  const senha = page.getByRole('dialog', { name: 'Senha eletrônica' })
+  const tecla = senha.getByRole('button', { name: /^\d ou \d$/ }).first()
+  for (let i = 0; i < 6; i++) await tecla.click()
+  await senha.getByRole('button', { name: 'Confirmar' }).click()
+  await digitarToken(page, '123456')
+  const comprovante = page.getByRole('region', { name: 'Pix enviado' })
+  await expect(comprovante.getByText(/R\$\s?1\.000,00/)).toBeVisible()
+}
+
+test('P00c-a a Home mostra o Skeleton e depois o saldo e os movimentos', async ({ page }) => {
+  await page.clock.install()
+  await page.clock.pauseAt(new Date(Date.now() + 5_000))
+  await entrarDireto(page)
+  await expect(page.getByText('Carregando a Home…')).toBeAttached()
+  await page.clock.resume()
+  await expect(page.getByRole('banner').getByText('R$ 248.930,15')).toBeVisible()
+  await mostrarUltimasTransacoes(page)
+  await expect(
+    page
+      .getByRole('region', { name: 'Extrato', exact: true })
+      .getByRole('link', { name: /TED enviada/ })
+      .first(),
+  ).toBeVisible()
+})
+
+test('P00c-b a Home permite tentar de novo depois de uma falha no razão', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('ib:servicos-falha', 'lancamentos'))
+  await entrarDireto(page)
+  const alerta = page.getByRole('alert').filter({ hasText: 'Não foi possível carregar os dados' })
+  await expect(alerta).toBeVisible()
+  await page.evaluate(() => localStorage.removeItem('ib:servicos-falha'))
+  await alerta.getByRole('button', { name: 'Tentar de novo' }).click()
+  await expect(alerta).toHaveCount(0)
+  await expect(saidasDaHome(page)).toBeVisible()
+})
+
+test('P00c-c a Home atualiza o saldo após um lançamento do serviço em outra aba', async ({
+  page,
+}) => {
+  await entrarDireto(page)
+  await expect(page.getByRole('banner').getByText('R$ 248.930,15')).toBeVisible()
+  const outraAba = await page.context().newPage()
+  await entrarDireto(outraAba)
+  await carregarOperacoes(outraAba)
+  await outraAba.evaluate(
+    (conta) =>
+      window.p00.servicos.lancamentos.registrar({
+        conta,
+        lancamento: {
+          data: new Date().toISOString(),
+          canal: 'TED',
+          tipo: 'TED de teste de serviço',
+          contraparte: 'Oficina Horizonte Dourado',
+          valor: -500,
+          status: 'efetivado',
+        },
+      }),
+    conta,
+  )
+  await expect(page.getByRole('banner').getByText('R$ 248.430,15')).toBeVisible()
+  await outraAba.close()
+})
+
+test('P00c-g as saídas da Home aumentam pelo valor do Pix pago', async ({ page }) => {
+  await entrarDireto(page)
+  const saidas = saidasDaHome(page)
+  await expect(saidas).toBeVisible()
+  const antes = centavos(await saidas.textContent())
+  await pagarMilReais(page)
+  await page.goto('/banco')
+  await expect.poll(async () => centavos(await saidas.textContent())).toBe(antes + 100_000)
+})
+
+test('P00c-h Pagar com Pix exibe o mesmo limite disponível que o serviço', async ({ page }) => {
+  await entrarDireto(page)
+  await pagarMilReais(page)
+  await page.goto('/banco/pix/pagar')
+  await carregarOperacoes(page)
+  const limite = await page.evaluate(async (conta) => {
+    const atual = await window.p00.servicos.limites.listar({ conta })
+    return atual.tipos.Pix.pj.disponivel
+  }, conta)
+  expect(limite).toBe(27_171)
+  const linhaPJ = page
+    .getByRole('region', { name: 'Limites disponíveis' })
+    .locator('dl > div')
+    .filter({ hasText: 'Pessoa jurídica' })
+  await expect(linhaPJ.getByText('R$ 27.171,00')).toBeVisible()
+})
 
 test('P00-a menu abre as onze áreas com a trilha e a rota da área', async ({ page }) => {
   await entrarDireto(page)
@@ -154,8 +262,10 @@ test('P00-c aprovar reduz a fila e registra uma saída uma única vez', async ({
 
   await tocarMenu(page, 'Pix')
   await expect(page.getByRole('button', { name: 'Aprovações, 9 pendentes' })).toBeVisible()
-  await carregarOperacoes(page)
-  await page.evaluate(
+  const outraAba = await page.context().newPage()
+  await entrarDireto(outraAba)
+  await carregarOperacoes(outraAba)
+  await outraAba.evaluate(
     ({ conta, id }) => {
       window.p00.aprovar(conta, [id, id])
       window.p00.aprovar(conta, [id])
@@ -169,6 +279,7 @@ test('P00-c aprovar reduz a fila e registra uma saída uma única vez', async ({
   await expect(page.getByRole('link', { name: /^TED aprovada P00/ })).toHaveCount(1)
   await tocarMenu(page, 'Pix')
   await expect(page.getByRole('button', { name: 'Aprovações, 8 pendentes' })).toBeVisible()
+  await outraAba.close()
 })
 
 test('P00-d agendamento ativo aparece no razão como futuro e sai ao cancelar', async ({ page }) => {

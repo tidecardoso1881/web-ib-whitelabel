@@ -6,7 +6,7 @@ import { Toaster } from '@/components/feedback/Toaster'
 import { neutralBrand } from '@/brands'
 import { BrandPanel } from '@/features/theme-lab/BrandPanel'
 import { useBrand } from '@/theme/BrandContext'
-import { useSession } from '@/demo/session'
+import { useSession } from '@/servicos/react'
 import { ContatoLauncher } from '@/features/contato/ContatoLauncher'
 import { EditorPreview } from './EditorPreview'
 

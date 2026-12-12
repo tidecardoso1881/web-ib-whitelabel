@@ -5,13 +5,12 @@ import { Button } from '@/components/actions/Button'
 import { CopyButton } from '@/components/data/CopyButton'
 import { Money } from '@/components/data/Money'
 import { Badge } from '@/components/feedback/Badge'
-import { EmptyState } from '@/components/feedback/EmptyState'
+import { ConsultaEstado } from '@/components/feedback/ConsultaEstado'
 import { PageHeader } from '@/components/navigation/PageHeader'
-import { useLancamentos } from '@/demo/lancamentos'
-import { useSession } from '@/demo/session'
+import { servicos } from '@/servicos'
+import { useConsulta, useSession } from '@/servicos/react'
 import { useBrand } from '@/theme/BrandContext'
 import { downloadReceiptPdf } from './receiptPdf'
-import { findAccount } from '@/demo/usuarios'
 
 /** Código de autenticação fictício e estável para o comprovante. */
 const authCode = (accountId: string, id: string) =>
@@ -31,24 +30,45 @@ export function TransactionDetail() {
   const session = useSession()
   const { brand } = useBrand()
   const [busy, setBusy] = useState(false)
-  const account = findAccount(session?.accountId)
-  const lancamentos = useLancamentos(account?.id)
-  const mov = lancamentos.find((m) => m.id === id)
+  const conta = session?.accountId
+  const contaConsulta = useConsulta(
+    conta ? ['contas', conta] : null,
+    () => servicos.contas.obter({ conta: conta ?? '' }),
+    [conta],
+  )
+  const movimento = useConsulta(
+    conta && id ? ['lancamentos', id] : null,
+    () => servicos.lancamentos.obter({ conta: conta ?? '', id }),
+    [conta, id],
+  )
+  const account = contaConsulta.dados
+  const mov = movimento.dados
   const crumbs = [
     { label: 'Início', to: '/banco' },
     { label: 'Extrato', to: '/banco/extrato' },
     { label: 'Comprovante' },
   ]
 
-  if (!account || !mov)
+  if (!account || !mov) {
+    const erro = contaConsulta.erro ?? movimento.erro
+    const carregando = contaConsulta.carregando || movimento.carregando
     return (
       <section className="flex flex-col gap-6">
         <PageHeader crumbs={crumbs} title="Comprovante" helpTo="/banco/ajuda" />
-        <EmptyState title="Comprovante não encontrado">
-          Volte ao Extrato e escolha uma movimentação.
-        </EmptyState>
+        <ConsultaEstado
+          carregando={carregando && !erro}
+          erro={erro?.codigo === 'nao-encontrado' ? null : erro}
+          recarregar={() => {
+            contaConsulta.recarregar()
+            movimento.recarregar()
+          }}
+          vazio
+          tituloVazio="Comprovante não encontrado"
+          mensagemVazia="Volte ao Extrato e escolha uma movimentação."
+        />
       </section>
     )
+  }
 
   const saida = mov.valor < 0
   const code = authCode(account.id, mov.id)

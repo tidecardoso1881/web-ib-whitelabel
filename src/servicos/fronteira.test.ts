@@ -1,0 +1,68 @@
+import { readdir, readFile } from 'node:fs/promises'
+import { dirname, resolve, sep } from 'node:path'
+import { describe, expect, it } from 'vitest'
+
+const src = resolve('src')
+const demo = resolve(src, 'demo')
+const features = resolve(src, 'features')
+
+// As exceções são a Home legada e o Pix até a migração integral dos seus widgets e fluxos.
+const excecoes = ['home', 'pix'].map((area) => resolve(features, area) + sep)
+
+const imports = /\b(?:from\s*|import\s*(?:\(\s*)?|require\s*\(\s*)['"]([^'"]+)['"]/g
+
+async function arquivos(pasta: string) {
+  return (await readdir(pasta, { recursive: true }))
+    .filter((arquivo) => /\.tsx?$/.test(arquivo))
+    .map((arquivo) => resolve(pasta, arquivo))
+}
+
+async function dependencias(arquivo: string) {
+  return Array.from((await readFile(arquivo, 'utf8')).matchAll(imports), (m) => m[1])
+}
+
+function caminhoDe(origem: string, importacao: string) {
+  if (importacao.startsWith('@/')) return resolve(src, importacao.slice(2))
+  if (importacao.startsWith('.')) return resolve(dirname(origem), importacao)
+  return importacao
+}
+
+describe('Fronteira da camada de serviços', () => {
+  it('P00c-e impede imports diretos dos dados da demo fora das áreas legadas', async () => {
+    const fontes = (await arquivos(features)).filter(
+      (arquivo) => !excecoes.some((excecao) => arquivo.startsWith(excecao)),
+    )
+    const resultados = await Promise.all(
+      fontes.map(async (arquivo) =>
+        (await dependencias(arquivo))
+          .filter((importacao) => {
+            const caminho = caminhoDe(arquivo, importacao)
+            return caminho === demo || caminho.startsWith(demo + sep)
+          })
+          .map((importacao) => ({ arquivo, importacao })),
+      ),
+    )
+    expect(resultados.flat()).toEqual([])
+  })
+
+  it('P00c-e mantém contratos e simulados independentes dos imports de React', async () => {
+    const fontes = (
+      await Promise.all(
+        ['contratos', 'simulado'].map((pasta) => arquivos(resolve(src, 'servicos', pasta))),
+      )
+    ).flat()
+    const producao = fontes.filter((arquivo) => !arquivo.endsWith('.test.ts'))
+    const resultados = await Promise.all(
+      producao.map(async (arquivo) =>
+        (await dependencias(arquivo))
+          .filter(
+            (importacao) =>
+              /^(?:react|react-dom)(?:\/|$)/.test(importacao) ||
+              caminhoDe(arquivo, importacao) === resolve(src, 'servicos', 'react'),
+          )
+          .map((importacao) => ({ arquivo, importacao })),
+      ),
+    )
+    expect(resultados.flat()).toEqual([])
+  })
+})

@@ -1,0 +1,34 @@
+import './web'
+import { escolherImplementacao, modoServicos } from './http'
+import { assinar as assinarSimulado } from './simulado/assinaturas'
+import { aprovacoesSimulado } from './simulado/aprovacoes'
+import { contasSimulado } from './simulado/contas'
+import { favorecidosSimulado } from './simulado/favorecidos'
+import { lancamentosSimulado } from './simulado/lancamentos'
+import { limitesSimulado } from './simulado/limites'
+import { notificacoesSimulado } from './simulado/notificacoes'
+import { pixSimulado } from './simulado/pix'
+import { usuarioSimulado } from './simulado/usuario'
+
+export const servicos = {
+  aprovacoes: escolherImplementacao(aprovacoesSimulado),
+  contas: escolherImplementacao(contasSimulado),
+  favorecidos: escolherImplementacao(favorecidosSimulado),
+  lancamentos: escolherImplementacao(lancamentosSimulado),
+  limites: escolherImplementacao(limitesSimulado),
+  notificacoes: escolherImplementacao(notificacoesSimulado),
+  pix: escolherImplementacao(pixSimulado),
+  usuario: escolherImplementacao(usuarioSimulado),
+}
+
+export type DominioServico = keyof typeof servicos
+
+export function assinar(dominio: DominioServico, callback: () => void) {
+  if (modoServicos() === 'api') return () => {}
+  return assinarSimulado(dominio, callback)
+}
+
+export { ErroServico } from './http'
+export type { Lancamento } from './contratos/lancamentos'
+export { chooseAccount, endSession, startSession } from '@/demo/session'
+export { demoUser, findAccount, type DemoAccount } from '@/demo/usuarios'

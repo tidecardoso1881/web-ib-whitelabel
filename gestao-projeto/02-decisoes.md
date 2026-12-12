@@ -149,6 +149,9 @@ Mais recentes no topo. "Tide" = decidido pelo Tide; "proposta aceita" = recomend
 
 ### Abordagem
 
+- **Camada de serviços com contrato de API e respostas simuladas (Tide, 12/12).** O web consome serviços assíncronos definidos por contratos Zod. O BFF vai implementar essas rotas quando as APIs reais estiverem disponíveis.
+- **Computador e tablet no web (Tide, 12/12).** Em telas menores, o portal mantém a mensagem para usar uma tela maior. O app de celular será o segundo projeto, em React Native, e reaproveitará os contratos de serviço.
+
 - **Fonte da verdade: Figma.** Primeiro a biblioteca de componentes, depois épico a épico. (Tide)
 - **React + Tailwind com tokens em variáveis CSS**, para trocar fundo, cores e logo por cliente. (Tide)
 - **Oxlint em vez de ESLint**, porque o typescript-eslint ainda não suporta TypeScript 7. (Técnica, fase 0)

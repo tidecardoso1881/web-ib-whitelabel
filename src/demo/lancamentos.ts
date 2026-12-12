@@ -1,25 +1,14 @@
-import { useMemo } from 'react'
+import type { Lancamento } from '@/servicos/contratos/lancamentos'
 import { dadosDaConta } from './conta'
 import { registros } from './lancamentosRegistros'
 import type { ContaId } from './lojaConta'
-import { readPix, usePixDados, type PixDados } from './pix'
+import { lerPixSalvo, pixInicial, type PixDadosSalvos } from './pix'
 import { findAccount, type DemoAccount } from './usuarios'
 
 export { registrarLancamento, type NovoLancamento } from './lancamentosRegistros'
 
-export type CanalLancamento =
-  'Pix' | 'TED' | 'TEF' | 'Boleto' | 'Convênio' | 'Cartão' | 'Crédito' | 'Cobrança' | 'Tarifa'
-
-export interface Lancamento {
-  id: string
-  data: string
-  canal: CanalLancamento
-  tipo: string
-  contraparte: string
-  valor: number
-  status: 'efetivado' | 'futuro' | 'cancelado'
-  origem?: { modulo: string; id: string }
-}
+export type { Lancamento } from '@/servicos/contratos/lancamentos'
+export type CanalLancamento = Lancamento['canal']
 
 function historico(conta: DemoAccount) {
   const agora = new Date()
@@ -88,9 +77,7 @@ function historico(conta: DemoAccount) {
   return [...iniciais, ...anteriores]
 }
 
-const pixInicial = (id: string) => /^t(?:[1-9]|1\d|2[0-4])$/.test(id)
-
-function movimentosPix(pix: PixDados | null): Lancamento[] {
+function movimentosPix(pix: PixDadosSalvos | null): Lancamento[] {
   if (!pix) return []
   const efetivados = pix.transacoes.map<Lancamento>((t) => ({
     id: t.id,
@@ -119,7 +106,7 @@ function movimentosPix(pix: PixDados | null): Lancamento[] {
 
 function consolidar(
   iniciais: Lancamento[],
-  pix: PixDados | null,
+  pix: PixDadosSalvos | null,
   registrados: Lancamento[] | null,
 ) {
   const porId = new Map<string, Lancamento>()
@@ -137,20 +124,14 @@ function consolidar(
 export function lerLancamentos(conta: ContaId): Lancamento[] {
   const account = findAccount(conta)
   if (!account) return []
-  return consolidar(historico(account), readPix(account.id), registros.ler(account.id))
+  return consolidar(historico(account), lerPixSalvo(account.id), registros.ler(account.id))
 }
 
-export function useLancamentos(conta: ContaId): Lancamento[] {
-  const registrados = registros.useDados(conta)
-  const pix = usePixDados(conta)
-  const iniciais = useMemo(() => {
-    const account = findAccount(conta)
-    return account ? historico(account) : []
-  }, [conta])
-  return useMemo(() => consolidar(iniciais, pix, registrados), [iniciais, pix, registrados])
-}
-
-function calcularSaldo(conta: ContaId, pix: PixDados | null, registrados: Lancamento[] | null) {
+function calcularSaldo(
+  conta: ContaId,
+  pix: PixDadosSalvos | null,
+  registrados: Lancamento[] | null,
+) {
   let centavos = Math.round((findAccount(conta)?.saldo ?? 0) * 100)
   const adicionais = new Map<string, Lancamento>()
   for (const mov of movimentosPix(pix)) {
@@ -165,11 +146,5 @@ function calcularSaldo(conta: ContaId, pix: PixDados | null, registrados: Lancam
 }
 
 export function saldoAtual(conta: ContaId) {
-  return calcularSaldo(conta, conta ? readPix(conta) : null, registros.ler(conta))
-}
-
-export function useSaldoAtual(conta: ContaId) {
-  const pix = usePixDados(conta)
-  const registrados = registros.useDados(conta)
-  return useMemo(() => calcularSaldo(conta, pix, registrados), [conta, pix, registrados])
+  return calcularSaldo(conta, conta ? lerPixSalvo(conta) : null, registros.ler(conta))
 }

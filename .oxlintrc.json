@@ -4,5 +4,24 @@
   "rules": {
     "react/rules-of-hooks": "error",
     "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
+  },
+  "overrides": [
+    {
+      "files": ["src/features/**/*"],
+      "excludeFiles": ["src/features/pix/**/*", "src/features/home/**/*"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@/demo", "@/demo/**"],
+                "message": "Use a camada de serviços em @/servicos."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
 }
