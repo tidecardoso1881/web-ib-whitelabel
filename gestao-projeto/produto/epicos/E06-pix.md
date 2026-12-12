@@ -99,6 +99,8 @@ Regras que valem para todas: computador e tablet; temas Escuro e Claro; o banco 
 - **c. Dado** que excluo uma chave, **quando** confirmo no aviso de confirmação, **então** ela sai da lista e da tela inicial.
 - **d. Dado** que peço a portabilidade de uma chave que está em outro banco, **quando** confirmo, **então** ela aparece como "Portabilidade em andamento", sem poder ser usada para cobrar até concluir.
 - **e. Dado** que cheguei ao limite de chaves, **quando** tento cadastrar outra, **então** o botão fica indisponível com a explicação.
+- **f. Dado** que tenho uma chave ativa, **quando** clico em compartilhar nela, **então** posso copiar um texto pronto com a chave, o tipo e o nome da empresa (ou usar o compartilhamento do sistema, quando o navegador oferece), e vejo "Chave copiada" ao copiar.
+- **g. Dado** que não tenho nenhuma chave (todas excluídas), **quando** abro Minhas chaves, **então** vejo "Você ainda não tem chave Pix", a explicação de que é preciso uma chave para receber e o botão para cadastrar a primeira.
 
 ### H6.9 Pix agendado
 

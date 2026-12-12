@@ -83,6 +83,7 @@ export function EnviarCard({ dados }: { dados: PixDados }) {
           <li key={a.label}>
             <ShortcutTile
               shape="wide"
+              tone="raised"
               icon={a.icon}
               onClick={() => navigate(a.to)}
               className="w-full"
