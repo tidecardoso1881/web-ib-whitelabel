@@ -1,8 +1,11 @@
-import { Mail, Phone } from 'lucide-react'
+import { CircleHelp, Mail, Phone } from 'lucide-react'
+import { Popover } from 'radix-ui'
 import { useState } from 'react'
 import { ToggleButton } from '@/components/actions/ToggleButton'
 import { BrandLogo } from '@/components/brand/BrandLogo'
 import { Accordion } from '@/components/controls/Accordion'
+import { panelClass } from '@/components/overlays/overlayStyles'
+import { cn } from '@/lib/cn'
 
 const FAQ = [
   {
@@ -23,19 +26,20 @@ const FAQ = [
 ]
 
 /**
- * Rodapé do portal (H3.5): logo da marca, pesquisa de satisfação de 1 a 5, Fale conosco
- * e as dúvidas mais comuns. Telefones e e-mail são fictícios.
+ * Rodapé do portal (H3.5), compacto numa faixa fina: logo, pesquisa de 1 a 5, Fale conosco
+ * e as dúvidas comuns num balão que abre para cima. Telefones e e-mail são fictícios.
  */
 export function Footer() {
   const [rating, setRating] = useState<number | null>(null)
   return (
-    <footer className="mt-auto grid gap-8 border-t border-line-subtle px-6 py-8 lg:grid-cols-3">
-      <section aria-labelledby="pesquisa" className="flex flex-col gap-3">
-        <BrandLogo className="h-8 max-w-36 object-contain" />
-        <h2 id="pesquisa" className="text-label text-content">
-          Como você avalia o internet banking?
-        </h2>
-        <div role="group" aria-label="Nota de 1 a 5" className="flex gap-2">
+    <footer className="mt-auto flex flex-wrap items-center gap-x-8 gap-y-2 border-t border-line-subtle px-6 py-3 text-detail">
+      <BrandLogo className="h-6 max-w-28 object-contain" />
+
+      <div className="flex items-center gap-2">
+        <span id="pesquisa" className="text-content-secondary">
+          Avalie o internet banking
+        </span>
+        <div role="group" aria-labelledby="pesquisa" className="flex gap-1">
           {[1, 2, 3, 4, 5].map((n) => (
             <ToggleButton
               key={n}
@@ -43,39 +47,42 @@ export function Footer() {
               pressed={rating === n}
               onPressedChange={() => setRating(n)}
               aria-label={`Nota ${n}`}
+              className="min-w-0 px-2.5"
             >
               {n}
             </ToggleButton>
           ))}
         </div>
-        <p role="status" className="text-detail text-content-secondary">
+        <span role="status" className="text-content-secondary">
           {rating !== null && 'Obrigado pela sua opinião'}
-        </p>
-      </section>
+        </span>
+      </div>
 
-      <section aria-labelledby="fale-conosco" className="flex flex-col gap-3">
-        <h2 id="fale-conosco" className="text-label text-content">
-          Fale conosco
-        </h2>
-        <p className="flex items-center gap-2 text-detail text-content-secondary">
-          <Phone aria-hidden className="size-4 text-brand-primary" />
-          Capitais: 4000-0000 · Demais regiões: 0800 000 0000
-        </p>
-        <p className="flex items-center gap-2 text-detail text-content-secondary">
-          <Mail aria-hidden className="size-4 text-brand-primary" />
-          atendimento@exemplo.com.br
-        </p>
-        <p className="text-caption text-content-secondary">
-          Segunda a sexta, das 8h às 20h. Contatos fictícios desta demonstração.
-        </p>
-      </section>
+      <p className="flex items-center gap-2 text-content-secondary">
+        <span className="font-bold text-content">Fale conosco</span>
+        <Phone aria-hidden className="size-4 text-brand-primary" />
+        4000-0000 · 0800 000 0000
+        <Mail aria-hidden className="size-4 text-brand-primary" />
+        atendimento@exemplo.com.br
+      </p>
 
-      <section aria-labelledby="duvidas" className="flex flex-col gap-1">
-        <h2 id="duvidas" className="text-label text-content">
+      <Popover.Root>
+        <Popover.Trigger className="ml-auto flex items-center gap-1 rounded-md px-2 py-1 font-bold text-content hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-line-focus">
+          <CircleHelp aria-hidden className="size-4 text-brand-primary" />
           Ficou com alguma dúvida?
-        </h2>
-        <Accordion type="single" sections={FAQ} />
-      </section>
+        </Popover.Trigger>
+        <Popover.Portal>
+          <Popover.Content
+            side="top"
+            align="end"
+            sideOffset={8}
+            aria-label="Dúvidas comuns"
+            className={cn(panelClass, 'w-96 rounded-lg p-4')}
+          >
+            <Accordion type="single" sections={FAQ} />
+          </Popover.Content>
+        </Popover.Portal>
+      </Popover.Root>
     </footer>
   )
 }

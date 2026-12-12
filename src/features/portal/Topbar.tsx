@@ -102,7 +102,7 @@ export function Topbar() {
           <ChevronDown aria-hidden className="size-4" />
         </Popover.Trigger>
         <Popover.Portal>
-          <Popover.Content align="start" sideOffset={8} className={panelClass}>
+          <Popover.Content align="start" sideOffset={8} className={`${panelClass} rounded-lg p-4`}>
             <AccountData account={account} startedAt={session.startedAt} />
           </Popover.Content>
         </Popover.Portal>

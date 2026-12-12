@@ -11,6 +11,7 @@ import { RequireSession } from '@/features/acesso/RequireSession'
 import { ComingSoonArea } from './ComingSoonArea'
 import { HomeProvisoria } from './HomeProvisoria'
 import { PortalLayout } from './PortalLayout'
+import { BrandEditor } from '@/features/vitrine/editor/BrandEditor'
 
 const atlas = demoUser.contas[0]
 
@@ -53,6 +54,7 @@ describe('E3 Estrutura do portal', () => {
     expect(within(header).getByText('R$ 248.930,15')).toBeInTheDocument()
     expect(within(header).getByText(atlas.razaoSocial)).toBeInTheDocument()
     expect(within(header).getByText(/Conta 12345-6/)).toBeInTheDocument()
+    expect(screen.getByTestId('fundo')).toBeInTheDocument()
     expect(await axeViolations(container)).toEqual([])
   })
 
@@ -102,7 +104,8 @@ describe('E3 Estrutura do portal', () => {
     render(<App />)
     const footer = screen.getByRole('contentinfo')
     expect(within(footer).getByText('Fale conosco')).toBeInTheDocument()
-    expect(within(footer).getByText('Ficou com alguma dúvida?')).toBeInTheDocument()
+    await user.click(within(footer).getByRole('button', { name: 'Ficou com alguma dúvida?' }))
+    expect(await screen.findByText('Qual é o limite do Pix à noite?')).toBeInTheDocument()
     await user.click(within(footer).getByRole('button', { name: 'Nota 4' }))
     expect(within(footer).getByRole('status')).toHaveTextContent('Obrigado pela sua opinião')
   })
@@ -114,5 +117,20 @@ describe('E3 Estrutura do portal', () => {
     await user.click(await screen.findByRole('menuitem', { name: 'Sair' }))
     expect(await screen.findByText('Tela de login')).toBeInTheDocument()
     expect(sessionStorage.getItem('ib:session')).toBeNull()
+  })
+
+  it('Editar marca: quem já entrou volta direto ao banco, com o login a um clique', () => {
+    render(
+      <MemoryRouter>
+        <BrandProvider>
+          <BrandEditor />
+        </BrandProvider>
+      </MemoryRouter>,
+    )
+    expect(screen.getByRole('link', { name: 'Voltar ao meu banco' })).toHaveAttribute(
+      'href',
+      '/banco',
+    )
+    expect(screen.getByRole('link', { name: 'Ver o login' })).toHaveAttribute('href', '/entrar')
   })
 })

@@ -49,3 +49,4 @@
 - Menu: aberto a partir de 1024 px; no tablet só ícones, abrindo por cima com fundo escuro. `useMediaQuery` em `src/lib/`.
 - "Quero o meu banco" aponta para `/` até o E13 Contato.
 - Testes: `src/features/portal/portal.test.tsx` (6).
+- Ajustes do Tide (12/12): o portal usa o fundo escolhido no editor (`BrandBackdrop`, no tema escuro); rodapé numa faixa fina, com as dúvidas num balão; no editor, quem já entrou vê "Voltar ao meu banco" (direto a `/banco`) e "Ver o login".

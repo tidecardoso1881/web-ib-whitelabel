@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router'
-import { AppBackground } from '@/components/brand/AppBackground'
+import { BrandBackdrop } from '@/components/brand/BrandBackdrop'
 import { BrandLogo } from '@/components/brand/BrandLogo'
 import { SideNav } from '@/components/navigation/SideNav'
 import { useMediaQuery } from '@/lib/useMediaQuery'
@@ -23,7 +23,7 @@ export function PortalLayout() {
 
   return (
     <div className="relative flex min-h-dvh font-base text-content">
-      <AppBackground />
+      <BrandBackdrop className="fixed inset-0 -z-10" />
       {/* No tablet o menu fica por cima da tela; este espaço guarda o lugar dos ícones. */}
       {!wide && <div aria-hidden className="w-18 shrink-0" />}
       <aside

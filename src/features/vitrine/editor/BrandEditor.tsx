@@ -6,11 +6,13 @@ import { Toaster } from '@/components/feedback/Toaster'
 import { neutralBrand } from '@/brands'
 import { BrandPanel } from '@/features/theme-lab/BrandPanel'
 import { useBrand } from '@/theme/BrandContext'
+import { useSession } from '@/demo/session'
 import { EditorPreview } from './EditorPreview'
 
 /** Editor "Monte seu banco" (E1): opções à esquerda, pré-visualização ao vivo à direita. */
 export function BrandEditor() {
   const { brand, setBrand } = useBrand()
+  const loggedIn = Boolean(useSession()?.accountId)
   // Começa em preto, cinza e branco. Uma marca que o visitante já montou continua.
   // Também troca uma marca neutra antiga, salva quando ela ainda tinha nome.
   const startsNeutral =
@@ -34,13 +36,24 @@ export function BrandEditor() {
               <ArrowLeft aria-hidden className="size-5" />
             </Link>
           </div>
-          <Link
-            to="/entrar"
-            className="inline-flex h-control-md items-center gap-2.5 rounded-md bg-brand-fill px-5 text-button text-on-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-focus"
-          >
-            Ver meu banco
-            <ArrowRight aria-hidden className="size-5" />
-          </Link>
+          <div className="flex flex-wrap items-center gap-3">
+            {/* Quem veio do banco (já entrou) volta direto; o login continua a um clique. */}
+            {loggedIn && (
+              <Link
+                to="/entrar"
+                className="text-button text-content-secondary underline-offset-4 hover:text-content hover:underline"
+              >
+                Ver o login
+              </Link>
+            )}
+            <Link
+              to={loggedIn ? '/banco' : '/entrar'}
+              className="inline-flex h-control-md items-center gap-2.5 rounded-md bg-brand-fill px-5 text-button text-on-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-focus"
+            >
+              {loggedIn ? 'Voltar ao meu banco' : 'Ver meu banco'}
+              <ArrowRight aria-hidden className="size-5" />
+            </Link>
+          </div>
         </header>
 
         <div className="grid gap-6 px-5 pb-10 sm:px-8 lg:grid-cols-[22rem_1fr]">
