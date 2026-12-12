@@ -2,9 +2,11 @@
 
 Base entregue pelo **P00** (branch `feature/ib-base`). Todo pacote lê isto antes de começar. Se algo aqui não servir, **não mude a base na sua branch**: escreva a dúvida no fim do seu cartão e mova-o para `9-bloqueado`.
 
-## 1. Arquivos compartilhados (só o P00 muda)
+## 1. Arquivos compartilhados
 
-`src/app/router.tsx`, `src/features/portal/*` (inclusive `areas.ts` e `PortalLayout.tsx`), `src/features/pix/PixRoutes.tsx`, `src/features/pix/routes.ts`, `src/demo/*`, `src/components/*`, `src/theme/*`, tokens, `theme.css`, `package.json`, `package-lock.json`, `playwright.config.ts`, `.github/*`.
+`src/app/router.tsx`, `src/features/portal/*` (inclusive `areas.ts` e `PortalLayout.tsx`), `src/features/pix/PixRoutes.tsx`, `src/features/pix/routes.ts`, `src/demo/*`, `src/servicos/*`, `src/components/*`, `src/theme/*`, tokens, `theme.css`, `package.json`, `package-lock.json`, `playwright.config.ts`, `.github/*`.
+
+Cada pacote pode criar os arquivos `src/servicos/contratos/<sua-area>.ts` e `src/servicos/simulado/<sua-area>.ts` e registrar o domínio em uma linha no `src/servicos/index.ts`.
 
 Precisa de componente novo? Crie dentro da sua pasta. Se servir a outros, diga na seção "Entrega" do cartão; o Claude decide se vira componente do catálogo depois.
 
@@ -28,23 +30,57 @@ Precisa de componente novo? Crie dentro da sua pasta. Se servir a outros, diga n
 
 Cada área tem `<Area>Routes.tsx` (do P00) com as páginas-esqueleto registradas. **O pacote troca o conteúdo das páginas e mantém o nome do componente exportado.** Precisa de uma rota nova dentro da sua área? Ela entra no `<Area>Routes.tsx` da sua área, que é do líder do pacote (nunca de um subagente).
 
-## 3. Dados de demonstração (`src/demo/`, do P00)
+## 3. Camada de serviços
 
-Tudo fictício, por conta (`accountId` da sessão), em `localStorage` com versão. Nomes de empresas e pessoas sempre inventados.
+Use `servicos.<dominio>` e os hooks de `src/servicos/react.ts`. Passe a conta selecionada quando a operação exigir `conta`. Os schemas Zod dos contratos definem os dados de entrada e de resposta. Os simulados usam dados fictícios e armazenamento versionado por conta ou usuário.
 
-| Módulo           | Para quê                                                        | Funções principais (o P00 define a assinatura final)                                                  |
-| ---------------- | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `lancamentos.ts` | Razão único da conta: tudo que entra e sai, efetivado ou futuro | `useLancamentos(conta)`, `registrarLancamento(conta, l)`, `saldoAtual(conta)`                         |
-| `aprovacoes.ts`  | Fila de pendências por alçada                                   | `useAprovacoes(conta)`, `enfileirar(conta, p)`, `aprovar(conta, ids)`, `reprovar(conta, ids, motivo)` |
-| `favorecidos.ts` | Favorecidos de TED/TEF/boleto                                   | `useFavorecidos(conta)`, `salvarFavorecido`, `removerFavorecido`                                      |
-| `limites.ts`     | Limites por tipo e horário (lê os dados que a Home já usa)      | `useLimites(conta)`, `cabeNoLimite(conta, tipo, valor)`, `ajustarLimite`                              |
+| Domínio        | Método                    | Rota REST                                                                        |
+| -------------- | ------------------------- | -------------------------------------------------------------------------------- |
+| `lancamentos`  | `listar`                  | `GET /contas/{conta}/lancamentos?de=&ate=&canal=&tipo=&status=&pagina=&tamanho=` |
+| `lancamentos`  | `obter`                   | `GET /contas/{conta}/lancamentos/{id}`                                           |
+| `lancamentos`  | `registrar`               | `POST /contas/{conta}/lancamentos`                                               |
+| `lancamentos`  | `saldo`                   | `GET /contas/{conta}/saldo`                                                      |
+| `aprovacoes`   | `listar`                  | `GET /contas/{conta}/aprovacoes?tipo=&status=&pagina=&tamanho=`                  |
+| `aprovacoes`   | `enfileirar`              | `POST /contas/{conta}/aprovacoes`                                                |
+| `aprovacoes`   | `aprovarEmLote`           | `POST /contas/{conta}/aprovacoes/aprovar`                                        |
+| `aprovacoes`   | `reprovar`                | `POST /contas/{conta}/aprovacoes/reprovar`                                       |
+| `limites`      | `listar`                  | `GET /contas/{conta}/limites`                                                    |
+| `limites`      | `ajustar`                 | `PATCH /contas/{conta}/limites/{tipo}?pessoa=`                                   |
+| `limites`      | `verificar`               | `GET /contas/{conta}/limites/{tipo}/verificacao?pessoa=&valor=`                  |
+| `favorecidos`  | `listar`                  | `GET /contas/{conta}/favorecidos?pagina=&tamanho=`                               |
+| `favorecidos`  | `salvar`                  | `POST /contas/{conta}/favorecidos` ou `PUT /contas/{conta}/favorecidos/{id}`     |
+| `favorecidos`  | `remover`                 | `DELETE /contas/{conta}/favorecidos/{id}`                                        |
+| `pix`          | `listarChaves`            | `GET /contas/{conta}/pix/chaves`                                                 |
+| `pix`          | `cadastrarChave`          | `POST /contas/{conta}/pix/chaves`                                                |
+| `pix`          | `removerChave`            | `DELETE /contas/{conta}/pix/chaves/{chaveId}`                                    |
+| `pix`          | `listarCobrancas`         | `GET /contas/{conta}/pix/cobrancas?status=&pagina=&tamanho=`                     |
+| `pix`          | `cobrar`                  | `POST /contas/{conta}/pix/cobrancas`                                             |
+| `pix`          | `pagar`                   | `POST /contas/{conta}/pix/pagamentos`                                            |
+| `pix`          | `listarAgendados`         | `GET /contas/{conta}/pix/agendamentos?status=&pagina=&tamanho=`                  |
+| `pix`          | `agendar`                 | `POST /contas/{conta}/pix/agendamentos`                                          |
+| `pix`          | `atualizarAgendamento`    | `PATCH /contas/{conta}/pix/agendamentos/{agendamentoId}`                         |
+| `pix`          | `cancelarAgendamento`     | `DELETE /contas/{conta}/pix/agendamentos/{agendamentoId}`                        |
+| `pix`          | `disponivelParaDevolucao` | `GET /contas/{conta}/pix/transacoes/{transacaoId}/devolucoes/disponivel`         |
+| `pix`          | `devolver`                | `POST /contas/{conta}/pix/transacoes/{transacaoId}/devolucoes`                   |
+| `contas`       | `listar`                  | `GET /contas`                                                                    |
+| `contas`       | `obter`                   | `GET /contas/{conta}`                                                            |
+| `contas`       | `trocar`                  | `PUT /sessao/conta`                                                              |
+| `contas`       | `saldo`                   | `GET /contas/{conta}/saldo`                                                      |
+| `usuario`      | `perfil`                  | `GET /usuarios/{usuario}/perfil`                                                 |
+| `usuario`      | `dadosCadastrais`         | `GET /usuarios/{usuario}/dados-cadastrais?conta=`                                |
+| `usuario`      | `seguranca`               | `GET /usuarios/{usuario}/seguranca`                                              |
+| `usuario`      | `dispositivos`            | `GET /usuarios/{usuario}/dispositivos`                                           |
+| `notificacoes` | `listar`                  | `GET /usuarios/{usuario}/notificacoes?pagina=&tamanho=&tipo=&naoLidas=`          |
+| `notificacoes` | `marcarLidas`             | `PATCH /usuarios/{usuario}/notificacoes`                                         |
+| `notificacoes` | `limpar`                  | `DELETE /usuarios/{usuario}/notificacoes`                                        |
 
-Regras:
+Regras
 
-1. **Um razão só.** Home (saldo e últimas transações), Extrato e comprovante leem de `lancamentos`. Os movimentos fixos de `conta.ts` viram a carga inicial do razão; Pix enviados e agendados de `pix.ts` aparecem no razão (agendado ativo = lançamento futuro).
-2. **Efetivar uma operação** = `confirmarOperacao()` (senha ou token) → `cabeNoLimite`? sim: `registrarLancamento` e comprovante; não, ou acima da alçada: `enfileirar` e mensagem "Enviado para aprovação".
-3. Aprovar em Aprovações chama `registrarLancamento`; reprovar só muda a pendência.
-4. Ninguém escreve direto no `localStorage` de outro módulo.
+1. **Um razão só.** Home, Extrato, saldo e comprovante usam lançamentos. Pix enviados entram no razão como efetivados e agendamentos ativos entram como futuros.
+2. **Efetivar uma operação** passa pela confirmação por senha ou token. Consulte `servicos.limites.verificar`. Dentro do limite e da alçada, registre o lançamento. Fora do limite ou da alçada, enfileire a operação e informe o envio para aprovação.
+3. A aprovação registra o lançamento uma vez. A reprovação altera a pendência.
+4. O limite Pix disponível é calculado pelo domínio de limites a partir da configuração da conta e dos débitos Pix efetivados. Pagar, Home e verificações usam esse mesmo cálculo.
+5. Cada domínio controla suas chaves de armazenamento e informa as alterações pela assinatura do simulado.
 
 ## 4. Peças prontas para usar
 
