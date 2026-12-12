@@ -159,14 +159,12 @@ export function ContactForm({
       >
         <Checkbox
           label={TEXTO_CONSENTIMENTO}
+          description={
+            erros.consentimento && <span className="text-danger">{erros.consentimento}</span>
+          }
           checked={valores.consentimento}
           onCheckedChange={(c) => mudar('consentimento', c)}
         />
-        {erros.consentimento && (
-          <p role="alert" className="text-detail text-danger">
-            {erros.consentimento}
-          </p>
-        )}
       </div>
       {/* Isca contra robôs: fora da tela, fora do teclado e escondida do leitor de tela. */}
       <div aria-hidden className="absolute -left-2499 h-0 w-0 overflow-hidden">

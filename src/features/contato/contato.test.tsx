@@ -6,6 +6,7 @@ import { axeViolations, renderWithBrand } from '@/test/render'
 import { ContactForm } from './ContactForm'
 import { ContatoLauncher } from './ContatoLauncher'
 import { mascararTelefone } from './leadSchema'
+import { linkDaMarca } from './linkMarca'
 import { CHAVE_LEAD_ENVIADO, demoSender, EMAIL_QUE_FALHA, type LeadSender } from './leadSender'
 
 const botao = () => screen.getByRole('button', { name: 'Quero o meu banco' })
@@ -169,5 +170,27 @@ describe('H13.3 Confirmação', () => {
     expect(await screen.findByText('Seu pedido já foi enviado')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Enviar outra mensagem' }))
     expect(screen.getByRole('textbox', { name: 'Nome' })).toBeInTheDocument()
+  })
+})
+
+describe('Retorno do P00d', () => {
+  it('H13.2-f o link da marca vai para /entrar e mantém só o #marca', () => {
+    expect(linkDaMarca('https://site.exemplo/banco/extrato?x=1#marca=abc_-9')).toBe(
+      'https://site.exemplo/entrar#marca=abc_-9',
+    )
+    expect(linkDaMarca('https://site.exemplo/montar#marca=zz')).toBe(
+      'https://site.exemplo/entrar#marca=zz',
+    )
+  })
+
+  it('H13.3-d o erro do consentimento é a descrição do checkbox, sem violações de acessibilidade', async () => {
+    const user = userEvent.setup()
+    const { container } = renderWithBrand(<ContactForm onEnviado={() => {}} />)
+    await preencher(user)
+    await user.click(screen.getByRole('button', { name: 'Enviar' }))
+    const caixa = screen.getByRole('checkbox')
+    await waitFor(() => expect(caixa).toHaveFocus())
+    expect(caixa).toHaveAccessibleDescription('Marque para podermos falar com você')
+    expect(await axeViolations(container)).toEqual([])
   })
 })
