@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Onda 2 · E6 Pix · Cobrar com QR Code</title>
+<style>
+:root{--ink:#1B1B2F;--muted:#5B6472;--line:#E3E8EC;--teal:#0F8385;--teal-d:#0A5457;--bg:#F7FAFA}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:linear-gradient(135deg,#0B1220,#0D3B40);color:#fff;padding:40px 48px}
+header img{height:52px} header h1{margin:18px 0 6px;font-size:30px} header p{margin:0;opacity:.85;max-width:920px}
+nav{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);padding:10px 48px;display:flex;gap:16px;flex-wrap:wrap;z-index:2}
+nav a{color:var(--teal-d);text-decoration:none;font-weight:600;font-size:14px}
+main{max-width:1180px;margin:0 auto;padding:24px 48px 80px}
+section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px 28px;margin:22px 0}
+h2{margin:0 0 6px;font-size:22px;color:var(--teal-d)} h3{margin:18px 0 6px;font-size:16px}
+.sub{color:var(--muted);margin:0 0 14px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0} th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#F1F6F6;font-weight:600}
+code{font:12.5px ui-monospace,Consolas,monospace;background:#F1F4F6;padding:1px 5px;border-radius:4px}
+pre{background:#0B1220;color:#D5F0EE;border-radius:10px;padding:12px 16px;font:13px/1.5 ui-monospace,Consolas,monospace;overflow:auto}
+.dec{background:#FFF8E6;border:1px solid #F3DFA8;border-radius:10px;padding:10px 14px;margin:10px 0}
+.tag{display:inline-block;border-radius:20px;padding:0 8px;font-size:12px;font-weight:600;background:#E3F4EE;color:#0A6B4F;margin-right:4px}
+.mock{border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:13px}
+.mock .bar{background:#0B1220;color:#cfe;padding:8px 12px;display:flex;gap:10px;align-items:center}
+.mock .bar span{background:#ffffff1a;border-radius:6px;padding:2px 8px}
+.mock .body{display:grid;grid-template-columns:180px 1fr}
+.mock aside{background:#F1F6F6;padding:10px 12px;line-height:1.9}
+.mock .cnt{padding:12px 14px}
+.mock .row{display:grid;grid-template-columns:1fr 220px;gap:12px}
+.mock .ref{border:1px dashed #b9c6cc;border-radius:8px;padding:8px;color:var(--muted);text-align:center}
+.btn{display:inline-block;border-radius:6px;padding:4px 12px;margin:3px;font-size:12px;border:1.5px solid #3CC8C1;color:#0A5457}
+.btn.solid{background:#3CC8C1;color:#0B1220}
+ol.check li{margin:10px 0}
+</style>
+</head>
+<body>
+<header>
+  <img src="../../design-system/brands/sinergia-soft/logo-negativo.svg" alt="Sinergia Soft">
+  <h1>Onda 2 · E6 Pix · Cobrar com QR Code (H6.5)</h1>
+  <p>Agente 4 do experimento com agentes em paralelo. Tela aberta pelo atalho "Receber Pix": gerar QR Code estático ou dinâmico, com valor opcional, copiar, baixar, compartilhar e a lista dos últimos QR Codes.</p>
+</header>
+<main>
+<section>
+  <h2>O que o Tide valida na tela</h2>
+  <p class="sub">Entre com a conta Atlas, clique em <b>Pix</b> no menu e depois no atalho <b>Receber Pix</b> (endereço <code>/banco/pix/cobrar</code>).</p>
+  <ol class="check">
+    <li><b>Topo:</b> trilha "Início › Pix › Cobrar com QR Code" e o título. Bom: à esquerda o bloco "Gerar QR Code"; à direita "Seu QR Code aparece aqui".</li>
+    <li><b>QR Code estático sem valor:</b> deixe "Estático", não digite valor e clique em <b>Gerar QR Code</b>. Bom: aparece o QR Code, "Sem valor definido", os dados e o código copia e cola, e o aviso "QR Code gerado".</li>
+    <li><b>QR Code dinâmico:</b> escolha "Dinâmico" e clique em Gerar sem valor. Bom: o campo Valor pede o valor. Digite <code>125050</code> (vira R$ 1.250,50), uma descrição, e gere. Bom: mostra o valor, o identificador e "Válido até" 24 horas depois.</li>
+    <li><b>Copiar e baixar:</b> clique em <b>Copiar código</b> (aparece "Código copiado"; cole no Bloco de Notas para conferir) e em <b>Baixar imagem</b> (salva um PNG do QR Code). Se quiser, leia o PNG com a câmera do celular: o app do banco reconhece como Pix (não pague, é fictício).</li>
+    <li><b>Compartilhar:</b> aparece só em navegadores que permitem (ex.: Edge e Chrome no Windows). Abre a janela de compartilhar do sistema com o código.</li>
+    <li><b>Últimos QR Codes:</b> a tabela mostra valor, descrição, tipo, data e situação (Aberta, Paga, Expirada). Clique em <b>Abrir</b> numa linha. Bom: o QR Code abre numa janela, com copiar e baixar.</li>
+    <li><b>Ocultar valores</b> (olho do topo): os valores do resultado e da tabela viram "R$ •••".</li>
+    <li><b>Tema claro e tablet:</b> troque o tema e diminua a janela. Bom: os blocos ficam um embaixo do outro, nada cortado (a tabela rola de lado dentro do bloco, se faltar espaço).</li>
+  </ol>
+  <div class="dec"><b>Decisão para o Tide:</b> o Gherkin não fala em estático × dinâmico. Na demonstração: <b>estático</b> = QR reutilizável, valor opcional; <b>dinâmico</b> = cobrança única, valor obrigatório, identificador e validade fixa de 24 horas. No Banco Central o dinâmico é gerado pelo banco com um link, o que só faz sentido com servidor; aqui os dois levam a chave, para a tela Ler QR Code conseguir ler os dois. Se preferir validade escolhida pela pessoa (1, 7 ou 30 dias), vira um ajuste.</div>
+</section>
+<section>
+  <h2>O que foi construído</h2>
+  <table>
+    <tr><th>Critério</th><th>Como ficou</th><th>Teste</th></tr>
+    <tr><td>H6.5-a</td><td>Chave (só ativas), tipo, valor com máscara, descrição limitada ao espaço do código; gera QR, valor ou "Sem valor definido" e copia e cola</td><td>unidade + navegador</td></tr>
+    <tr><td>H6.5-b</td><td>Copiar com aviso "Código copiado"; baixar PNG gerado no próprio navegador</td><td>unidade + navegador</td></tr>
+    <tr><td>H6.5-c</td><td>Sem chave ativa: aviso e botão "Cadastrar chave em Minhas chaves"</td><td>unidade + navegador</td></tr>
+    <tr><td>H6.5-d</td><td>Tabela dos 10 últimos (5 por página), situação calculada, "Abrir" reabre o QR</td><td>unidade + navegador</td></tr>
+  </table>
+  <p>Componentes do catálogo reaproveitados: RadioGroup, Select, TextField, Button, Badge, Alert, EmptyState, DataTable, Modal, Money e o aviso rápido (toast). Da base do Pix: PixPageHeader, PixCard, PixQrCode, <code>criarCobranca</code>. Nenhum arquivo compartilhado foi alterado.</p>
+  <p>Testes: 8 de unidade e 24 de navegador (6 testes × computador e tablet, Escuro e Claro), com acessibilidade antes e depois de gerar.</p>
+</section>
+<section>
+  <h2>Pontos de atenção</h2>
+  <ul>
+    <li>"Compartilhar" e "estático × dinâmico" não têm critério Gherkin: estão na tela, mas sem teste de navegador até o épico ganhar o critério.</li>
+    <li>A situação "Paga" só aparece nas cobranças fictícias iniciais: nesta demonstração ninguém paga de verdade.</li>
+    <li>Valor digitado em centavos (padrão de apps de banco): digitar 1250 dá R$ 12,50.</li>
+  </ul>
+</section>
+</main>
+</body>
+</html>

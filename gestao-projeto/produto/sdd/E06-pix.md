@@ -35,7 +35,32 @@ _(agente 3)_
 
 ### H6.5 · Cobrar com QR Code
 
-_(agente 4)_
+_(agente 4)_ · **História:** [E06 · H6.5](../epicos/E06-pix.md) · **Status:** entregue (aguarda validação do Tide)
+
+**Escopo.** Entra: gerar QR Code estático ou dinâmico, com chave ativa, valor e descrição opcionais; copiar, baixar e compartilhar; lista "Últimos QR Codes" com reabrir. Não entra: pagamento real da cobrança (a situação "paga" só vem dos dados fictícios), validade escolhida pela pessoa, edição ou cancelamento de cobrança.
+
+**Arquivos** (só `src/features/pix/cobrar/`): `CobrarPage.tsx` (formulário e resultado), `QrCodeCobranca.tsx` (QR, dados, copia e cola e botões; usado também na janela), `UltimosQrCodes.tsx` (tabela do catálogo `DataTable` + `Modal`), `cobranca.ts` (regras), `cobrar.test.tsx`. E2E: `e2e/pix/h6-5-cobrar.spec.ts`.
+
+**Dados e estado.** Grava com `criarCobranca` da base (nada novo em `pix.ts`). O tipo não tem campo próprio: **estático** = txid `***` (reutilizável, sem identificador); **dinâmico** = txid único da base, valor obrigatório e validade de 24 h. Os dois levam a chave no BR Code, então Ler QR Code (H6.10-e) lê os dois. A situação mostrada é calculada: dinâmico aberto vira "Expirada" depois de 24 h (por isso a cobrança fictícia "Pedido 1201" aparece expirada).
+
+**Comportamento.**
+
+- Só chaves `ativa` aparecem (portabilidade não cobra, H6.6-d). Sem chave ativa: aviso e link para Minhas chaves, sem formulário.
+- Valor com máscara de centavos ("125050" → "1.250,50"), até R$ 99.999.999,99. Vazio = "Sem valor definido". Dinâmico sem valor mostra o erro no campo.
+- Descrição limitada ao espaço que sobra no campo 26 do BR Code com a chave escolhida (73 − tamanho da chave, até 72), para o que a pessoa digita ser o que quem paga vê.
+- Copiar: área de transferência + aviso "Código copiado"; falha mostra aviso de erro. Baixar: PNG 640 px gerado no navegador (`qrcode.toDataURL`), nome `qr-code-pix-<id>.png`. Compartilhar só aparece se o navegador tem `navigator.share`.
+- Lista: 10 mais recentes, 5 por página; valor (com "Ocultar valores"), descrição, tipo, data e situação; "Abrir" mostra o QR numa janela.
+
+**Acessibilidade.** Tipo em `RadioGroup`; QR com `role="img"` e nome; código num `textarea` somente leitura com rótulo; foco vai para o título "QR Code gerado" ao gerar; botões "Abrir" com nome da linha (descrição e data).
+
+| Critério | Teste                                                                                         |
+| -------- | --------------------------------------------------------------------------------------------- |
+| a        | `cobrar.test.tsx` e `h6-5-cobrar.spec.ts` · `H6.5-a` (estático sem valor; dinâmico com valor) |
+| b        | idem · `H6.5-b copiar ... baixar`                                                             |
+| c        | idem · `H6.5-c sem chave ativa`                                                               |
+| d        | idem · `H6.5-d últimos QR Codes`                                                              |
+
+Lacuna: "compartilhar" e "estático × dinâmico" vieram do pedido da feature, não do Gherkin; não viram teste E2E até o épico ganhar critério.
 
 ### H6.6 · Minhas chaves
 
