@@ -1,7 +1,6 @@
 import {
   ArrowDownLeft,
   ArrowUpRight,
-  CalendarClock,
   CircleCheckBig,
   FileText,
   KeyRound,
@@ -14,7 +13,7 @@ import {
 import { useNavigate } from 'react-router'
 import { ShortcutTile } from '@/components/actions/ShortcutTile'
 import { EmptyState } from '@/components/feedback/EmptyState'
-import { proximosAgendamentos, type PixDados } from '@/demo/pix'
+import { type PixDados } from '@/demo/pix'
 import { OUTRAS_AREAS, PIX_EXTRAS, PIX_FEATURES } from '../routes'
 import { PixPageHeader } from '../components/PixPageHeader'
 import { usePixConta } from '../usePixConta'
@@ -23,19 +22,12 @@ import { ContatosCard, EnviarCard, MinhasChavesCard } from './EnviarCards'
 import { FluxoCard } from './FluxoCard'
 
 /**
- * Atalhos na ordem do protótipo do Tide (12/12), com o Pix agendado como entrada própria.
+ * Atalhos na ordem do protótipo do Tide (12/12). O Pix agendado entra pelo link do Resumo.
  * `count` mostra a bolinha com o número; `countLabel` é [singular, plural] para o leitor de tela.
  */
 const atalhos = (d: PixDados) => [
   { label: 'Receber Pix', icon: ArrowDownLeft, to: PIX_FEATURES.cobrar.path },
   { label: 'Enviar Pix', icon: ArrowUpRight, to: PIX_FEATURES.pagar.path },
-  {
-    label: 'Pix agendado',
-    icon: CalendarClock,
-    to: PIX_FEATURES.agendado.path,
-    count: proximosAgendamentos(d).length,
-    countLabel: ['agendamento ativo', 'agendamentos ativos'],
-  },
   // Pix Automático (Bacen) é outro produto: fica "Em breve" nesta rodada (Tide, 12/12).
   { label: 'Pix automático', icon: RefreshCw, to: PIX_EXTRAS.automatico.path },
   { label: 'Enviar por planilha', icon: FileText, to: PIX_EXTRAS.planilha.path },

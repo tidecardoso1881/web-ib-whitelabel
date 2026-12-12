@@ -31,7 +31,6 @@ O épico foi reorganizado nas **6 features** que o Tide definiu, uma por agente,
 | ----------------------- | ------------------------------------------------------------------------------------- | ------- |
 | Receber Pix             | Cobrar com QR Code                                                                    | 4       |
 | Enviar Pix              | Pagar com Pix (chave, agência e conta, copia e cola), que tem o link para Ler QR Code | 2 (e 3) |
-| Pix agendado (número)   | Pix agendado (agendamentos únicos e recorrentes); o número é de agendamentos ativos   | 6       |
 | Pix automático          | "Em breve": é o Pix Automático do Bacen, outro produto (fora desta rodada)            | —       |
 | Enviar por planilha     | "Em breve" (fora desta rodada)                                                        | —       |
 | Minhas chaves           | Minhas chaves                                                                         | 5       |
@@ -43,7 +42,7 @@ O épico foi reorganizado nas **6 features** que o Tide definiu, uma por agente,
 
 Ler QR Code também abre direto pelo bloco "Enviar" da tela inicial ("Pagar com QR Code").
 
-**Pix agendado não é Pix Automático (Tide, 12/12).** Pix agendado é um envio que o próprio cliente programa (uma vez ou recorrente). Pix Automático é o produto do Bacen em que o cliente autoriza um recebedor a debitar valores periódicos. Por isso o atalho "Pix automático" mostra "Em breve" e o Pix agendado ganhou atalho próprio, ao lado de Enviar Pix.
+**Pix agendado não é Pix Automático (Tide, 12/12).** Pix agendado é um envio que o próprio cliente programa (uma vez ou recorrente). Pix Automático é o produto do Bacen em que o cliente autoriza um recebedor a debitar valores periódicos. Por isso o atalho "Pix automático" mostra "Em breve" e o Pix agendado abre pelo link "N Pix agendados" do bloco Resumo das transações.
 
 Regras que valem para todas: computador e tablet; temas Escuro e Claro; o banco nasce neutro e muda só com a marca do visitante; todo valor usa "Ocultar valores"; dados fictícios; confirmação com senha eletrônica e token (na demonstração, qualquer senha de 6 dígitos e qualquer token menos 000000).
 
@@ -53,8 +52,8 @@ Regras que valem para todas: computador e tablet; temas Escuro e Claro; o banco 
 
 **Como** usuário, **quero** ver o resumo do Pix num lugar só, **para** enviar, receber e acompanhar sem procurar.
 
-- **a. Dado** que entrei no banco, **quando** clico em Pix no menu, **então** vejo a trilha "Início › Pix", o título "Pix" e os atalhos do protótipo, nesta ordem: Receber Pix, Enviar Pix, Pix agendado (com o número de agendamentos ativos), Pix automático, Enviar por planilha, Minhas chaves, Favorecidos cadastrados, Limites da conta, Extrato Pix, Aprovações (com o número de pendentes) e Organizar atalhos (indisponível nesta rodada).
-- **b. Dado** que estou na tela inicial do Pix, **quando** clico num atalho (Receber Pix abre Cobrar; Enviar Pix abre Pagar; Pix agendado abre Pix agendado; Pix automático, Enviar por planilha e Favorecidos cadastrados abrem "Em breve") ou num jeito de enviar (copia e cola, QR Code, agência e conta, chave Pix), **então** abro a tela daquela feature, com a trilha "Início › Pix › nome da tela"; o que ainda não existe mostra "Em breve nesta demonstração", sem erro.
+- **a. Dado** que entrei no banco, **quando** clico em Pix no menu, **então** vejo a trilha "Início › Pix", o título "Pix" e os atalhos do protótipo, nesta ordem: Receber Pix, Enviar Pix, Pix automático, Enviar por planilha, Minhas chaves, Favorecidos cadastrados, Limites da conta, Extrato Pix, Aprovações (com o número de pendentes) e Organizar atalhos (indisponível nesta rodada).
+- **b. Dado** que estou na tela inicial do Pix, **quando** clico num atalho (Receber Pix abre Cobrar; Enviar Pix abre Pagar; o link "N Pix agendados" do Resumo abre Pix agendado; Pix automático, Enviar por planilha e Favorecidos cadastrados abrem "Em breve") ou num jeito de enviar (copia e cola, QR Code, agência e conta, chave Pix), **então** abro a tela daquela feature, com a trilha "Início › Pix › nome da tela"; o que ainda não existe mostra "Em breve nesta demonstração", sem erro.
 - **c. Dado** que estou na tela inicial, **quando** olho "Contatos recorrentes", **então** vejo os 10 contatos para quem mais enviei Pix, com a chave (ou agência e conta) e um botão "Enviar Pix para <nome>" que abre Pagar já com esse contato.
 - **d. Dado** que digito pelo menos 2 letras na busca de favorecido, **quando** existe um contato com esse nome ou documento (com ou sem acento), **então** ele aparece numa lista e leva a Pagar com ele; se não existe, vejo "Nenhum favorecido encontrado".
 - **e. Dado** que tenho chaves ativas, **quando** olho "Minhas chaves", **então** vejo cada chave com o tipo e um botão de copiar, e "Gerir chaves Pix" leva a Minhas chaves; sem chave, vejo "Você ainda não tem chave Pix".

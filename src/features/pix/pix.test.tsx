@@ -65,9 +65,6 @@ describe('E6 Pix · H6.1 Tela inicial', () => {
     ])
       expect(within(atalhos).getByRole('button', { name: nome })).toBeInTheDocument()
     expect(
-      within(atalhos).getByRole('button', { name: 'Pix agendado, 4 agendamentos ativos' }),
-    ).toBeInTheDocument()
-    expect(
       within(atalhos).getByRole('button', { name: 'Aprovações, 15 pendentes' }),
     ).toBeInTheDocument()
     expect(within(atalhos).getByRole('button', { name: 'Organizar atalhos' })).toBeDisabled()
