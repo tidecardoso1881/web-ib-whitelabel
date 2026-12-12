@@ -64,7 +64,7 @@ _(agente 5)_
 #### Dados e estado
 
 - `PixAgendamento` de `src/demo/pix.ts`; grava com `agendarPix` e `cancelarAgendamento` da base.
-- **Editar e pular envio** não existem na base. `agenda.ts` grava no mesmo `localStorage` (`ib:pix:<conta>`, versão 1) e dispara o evento `storage`, que a base já escuta, para todas as telas atualizarem. **Proposta para a base:** absorver `atualizarAgendamento(accountId, id, patch)`; aí `agenda.ts` passa a chamá-la e deixa de conhecer a chave e a versão.
+- **Editar e pular envio** usam `atualizarAgendamento` da base (entrou na base em 12/12); `agenda.ts` só normaliza os campos (apaga data final e descrição vazias) e guarda `diaDoMes` para o mensal.
 - Datas `aaaa-mm-dd` lidas no fuso local (`parseDia`), para não "voltar um dia" no Brasil.
 
 #### Comportamento
@@ -96,5 +96,4 @@ _(agente 5)_
 #### Riscos e decisões
 
 - Pix Automático do BC fora do escopo (decisão do Tide, 12/12); registrado em E06 e no relatório.
-- `agenda.ts` depende do formato de gravação da base (chave e versão) até a base absorver a edição.
 - O resumo "Pix agendados" da tela inicial soma só o próximo envio de cada agendamento; esta tela soma todos os envios de 30 dias. São números diferentes de propósito (nomes diferentes na tela).

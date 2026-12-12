@@ -1,5 +1,6 @@
 import { addDays, format, getDaysInMonth } from 'date-fns'
 import {
+  atualizarAgendamento as atualizarNaBase,
   cancelarAgendamento,
   readPix,
   type PixAgendamento,
@@ -140,27 +141,7 @@ export function resumoAgenda(d: PixDados, now = new Date()) {
   }
 }
 
-/* ---------------- ações que a base ainda não tem ---------------- */
-
-/*
- * A base (src/demo/pix.ts) não pode ser editada pelos agentes e só tem agendar e cancelar.
- * Editar e pular um envio gravam no mesmo lugar da base (localStorage "ib:pix:<conta>",
- * versão 1) e avisam as telas pelo evento "storage", que a base já escuta.
- * Proposta no relatório: a base absorver `atualizarAgendamento` e esta parte sai daqui.
- */
-const PIX_VERSION = 1
-const pixKey = (accountId: string) => `ib:pix:${accountId}`
-
-function gravar(accountId: string, next: PixDados) {
-  const key = pixKey(accountId)
-  try {
-    localStorage.setItem(key, JSON.stringify({ v: PIX_VERSION, data: next }))
-  } catch {
-    return false
-  }
-  window.dispatchEvent(new StorageEvent('storage', { key }))
-  return true
-}
+/* ---------------- ações ---------------- */
 
 export type AgendamentoEdicao = Partial<
   Pick<
@@ -170,30 +151,24 @@ export type AgendamentoEdicao = Partial<
 >
 
 /**
- * Muda um agendamento ativo (editar ou mover a data). Campo enviado como `undefined`
- * é apagado (ex.: tirar a data final). Devolve o agendamento novo, ou null se não gravou.
+ * Muda um agendamento ativo (editar ou mover a data), pela ação da base. Campo enviado como
+ * `undefined` é apagado (ex.: tirar a data final); data final e dia do mês só valem para
+ * recorrência. Devolve o agendamento novo, ou null se ele não está mais ativo.
  */
 export function atualizarAgendamento(
   accountId: string,
   id: string,
   patch: AgendamentoEdicao,
 ): Agendamento | null {
-  const d = readPix(accountId)
-  const atual = d?.agendamentos.find((a) => a.id === id && a.status === 'ativo')
-  if (!d || !atual) return null
-  const novo: Agendamento = {
-    ...atual,
-    ...patch,
-    valor: Math.round((patch.valor ?? atual.valor) * 100) / 100,
-  }
-  if (novo.recorrencia === 'unica' || !novo.ate) delete novo.ate
-  if (!novo.descricao) delete novo.descricao
-  if (novo.recorrencia !== 'mensal' || !novo.diaDoMes) delete novo.diaDoMes
-  const ok = gravar(accountId, {
-    ...d,
-    agendamentos: d.agendamentos.map((a) => (a.id === id ? novo : a)),
-  })
-  return ok ? novo : null
+  const atual = readPix(accountId)?.agendamentos.find((a) => a.id === id) as Agendamento | undefined
+  if (!atual) return null
+  const recorrencia = patch.recorrencia ?? atual.recorrencia
+  const changes: AgendamentoEdicao = { ...patch }
+  if (recorrencia === 'unica') changes.ate = undefined
+  if (recorrencia !== 'mensal') changes.diaDoMes = undefined
+  if ('descricao' in changes && !changes.descricao) changes.descricao = undefined
+  // diaDoMes é um campo só desta tela; a base guarda o objeto inteiro.
+  return atualizarNaBase(accountId, id, changes as Parameters<typeof atualizarNaBase>[2])
 }
 
 /**
