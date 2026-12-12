@@ -24,6 +24,7 @@ import { Checkbox } from '@/components/controls/Checkbox'
 import { Sheet } from '@/components/overlays/Sheet'
 import { useRotaLiberada } from '@/config/useRecurso'
 import { cn } from '@/lib/cn'
+import { IconButton } from './IconButton'
 import { ShortcutTile, ShortcutTileDaRota } from './ShortcutTile'
 import {
   alternarVisivel,
@@ -69,6 +70,17 @@ export function ShortcutStrip({
   const [open, setOpen] = useState(false)
   const [draft, setDraft] = useState<EstadoAtalhos>(estado)
   const [anuncio, setAnuncio] = useState('')
+  // A mesma faixa pode ser reaproveitada por outra área (ex.: /banco/em-breve/:area):
+  // ao trocar a chave, relê o que foi salvo para a área nova.
+  const [chaveLida, setChaveLida] = useState(storageKey)
+  if (chaveLida !== storageKey) {
+    const lido = lerEstado(storageKey, padrao)
+    setChaveLida(storageKey)
+    setEstado(lido)
+    setDraft(lido)
+    setAnuncio('')
+    setOpen(false)
+  }
   const porId = new Map(items.map((i) => [i.id, i]))
   const nome = (id: string) => porId.get(id)?.label ?? id
 
@@ -279,8 +291,6 @@ function LinhaDoAtalho({
     transition,
     isDragging,
   } = useSortable({ id: atalho.id })
-  const botao =
-    'flex size-8 shrink-0 items-center justify-center rounded-md text-content-secondary hover:text-content focus-visible:outline-2 focus-visible:outline-line-focus disabled:cursor-not-allowed disabled:opacity-40'
   return (
     <li
       ref={setNodeRef}
@@ -290,16 +300,16 @@ function LinhaDoAtalho({
         isDragging && 'relative z-10 shadow-md',
       )}
     >
-      <button
-        type="button"
+      <IconButton
         ref={setActivatorNodeRef}
-        aria-label={`Arrastar ${atalho.label}`}
-        className={cn(botao, 'cursor-grab touch-none')}
+        icon={GripVertical}
+        label={`Arrastar ${atalho.label}`}
+        variant="plain"
+        labelSide="right"
+        className="cursor-grab touch-none"
         {...attributes}
         {...listeners}
-      >
-        <GripVertical aria-hidden className="size-5" />
-      </button>
+      />
       <div className="min-w-0 flex-1">
         <Checkbox
           label={<NomeDoAtalho atalho={atalho} />}
@@ -307,24 +317,22 @@ function LinhaDoAtalho({
           onCheckedChange={onVisivel}
         />
       </div>
-      <button
-        type="button"
-        className={botao}
+      <IconButton
+        icon={ArrowUp}
+        label={`Mover ${atalho.label} para cima`}
+        variant="plain"
+        labelSide="left"
         disabled={primeiro}
-        aria-label={`Mover ${atalho.label} para cima`}
         onClick={() => onMover(-1)}
-      >
-        <ArrowUp aria-hidden className="size-4" />
-      </button>
-      <button
-        type="button"
-        className={botao}
+      />
+      <IconButton
+        icon={ArrowDown}
+        label={`Mover ${atalho.label} para baixo`}
+        variant="plain"
+        labelSide="left"
         disabled={ultimo}
-        aria-label={`Mover ${atalho.label} para baixo`}
         onClick={() => onMover(1)}
-      >
-        <ArrowDown aria-hidden className="size-4" />
-      </button>
+      />
     </li>
   )
 }

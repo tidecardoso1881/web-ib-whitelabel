@@ -32,8 +32,14 @@ async function arrastar(page: Page, de: Locator, para: Locator) {
   await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2)
   await page.mouse.down()
   await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2 + 12, { steps: 4 })
-  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2 + 4, { steps: 12 })
+  // Devagar e com uma pausa no fim: o dnd-kit anima as linhas e mede o alvo a cada passo.
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2 + 4, { steps: 25 })
+  await page.waitForTimeout(250)
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2 + 6)
+  await page.waitForTimeout(150)
   await page.mouse.up()
+  // Espera a animação de soltar terminar antes do próximo clique, como uma pessoa faria.
+  await page.waitForTimeout(400)
 }
 
 test.describe('P00e Organizar atalhos', () => {
@@ -62,6 +68,7 @@ test.describe('P00e Organizar atalhos', () => {
       painel.getByRole('button', { name: `Arrastar ${antes[2]}` }),
     )
     await painel.getByRole('button', { name: 'Salvar' }).click()
+    await expect(painel).toBeHidden()
     const depois = await ordemNaFaixa(page)
     expect(depois).toEqual([antes[1], antes[2], antes[0], ...antes.slice(3)])
     await page.reload()
@@ -81,6 +88,7 @@ test.describe('P00e Organizar atalhos', () => {
     )
     await expect(painel.getByRole('button', { name: 'Mover Carteira para cima' })).toBeDisabled()
     await painel.getByRole('button', { name: 'Salvar' }).click()
+    await expect(painel).toBeHidden()
     expect(await ordemNaFaixa(page)).toEqual([
       'Carteira',
       'Emitir boleto',
@@ -97,11 +105,13 @@ test.describe('P00e Organizar atalhos', () => {
     await painel.getByRole('button', { name: 'Mover Relatórios para cima' }).click()
     await painel.getByRole('checkbox', { name: 'Carteira' }).click()
     await painel.getByRole('button', { name: 'Salvar' }).click()
+    await expect(painel).toBeHidden()
     expect(await ordemNaFaixa(page)).toEqual(['Emitir boleto', 'Relatórios', 'Arquivo de remessa'])
 
     painel = await abrirOrganizar(page)
     await painel.getByRole('button', { name: 'Restaurar padrão' }).click()
     await painel.getByRole('button', { name: 'Salvar' }).click()
+    await expect(painel).toBeHidden()
     expect(await ordemNaFaixa(page)).toEqual([
       'Emitir boleto',
       'Carteira',
