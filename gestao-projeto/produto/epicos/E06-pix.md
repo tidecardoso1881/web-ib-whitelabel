@@ -55,8 +55,8 @@ Regras que valem para todas: computador e tablet; temas Escuro e Claro; o banco 
 - **c. Dado** que estou na tela inicial, **quando** olho "Contatos recorrentes", **então** vejo os 10 contatos para quem mais enviei Pix, com a chave (ou agência e conta) e um botão "Enviar Pix para <nome>" que abre Pagar já com esse contato.
 - **d. Dado** que digito pelo menos 2 letras na busca de favorecido, **quando** existe um contato com esse nome ou documento (com ou sem acento), **então** ele aparece numa lista e leva a Pagar com ele; se não existe, vejo "Nenhum favorecido encontrado".
 - **e. Dado** que tenho chaves ativas, **quando** olho "Minhas chaves", **então** vejo cada chave com o tipo e um botão de copiar, e "Gerir chaves Pix" leva a Minhas chaves; sem chave, vejo "Você ainda não tem chave Pix".
-- **f. Dado** que olho a coluna da direita, **quando** troco o período do "Fluxo de caixa Pix" (1D, 1S, 1M, 3M, 6M, 1A), **então** as barras de entradas e saídas e os totais de entradas, saídas e saldo mudam; abaixo vejo o Resumo das transações (recebidos, enviados, agendados), as Aprovações pendentes e os Limites disponíveis.
-- **g. Dado** que ativei "Ocultar valores", **quando** abro a tela inicial do Pix, **então** todos os valores aparecem como "R$ •••" e o gráfico esconde as barras.
+- **f. Dado** que olho a coluna da direita, **quando** troco o período do "Fluxo de caixa Pix" (1D, 1S, 1M, 3M, 6M, 1A), **então** as duas linhas suaves (entradas e saídas, com eixo em reais abreviados e uma guia tracejada por dia) e os totais de entradas (↙), saídas (↗) e saldo (⇅) mudam; ao clicar num dia do eixo, ele fica em destaque e as duas linhas ganham um ponto nele; abaixo vejo o Resumo das transações (recebidos, enviados, agendados), as Aprovações pendentes e os Limites disponíveis.
+- **g. Dado** que ativei "Ocultar valores", **quando** abro a tela inicial do Pix, **então** todos os valores aparecem como "R$ •••" e o gráfico esconde as linhas e os valores do eixo.
 - **h. Dado** que fiz algo em outra tela do Pix (cadastrei uma chave, enviei ou agendei um Pix), **quando** volto à tela inicial, **então** a mudança já aparece.
 
 ### H6.2 Pagar com Pix (chave, agência e conta, copia e cola)
@@ -99,6 +99,8 @@ Regras que valem para todas: computador e tablet; temas Escuro e Claro; o banco 
 - **c. Dado** que excluo uma chave, **quando** confirmo no aviso de confirmação, **então** ela sai da lista e da tela inicial.
 - **d. Dado** que peço a portabilidade de uma chave que está em outro banco, **quando** confirmo, **então** ela aparece como "Portabilidade em andamento", sem poder ser usada para cobrar até concluir.
 - **e. Dado** que cheguei ao limite de chaves, **quando** tento cadastrar outra, **então** o botão fica indisponível com a explicação.
+- **f. Dado** que tenho uma chave ativa, **quando** clico em compartilhar nela, **então** posso copiar um texto pronto com a chave, o tipo e o nome da empresa (ou usar o compartilhamento do sistema, quando o navegador oferece), e vejo "Chave copiada" ao copiar.
+- **g. Dado** que não tenho nenhuma chave (todas excluídas), **quando** abro Minhas chaves, **então** vejo "Você ainda não tem chave Pix", a explicação de que é preciso uma chave para receber e o botão para cadastrar a primeira.
 
 ### H6.9 Pix agendado
 

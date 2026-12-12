@@ -30,7 +30,7 @@ export interface PixContato {
   documento: string
   chave: { tipo: ChaveTipo; valor: string } | null
   /** Para quem não tem chave: envio por agência e conta. */
-  bancario: { banco: string; agencia: string; conta: string } | null
+  bancario: PixDadosBancarios | null
   /** Quantos Pix já foram enviados para este contato (ordena os "Contatos recorrentes"). */
   envios: number
 }
@@ -52,10 +52,26 @@ export interface PixTransacao {
 
 export type PixRecorrencia = 'unica' | 'semanal' | 'mensal'
 
+export type PixTipoConta = 'corrente' | 'poupanca' | 'pagamento'
+
+/** Dados bancários de quem recebe, para Pix sem chave (agência e conta). */
+export interface PixDadosBancarios {
+  /** Código do banco (3 dígitos), ex.: "001". */
+  banco: string
+  agencia: string
+  conta: string
+  /** Opcional nos contatos antigos; Pagar sempre preenche. */
+  tipo?: PixTipoConta
+}
+
 export interface PixAgendamento {
   id: string
   contatoNome: string
   chave: { tipo: ChaveTipo; valor: string } | null
+  /** Pix por agência e conta (sem chave): para onde vai o envio. */
+  bancario?: PixDadosBancarios | null
+  /** CPF ou CNPJ de quem recebe, mascarado, quando conhecido. */
+  documento?: string
   valor: number
   /** Próxima data de envio, aaaa-mm-dd. */
   data: string
@@ -521,6 +537,34 @@ export function agendarPix(
   const a: PixAgendamento = { ...input, id: pixId('a'), valor: round(input.valor), status: 'ativo' }
   update(accountId, (d) => ({ ...d, agendamentos: [...d.agendamentos, a] }))
   return a
+}
+
+/**
+ * Pix agendado: muda um agendamento ativo (valor, data, recorrência, data final, descrição),
+ * por exemplo ao editar ou pular um envio (pular = avançar `data`). Não muda id nem status;
+ * para cancelar, use cancelarAgendamento. Devolve o agendamento atualizado, ou null.
+ */
+export function atualizarAgendamento(
+  accountId: string,
+  agendamentoId: string,
+  changes: Partial<Omit<PixAgendamento, 'id' | 'status'>>,
+): PixAgendamento | null {
+  let updated: PixAgendamento | null = null
+  update(accountId, (d) => ({
+    ...d,
+    agendamentos: d.agendamentos.map((a) => {
+      if (a.id !== agendamentoId || a.status !== 'ativo') return a
+      updated = {
+        ...a,
+        ...changes,
+        id: a.id,
+        status: a.status,
+        valor: changes.valor === undefined ? a.valor : round(changes.valor),
+      }
+      return updated
+    }),
+  }))
+  return updated
 }
 
 /** Pix agendado: cancela um agendamento (ou a recorrência inteira). */
