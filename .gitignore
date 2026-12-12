@@ -166,3 +166,13 @@ vite.config.ts.timestamp-*
 test-results/
 playwright-report/
 blob-report/
+
+# orquestração local dos agentes (nunca vai para o GitHub)
+_orquestra/
+*.orig
+*.rej
+.codex/
+.claude/settings.local.json
+agent-notes/
+scratch/
+tmp/
