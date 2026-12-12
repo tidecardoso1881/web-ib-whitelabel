@@ -1,9 +1,11 @@
-import { useMemo, useSyncExternalStore } from 'react'
 import { buildBrCode } from '@/features/pix/lib/brcode'
 import { normalizeChave, type ChaveTipo } from '@/features/pix/lib/chave'
+import { armazenamentoSimulado } from '@/servicos/http'
+import { notificarMudanca } from '@/servicos/simulado/assinaturas'
 import { findAccount, type DemoAccount } from './usuarios'
-import { lerAprovacoes, useAprovacoes } from './aprovacoes'
+import { lerAprovacoes } from './aprovacoes'
 import { dadosDaConta } from './conta'
+import { lerLimites, type Limites } from './limites'
 
 /**
  * Dados fictícios do Pix de cada conta (E6). Uma fonte só para as 6 telas do Pix:
@@ -126,6 +128,8 @@ export interface PixDados {
   /** Pendências da conta na fila compartilhada de Aprovações. */
   aprovacoesPendentes: number
 }
+
+export type PixDadosSalvos = Omit<PixDados, 'limites'>
 
 /* ---------------- dados iniciais ---------------- */
 
@@ -252,7 +256,7 @@ const scale = (account: DemoAccount) => account.saldo / 248_930.15
 /** Cidade fictícia de quem recebe, para o BR Code. */
 export const PIX_CIDADE = 'Sao Paulo'
 
-export function seedPix(account: DemoAccount, now = new Date()): PixDados {
+function seedPix(account: DemoAccount, now = new Date()): PixDadosSalvos {
   const k = scale(account)
   const m = (v: number) => round(v * k)
   const contatos = CONTATOS.map((c, i) => ({ ...c, envios: ENVIOS[i] }))
@@ -384,12 +388,6 @@ export function seedPix(account: DemoAccount, now = new Date()): PixDados {
     transacoes,
     agendamentos,
     cobrancas,
-    limites: {
-      periodo: 'Horário diurno',
-      faixa: '6h às 18h59',
-      pj: { total: m(50_000), disponivel: m(28_171) },
-      pf: { total: m(20_000), disponivel: m(15_000) },
-    },
     aprovacoesPendentes: lerAprovacoes(account.id).filter((p) => p.status === 'pendente').length,
   }
 }
@@ -398,16 +396,11 @@ export function seedPix(account: DemoAccount, now = new Date()): PixDados {
 
 const VERSION = 1
 const key = (accountId: string) => `ib:pix:${accountId}`
-const listeners = new Set<() => void>()
-const cache = new Map<string, { raw: string | null; value: PixDados }>()
+const cache = new Map<string, { raw: string | null; value: PixDadosSalvos }>()
 
-function isPixDados(v: unknown): v is PixDados {
+function isPixDados(v: unknown): v is PixDadosSalvos {
   if (!v || typeof v !== 'object') return false
   const d = v as Record<string, unknown>
-  const lim = d.limites as Record<string, { total?: unknown; disponivel?: unknown }> | null
-  const lado = (l: { total?: unknown; disponivel?: unknown } | undefined) =>
-    typeof l?.total === 'number' && typeof l?.disponivel === 'number'
-  if (!lim || typeof lim !== 'object' || !lado(lim.pj) || !lado(lim.pf)) return false
   if (typeof d.aprovacoesPendentes !== 'number') return false
   return ['chaves', 'contatos', 'transacoes', 'agendamentos', 'cobrancas'].every((k) =>
     Array.isArray(d[k]),
@@ -415,17 +408,21 @@ function isPixDados(v: unknown): v is PixDados {
 }
 
 /** Dados do Pix da conta. Dado inválido ou de versão antiga volta ao inicial, sem erro. */
-export function readPix(accountId: string): PixDados | null {
+export function lerPixSalvo(accountId: string): PixDadosSalvos | null {
   const account = findAccount(accountId)
   if (!account) return null
-  const raw = typeof localStorage === 'undefined' ? null : localStorage.getItem(key(accountId))
+  const raw = armazenamentoSimulado().get(key(accountId))
   const hit = cache.get(accountId)
   if (hit && hit.raw === raw) return hit.value
-  let value: PixDados | null = null
+  let value: PixDadosSalvos | null = null
   if (raw) {
     try {
       const parsed = JSON.parse(raw) as { v?: number; data?: unknown }
-      if (parsed.v === VERSION && isPixDados(parsed.data)) value = parsed.data
+      if (parsed.v === VERSION && isPixDados(parsed.data)) {
+        const { chaves, contatos, transacoes, agendamentos, cobrancas, aprovacoesPendentes } =
+          parsed.data
+        value = { chaves, contatos, transacoes, agendamentos, cobrancas, aprovacoesPendentes }
+      }
     } catch {
       value = null
     }
@@ -435,55 +432,56 @@ export function readPix(accountId: string): PixDados | null {
   return value
 }
 
-function write(accountId: string, next: PixDados) {
+export const pixInicial = (id: string) => /^t(?:[1-9]|1\d|2[0-4])$/.test(id)
+
+export function lerEnviosPix(conta: string) {
+  return (lerPixSalvo(conta)?.transacoes ?? []).filter(
+    (t) => t.direcao === 'enviado' && !pixInicial(t.id) && t.tipo !== 'devolucao',
+  )
+}
+
+export function comLimitesPix(
+  dados: PixDadosSalvos,
+  faixa: string,
+  pix: Limites['tipos']['Pix'],
+): PixDados {
+  return {
+    ...dados,
+    limites: {
+      periodo: 'Horário diurno',
+      faixa,
+      ...pix,
+    },
+  }
+}
+
+export function readPix(accountId: string): PixDados | null {
+  const dados = lerPixSalvo(accountId)
+  const limites = lerLimites(accountId)
+  return dados && limites ? comLimitesPix(dados, limites.periodo, limites.tipos.Pix) : null
+}
+
+function write(accountId: string, next: PixDadosSalvos) {
   const raw = JSON.stringify({ v: VERSION, data: next })
   try {
-    localStorage.setItem(key(accountId), raw)
+    armazenamentoSimulado().set(key(accountId), raw)
   } catch {
     // Sem espaço ou navegação privada: segue só na memória.
   }
-  cache.set(accountId, { raw: localStorage.getItem(key(accountId)), value: next })
-  listeners.forEach((fn) => fn())
+  cache.set(accountId, { raw: armazenamentoSimulado().get(key(accountId)), value: next })
+  notificarMudanca('pix')
 }
 
-function update(accountId: string, fn: (d: PixDados) => PixDados) {
-  const current = readPix(accountId)
+function update(accountId: string, fn: (d: PixDadosSalvos) => PixDadosSalvos) {
+  const current = lerPixSalvo(accountId)
   if (current) write(accountId, fn(current))
-}
-
-function subscribe(fn: () => void) {
-  listeners.add(fn)
-  const onStorage = (e: StorageEvent) => e.key?.startsWith('ib:pix:') && fn()
-  window.addEventListener('storage', onStorage)
-  return () => {
-    listeners.delete(fn)
-    window.removeEventListener('storage', onStorage)
-  }
-}
-
-/** Dados do Pix da conta, atualizando a tela quando qualquer tela do Pix grava. */
-export function usePixDados(accountId: string | null | undefined): PixDados | null {
-  const dados = useSyncExternalStore(
-    subscribe,
-    () => (accountId ? readPix(accountId) : null),
-    () => null,
-  )
-  const aprovacoes = useAprovacoes(accountId)
-  return useMemo(
-    () =>
-      dados && {
-        ...dados,
-        aprovacoesPendentes: aprovacoes.filter((p) => p.status === 'pendente').length,
-      },
-    [dados, aprovacoes],
-  )
 }
 
 /** Volta o Pix da conta aos dados iniciais. */
 export function resetPix(accountId: string) {
-  localStorage.removeItem(key(accountId))
+  armazenamentoSimulado().set(key(accountId), null)
   cache.delete(accountId)
-  listeners.forEach((fn) => fn())
+  notificarMudanca('pix')
 }
 
 /* ---------------- ações (cada feature usa as suas) ---------------- */
@@ -531,13 +529,6 @@ export function registrarEnvio(
     contatos: d.contatos.map((c) =>
       c.id === input.contatoId ? { ...c, envios: c.envios + 1 } : c,
     ),
-    limites: {
-      ...d.limites,
-      pj: {
-        ...d.limites.pj,
-        disponivel: Math.max(0, round(d.limites.pj.disponivel - input.valor)),
-      },
-    },
   }))
   return t
 }

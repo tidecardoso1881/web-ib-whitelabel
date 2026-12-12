@@ -1,5 +1,4 @@
-import { useEffect, useState } from 'react'
-import { findAccount, type DemoAccount } from './usuarios'
+import type { DemoAccount } from './usuarios'
 
 /**
  * Dados fictícios de cada conta para a Home. Tudo sai da mesma conta, então o saldo do
@@ -433,23 +432,4 @@ export function dadosDaConta(account: DemoAccount): DadosConta {
           { tipo: 'Troca de cedente · Recebimento', pendentes: Math.round(5 * k) },
         ],
   }
-}
-
-/** Atraso de carregamento simulado (zero nos testes, para não esperar). */
-export const demoDelay = { min: 400, max: 800 }
-
-/** Dados da conta escolhida, depois de um "carregando" curto como numa API de verdade. */
-export function useDadosConta(accountId: string | null | undefined): DadosConta | null {
-  const [state, setState] = useState<{ id: string; dados: DadosConta } | null>(null)
-  useEffect(() => {
-    const account = findAccount(accountId)
-    if (!account) return
-    const wait = demoDelay.min + Math.random() * (demoDelay.max - demoDelay.min)
-    const t = window.setTimeout(
-      () => setState({ id: account.id, dados: dadosDaConta(account) }),
-      wait,
-    )
-    return () => window.clearTimeout(t)
-  }, [accountId])
-  return state && state.id === accountId ? state.dados : null
 }
