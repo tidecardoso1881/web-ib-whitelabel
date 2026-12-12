@@ -28,11 +28,22 @@ Uma fase por vez, cada uma com plano aprovado antes, PR, revisão e validação 
 
 Plano completo: [plano-fase-4](entregas/plano-fase-4.html). Documentação de produto (PRD, épicos, histórias e SDD): [produto/](produto/README.md) e o resumo [produto-fase-4](entregas/produto-fase-4.html). Telas: computador e tablet; em tela menor, aviso.
 
-| Onda | Épico                       | Situação                                                                                                                          |
-| ---- | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| 1    | E1 Monte seu banco          | Parcialmente aprovado (12/12): falta revisar os componentes da prévia do Portal ([relatório](entregas/relatorio-onda-1-e01.html)) |
-| 1    | E2 Acesso                   | Em andamento                                                                                                                      |
-| 1    | E3 Estrutura do portal      | A fazer                                                                                                                           |
-| 1    | E4 Home e painel de widgets | A fazer                                                                                                                           |
-| 1    | E13 Contato                 | A fazer                                                                                                                           |
-| 2–4  | E5 a E12                    | Planejado                                                                                                                         |
+### Quadro de status dos épicos
+
+Atualizado a cada entrega. Situações: **Finalizado** (tela ok do Tide), **Parcialmente aprovado** (o Tide liberou seguir, com pendência), **Em andamento**, **Não iniciado**.
+
+| Onda | Épico                       | Situação              | Pendência / observação                                                                                                                                                                      |
+| ---- | --------------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | E1 Monte seu banco          | Parcialmente aprovado | Revisar os componentes da prévia do Portal (cartões, atalhos, gráfico, listas). Backlog: H1.7 nome e slogan, H1.8 fonte, H1.9 compartilhar. [Relatório](entregas/relatorio-onda-1-e01.html) |
+| 1    | E2 Acesso                   | Em andamento          | Começado antes, pausado durante os ajustes do E1; retomado em 12/12.                                                                                                                        |
+| 1    | E3 Estrutura do portal      | Não iniciado          |                                                                                                                                                                                             |
+| 1    | E4 Home e painel de widgets | Não iniciado          |                                                                                                                                                                                             |
+| 1    | E13 Contato                 | Não iniciado          | Recebe o botão Compartilhar (H1.9) no fim da jornada.                                                                                                                                       |
+| 2    | E5 Extrato e comprovantes   | Não iniciado          |                                                                                                                                                                                             |
+| 2    | E6 Pix                      | Não iniciado          |                                                                                                                                                                                             |
+| 2    | E7 Transferir e pagar       | Não iniciado          |                                                                                                                                                                                             |
+| 3    | E8 Cobrança                 | Não iniciado          |                                                                                                                                                                                             |
+| 3    | E9 Aprovações               | Não iniciado          |                                                                                                                                                                                             |
+| 4    | E10 Cartões                 | Não iniciado          |                                                                                                                                                                                             |
+| 4    | E11 Crédito                 | Não iniciado          |                                                                                                                                                                                             |
+| 4    | E12 Conta e configurações   | Não iniciado          |                                                                                                                                                                                             |
