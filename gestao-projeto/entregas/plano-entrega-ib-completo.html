@@ -34,23 +34,23 @@ summary{cursor:pointer;font-weight:600;color:var(--teal-d)}
 <body>
 <header>
   <h1>Plano · IB completo para a demonstração de segunda (14/12)</h1>
-  <p>Novo modelo de trabalho: o Claude (Opus) é PO, arquiteto, QA e porteiro do merge; o Codex (dev sênior) e o Claude Code (dev júnior) só codam. Todo o código sai hoje, sábado 12/12; domingo é dia de refinar tela a tela; segunda 07h o banco está publicado num endereço público.</p>
+  <p>Novo modelo de trabalho: o Claude (Opus) é PO, arquiteto, QA e porteiro do merge; o Codex (dev sênior) e o Claude Code (dev júnior) só codam. Todo o código sai hoje, sábado 12/12; domingo é dia de refinar tela a tela; segunda de manhã a demonstração roda no computador do Tide.</p>
 </header>
 <nav>
-  <a href="#decisoes">O que o Tide decide</a><a href="#status">Onde estamos</a><a href="#escopo">Escopo</a><a href="#pacotes">Pacotes</a><a href="#papeis">Quem faz o quê</a><a href="#codex">Como o Codex trabalha</a><a href="#publicar">Publicação</a><a href="#cronograma">Cronograma</a><a href="#riscos">Riscos</a>
+  <a href="#decisoes">O que o Tide decide</a><a href="#status">Onde estamos</a><a href="#escopo">Escopo</a><a href="#pacotes">Pacotes</a><a href="#papeis">Quem faz o quê</a><a href="#pipeline">Pipeline e Kanban</a><a href="#cronograma">Cronograma</a><a href="#riscos">Riscos</a>
 </nav>
 <main>
 
 <section id="decisoes">
   <h2>1. O que o Tide decide agora</h2>
-  <p class="sub">Com estes 5 "ok", o Claude começa as especificações e o Codex começa a base em menos de 1 hora.</p>
+  <p class="sub">Com estes 4 "ok", o Claude cria a pasta de comunicação, escreve o contrato da base e manda a primeira tarefa em menos de 1 hora.</p>
   <ol>
     <li><b>Escopo:</b> obrigatório = todo item do menu abre uma área de verdade com o fluxo principal funcionando; desejável = o resto de cada épico, feito se sobrar tempo hoje (seção 3).</li>
-    <li><b>Regra de merge só neste fim de semana:</b> hoje o código entra na <code>develop</code> depois do porteiro técnico do Claude (pipeline verde, code review, security review e testes de navegador), <b>sem esperar a tela do Tide</b>. Domingo o Tide valida tudo na tela, na <code>develop</code>. A <code>main</code> (a demonstração) só recebe o que o Tide aprovou na tela. Sem isso, a regra "tela ok = merge" vira o gargalo e não fecha hoje.</li>
-    <li><b>Codex na nuvem (chatgpt.com/codex) ligado ao GitHub</b>, e não no seu computador. Ele trabalha em paralelo, não precisa da máquina ligada e devolve PR. Configuração de uns 15 minutos (seção 6).</li>
-    <li><b>Modelos:</b> Codex no raciocínio médio, com alto só na base (P00) e na Cobrança (P07). Claude Code no <b>Sonnet</b> em todos os pacotes (seção 5).</li>
-    <li><b>Publicação na Vercel</b>, com um endereço de prévia para cada PR, que também resolve "como o Tide vê a tela sem rodar nada no computador" (seção 7).</li>
+    <li><b>Regra de merge só neste fim de semana:</b> hoje o código entra na <code>develop</code> depois do porteiro técnico do Claude (pipeline verde, code review, security review e testes de navegador), <b>sem esperar a tela do Tide</b>. Domingo o Tide valida tudo na tela, na <code>develop</code>. A <code>main</code> (a demonstração) só recebe o que o Tide aprovou na tela.</li>
+    <li><b>Pipeline por pasta no seu computador:</b> a pasta <code>_orquestra</code> dentro de <code>D:\06. Portal IB Whitelabel</code>, com Kanban, cartões de tarefa e um loop visível de 5 em 5 minutos em cada terminal de dev (seção 6).</li>
+    <li><b>Modelos e terminais:</b> Codex no raciocínio médio (alto na base e na Cobrança); Claude Code no <b>Sonnet</b>. Se o seu plano aguentar, <b>2 terminais de cada</b> (4 devs), cada um na sua pasta de trabalho; com 1 de cada, o obrigatório não fecha hoje.</li>
   </ol>
+  <p>Publicação (Vercel ou Cloudflare) e o BFF com APIs ficam para uma fase seguinte, como o Tide pediu. A demo de segunda roda na sua máquina.</p>
 </section>
 
 <section id="status">
@@ -83,7 +83,7 @@ summary{cursor:pointer;font-weight:600;color:var(--teal-d)}
     <tr><td>E13 Contato</td><td>H13.1 a H13.3 completos (é o objetivo comercial da vitrine)</td><td>Envio real (D2); hoje fica a versão de demonstração</td></tr>
     <tr><td>E1 Monte seu banco</td><td>Nada novo hoje</td><td>Revisão da prévia do Portal no domingo, com o Tide</td></tr>
   </table>
-  <div class="dec"><b>Conta honesta:</b> o obrigatório são 33 histórias em 15 pacotes. Com 2 a 4 devs em paralelo e o Claude especificando à frente deles, cabe hoje se a base sair até as 17h. O desejável só entra se o obrigatório fechar até as 22h. Às 00h o código para, entre no desejável ou não.</div>
+  <div class="dec"><b>Conta honesta:</b> o obrigatório são 33 histórias em 14 pacotes. Com 4 devs em paralelo (2 Codex e 2 Claude Code) e o Claude especificando à frente deles, cabe hoje se a base sair até as 17h. O desejável só entra se o obrigatório fechar até as 22h. Às 00h o código para, entre no desejável ou não.</div>
 </section>
 
 <section id="pacotes">
@@ -107,7 +107,6 @@ summary{cursor:pointer;font-weight:600;color:var(--teal-d)}
     <tr><td>P12</td><td>Multicontas</td><td>H12.10</td><td><span class="tag cc">Claude Code</span></td><td><code>src/features/multicontas/</code></td><td>P00</td><td>1,5h</td></tr>
     <tr><td>P13</td><td>Menu do usuário: perfil, segurança, notificações</td><td>H12.3, H12.5, H12.7 (+H12.2, H12.4, H12.6)</td><td><span class="tag cc">Claude Code</span></td><td><code>src/features/conta/</code></td><td>P00</td><td>2,5h</td></tr>
     <tr><td>P14</td><td>Contato "Quero o meu banco"</td><td>H13.1, H13.2, H13.3</td><td><span class="tag cc">Claude Code</span></td><td><code>src/features/contato/</code></td><td>— (SDD pronto; o encaixe no layout é 1 linha prevista no P00)</td><td>2h</td></tr>
-    <tr><td>P15</td><td>Publicação na Vercel</td><td>—</td><td><span class="tag cc">Claude Code</span></td><td><code>vercel.json</code></td><td>conta do Tide na Vercel</td><td>0,5h</td></tr>
     <tr><td>P16</td><td>Regressão completa, roteiro da demo e release</td><td>—</td><td><span class="tag op">Opus</span></td><td><code>e2e/regressao/</code>, <code>gestao-projeto/</code></td><td>todos</td><td>contínuo</td></tr>
   </table>
   <p>Histórias entre parênteses são desejáveis.</p>
@@ -163,9 +162,9 @@ relatório gestao-projeto/entregas/relatorio-p03-transferir.html com a lista do 
   <table>
     <tr><th>Papel</th><th>Quem</th><th>Faz</th><th>Não faz</th></tr>
     <tr><td><span class="tag op">PO, arquiteto, QA, porteiro</span></td><td>Claude Opus (este projeto)</td><td>Contrato da base; critérios Dado/Quando/Então e arquivo de tarefa de cada pacote; review de cada PR (code review + security review, com comentário no PR); confere se cada critério tem teste de navegador e roda a suíte; merge na <code>develop</code>; release para a <code>main</code>; roteiro da demo; lista de validação do Tide.</td><td>Não coda funcionalidade. Correções voltam para o dev do pacote.</td></tr>
-    <tr><td><span class="tag cx">Dev sênior</span></td><td>Codex na nuvem, assinatura do Tide</td><td>Pacotes com regra de negócio, estado compartilhado ou muitos passos: P00, P01, P03, P05, P06, P07, P10.</td><td>Não muda arquivo fora da pasta do pacote; não faz merge.</td></tr>
-    <tr><td><span class="tag cc">Dev júnior</span></td><td>Claude Code (Sonnet), em conversas deste projeto abertas pelo coordenador</td><td>Pacotes de tela e conteúdo com padrão já existente: P02, P04, P08, P09, P11, P12, P13, P14, P15.</td><td>Idem.</td></tr>
-    <tr><td>Valida a tela</td><td>Tide</td><td>Domingo: confere cada área pela lista do relatório e pede ajustes. Hoje: só o que quiser espiar pela prévia.</td><td>Não olha PR nem Git.</td></tr>
+    <tr><td><span class="tag cx">Dev sênior</span></td><td>Codex no terminal do Tide (codex-1, codex-2)</td><td>Pacotes com regra de negócio, estado compartilhado ou muitos passos: P00, P01, P03, P05, P06, P07, P10.</td><td>Não muda arquivo fora da pasta do pacote; não faz merge.</td></tr>
+    <tr><td><span class="tag cc">Dev júnior</span></td><td>Claude Code no terminal do Tide, Sonnet (claude-1, claude-2)</td><td>Pacotes de tela e conteúdo com padrão já existente: P02, P04, P08, P09, P11, P12, P13, P14.</td><td>Idem.</td></tr>
+    <tr><td>Valida a tela</td><td>Tide</td><td>Hoje: abre os terminais e deixa os loops rodando. Domingo: confere cada área pela lista do relatório e pede ajustes.</td><td>Não olha PR nem Git.</td></tr>
   </table>
   <h3>Modelos</h3>
   <ul>
@@ -175,71 +174,107 @@ relatório gestao-projeto/entregas/relatorio-p03-transferir.html com a lista do 
   </ul>
 </section>
 
-<section id="codex">
-  <h2>6. Como o Codex trabalha (passo a passo)</h2>
-  <p class="sub">O Codex não é uma ferramenta deste projeto: o Claude não consegue mandar nele. O Tide é o "despachante": cola uma linha por pacote. O resto vai pelo GitHub.</p>
-  <h3>Configuração (uma vez, ~15 min, o Tide faz)</h3>
+<section id="pipeline">
+  <h2>6. Pipeline de desenvolvimento por pasta e Kanban</h2>
+  <p class="sub">Os devs rodam no seu computador, cada um num terminal visível. O Claude (na nuvem) lê e escreve na mesma pasta pela conexão com o seu computador, e o GitHub continua sendo onde o código é revisado.</p>
+  <h3>Pasta de comunicação</h3>
+<pre>D:\06. Portal IB Whitelabel\_orquestra\        (fora do Git: vai no .git/info/exclude, não muda o repositório)
+  LEIA-ME.md               regras do fluxo (os devs leem a cada ciclo)
+  KANBAN.md                quadro gerado pelo Claude a cada ciclo (só o Claude escreve)
+  1-backlog\               cartões escritos, ainda sem dev
+  2-pronto\codex-1\        cartão que o Claude entregou para aquele dev
+  2-pronto\claude-1\       (idem codex-2, claude-2)
+  3-fazendo\               o dev move o cartão para cá quando começa
+  4-revisao\               o dev move para cá quando terminou e enviou a branch
+  5-qa\                    o Claude revisou o código; está rodando testes de navegador
+  6-feito\                 merge na develop
+  9-bloqueado\             o dev tem dúvida; escreve a pergunta no fim do cartão
+  log\codex-1.log ...      uma linha por ciclo de cada dev: hora, cartão, situação</pre>
+  <p><b>Regra que evita conflito:</b> o cartão é um arquivo só, e quem mexe nele é quem está com ele (o dev da coluna 2 a 4, o Claude nas outras). Mover o arquivo de pasta é o que muda a coluna. Correção pedida pelo Claude volta para <code>2-pronto\&lt;dev&gt;\</code> com a seção "Retorno da revisão" no fim.</p>
+  <h3>Cartão de tarefa (modelo)</h3>
+<pre># P03 · Transferir: painel, TED, TEF, favorecidos
+Dev: codex-1 · Prioridade: obrigatório · Depende de: P00 (feito)
+Branch: feature/transferencias-ted-tef (sair da origin/develop atualizada)
+Pasta de trabalho: D:\06. Portal IB Whitelabel\.worktrees\codex-1 · Porta: 5175
+
+## Leia antes
+AGENTS.md (ou CLAUDE.md), gestao-projeto/produto/contrato-ib.md
+
+## Só mexa em / Não mexa em
+(lista de pastas)
+
+## Histórias e critérios (Dado / Quando / Então)
+(3 a 5 por história, com id H7.2-a, H7.2-b...)
+
+## Como a tela é no Figma
+(blocos, colunas e rótulos, em texto)
+
+## Pronto quando
+npm run check e build verdes; um teste de navegador por critério; computador e tablet,
+Escuro e Claro; relatório gestao-projeto/entregas/relatorio-p03.html; branch enviada (git push).
+
+## Entrega (o dev preenche)
+Branch, último commit, o que ficou de fora, dúvidas.
+
+## Retorno da revisão (o Claude preenche, se precisar)</pre>
+  <h3>Loop do Codex (colar em cada terminal do Codex, PowerShell)</h3>
+  <p>Cada volta é uma execução nova e visível do Codex; o cartão carrega todo o contexto. Troque <code>codex-1</code> por <code>codex-2</code> no segundo terminal.</p>
+<pre>$dev = "codex-1"
+cd "D:\06. Portal IB Whitelabel\.worktrees\$dev"
+while ($true) {
+  Write-Host "[$(Get-Date -Format HH:mm)] $dev procurando tarefa..."
+  codex exec --full-auto "Você é o dev $dev. Leia D:\06. Portal IB Whitelabel\_orquestra\LEIA-ME.md e siga o ciclo: se houver cartão em _orquestra\2-pronto\$dev, mova para 3-fazendo, execute até o fim, envie a branch e mova para 4-revisao (ou 9-bloqueado com a pergunta). Escreva uma linha em _orquestra\log\$dev.log. Se não houver cartão, só escreva 'sem tarefa' no log e termine."
+  Start-Sleep -Seconds 300
+}</pre>
+  <h3>Loop do Claude Code (colar em cada terminal do Claude Code, já no Sonnet)</h3>
+<pre>/loop 5m Você é o dev claude-1. Leia D:\06. Portal IB Whitelabel\_orquestra\LEIA-ME.md e siga o ciclo: se houver cartão em _orquestra\2-pronto\claude-1, mova para 3-fazendo, execute até o fim na pasta .worktrees\claude-1, envie a branch e mova para 4-revisao (ou 9-bloqueado com a pergunta). Escreva uma linha em _orquestra\log\claude-1.log. Se não houver cartão, só registre "sem tarefa" no log.</pre>
+  <p>Enquanto um dev está no meio de um cartão, a volta seguinte do loop espera ele terminar; nenhum dev pega dois cartões ao mesmo tempo.</p>
+  <h3>Como o Claude (orquestrador) acompanha</h3>
   <ol>
-    <li>Abrir <b>chatgpt.com/codex</b> com a conta que tem o plano, conectar o GitHub e liberar o repositório <code>web-ib-whitelabel</code>.</li>
-    <li>Criar um ambiente para o repositório: Node 24, comando de preparo <code>npm ci</code>, internet liberada pelo menos para <code>registry.npmjs.org</code>. O Claude passa os campos exatos na hora.</li>
-    <li>Ajustar o raciocínio para médio (alto na hora do P00 e do P07).</li>
+    <li>A cada 10 minutos o Claude lê <code>_orquestra</code> no seu computador: cartões novos em <code>4-revisao</code>, <code>9-bloqueado</code> e os logs. Também a cada 10 minutos atualiza o <code>KANBAN.md</code> e põe o próximo cartão em <code>2-pronto</code> de quem ficou livre.</li>
+    <li>Cartão em <code>4-revisao</code>: o Claude abre o PR da branch para a <code>develop</code>, roda code review e security review (comentário no PR), confere o mapa critério → teste e move para <code>5-qa</code>.</li>
+    <li>Pipeline e testes de navegador verdes: merge na <code>develop</code>, cartão em <code>6-feito</code>, uma linha para você no chat. Vermelho: cartão volta para <code>2-pronto\&lt;dev&gt;</code> com o retorno.</li>
+    <li>Cartão em <code>9-bloqueado</code>: o Claude responde no próprio cartão; se a decisão for sua, pergunta no chat.</li>
   </ol>
-  <h3>Ciclo de cada pacote</h3>
-  <ol>
-    <li>O Claude publica o arquivo da tarefa na <code>develop</code> e te manda no chat a linha pronta, por exemplo:<br><code>Leia AGENTS.md e execute gestao-projeto/tarefas/P03-transferir.md a partir da branch develop. Ao terminar, abra o PR para develop.</code></li>
-    <li>Você cola no Codex e, quando ele terminar, clica em <b>criar PR</b>. Pode disparar vários pacotes ao mesmo tempo.</li>
-    <li>O Claude é avisado do PR, roda a revisão e comenta no PR. Se precisar corrigir, te manda outra linha pronta para colar <b>na mesma tarefa do Codex</b> ("corrija o que está no comentário do PR #N"). O Codex atualiza o mesmo PR.</li>
-    <li>Pipeline verde + revisão ok: o Claude faz o merge na <code>develop</code> e te avisa em uma linha.</li>
-  </ol>
-  <div class="dec"><b>Plano B:</b> se o Codex na nuvem não estiver no seu plano, o app do Codex no Windows trabalhando em <code>D:\06. Portal IB Whitelabel</code>, uma pasta de trabalho (<code>git worktree</code>) por pacote, como já prevê o <code>regras-de-trabalho.md</code>. Funciona, mas exige o computador ligado e você no comando.</div>
-  <p><b>O que o Codex não terá:</b> o cache do Figma (fica só no seu computador, fora do Git). Por isso cada arquivo de tarefa traz, em texto, o que a tela do Figma tem (blocos, colunas, rótulos). O Claude tira isso do cache uma vez, sem gastar chamadas da API do Figma.</p>
+  <div class="dec"><b>O que o Tide prepara (~15 min, o Claude guia):</b> computador ligado e o app do Claude aberto e conectado à pasta <code>D:\06. Portal IB Whitelabel</code> (é por ele que o Claude lê a pasta); <code>git</code> com permissão de enviar para o GitHub; Codex instalado no terminal; 2 a 4 terminais abertos. As pastas de trabalho (<code>.worktrees\codex-1</code> etc.) o Claude cria quando você der o ok.</div>
+  <p><b>O que os devs não têm:</b> o cache do Figma fica em <code>.figma-cache</code> na pasta principal. Os devs podem ler de lá, mas o Claude já põe no cartão, em texto, o que a tela tem, para não gastar chamadas da API do Figma.</p>
 </section>
 
-<section id="publicar">
-  <h2>7. Publicação num endereço público</h2>
-  <p class="sub">Hoje o portal só roda no computador. Não há fluxo de publicação no repositório.</p>
-  <table>
-    <tr><th>Opção</th><th>Ganha</th><th>Perde</th></tr>
-    <tr><td><b>Vercel</b> (recomendado)</td><td>Conecta no GitHub em minutos; publica a <code>main</code> sozinha; <b>cria um endereço de prévia para cada PR</b> e para a <code>develop</code>, e é por ele que você valida no domingo sem rodar nada.</td><td>O plano gratuito é para uso não comercial. Para a vitrine comercial de verdade, plano Pro (pago) depois da demo.</td></tr>
-    <tr><td>GitHub Pages</td><td>Sem conta nova.</td><td>Repositório privado sem GitHub Pro não publica. Sem prévia por PR. Fora.</td></tr>
-    <tr><td>Cloudflare Pages</td><td>Gratuito também para uso comercial, com prévia por PR.</td><td>Mais passos de configuração; serve de alternativa se a Vercel travar.</td></tr>
-  </table>
-  <p><b>O Tide faz (~10 min):</b> criar conta na Vercel entrando com o GitHub, importar o <code>web-ib-whitelabel</code> (o Vite é reconhecido sozinho) e deixar a <code>main</code> como produção. <b>O P15 faz:</b> o <code>vercel.json</code> para as rotas do banco abrirem direto pelo endereço (<code>/banco/pix</code> etc.).</p>
-</section>
+
 
 <section id="cronograma">
-  <h2>8. Cronograma (horário de São Paulo)</h2>
+  <h2>7. Cronograma (horário de São Paulo)</h2>
   <table>
     <tr><th>Quando</th><th>Claude Opus</th><th>Codex</th><th>Claude Code</th><th>Tide</th></tr>
-    <tr><td><b>Sáb 14h–15h</b></td><td>Contrato da base, <code>AGENTS.md</code>, <code>CLAUDE.md</code>, tarefas P00, P02, P14, P15</td><td>—</td><td>—</td><td>Ok no plano; configura Codex e Vercel</td></tr>
-    <tr><td><b>Sáb 15h–17h</b></td><td>Tarefas P01, P03, P06, P07, P09, P11, P12</td><td>P00 base (alto)</td><td>P14 Contato, P15 Vercel</td><td>Cola a linha do P00</td></tr>
+    <tr><td><b>Sáb 14h–15h</b></td><td>Cria <code>_orquestra</code> e as pastas de trabalho; contrato da base, <code>AGENTS.md</code>, <code>CLAUDE.md</code>; cartões P00, P02, P14</td><td>—</td><td>—</td><td>Ok no plano; abre os terminais e cola os loops</td></tr>
+    <tr><td><b>Sáb 15h–17h</b></td><td>Tarefas P01, P03, P06, P07, P09, P11, P12</td><td>P00 base (alto)</td><td>P14 Contato, P02 Extrato Pix</td><td>Nada: os loops pegam os cartões</td></tr>
     <tr><td><b>17h · Ponto 1</b></td><td colspan="4">Base na <code>develop</code>. Se atrasar além das 18h, corta P05, P08 e P13 do dia.</td></tr>
-    <tr><td><b>Sáb 17h–21h</b></td><td>Revisa e faz merge conforme chegam; tarefas P04, P05, P08, P10, P13</td><td>P01, P03, P06, P07 em paralelo</td><td>P02, P09, P11, P12 (até 4 ao mesmo tempo)</td><td>Cola 4 linhas; espia a prévia se quiser</td></tr>
+    <tr><td><b>Sáb 17h–21h</b></td><td>Revisa e faz merge conforme chegam; tarefas P04, P05, P08, P10, P13</td><td>P01, P03, P06, P07 em paralelo</td><td>P09, P11, P12</td><td>Nada; espia o KANBAN.md se quiser</td></tr>
     <tr><td><b>21h · Ponto 2</b></td><td colspan="4">Placar do obrigatório. O que não chegou à revisão vira prioridade única.</td></tr>
-    <tr><td><b>Sáb 21h–00h</b></td><td>Revisão e merge; regressão completa</td><td>P10, P05 e correções</td><td>P04, P08, P13 e correções</td><td>Cola as linhas de correção</td></tr>
-    <tr><td><b>00h · Ponto 3</b></td><td colspan="4">Código congelado. Tudo o que passou está na <code>develop</code> e na prévia. Claude publica o relatório com a lista de validação por área.</td></tr>
-    <tr><td><b>Dom 09h–18h</b></td><td>Transforma cada ajuste seu em tarefa curta</td><td colspan="2">Correções do refino (mesmo ciclo)</td><td>Valida área por área e refina; revisa a prévia do E1</td></tr>
+    <tr><td><b>Sáb 21h–00h</b></td><td>Revisão e merge; regressão completa</td><td>P10, P05 e correções</td><td>P04, P08, P13 e correções</td><td>—</td></tr>
+    <tr><td><b>00h · Ponto 3</b></td><td colspan="4">Código congelado. Tudo o que passou está na <code>develop</code>. Claude publica o relatório com a lista de validação por área.</td></tr>
+    <tr><td><b>Dom 09h–18h</b></td><td>Transforma cada ajuste seu em tarefa curta</td><td colspan="2">Correções do refino (mesmo ciclo)</td><td>Valida área por área no seu computador e refina; revisa a prévia do E1</td></tr>
     <tr><td><b>Dom 19h · Ponto 4</b></td><td colspan="4">Release <code>develop → main</code> só com o que você aprovou; o que não foi aprovado fica escondido atrás de "Em breve". Etiqueta de segurança na versão atual da <code>main</code> para voltar em 1 minuto se algo quebrar. Roteiro da demo.</td></tr>
-    <tr><td><b>Seg 07h · Ponto 5</b></td><td colspan="4">Você percorre o roteiro no endereço público. Depois disso, nada muda até a demo.</td></tr>
+    <tr><td><b>Seg 07h · Ponto 5</b></td><td colspan="4">Você percorre o roteiro no seu computador, na <code>main</code>. Depois disso, nada muda até a demo.</td></tr>
   </table>
 </section>
 
 <section id="riscos">
-  <h2>9. Riscos</h2>
+  <h2>8. Riscos</h2>
   <p class="sub">Ordenados por probabilidade x impacto.</p>
   <table>
     <tr><th>#</th><th>Risco</th><th>Prob.</th><th>Impacto</th><th>Como evitar</th></tr>
     <tr><td>1</td><td><b>Especificação vira gargalo:</b> 7 épicos sem critérios; o Claude precisa ficar à frente de 2 a 4 devs.</td><td>Alta</td><td>Alto</td><td>Especificar em lotes na ordem dos devs; critérios curtos (3 a 5 por história); o Claude decide o detalhe com base no Figma e no benchmark, e você muda no domingo.</td></tr>
-    <tr><td>2</td><td><b>Sua capacidade de validar no domingo:</b> 10 áreas novas num dia.</td><td>Alta</td><td>Alto</td><td>Lista por área com 5 a 8 itens; a QA de navegador já tira os erros óbvios; validar na prévia, sem rodar nada.</td></tr>
-    <tr><td>3</td><td><b>Base atrasa ou sai errada</b> e todos os pacotes esperam ou refazem.</td><td>Média</td><td>Alto</td><td>Codex no alto, contrato escrito antes, P14 e P15 rodam sem a base; corte automático no Ponto 1.</td></tr>
+    <tr><td>2</td><td><b>Sua capacidade de validar no domingo:</b> 10 áreas novas num dia.</td><td>Alta</td><td>Alto</td><td>Lista por área com 5 a 8 itens; a QA de navegador já tira os erros óbvios; um só servidor de teste na <code>develop</code> para você.</td></tr>
+    <tr><td>3</td><td><b>Base atrasa ou sai errada</b> e todos os pacotes esperam ou refazem.</td><td>Média</td><td>Alto</td><td>Codex no alto, contrato escrito antes, P14 e P02 rodam sem a base; corte automático no Ponto 1.</td></tr>
     <tr><td>4</td><td><b>Quebrar o que já foi aprovado</b> (Home, Pix) ao trocar os dados para <code>lancamentos</code>.</td><td>Média</td><td>Alto</td><td>Regressão de navegador do E2, E3, E4 e Pix obrigatória no P00; <code>main</code> só muda domingo, com etiqueta de volta.</td></tr>
     <tr><td>5</td><td><b>Codex fora do padrão do projeto</b> (sem acesso ao Figma, regras novas para ele).</td><td>Média</td><td>Médio</td><td><code>AGENTS.md</code> com as regras; a pipeline barra cor fixa, marca e formatação; o Figma vai em texto na tarefa.</td></tr>
     <tr><td>6</td><td><b>Limite de uso</b> do Codex ou do Claude no meio da noite.</td><td>Média</td><td>Médio</td><td>Pacotes pequenos; o obrigatório primeiro; se um esgotar, o outro dev assume o pacote (os arquivos de tarefa servem para qualquer um).</td></tr>
     <tr><td>7</td><td><b>Fila de PRs na revisão</b>: até 8 PRs chegando juntos.</td><td>Média</td><td>Médio</td><td>Revisão focada em regras e dados; o merge segue a ordem de chegada; PR com pipeline vermelha volta sem revisão.</td></tr>
-    <tr><td>8</td><td><b>Publicação</b>: rota direta dá 404, ou o uso comercial no plano gratuito da Vercel.</td><td>Baixa</td><td>Alto</td><td>P15 cedo (hoje às 15h) e testado; plano Pro ou Cloudflare depois da demo.</td></tr>
+    <tr><td>8</td><td><b>Pipeline parada sem ninguém ver:</b> computador dorme, terminal fecha, app do Claude desconecta ou um loop trava.</td><td>Média</td><td>Alto</td><td>Desligar a suspensão do Windows hoje; log por dev a cada 5 min; o Claude avisa no chat se um log ficar 20 min sem linha nova.</td></tr><tr><td>10</td><td><b>Dois devs mexendo no mesmo lugar</b> (pasta de trabalho, porta, branch).</td><td>Baixa</td><td>Médio</td><td>Uma pasta <code>.worktrees\&lt;dev&gt;</code> e uma porta por dev; cartão diz a branch; arquivos compartilhados só no P00.</td></tr>
     <tr><td>9</td><td><b>Referência à marca original</b> escapar em texto ou imagem.</td><td>Baixa</td><td>Alto</td><td>Checagem de marca já roda em todo PR; empresas e pessoas sempre inventadas.</td></tr>
   </table>
-  <div class="ok"><b>Recomendação do Claude:</b> aprovar os 5 itens da seção 1 como estão. O ponto que mais protege a demo é a regra de merge do fim de semana: código entra na <code>develop</code> pelo porteiro técnico hoje, e a <code>main</code> só recebe o que você viu na tela.</div>
+  <div class="ok"><b>Recomendação do Claude:</b> aprovar os 4 itens da seção 1 como estão. O ponto que mais protege a demo é a regra de merge do fim de semana: código entra na <code>develop</code> pelo porteiro técnico hoje, e a <code>main</code> só recebe o que você viu na tela.</div>
 </section>
 
 </main>
