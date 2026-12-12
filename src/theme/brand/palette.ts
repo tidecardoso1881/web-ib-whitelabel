@@ -3,6 +3,7 @@ import {
   converter,
   differenceEuclidean,
   formatHex,
+  interpolate,
   wcagContrast,
   type Oklch,
 } from 'culori'
@@ -137,23 +138,29 @@ export function backgroundFor(s: Pick<PaletteSuggestion, 'primary' | 'secondary'
 }
 
 /**
- * Cores sugeridas para o fundo sólido pela teoria das cores, a partir da principal e da
- * secundária: tons escuros de cada uma, a complementar da principal e um neutro. Todas
- * ficam longe das duas cores da marca, para cartões e gráficos não se misturarem ao fundo.
+ * Cores sugeridas para o fundo, tiradas da própria paleta da marca: tons escuros da
+ * principal e da secundária em três profundidades, uma mistura das duas e um neutro com o
+ * matiz da principal. Escuras o bastante para o texto claro, e longe das duas cores da
+ * marca para cartões e gráficos não se misturarem ao fundo.
  */
 export function solidSuggestions(primary: string, secondary: string): string[] {
   const p = toOklch(primary)
   const q = toOklch(secondary)
   const hp = p?.h ?? 0
   const hq = q?.h ?? hp
+  const cp = Math.min(p?.c ?? 0, 0.09)
+  const cq = Math.min(q?.c ?? 0, 0.09)
+  const blend = toOklch(interpolate([primary, secondary], 'oklab')(0.5))
   const list = [
-    hex(0.2, Math.min(p?.c ?? 0, 0.08), hp),
-    hex(0.22, Math.min(q?.c ?? 0, 0.08), hq),
-    hex(0.22, 0.07, (hp + 180) % 360),
-    hex(0.2, 0.06, (hp + 120) % 360),
-    hex(0.18, 0.012, hp),
+    hex(0.2, cp, hp),
+    hex(0.27, cp, hp),
+    hex(0.34, cp, hp),
+    hex(0.22, cq, hq),
+    hex(0.3, cq, hq),
+    hex(0.26, Math.min(blend?.c ?? 0, 0.07), blend?.h ?? hp),
+    hex(0.17, Math.min(cp, 0.015), hp),
   ]
-  return list.filter((c) => !tooSimilar(c, primary) && !tooSimilar(c, secondary))
+  return [...new Set(list)].filter((c) => !tooSimilar(c, primary) && !tooSimilar(c, secondary))
 }
 
 const distance = differenceEuclidean('oklab')
