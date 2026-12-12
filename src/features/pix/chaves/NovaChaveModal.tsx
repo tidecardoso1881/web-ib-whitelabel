@@ -81,27 +81,27 @@ export function NovaChaveModal({
       return
     }
     setErro(undefined)
-    setValor('')
     onContinue({ tipo, valor: r.valor })
+  }
+
+  /** Cancelar, X ou Esc: desiste e limpa. (Fechar para pedir a senha mantém o que foi digitado.) */
+  const fechar = () => {
+    setErro(undefined)
+    setValor('')
+    onOpenChange(false)
   }
 
   const formId = `form-nova-chave-${modo}`
   return (
     <Modal
       open={open}
-      onOpenChange={(o) => {
-        if (!o) {
-          setErro(undefined)
-          setValor('')
-        }
-        onOpenChange(o)
-      }}
+      onOpenChange={(o) => (o ? onOpenChange(true) : fechar())}
       title={t.title}
       description={t.description}
       size="md"
       footer={
         <>
-          <Button variant="secondary" icon={X} onClick={() => onOpenChange(false)}>
+          <Button variant="secondary" icon={X} onClick={fechar}>
             Cancelar
           </Button>
           <Button type="submit" form={formId} variant="primary" iconEnd={ArrowRight}>
@@ -132,7 +132,7 @@ export function NovaChaveModal({
             type={tipo === 'email' ? 'email' : 'tel'}
             inputMode={tipo === 'email' ? 'email' : 'numeric'}
             autoComplete="off"
-            maxLength={tipo === 'email' ? 77 : 15}
+            maxLength={tipo === 'email' ? 77 : undefined}
             hint={DICA[tipo]}
             error={erro}
             value={valor}

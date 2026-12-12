@@ -8,7 +8,7 @@ import { Badge } from '@/components/feedback/Badge'
 import { EmptyState } from '@/components/feedback/EmptyState'
 import { useToast } from '@/components/feedback/toastContext'
 import { ConfirmDialog } from '@/components/overlays/ConfirmDialog'
-import { addChave, removeChave, type PixChave } from '@/demo/pix'
+import { addChave, readPix, removeChave, type PixChave } from '@/demo/pix'
 import type { DemoAccount } from '@/demo/usuarios'
 import { usePixAuthorize } from '../components/PixAuthorize'
 import { PixCard } from '../components/PixCard'
@@ -17,7 +17,21 @@ import { CHAVE_LABEL, type ChaveTipo } from '../lib/chave'
 import { PIX_FEATURES } from '../routes'
 import { usePixConta } from '../usePixConta'
 import { NovaChaveModal, type NovaChaveModo } from './NovaChaveModal'
-import { LIMITE_CHAVES_PJ, textoCompartilhar, vagasRestantes } from './regras'
+import { LIMITE_CHAVES_PJ, textoCompartilhar, validarNovaChave, vagasRestantes } from './regras'
+
+/**
+ * Depois que o botão que abriu a janela some (chave excluída) ou a janela é trocada pela
+ * senha e o token, o foco cairia no fim da página: leva para o botão de cadastrar.
+ */
+function focarSePerdido(id: string) {
+  const tentar = () => {
+    if (document.activeElement && document.activeElement !== document.body) return
+    const alvo = document.getElementById(id)
+    if (alvo && !(alvo as HTMLButtonElement).disabled) alvo.focus()
+  }
+  setTimeout(tentar, 0)
+  setTimeout(tentar, 300)
+}
 
 /**
  * Minhas chaves (H6.6): lista as chaves da conta com copiar, compartilhar e excluir;
@@ -29,8 +43,14 @@ export function ChavesPage() {
   const toast = useToast()
   const auth = usePixAuthorize()
   const limiteId = useId()
+  const cadastrarId = useId()
   const [modal, setModal] = useState<NovaChaveModo | null>(null)
+  /** Muda a cada cadastro feito, para a próxima janela começar limpa. */
+  const [rodada, setRodada] = useState(0)
+  const [modoJanela, setModoJanela] = useState<NovaChaveModo>('cadastro')
+  // A chave fica guardada enquanto o aviso fecha, para o texto não trocar na animação.
   const [excluir, setExcluir] = useState<PixChave | null>(null)
+  const [confirmando, setConfirmando] = useState(false)
 
   if (!account || !dados)
     return <EmptyState kind="erro" title="Não foi possível abrir as chaves desta conta." />
@@ -39,11 +59,26 @@ export function ChavesPage() {
   const vagas = vagasRestantes(chaves)
   const noLimite = vagas === 0
 
+  const abrir = (modo: NovaChaveModo) => {
+    if (modo !== modoJanela) setRodada((r) => r + 1)
+    setModoJanela(modo)
+    setModal(modo)
+  }
+
   const continuar = (input: { tipo: ChaveTipo; valor: string }) => {
-    const portabilidade = modal === 'portabilidade'
+    const portabilidade = modoJanela === 'portabilidade'
     setModal(null)
     auth.ask(() => {
+      // Confere de novo com os dados de agora: outra aba pode ter mudado as chaves.
+      const atuais = readPix(account.id)?.chaves ?? []
+      const r = validarNovaChave(atuais, account, input.tipo, input.valor)
+      if (!r.ok) {
+        toast({ title: 'Chave não cadastrada', description: r.erro, tone: 'erro' })
+        return
+      }
       addChave(account.id, { ...input, portabilidade })
+      setRodada((n) => n + 1)
+      focarSePerdido(cadastrarId)
       toast(
         portabilidade
           ? {
@@ -65,7 +100,8 @@ export function ChavesPage() {
       title: excluir.status === 'portabilidade' ? 'Portabilidade cancelada' : 'Chave excluída',
       description: `${CHAVE_LABEL[excluir.tipo]} ${excluir.valor}`,
     })
-    setExcluir(null)
+    setConfirmando(false)
+    focarSePerdido(cadastrarId)
   }
 
   const acoes = (
@@ -75,16 +111,17 @@ export function ChavesPage() {
         icon={ArrowLeftRight}
         disabled={noLimite}
         aria-describedby={noLimite ? limiteId : undefined}
-        onClick={() => setModal('portabilidade')}
+        onClick={() => abrir('portabilidade')}
       >
         Trazer de outro banco
       </Button>
       <Button
+        id={cadastrarId}
         variant="primary"
         icon={Plus}
         disabled={noLimite}
         aria-describedby={noLimite ? limiteId : undefined}
-        onClick={() => setModal('cadastro')}
+        onClick={() => abrir('cadastro')}
       >
         Cadastrar chave
       </Button>
@@ -113,7 +150,7 @@ export function ChavesPage() {
           <EmptyState
             title="Você ainda não tem chave Pix"
             action={
-              <Button variant="primary" icon={Plus} onClick={() => setModal('cadastro')}>
+              <Button variant="primary" icon={Plus} onClick={() => abrir('cadastro')}>
                 Cadastrar a primeira chave
               </Button>
             }
@@ -127,35 +164,42 @@ export function ChavesPage() {
                 key={c.id}
                 chave={c}
                 account={account}
-                onExcluir={() => setExcluir(c)}
-                onCompartilhado={(copiado) =>
-                  copiado &&
-                  toast({
-                    title: 'Chave copiada para compartilhar',
-                    description: 'Cole a mensagem onde quiser enviar.',
-                  })
-                }
+                onExcluir={() => {
+                  setExcluir(c)
+                  setConfirmando(true)
+                }}
+                onCompartilhado={(r) => {
+                  if (r === 'copiado')
+                    toast({
+                      title: 'Chave copiada para compartilhar',
+                      description: 'Cole a mensagem onde quiser enviar.',
+                    })
+                  if (r === 'falhou')
+                    toast({
+                      title: 'Não foi possível compartilhar',
+                      description: 'Use o botão de copiar ao lado da chave.',
+                      tone: 'erro',
+                    })
+                }}
               />
             ))}
           </ul>
         )}
       </PixCard>
 
-      {modal && (
-        <NovaChaveModal
-          key={modal}
-          modo={modal}
-          open
-          onOpenChange={(o) => !o && setModal(null)}
-          account={account}
-          chaves={chaves}
-          onContinue={continuar}
-        />
-      )}
+      <NovaChaveModal
+        key={rodada}
+        modo={modoJanela}
+        open={modal !== null}
+        onOpenChange={(o) => !o && setModal(null)}
+        account={account}
+        chaves={chaves}
+        onContinue={continuar}
+      />
 
       <ConfirmDialog
-        open={!!excluir}
-        onOpenChange={(o) => !o && setExcluir(null)}
+        open={confirmando}
+        onOpenChange={setConfirmando}
         title={
           excluir?.status === 'portabilidade'
             ? 'Tem certeza que deseja cancelar a portabilidade desta chave?'
@@ -192,8 +236,8 @@ function ChaveItem({
   chave: PixChave
   account: DemoAccount
   onExcluir: () => void
-  /** true quando não havia compartilhar do sistema e a mensagem foi copiada. */
-  onCompartilhado: (copiado: boolean) => void
+  /** "copiado": sem o compartilhar do sistema, a mensagem foi copiada. */
+  onCompartilhado: (resultado: 'compartilhado' | 'copiado' | 'falhou') => void
 }) {
   const nome = `chave ${CHAVE_LABEL[chave.tipo]} ${chave.valor}`
   const emPortabilidade = chave.status === 'portabilidade'
@@ -203,7 +247,7 @@ function ChaveItem({
     if (typeof navigator.share === 'function') {
       try {
         await navigator.share({ title: 'Chave Pix', text })
-        onCompartilhado(false)
+        onCompartilhado('compartilhado')
         return
       } catch (e) {
         // A pessoa fechou o compartilhar: nada a fazer.
@@ -212,9 +256,9 @@ function ChaveItem({
     }
     try {
       await navigator.clipboard.writeText(text)
-      onCompartilhado(true)
+      onCompartilhado('copiado')
     } catch {
-      onCompartilhado(false)
+      onCompartilhado('falhou')
     }
   }
 

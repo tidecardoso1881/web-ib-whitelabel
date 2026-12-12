@@ -192,6 +192,51 @@ describe('E6 Pix · H6.6 Minhas chaves', () => {
     expect(await axeViolations(container)).toEqual([])
   })
 
+  it('H6.6-b celular colado com +55 ganha a máscara certa', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    await user.click(screen.getByRole('button', { name: 'Cadastrar chave' }))
+    const modal = screen.getByRole('dialog', { name: 'Cadastrar chave Pix' })
+    await user.click(within(modal).getByRole('radio', { name: 'Celular' }))
+    await user.click(within(modal).getByLabelText('Número de celular'))
+    await user.paste('+55 (11) 91234-5678')
+    expect(within(modal).getByLabelText('Número de celular')).toHaveValue('(11) 91234-5678')
+  })
+
+  it('H6.6-b confere de novo depois do token: chave que surgiu em outra aba não duplica', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    await user.click(screen.getByRole('button', { name: 'Cadastrar chave' }))
+    const modal = screen.getByRole('dialog', { name: 'Cadastrar chave Pix' })
+    await user.type(
+      within(modal).getByLabelText('Endereço de e-mail'),
+      'dupla@atlas.exemplo.com.br',
+    )
+    await user.click(within(modal).getByRole('button', { name: 'Continuar' }))
+    addChave(atlas.id, { tipo: 'email', valor: 'dupla@atlas.exemplo.com.br' })
+    await autorizar(user)
+    expect(await screen.findByText('Chave não cadastrada')).toBeInTheDocument()
+    expect(
+      readPix(atlas.id)?.chaves.filter((c) => c.valor === 'dupla@atlas.exemplo.com.br'),
+    ).toHaveLength(1)
+  })
+
+  it('compartilhar sem o compartilhar do sistema copia a mensagem; se falhar, avisa', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    const botao = screen.getByRole('button', { name: `Compartilhar chave CNPJ ${atlas.cnpj}` })
+    await user.click(botao)
+    expect(await screen.findByText('Chave copiada para compartilhar')).toBeInTheDocument()
+    expect(await navigator.clipboard.readText()).toBe(
+      `Chave Pix de ${atlas.razaoSocial} (CNPJ): ${atlas.cnpj}`,
+    )
+    const original = navigator.clipboard.writeText
+    navigator.clipboard.writeText = () => Promise.reject(new Error('bloqueado'))
+    await user.click(botao)
+    expect(await screen.findByText('Não foi possível compartilhar')).toBeInTheDocument()
+    navigator.clipboard.writeText = original
+  })
+
   it('token recusado mostra o erro e não cadastra', async () => {
     const user = userEvent.setup()
     render(<App />)
