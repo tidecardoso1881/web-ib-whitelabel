@@ -53,16 +53,18 @@ Parâmetros de Pagar (o agente 2 precisa ler; os outros podem mandar):
 const { account, dados } = usePixConta() // conta da sessão e PixDados, sempre atualizados
 ```
 
-| Tipo             | Campos principais                                                             | Quem grava (ação)                                              |
-| ---------------- | ----------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| `PixChave`       | `id, tipo, valor (com máscara), criadaEm, status: 'ativa' \| 'portabilidade'` | Minhas chaves: `addChave`, `removeChave`                       |
-| `PixContato`     | `id, nome, documento (mascarado), chave \| null, bancario \| null, envios`    | — (fixo; `registrarEnvio` soma `envios`)                       |
-| `PixTransacao`   | `id, direcao, contraparte, valor, data, descricao?, endToEndId, status`       | Pagar e Ler QR: `registrarEnvio`                               |
-| `PixAgendamento` | `id, contatoNome, chave, valor, data (aaaa-mm-dd), recorrencia, ate?, status` | Agendado e Pagar com data: `agendarPix`, `cancelarAgendamento` |
-| `PixCobranca`    | `id, valor \| null, descricao?, txid, payload (BR Code), criadaEm, status`    | Cobrar: `criarCobranca`                                        |
-| `limites`        | `periodo, faixa, pj/pf: { total, disponivel }`                                | `registrarEnvio` desconta do PJ                                |
+| Tipo             | Campos principais                                                                                                                                      | Quem grava (ação)                                                                      |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
+| `PixChave`       | `id, tipo, valor (com máscara), criadaEm, status: 'ativa' \| 'portabilidade'`                                                                          | Minhas chaves: `addChave`, `removeChave`                                               |
+| `PixContato`     | `id, nome, documento (mascarado), chave \| null, bancario \| null, envios`                                                                             | — (fixo; `registrarEnvio` soma `envios`)                                               |
+| `PixTransacao`   | `id, direcao, contraparte, valor, data, descricao?, endToEndId, status`                                                                                | Pagar e Ler QR: `registrarEnvio`                                                       |
+| `PixAgendamento` | `id, contatoNome, chave \| null, bancario? (banco, agencia, conta, tipo), documento?, valor, data (aaaa-mm-dd), recorrencia, ate?, descricao?, status` | Agendado e Pagar com data: `agendarPix`, `atualizarAgendamento`, `cancelarAgendamento` |
+| `PixCobranca`    | `id, valor \| null, descricao?, txid, payload (BR Code), criadaEm, status`                                                                             | Cobrar: `criarCobranca`                                                                |
+| `limites`        | `periodo, faixa, pj/pf: { total, disponivel }`                                                                                                         | `registrarEnvio` desconta do PJ                                                        |
 
 - Saldo da conta: `account.saldo` (o mesmo do topo). Na demonstração o saldo não diminui; o limite disponível sim.
+- Pix por agência e conta: `PixDadosBancarios` = `{ banco (3 dígitos), agencia, conta, tipo?: 'corrente' | 'poupanca' | 'pagamento' }`. Use em `agendarPix({ ..., chave: null, bancario, documento })` e em `PixContato.bancario`. Pedido do agente 2.
+- `atualizarAgendamento(conta, id, mudancas)`: edita um agendamento ativo (valor, data, recorrência, `ate`, descrição). Pular um envio = avançar `data`. Devolve o agendamento ou `null` (inexistente ou cancelado). Pedido do agente 6.
 - Para voltar aos dados iniciais: `resetPix(accountId)`. Testes de unidade devem chamar no `afterEach`.
 - Ações já validam o básico (arredondam valor, geram id e E2E). **As regras de tela** (chave repetida, valor acima do limite, data passada) ficam na feature.
 - Precisa de uma ação nova? Escreva-a na sua pasta usando os dados lidos, ou peça a inclusão na base. Não edite `pix.ts` na sua branch.
@@ -87,6 +89,8 @@ Do catálogo (`src/components/`), use antes de criar: `Button`, `ShortcutTile` (
 ## 6. Testes
 
 **Unidade** (Vitest, junto do código): `src/features/pix/<pasta>/<feature>.test.tsx`; nome do teste começa com o critério (`H6.6-b ...`); `axeViolations` igual a `[]`. Monte a rota com `pixRoutes` de `PixRoutes.tsx` (veja `pix.test.tsx`).
+
+**"Em breve" nos testes:** só as telas fora desta rodada (Enviar por planilha e Favorecidos cadastrados, e as áreas Extrato, Limites e Aprovações) são testadas como "Em breve", no teste de unidade da base (`pix.test.tsx`, H6.1-b) e no E2E `h6-1-tela-inicial`. As 5 features **não** precisam mexer nesses testes ao trocar o stub; o que a base confere nelas é só o título da tela (`<PixPageHeader title={PIX_FEATURES.x.title} />`). Se um teste da base quebrar por causa da sua tela, avise em vez de editá-lo.
 
 **Navegador** (Playwright, convenção do QA em `e2e/README.md`):
 

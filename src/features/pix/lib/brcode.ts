@@ -1,3 +1,5 @@
+import { detectChaveTipo } from './chave'
+
 /**
  * BR Code do Pix (padrão EMV do Banco Central): o texto que vira o QR Code e o "copia e cola".
  * Só monta e lê o código; nada sai do navegador. Usado por Cobrar (gera), Ler QR Code e
@@ -86,8 +88,11 @@ function readFields(text: string): Map<string, string> | null {
   let i = 0
   while (i < text.length) {
     const id = text.slice(i, i + 2)
-    const len = Number(text.slice(i + 2, i + 4))
-    if (!/^\d{2}$/.test(id) || !Number.isInteger(len) || i + 4 + len > text.length) return null
+    const lenTxt = text.slice(i + 2, i + 4)
+    // Só dois dígitos: "-4", " 4" ou "4." fariam o laço não andar (aba travada).
+    if (!/^\d{2}$/.test(id) || !/^\d{2}$/.test(lenTxt)) return null
+    const len = Number(lenTxt)
+    if (i + 4 + len > text.length) return null
     out.set(id, text.slice(i + 4, i + 4 + len))
     i += 4 + len
   }
@@ -109,6 +114,9 @@ export function parseBrCode(raw: string): BrCode | null {
   const conta = readFields(top.get('26') ?? '')
   if (!conta || conta.get('00')?.toLowerCase() !== GUI) return null
   if (!conta.get('01') && !conta.get('25')) return null
+  // Estático: a chave precisa ser uma chave Pix de verdade (CPF, CNPJ, e-mail, celular ou aleatória).
+  const chave = conta.get('01')
+  if (chave && !detectChaveTipo(chave)) return null
   const valorTxt = top.get('54')
   const valor = valorTxt ? Number(valorTxt) : null
   if (valor !== null && !(valor > 0)) return null

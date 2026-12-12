@@ -10,6 +10,7 @@ import { demoUser } from '@/demo/usuarios'
 import {
   addChave,
   agendarPix,
+  atualizarAgendamento,
   cancelarAgendamento,
   criarCobranca,
   readPix,
@@ -85,11 +86,17 @@ describe('E6 Pix · H6.1 Tela inicial', () => {
 
   it('H6.1-b atalhos levam às telas do Pix', async () => {
     render(<App />)
+    // Só as telas fora desta rodada são checadas como "Em breve": as features trocam os stubs.
+    await userEvent.click(screen.getByRole('button', { name: 'Enviar por planilha' }))
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Enviar por planilha' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('Em breve nesta demonstração')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('link', { name: 'Pix' }))
     await userEvent.click(screen.getByRole('button', { name: 'Minhas chaves' }))
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Minhas chaves' }),
     ).toBeInTheDocument()
-    expect(screen.getByText('Em breve nesta demonstração')).toBeInTheDocument()
     await userEvent.click(screen.getByRole('link', { name: 'Pix' }))
     await userEvent.click(screen.getByRole('button', { name: 'Enviar com chave Pix' }))
     expect(
@@ -152,7 +159,15 @@ describe('E6 Pix · dados compartilhados', () => {
       data: '2030-01-01',
       recorrencia: 'mensal',
     })
+    expect(
+      atualizarAgendamento(atlas.id, a.id, { data: '2030-02-01', valor: 75.555 }),
+    ).toMatchObject({
+      data: '2030-02-01',
+      valor: 75.56,
+      status: 'ativo',
+    })
     cancelarAgendamento(atlas.id, a.id)
+    expect(atualizarAgendamento(atlas.id, a.id, { valor: 1 })).toBeNull()
     expect(readPix(atlas.id)!.agendamentos.find((x) => x.id === a.id)?.status).toBe('cancelado')
 
     const chave = readPix(atlas.id)!.chaves[0]
