@@ -1,5 +1,6 @@
 import { DropdownMenu, Popover } from 'radix-ui'
 import {
+  SlidersHorizontal,
   ArrowLeftRight,
   Building2,
   ChevronDown,
@@ -22,6 +23,7 @@ import { menuItemClass, menuPanelClass, panelClass } from '@/components/overlays
 import { endSession, useSession } from '@/demo/session'
 import { useSaldoAtual } from '@/demo/lancamentos'
 import { demoUser, findAccount, type DemoAccount } from '@/demo/usuarios'
+import { modoAdmin } from '@/config/recursos'
 import { contaMenu } from '@/features/conta/rotas'
 import { useBrand } from '@/theme/BrandContext'
 
@@ -178,6 +180,15 @@ export function Topbar({ onOpenMenu }: { onOpenMenu?: () => void }) {
                 </DropdownMenu.Item>
               ))}
               <DropdownMenu.Separator className="my-1 h-px bg-line-light" />
+              {modoAdmin() && (
+                <DropdownMenu.Item
+                  className={menuItemClass}
+                  onSelect={() => navigate('/banco/admin/recursos')}
+                >
+                  <SlidersHorizontal aria-hidden className="size-4" />
+                  Recursos da demonstração
+                </DropdownMenu.Item>
+              )}
               <DropdownMenu.Item className={menuItemClass} onSelect={() => navigate('/montar')}>
                 <Palette aria-hidden className="size-4" />
                 Editar marca

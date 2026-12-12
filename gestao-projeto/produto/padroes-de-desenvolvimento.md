@@ -77,3 +77,12 @@ Vite 8, React 19, TypeScript 7, Tailwind 4, React Router 8, Vitest + Testing Lib
 ## 10. O que o revisor devolve
 
 Qualquer item acima fora do padrão, e em especial: elemento visual recriado quando já existe no catálogo; `any` ou supressão de tipo; cor ou medida fixa; arquivo fora da pasta do pacote; critério de aceite sem teste de navegador; texto em inglês ou com jargão na tela; tela que quebra no tablet ou num dos temas; arquivo de processo no commit.
+
+## 11. Recursos liberados e bloqueados
+
+Na demonstração comercial só alguns recursos ficam abertos; os outros continuam no menu, com cadeado (P00b).
+
+- Toda funcionalidade nova com rota própria registra o id em `src/config/recursos.ts` (um id por área e por tela com rota própria) e ganha o nome e a rota ali. O `RecursoPorRota` do router já protege o endereço e os filhos dele; não é preciso envolver a rota à mão.
+- Menu, atalhos e qualquer botão que leva a um recurso leem **só** `useRecurso(id)` (ou `useRotaLiberada(endereço)`). Nunca escreva lista de bloqueados fora do registro.
+- Atalho novo: use `ShortcutStrip` ou `ShortcutTileDaRota`; o cadeado aparece sozinho.
+- O padrão é tudo liberado (perfil `completo`). Quem decide o que fica bloqueado é o Tide, pela página de administração ou pelo perfil.

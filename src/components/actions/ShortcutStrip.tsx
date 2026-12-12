@@ -1,10 +1,11 @@
-import { Settings2 } from 'lucide-react'
+import { Lock, Settings2 } from 'lucide-react'
 import { useState, type ComponentType, type SVGProps } from 'react'
 import { useNavigate } from 'react-router'
 import { Button } from '@/components/actions/Button'
 import { Checkbox } from '@/components/controls/Checkbox'
 import { Sheet } from '@/components/overlays/Sheet'
-import { ShortcutTile } from './ShortcutTile'
+import { useRotaLiberada } from '@/config/useRecurso'
+import { ShortcutTile, ShortcutTileDaRota } from './ShortcutTile'
 
 export interface Shortcut {
   id: string
@@ -67,7 +68,8 @@ export function ShortcutStrip({
           .filter((i) => shown.includes(i.id))
           .map((i) => (
             <li key={i.id} className="relative">
-              <ShortcutTile
+              <ShortcutTileDaRota
+                to={i.to}
                 icon={i.icon}
                 shape="wide"
                 onClick={() => navigate(i.to)}
@@ -76,7 +78,7 @@ export function ShortcutStrip({
               >
                 {i.label}
                 {i.isNew && <span className="sr-only"> (novidade)</span>}
-              </ShortcutTile>
+              </ShortcutTileDaRota>
               {i.isNew && (
                 <span
                   aria-hidden
@@ -128,7 +130,7 @@ export function ShortcutStrip({
           {items.map((i) => (
             <li key={i.id}>
               <Checkbox
-                label={i.label}
+                label={<NomeDoAtalho atalho={i} />}
                 checked={draft.includes(i.id)}
                 onCheckedChange={(c) =>
                   setDraft((d) => (c ? [...d, i.id] : d.filter((x) => x !== i.id)))
@@ -139,5 +141,21 @@ export function ShortcutStrip({
         </ul>
       </Sheet>
     </>
+  )
+}
+
+/** Nome do atalho na lista "Organizar atalhos": com cadeado quando o recurso está bloqueado. */
+function NomeDoAtalho({ atalho }: { atalho: Shortcut }) {
+  const liberado = useRotaLiberada(atalho.to)
+  return (
+    <span className="inline-flex items-center gap-2">
+      {atalho.label}
+      {!liberado && (
+        <>
+          <Lock aria-hidden className="size-4 text-content-secondary" />
+          <span className="sr-only">(bloqueado na demonstração)</span>
+        </>
+      )}
+    </span>
   )
 }

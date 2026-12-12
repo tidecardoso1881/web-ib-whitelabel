@@ -1,5 +1,7 @@
 import { createBrowserRouter } from 'react-router'
 import { RootLayout } from '@/app/RootLayout'
+import { RecursoPorRota } from '@/config/RecursoGuard'
+import { AdminRecursosRoute } from '@/features/admin/AdminRecursosRoute'
 import { CatalogPage } from '@/features/catalog/CatalogPage'
 import { ThemeLab } from '@/features/theme-lab/ThemeLab'
 import { AccountPicker } from '@/features/acesso/AccountPicker'
@@ -50,22 +52,29 @@ export const router = createBrowserRouter([
           </RequireSession>
         ),
         children: [
-          { index: true, element: <HomePage /> },
-          { path: 'em-breve/:area', element: <ComingSoonArea /> },
-          pixRoutes,
-          extratoRoutes,
-          transferenciasRoutes,
-          cobrancaRoutes,
-          aprovacoesRoutes,
-          cartoesRoutes,
-          creditoRoutes,
-          limitesRoutes,
-          tarifasRoutes,
-          ajudaRoutes,
-          multicontasRoutes,
-          contaRoutes,
-          { path: 'comprovante/:id', element: <TransactionDetail /> },
-          { path: '*', element: <ComingSoonArea /> },
+          { path: 'admin/recursos', element: <AdminRecursosRoute /> },
+          {
+            // Guarda dos recursos bloqueados da demonstração (P00b): vale para toda rota abaixo.
+            element: <RecursoPorRota />,
+            children: [
+              { index: true, element: <HomePage /> },
+              { path: 'em-breve/:area', element: <ComingSoonArea /> },
+              pixRoutes,
+              extratoRoutes,
+              transferenciasRoutes,
+              cobrancaRoutes,
+              aprovacoesRoutes,
+              cartoesRoutes,
+              creditoRoutes,
+              limitesRoutes,
+              tarifasRoutes,
+              ajudaRoutes,
+              multicontasRoutes,
+              contaRoutes,
+              { path: 'comprovante/:id', element: <TransactionDetail /> },
+              { path: '*', element: <ComingSoonArea /> },
+            ],
+          },
         ],
       },
       { path: 'tema', element: <ThemeLab /> },
