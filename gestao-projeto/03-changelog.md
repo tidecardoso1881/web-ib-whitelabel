@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-12 · Onda 2 · E6 Pix finalizado
+
+- Tela inicial do Pix, Receber (Cobrar com QR Code), Enviar (Pagar com Pix, inclusive recorrente), Ler QR Code, Minhas chaves e Pix agendado, aprovados na tela pelo Tide.
+- Coluna de ações das tabelas sem fundo branco: só fica fixa, com fundo, quando a tabela rola de lado.
+
 ## 2026-12-12 · Onda 2 · E6 Pix: base e tela inicial (para validar)
 
 - Tela inicial do Pix em `/banco/pix` (Figma "PIX - Painel"): atalhos, Enviar com busca de favorecido e 4 jeitos de enviar, Minhas chaves, Contatos recorrentes, Fluxo de caixa Pix (1D a 1A), Resumo das transações, Aprovações e Limites.
