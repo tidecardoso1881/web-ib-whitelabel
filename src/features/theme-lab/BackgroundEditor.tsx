@@ -1,3 +1,4 @@
+import { ArrowLeftRight } from 'lucide-react'
 import { useId, useRef, type KeyboardEvent, type PointerEvent, type RefObject } from 'react'
 import { useBrand } from '@/theme/BrandContext'
 import { ANGLED, GRADIENT_CHOICES, backgroundColors, backgroundCss } from '@/theme/brand/background'
@@ -212,6 +213,13 @@ export function BackgroundEditor({
       next[i] = v
       return { ...b, id: 'personalizada', background: { ...b.background, colors: next } }
     })
+  // Troca a cor inicial pela final; as alças da régua ficam onde estão.
+  const swap = () =>
+    set((b) => ({
+      ...b,
+      id: 'personalizada',
+      background: { ...b.background, colors: [colors[1], colors[0], ...colors.slice(2)] },
+    }))
   const setStops = (v: [number, number]) =>
     set((b) => ({ ...b, id: 'personalizada', background: { ...b.background, stops: v } }))
   const setAngle = (v: number) =>
@@ -271,6 +279,15 @@ export function BackgroundEditor({
         )}
         <div className="flex justify-between">
           <Swatch label="Cor inicial" value={colors[0]} onChange={(v) => setColor(0, v)} />
+          <button
+            type="button"
+            aria-label="Inverter cores"
+            title="Inverter cores"
+            onClick={swap}
+            className="grid size-8 place-items-center self-center rounded-full border border-line-subtle text-content-secondary hover:border-brand-primary hover:text-brand-primary focus-visible:outline-2 focus-visible:outline-line-focus"
+          >
+            <ArrowLeftRight aria-hidden className="size-4" />
+          </button>
           <Swatch label="Cor final" value={colors[1]} onChange={(v) => setColor(1, v)} />
         </div>
       </div>

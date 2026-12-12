@@ -66,6 +66,16 @@ describe('E1 Monte seu banco', () => {
     expect(isSafeSvgDataUrl('data:image/png;base64,AAAA')).toBe(true)
   })
 
+  it('inverter cores troca a cor inicial pela final', async () => {
+    renderWithBrand(<BrandEditor />)
+    const inicio = screen.getByLabelText('Cor inicial') as HTMLInputElement
+    const fim = screen.getByLabelText('Cor final') as HTMLInputElement
+    const [a, b] = [inicio.value, fim.value]
+    await userEvent.click(screen.getByRole('button', { name: 'Inverter cores' }))
+    expect((screen.getByLabelText('Cor inicial') as HTMLInputElement).value).toBe(b)
+    expect((screen.getByLabelText('Cor final') as HTMLInputElement).value).toBe(a)
+  })
+
   it('sugerir cores sem logo avisa que falta o logo', async () => {
     renderWithBrand(<BrandEditor />)
     await userEvent.click(screen.getByRole('button', { name: 'Sugerir cores' }))
