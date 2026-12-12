@@ -26,7 +26,9 @@ Critérios (Gherkin) de cada história: [epicos/E06-pix.md](epicos/E06-pix.md). 
 
 ## 2b. Onde a sua feature aparece
 
-Atalhos da tela inicial (protótipo do Tide): Receber Pix → **Cobrar** (4); Enviar Pix → **Pagar** (2), que oferece o caminho para **Ler QR Code** (3); Pix automático → **Pix agendado** (6); Minhas chaves → **Minhas chaves** (5). O bloco "Enviar" também leva a Pagar (por modo) e a Ler QR Code. Enviar por planilha e Favorecidos cadastrados abrem "Em breve" (`PIX_EXTRAS`: `/banco/pix/planilha` e `/banco/pix/favorecidos`), fora desta rodada.
+Atalhos da tela inicial (protótipo do Tide): Receber Pix → **Cobrar** (4); Enviar Pix → **Pagar** (2), que oferece o caminho para **Ler QR Code** (3); Pix agendado → **Pix agendado** (6); Minhas chaves → **Minhas chaves** (5). O bloco "Enviar" também leva a Pagar (por modo) e a Ler QR Code. Pix automático, Enviar por planilha e Favorecidos cadastrados abrem "Em breve" (`PIX_EXTRAS`: `/banco/pix/automatico`, `/banco/pix/planilha` e `/banco/pix/favorecidos`), fora desta rodada.
+
+**Pix agendado ≠ Pix Automático (Tide, 12/12).** Pix Automático é o produto do Bacen (o cliente autoriza um recebedor a debitar valores periódicos) e fica para outra rodada. O Pix agendado (6) tem atalho próprio, "Pix agendado", com o número de agendamentos ativos. Requisito para H6.7 e para o épico Extrato: todo agendamento ativo aparece como lançamento futuro no Extrato Pix e no Extrato da conta (ler de `dados.agendamentos` com `status: 'ativo'`).
 
 ## 3. Rotas (use as funções de `src/features/pix/routes.ts`)
 

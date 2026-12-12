@@ -114,3 +114,4 @@ Mais recentes no topo. "Tide" = decidido pelo Tide; "proposta aceita" = recomend
 - **React + Tailwind com tokens em variáveis CSS**, para trocar fundo, cores e logo por cliente. (Tide)
 - **Oxlint em vez de ESLint**, porque o typescript-eslint ainda não suporta TypeScript 7. (Técnica, fase 0)
 - **Leitura do Figma pela API REST com cache local**, por causa do limite de chamadas do plano. (Técnica, fase 1)
+- **Pix agendado ≠ Pix Automático.** O atalho "Pix automático" (produto do Bacen, débito autorizado ao recebedor) mostra "Em breve"; o Pix agendado tem atalho próprio. Agendados ativos devem aparecer como lançamentos futuros no Extrato Pix e no Extrato da conta. (Tide, 12/12, revendo a decisão anterior)

@@ -1,6 +1,7 @@
 import {
   ArrowDownLeft,
   ArrowUpRight,
+  CalendarClock,
   CircleCheckBig,
   FileText,
   KeyRound,
@@ -21,17 +22,22 @@ import { AprovacoesCard, LimitesCard, ResumoCard } from './ResumoCards'
 import { ContatosCard, EnviarCard, MinhasChavesCard } from './EnviarCards'
 import { FluxoCard } from './FluxoCard'
 
-/** Atalhos na ordem do protótipo do Tide (12/12). `count` mostra a bolinha com o número. */
+/**
+ * Atalhos na ordem do protótipo do Tide (12/12), com o Pix agendado como entrada própria.
+ * `count` mostra a bolinha com o número; `countLabel` é [singular, plural] para o leitor de tela.
+ */
 const atalhos = (d: PixDados) => [
   { label: 'Receber Pix', icon: ArrowDownLeft, to: PIX_FEATURES.cobrar.path },
   { label: 'Enviar Pix', icon: ArrowUpRight, to: PIX_FEATURES.pagar.path },
   {
-    label: 'Pix automático',
-    icon: RefreshCw,
+    label: 'Pix agendado',
+    icon: CalendarClock,
     to: PIX_FEATURES.agendado.path,
-    count: proximosAgendamentos(d).filter((a) => a.recorrencia !== 'unica').length,
-    countLabel: 'recorrências ativas',
+    count: proximosAgendamentos(d).length,
+    countLabel: ['agendamento ativo', 'agendamentos ativos'],
   },
+  // Pix Automático (Bacen) é outro produto: fica "Em breve" nesta rodada (Tide, 12/12).
+  { label: 'Pix automático', icon: RefreshCw, to: PIX_EXTRAS.automatico.path },
   { label: 'Enviar por planilha', icon: FileText, to: PIX_EXTRAS.planilha.path },
   { label: 'Minhas chaves', icon: KeyRound, to: PIX_FEATURES.chaves.path },
   { label: 'Favorecidos cadastrados', icon: UserCheck, to: PIX_EXTRAS.favorecidos.path },
@@ -42,7 +48,7 @@ const atalhos = (d: PixDados) => [
     icon: CircleCheckBig,
     to: OUTRAS_AREAS.aprovacoes,
     count: d.aprovacoesPendentes,
-    countLabel: 'pendentes',
+    countLabel: ['pendente', 'pendentes'],
   },
 ]
 
@@ -66,7 +72,11 @@ export function PixHomePage() {
               <ShortcutTile
                 icon={a.icon}
                 onClick={() => navigate(a.to)}
-                aria-label={a.count ? `${a.label}, ${a.count} ${a.countLabel}` : undefined}
+                aria-label={
+                  a.count && a.countLabel
+                    ? `${a.label}, ${a.count} ${a.countLabel[a.count === 1 ? 0 : 1]}`
+                    : undefined
+                }
               >
                 {a.label}
               </ShortcutTile>

@@ -56,6 +56,7 @@ describe('E6 Pix · H6.1 Tela inicial', () => {
     for (const nome of [
       'Receber Pix',
       'Enviar Pix',
+      'Pix automático',
       'Enviar por planilha',
       'Minhas chaves',
       'Favorecidos cadastrados',
@@ -64,7 +65,7 @@ describe('E6 Pix · H6.1 Tela inicial', () => {
     ])
       expect(within(atalhos).getByRole('button', { name: nome })).toBeInTheDocument()
     expect(
-      within(atalhos).getByRole('button', { name: 'Pix automático, 3 recorrências ativas' }),
+      within(atalhos).getByRole('button', { name: 'Pix agendado, 4 agendamentos ativos' }),
     ).toBeInTheDocument()
     expect(
       within(atalhos).getByRole('button', { name: 'Aprovações, 15 pendentes' }),
@@ -90,6 +91,13 @@ describe('E6 Pix · H6.1 Tela inicial', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Enviar por planilha' }))
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Enviar por planilha' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('Em breve nesta demonstração')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('link', { name: 'Pix' }))
+    // Pix Automático (Bacen) é outro produto, não abre o Pix agendado.
+    await userEvent.click(screen.getByRole('button', { name: 'Pix automático' }))
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Pix automático' }),
     ).toBeInTheDocument()
     expect(screen.getByText('Em breve nesta demonstração')).toBeInTheDocument()
     await userEvent.click(screen.getByRole('link', { name: 'Pix' }))
