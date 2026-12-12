@@ -7,7 +7,14 @@ import { ConfirmDialog } from '@/components/overlays/ConfirmDialog'
 import { DetailItem, DetailSection, Sheet } from '@/components/overlays/Sheet'
 import type { PixAgendamento } from '@/demo/pix'
 import { chaveResumo } from '../lib/chave'
-import { RECORRENCIA_LABEL, diaBR, enviosDe, proximaData } from './agenda'
+import {
+  RECORRENCIA_LABEL,
+  RECORRENCIA_PLURAL,
+  diaBR,
+  enviosDe,
+  proximaData,
+  type Agendamento,
+} from './agenda'
 
 export type Cancelamento = 'envio' | 'recorrencia'
 
@@ -22,7 +29,7 @@ export function AgendamentoDetalhes({
   onEditar,
   onCancelar,
 }: {
-  agendamento: PixAgendamento | null
+  agendamento: Agendamento | null
   onOpenChange: (open: boolean) => void
   onEditar: (a: PixAgendamento) => void
   onCancelar: (a: PixAgendamento, tipo: Cancelamento) => void
@@ -31,7 +38,7 @@ export function AgendamentoDetalhes({
   if (!a) return null
   const ativo = a.status === 'ativo'
   const recorrente = a.recorrencia !== 'unica'
-  const seguinte = proximaData(a.data, a.recorrencia)
+  const seguinte = proximaData(a.data, a.recorrencia, a.diaDoMes)
   const ultimoEnvio = !seguinte || (a.ate !== undefined && seguinte > a.ate)
   const proximos = enviosDe(a, { n: 4 })
 
@@ -126,8 +133,8 @@ export function AgendamentoDetalhes({
         }}
       >
         <p>
-          Nenhum dos próximos Pix {RECORRENCIA_LABEL[a.recorrencia].toLowerCase()}s para{' '}
-          {a.contatoNome} será enviado.
+          Nenhum dos próximos Pix {RECORRENCIA_PLURAL[a.recorrencia]} para {a.contatoNome} será
+          enviado.
         </p>
       </ConfirmDialog>
     </>

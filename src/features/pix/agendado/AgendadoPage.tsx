@@ -76,6 +76,12 @@ const colunas = col.columns([
   }),
 ])
 
+const naoGravou = {
+  title: 'Não foi possível salvar',
+  description: 'O agendamento mudou ou o navegador não deixou gravar. Recarregue a tela.',
+  tone: 'erro' as const,
+}
+
 const rotulo = (a: PixAgendamento) => `Pix para ${a.contatoNome} em ${diaBR(a.data)}`
 
 /**
@@ -100,15 +106,26 @@ export function AgendadoPage() {
     return <EmptyState kind="erro" title="Não foi possível abrir o Pix desta conta." />
 
   const resumo = resumoAgenda(dados)
-  const detalhe = dados.agendamentos.find((a) => a.id === detalheId) ?? null
+  const detalhe = [...listas.ativos, ...listas.cancelados].find((a) => a.id === detalheId) ?? null
   const abrirNovo = () => setForm({ chave: Date.now() })
 
   const confirmar = (novo: AgendamentoNovo) => {
     const editando = form?.editando
     auth.ask(() => {
       if (editando) {
-        atualizarAgendamento(account.id, editando.id, novo)
-        toast({ title: 'Agendamento alterado', description: rotulo({ ...editando, ...novo }) })
+        // Campos vazios vão como undefined para apagar o que havia (data final, descrição)
+        // e o dia do mês recomeça pela nova data.
+        const salvo = atualizarAgendamento(account.id, editando.id, {
+          ate: undefined,
+          descricao: undefined,
+          diaDoMes: undefined,
+          ...novo,
+        })
+        if (!salvo) {
+          toast(naoGravou)
+          return
+        }
+        toast({ title: 'Agendamento alterado', description: rotulo(salvo) })
       } else {
         const a = agendarPix(account.id, novo)
         toast({ title: 'Pix agendado', description: rotulo(a) })
@@ -120,13 +137,20 @@ export function AgendadoPage() {
 
   const cancelar = (a: PixAgendamento, tipo: Cancelamento) => {
     if (tipo === 'envio' && a.recorrencia !== 'unica') {
-      const seguinte = pularEnvio(account.id, a.id)
+      const r = pularEnvio(account.id, a.id)
+      if (!r) {
+        toast(naoGravou)
+        return
+      }
       toast(
-        seguinte
-          ? { title: 'Envio cancelado', description: `A recorrência segue em ${diaBR(seguinte)}.` }
+        r.seguinte
+          ? {
+              title: 'Envio cancelado',
+              description: `A recorrência segue em ${diaBR(r.seguinte)}.`,
+            }
           : { title: 'Agendamento cancelado', description: rotulo(a) },
       )
-      if (!seguinte) setDetalheId(null)
+      if (!r.seguinte) setDetalheId(null)
       return
     }
     cancelarAgendamento(account.id, a.id)

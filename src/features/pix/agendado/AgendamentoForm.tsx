@@ -62,7 +62,16 @@ function favorecidoDaChave(dados: PixDados, tipo: ReturnType<typeof detectChaveT
 }
 
 function inicial(dados: PixDados, a?: PixAgendamento): Campos {
-  const contato = a && dados.contatos.find((c) => c.nome === a.contatoNome && c.chave)
+  // Só é "contato" se a chave agendada for a mesma do contato; senão, edita pela chave.
+  const contato =
+    a?.chave &&
+    dados.contatos.find(
+      (c) =>
+        c.nome === a.contatoNome &&
+        c.chave?.tipo === a.chave!.tipo &&
+        normalizeChave(c.chave.tipo, c.chave.valor) ===
+          normalizeChave(a.chave!.tipo, a.chave!.valor),
+    )
   return {
     modo: a && !contato ? 'chave' : 'contato',
     contatoId: contato?.id ?? '',
@@ -129,9 +138,11 @@ export function AgendamentoForm({
     const valor = parseValor(campos.valor)
     if (valor <= 0) e.valor = 'Digite um valor maior que zero'
     else if (valor > limite)
-      e.valor = `Acima do limite por Pix da conta (${valorParaCampo(limite)} reais)`
+      e.valor = `Acima do limite de Pix da conta (R$ ${valorParaCampo(limite)})`
+    // Na edição, a data que já estava agendada (mesmo que seja hoje) continua valendo.
+    const mesmaData = !!editando && !!campos.data && toDia(campos.data) === editando.data
     if (!campos.data) e.data = 'Escolha a data do envio'
-    else if (campos.data < minimo)
+    else if (campos.data < minimo && !mesmaData)
       e.data = `Data passada ou de hoje. Escolha a partir de ${diaBR(toDia(minimo))}`
     if (campos.recorrencia !== 'unica' && campos.ate && campos.data && campos.ate < campos.data)
       e.ate = 'A data final precisa ser igual ou depois do primeiro envio'

@@ -13,6 +13,7 @@ import { pixRoutes } from '../PixRoutes'
 import {
   atualizarAgendamento,
   diaBR,
+  emDia,
   enviosDe,
   maskValor,
   proximaData,
@@ -77,6 +78,39 @@ describe('E6 Pix · H6.9 regras do agendamento', () => {
     expect(proximaData('2026-01-31', 'unica')).toBeNull()
   })
 
+  it('mensal do dia 31 volta ao 31 depois de um mês curto', () => {
+    expect(enviosDe(ag({ data: '2027-01-31' }), { n: 4 })).toEqual([
+      '2027-01-31',
+      '2027-02-28',
+      '2027-03-31',
+      '2027-04-30',
+    ])
+    expect(enviosDe(ag({ data: '2027-02-28', diaDoMes: 31 } as never), { n: 2 })).toEqual([
+      '2027-02-28',
+      '2027-03-31',
+    ])
+  })
+
+  it('recorrência com data passada anda até o próximo envio; total ignora o passado', () => {
+    const now = new Date(2026, 0, 20)
+    expect(emDia(ag({ data: '2026-01-05', recorrencia: 'semanal' }), now).data).toBe('2026-01-26')
+    const d = readPix(atlas.id)!
+    const dados = {
+      ...d,
+      agendamentos: [ag({ id: 'u', data: '2026-01-10', recorrencia: 'unica', valor: 7 })],
+    }
+    expect(resumoAgenda(dados, now)).toMatchObject({ envios: 0, total: 0 })
+  })
+
+  it('editar sem data final apaga a que havia', () => {
+    const a = readPix(atlas.id)!.agendamentos.find((x) => x.recorrencia === 'mensal')!
+    atualizarAgendamento(atlas.id, a.id, { ate: '2030-01-01', descricao: 'x' })
+    atualizarAgendamento(atlas.id, a.id, { ate: undefined, descricao: undefined })
+    const salvo = readPix(atlas.id)!.agendamentos.find((x) => x.id === a.id)!
+    expect(salvo.ate).toBeUndefined()
+    expect(salvo.descricao).toBeUndefined()
+  })
+
   it('envios respeitam a data final', () => {
     expect(
       enviosDe(ag({ data: '2026-01-05', recorrencia: 'semanal', ate: '2026-01-20' }), { n: 9 }),
@@ -111,14 +145,14 @@ describe('E6 Pix · H6.9 regras do agendamento', () => {
     expect(salvo.valor).toBe(10.01)
     expect(salvo.descricao).toBeUndefined()
 
-    expect(pularEnvio(atlas.id, a.id)).toBe(proximaData(a.data, 'mensal'))
+    expect(pularEnvio(atlas.id, a.id)).toEqual({ seguinte: proximaData(a.data, 'mensal') })
     salvo = readPix(atlas.id)!.agendamentos.find((x) => x.id === a.id)!
     expect(salvo.data).toBe(proximaData(a.data, 'mensal'))
     expect(salvo.status).toBe('ativo')
 
     // Último envio da recorrência: pular cancela tudo.
     atualizarAgendamento(atlas.id, a.id, { ate: salvo.data })
-    expect(pularEnvio(atlas.id, a.id)).toBeNull()
+    expect(pularEnvio(atlas.id, a.id)).toEqual({ seguinte: null })
     expect(readPix(atlas.id)!.agendamentos.find((x) => x.id === a.id)!.status).toBe('cancelado')
   })
 })

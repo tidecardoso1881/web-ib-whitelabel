@@ -1,4 +1,4 @@
-import { addDays, addMonths, format } from 'date-fns'
+import { addDays, format, getDaysInMonth } from 'date-fns'
 import {
   cancelarAgendamento,
   readPix,
@@ -17,6 +17,20 @@ export const RECORRENCIA_LABEL: Record<PixRecorrencia, string> = {
   semanal: 'Semanal',
   mensal: 'Mensal',
 }
+
+export const RECORRENCIA_PLURAL: Record<PixRecorrencia, string> = {
+  unica: 'únicos',
+  semanal: 'semanais',
+  mensal: 'mensais',
+}
+
+/**
+ * Agendamento como esta tela guarda: além dos campos da base, o dia do mês da recorrência
+ * mensal (um Pix do dia 31 cai no dia 28 em fevereiro e volta ao 31 em março).
+ */
+export type Agendamento = PixAgendamento & { diaDoMes?: number }
+
+const diaDoMes = (a: Agendamento) => a.diaDoMes ?? parseDia(a.data).getDate()
 
 /** Dias que o total do período soma (os envios que vão sair a partir de hoje). */
 export const PERIODO_DIAS = 30
@@ -40,32 +54,66 @@ export function hoje(now = new Date()) {
 /** Primeira data que dá para agendar: amanhã. */
 export const amanha = (now = new Date()) => addDays(hoje(now), 1)
 
-/** Data seguinte da recorrência; null para Pix único. */
-export function proximaData(dia: string, recorrencia: PixRecorrencia): string | null {
+/**
+ * Data seguinte da recorrência; null para Pix único. No mensal, usa o dia do mês
+ * original (`diaBase`), ajustado ao último dia dos meses curtos.
+ */
+export function proximaData(
+  dia: string,
+  recorrencia: PixRecorrencia,
+  diaBase?: number,
+): string | null {
   if (recorrencia === 'unica') return null
   const d = parseDia(dia)
-  return toDia(recorrencia === 'semanal' ? addDays(d, 7) : addMonths(d, 1))
+  if (recorrencia === 'semanal') return toDia(addDays(d, 7))
+  const mes = new Date(d.getFullYear(), d.getMonth() + 1, 1)
+  mes.setDate(Math.min(diaBase ?? d.getDate(), getDaysInMonth(mes)))
+  return toDia(mes)
+}
+
+/**
+ * O agendamento com a próxima data a partir de hoje. Na demonstração nada "sai" de verdade:
+ * uma recorrência cuja data já passou anda até o próximo envio; um Pix único passado fica
+ * como está.
+ */
+export function emDia(a: Agendamento, now = new Date()): Agendamento {
+  if (a.status !== 'ativo' || a.recorrencia === 'unica') return a
+  const hojeDia = toDia(hoje(now))
+  let data = a.data
+  for (let i = 0; i < 1000 && data < hojeDia; i++) {
+    const seguinte = proximaData(data, a.recorrencia, diaDoMes(a))
+    if (!seguinte) break
+    data = seguinte
+  }
+  return data === a.data ? a : { ...a, data, diaDoMes: diaDoMes(a) }
 }
 
 /**
  * Envios de um agendamento a partir da próxima data, respeitando a data final.
  * `ate` limita a lista (padrão: `n` envios).
  */
-export function enviosDe(a: PixAgendamento, opts: { n?: number; ate?: string } = {}): string[] {
+export function enviosDe(
+  a: Agendamento,
+  opts: { n?: number; de?: string; ate?: string } = {},
+): string[] {
   const n = opts.n ?? 3
   const out: string[] = []
   let dia: string | null = a.data
-  while (dia && out.length < (opts.ate ? 400 : n)) {
+  for (let i = 0; dia && i < 1000 && out.length < (opts.ate ? 400 : n); i++) {
     if (a.ate && dia > a.ate) break
     if (opts.ate && dia > opts.ate) break
-    out.push(dia)
-    dia = proximaData(dia, a.recorrencia)
+    if (!opts.de || dia >= opts.de) out.push(dia)
+    dia = proximaData(dia, a.recorrencia, diaDoMes(a))
   }
   return out
 }
 
-export const ativos = (d: PixDados) =>
-  d.agendamentos.filter((a) => a.status === 'ativo').sort((a, b) => a.data.localeCompare(b.data))
+/** Ativos com a próxima data em dia, do mais próximo ao mais distante. */
+export const ativos = (d: PixDados, now = new Date()) =>
+  d.agendamentos
+    .filter((a) => a.status === 'ativo')
+    .map((a) => emDia(a, now))
+    .sort((a, b) => a.data.localeCompare(b.data))
 
 export const cancelados = (d: PixDados) =>
   d.agendamentos
@@ -74,12 +122,13 @@ export const cancelados = (d: PixDados) =>
 
 /** Resumo do topo: quantos estão ativos, quantas recorrências e o total dos próximos 30 dias. */
 export function resumoAgenda(d: PixDados, now = new Date()) {
-  const lista = ativos(d)
-  const fim = toDia(addDays(hoje(now), PERIODO_DIAS))
+  const lista = ativos(d, now)
+  const de = toDia(hoje(now))
+  const fim = toDia(addDays(hoje(now), PERIODO_DIAS - 1))
   let total = 0
   let envios = 0
   for (const a of lista) {
-    const datas = enviosDe(a, { ate: fim })
+    const datas = enviosDe(a, { de, ate: fim })
     envios += datas.length
     total += datas.length * a.valor
   }
@@ -115,27 +164,31 @@ function gravar(accountId: string, next: PixDados) {
 
 export type AgendamentoEdicao = Partial<
   Pick<
-    PixAgendamento,
-    'contatoNome' | 'chave' | 'valor' | 'data' | 'recorrencia' | 'ate' | 'descricao'
+    Agendamento,
+    'contatoNome' | 'chave' | 'valor' | 'data' | 'recorrencia' | 'ate' | 'descricao' | 'diaDoMes'
   >
 >
 
-/** Muda um agendamento ativo (editar ou mover a data). Devolve o agendamento novo. */
+/**
+ * Muda um agendamento ativo (editar ou mover a data). Campo enviado como `undefined`
+ * é apagado (ex.: tirar a data final). Devolve o agendamento novo, ou null se não gravou.
+ */
 export function atualizarAgendamento(
   accountId: string,
   id: string,
   patch: AgendamentoEdicao,
-): PixAgendamento | null {
+): Agendamento | null {
   const d = readPix(accountId)
   const atual = d?.agendamentos.find((a) => a.id === id && a.status === 'ativo')
   if (!d || !atual) return null
-  const novo: PixAgendamento = {
+  const novo: Agendamento = {
     ...atual,
     ...patch,
     valor: Math.round((patch.valor ?? atual.valor) * 100) / 100,
   }
   if (novo.recorrencia === 'unica' || !novo.ate) delete novo.ate
   if (!novo.descricao) delete novo.descricao
+  if (novo.recorrencia !== 'mensal' || !novo.diaDoMes) delete novo.diaDoMes
   const ok = gravar(accountId, {
     ...d,
     agendamentos: d.agendamentos.map((a) => (a.id === id ? novo : a)),
@@ -146,18 +199,22 @@ export function atualizarAgendamento(
 /**
  * Cancela só o próximo envio: a recorrência pula para a data seguinte. Se não houver
  * próxima (Pix único ou passou da data final), o agendamento inteiro é cancelado.
- * Devolve a nova data, ou null quando cancelou tudo.
+ * Devolve `{ seguinte }` com a nova data (null quando cancelou tudo), ou null se não gravou.
  */
-export function pularEnvio(accountId: string, id: string): string | null {
-  const a = readPix(accountId)?.agendamentos.find((x) => x.id === id)
-  if (!a) return null
-  const seguinte = proximaData(a.data, a.recorrencia)
+export function pularEnvio(accountId: string, id: string): { seguinte: string | null } | null {
+  const salvo = readPix(accountId)?.agendamentos.find((x) => x.id === id && x.status === 'ativo')
+  if (!salvo) return null
+  const a = emDia(salvo)
+  const seguinte = proximaData(a.data, a.recorrencia, diaDoMes(a))
   if (!seguinte || (a.ate && seguinte > a.ate)) {
     cancelarAgendamento(accountId, id)
-    return null
+    return { seguinte: null }
   }
-  atualizarAgendamento(accountId, id, { data: seguinte })
-  return seguinte
+  const ok = atualizarAgendamento(accountId, id, {
+    data: seguinte,
+    ...(a.recorrencia === 'mensal' ? { diaDoMes: diaDoMes(a) } : {}),
+  })
+  return ok ? { seguinte } : null
 }
 
 /* ---------------- dinheiro digitado ---------------- */
