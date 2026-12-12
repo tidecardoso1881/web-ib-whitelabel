@@ -5,9 +5,11 @@ import { addDays, format } from 'date-fns'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { setHideValues } from '@/components/data/hideValues'
+import { ajustarLimite } from '@/demo/limites'
 import { chooseAccount, startSession } from '@/demo/session'
 import {
   agendarPix,
+  lerPixSalvo,
   cancelarAgendamento,
   readPix,
   resetPix,
@@ -88,10 +90,10 @@ describe('regras do extrato', () => {
     const a = agendar('Fornecedor Beta')
     const periodo = { preset: '7' as const, from: new Date(), to: new Date() }
     const com = filtrar(linhasDoExtrato(atlas.id, readPix(atlas.id)!), { periodo, busca: '' })
-    expect(com.some((l) => l.id === a.id && l.tipo === 'agendado')).toBe(true)
+    expect(com.some((l) => l.id.startsWith(`${a.id}:`) && l.tipo === 'agendado')).toBe(true)
     cancelarAgendamento(atlas.id, a.id)
     const sem = linhasDoExtrato(atlas.id, readPix(atlas.id)!)
-    expect(sem.some((l) => l.id === a.id)).toBe(false)
+    expect(sem.some((l) => l.id.startsWith(`${a.id}:`))).toBe(false)
   })
 
   it('a busca ignora acento e maiúsculas', () => {
@@ -158,7 +160,7 @@ describe('H6.7 Extrato Pix', () => {
     await user.click(screen.getByRole('tab', { name: /^Enviados/ }))
     expect(screen.queryByText('Pix recebido')).not.toBeInTheDocument()
     await user.click(screen.getByRole('tab', { name: /^Agendados/ }))
-    expect(screen.getByText('Fornecedor Beta')).toBeInTheDocument()
+    expect(screen.getAllByText('Fornecedor Beta').length).toBeGreaterThan(0)
     expect(screen.getAllByText('Recorrente').length).toBeGreaterThan(0)
     expect(screen.queryByText('Pix recebido')).not.toBeInTheDocument()
   })
@@ -283,5 +285,117 @@ describe('H6.8 Devolver Pix', () => {
       ).toBe(false),
     )
     expect(valorDisponivelDevolucao(atlas.id, r.id)).toBe(0)
+  })
+})
+
+describe('P02b retorno do Extrato e do Devolver', () => {
+  /** Troca o Pix recebido da carga inicial por um grande, para passar da alçada. */
+  function semearRecebidoGrande() {
+    const salvo = lerPixSalvo(atlas.id)!
+    const grande = {
+      ...salvo.transacoes.find((x) => x.direcao === 'recebido')!,
+      id: 'tgrande',
+      valor: 60_000,
+    }
+    localStorage.setItem(
+      `ib:pix:${atlas.id}`,
+      JSON.stringify({ v: 1, data: { ...salvo, transacoes: [grande, ...salvo.transacoes] } }),
+    )
+    return grande
+  }
+
+  async function devolverTudo(user: ReturnType<typeof userEvent.setup>, id: string) {
+    render(<App start={`/banco/pix/devolver/${id}`} />)
+    await screen.findByRole('heading', { level: 1, name: 'Devolver Pix' })
+    await user.click(screen.getByRole('combobox', { name: 'Motivo' }))
+    await user.click(await screen.findByRole('option', { name: 'Valor errado' }))
+    await user.click(screen.getByRole('button', { name: 'Devolver Pix' }))
+    await autorizar(user)
+  }
+
+  it('H6.7-g com o recurso bloqueado, o "Devolver" ganha cadeado e aviso para o leitor de tela', async () => {
+    localStorage.setItem(
+      'ib:recursos-config',
+      JSON.stringify({ versao: 1, bloqueados: ['pix.devolver'] }),
+    )
+    render(<App start="/banco/pix/extrato" />)
+    await screen.findByRole('heading', { level: 1, name: 'Extrato Pix' })
+    const links = screen.getAllByRole('link', {
+      name: /^Devolver Pix recebido.*\(bloqueado na demonstração\)$/,
+    })
+    expect(links.length).toBeGreaterThan(0)
+    expect(
+      screen.queryByRole('link', { name: /^Devolver Pix recebido[^(]*$/ }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('H6.7-h um Pix semanal aparece uma vez por envio futuro e para na data final', async () => {
+    const user = userEvent.setup()
+    agendarPix(atlas.id, {
+      contatoNome: 'Fornecedor Delta',
+      chave: null,
+      valor: 90,
+      data: amanha(),
+      recorrencia: 'semanal',
+      ate: format(addDays(new Date(), 9), 'yyyy-MM-dd'),
+    })
+    render(<App start="/banco/pix/extrato" />)
+    await user.click(await screen.findByRole('tab', { name: /^Agendados/ }))
+    // Amanhã e daqui a 8 dias; o terceiro (daqui a 15) passa da data final.
+    expect(screen.getAllByText('Fornecedor Delta')).toHaveLength(2)
+    // A recorrência semanal da carga inicial, sem data final, mostra os 3 próximos envios.
+    expect(screen.getAllByText('Larissa Almeida Oliveira')).toHaveLength(3)
+  })
+
+  it('H6.8-d fora do limite Pix a devolução não é gravada e mostra o erro', async () => {
+    const user = userEvent.setup()
+    const r = recebido()
+    ajustarLimite(atlas.id, 'Pix', 1)
+    await devolverTudo(user, r.id)
+    expect(
+      await screen.findByText('Valor acima do limite Pix disponível agora.'),
+    ).toBeInTheDocument()
+    expect(valorDisponivelDevolucao(atlas.id, r.id)).toBe(r.valor)
+    expect(screen.queryByText('Pix devolvido', { selector: 'h2' })).not.toBeInTheDocument()
+  })
+
+  it('H6.8-d acima da alçada a devolução vai para Aprovações e não é gravada', async () => {
+    const user = userEvent.setup()
+    const grande = semearRecebidoGrande()
+    ajustarLimite(atlas.id, 'Pix', 10_000_000)
+    await devolverTudo(user, grande.id)
+    expect(await screen.findByText('Enviado para aprovação')).toBeInTheDocument()
+    expect(valorDisponivelDevolucao(atlas.id, grande.id)).toBe(60_000)
+  })
+
+  it('H6.8-e com "Ocultar valores" a ajuda e o erro do valor não mostram o número', async () => {
+    const user = userEvent.setup()
+    setHideValues(true)
+    const r = recebido()
+    render(<App start={`/banco/pix/devolver/${r.id}`} />)
+    await screen.findByRole('heading', { level: 1, name: 'Devolver Pix' })
+    await user.click(screen.getByRole('radio', { name: 'Parte do valor' }))
+    expect(screen.getByText('Até o valor disponível')).toBeInTheDocument()
+    await user.type(screen.getByRole('textbox', { name: 'Valor a devolver' }), '99999999')
+    await user.click(screen.getByRole('button', { name: 'Devolver Pix' }))
+    expect(await screen.findByText('O valor passa do disponível')).toBeInTheDocument()
+    expect(screen.queryByText(/R\$\s*\d/)).not.toBeInTheDocument()
+  })
+
+  it('H6.8-f um Pix recebido da Home (id "m2") abre a devolução e devolve', async () => {
+    const user = userEvent.setup()
+    render(<App start="/banco/pix/devolver/m2" />)
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Devolver Pix' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('Comercial Sol Ltda.')).toBeInTheDocument()
+    expect(screen.queryByText('Não encontramos esse Pix recebido')).not.toBeInTheDocument()
+    expect(valorDisponivelDevolucao(atlas.id, 'm2')).toBe(3450)
+    await user.click(screen.getByRole('combobox', { name: 'Motivo' }))
+    await user.click(await screen.findByRole('option', { name: 'Valor errado' }))
+    await user.click(screen.getByRole('button', { name: 'Devolver Pix' }))
+    await autorizar(user)
+    expect(await screen.findByText('Pix devolvido', { selector: 'h2' })).toBeInTheDocument()
+    expect(valorDisponivelDevolucao(atlas.id, 'm2')).toBe(0)
   })
 })

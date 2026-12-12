@@ -3,12 +3,15 @@ import { Link, useParams } from 'react-router'
 import { Button } from '@/components/actions/Button'
 import { RadioGroup } from '@/components/controls/RadioGroup'
 import { Money } from '@/components/data/Money'
+import { useHideValues } from '@/components/data/hideValues'
 import { Alert } from '@/components/feedback/Alert'
 import { EmptyState } from '@/components/feedback/EmptyState'
 import { useToast } from '@/components/feedback/toastContext'
 import { Select } from '@/components/fields/Select'
 import { TextField } from '@/components/fields/TextField'
+import { dadosDaConta } from '@/demo/conta'
 import { registrarDevolucao, valorDisponivelDevolucao, type PixTransacao } from '@/demo/pix'
+import { excedeAlcada, servicos } from '@/servicos'
 import { maskValor, parseValor, valorParaCampo } from '../agendado/agenda'
 import { usePixAuthorize } from '../components/PixAuthorize'
 import { pixLinkButton } from '../components/PixCard'
@@ -25,6 +28,13 @@ import {
   type Erros,
   type Parte,
 } from './devolucao'
+
+interface Recebido {
+  id: string
+  contraparte: string
+  valor: number
+  quando: string
+}
 
 const TRILHA = [
   { label: 'Início', to: '/banco' },
@@ -47,6 +57,9 @@ export function DevolverPixPage() {
   const [outro, setOutro] = useState('')
   const [erros, setErros] = useState<Erros>({})
   const [feita, setFeita] = useState<PixTransacao | null>(null)
+  const [erroLimite, setErroLimite] = useState<string>()
+  const [paraAprovacao, setParaAprovacao] = useState(false)
+  const ocultar = useHideValues()
 
   const cabecalho = <PixPageHeader title="Devolver Pix" crumbs={TRILHA} />
   if (!account || !dados)
@@ -57,7 +70,19 @@ export function DevolverPixPage() {
       </>
     )
 
-  const recebido = dados.transacoes.find((t) => t.id === id && t.direcao === 'recebido')
+  // O Pix recebido pode vir do extrato do Pix ou de um movimento da Home (ex.: "m2").
+  const doExtrato = dados.transacoes.find((t) => t.id === id && t.direcao === 'recebido')
+  const daHome = dadosDaConta(account).movimentos.find(
+    (m) => m.id === id && m.canal === 'Pix' && m.tipo.startsWith('Pix recebido'),
+  )
+  const recebido: Recebido | undefined = doExtrato
+    ? { ...doExtrato, quando: dataHoraBR(doExtrato.data) }
+    : daHome && {
+        id: daHome.id,
+        contraparte: daHome.contraparte,
+        valor: Math.abs(daHome.valor),
+        quando: daHome.dia === 'hoje' ? 'Hoje' : 'Ontem',
+      }
   const disponivel = valorDisponivelDevolucao(account.id, id)
   const voltar = (
     <Link to={PIX_FEATURES.extrato.path} className={pixLinkButton}>
@@ -94,6 +119,28 @@ export function DevolverPixPage() {
     )
   }
 
+  if (paraAprovacao) {
+    return (
+      <>
+        {cabecalho}
+        <section
+          aria-label="Devolução enviada para aprovação"
+          className="flex max-w-xl flex-col gap-4 rounded-lg bg-surface p-6 shadow-card"
+        >
+          <Alert tone="sucesso" title="Enviado para aprovação">
+            A devolução passa da sua alçada e espera a decisão de quem aprova.
+          </Alert>
+          <div className="flex flex-wrap gap-3">
+            <Link to="/banco/aprovacoes" className={pixLinkButton}>
+              Ver Aprovações
+            </Link>
+            {voltar}
+          </div>
+        </section>
+      </>
+    )
+  }
+
   if (!recebido) {
     return (
       <>
@@ -116,18 +163,36 @@ export function DevolverPixPage() {
     )
   }
 
-  const confirmar = () => {
-    const e = validarDevolucao({ parte, valorTexto: valor, disponivel, motivo, outro })
-    setErros(e)
-    if (Object.keys(e).length) return
-    const quanto = parte === 'total' ? disponivel : parseValor(valor)
-    auth.ask(() => {
-      const devolucao = registrarDevolucao(
-        account.id,
-        recebido.id,
-        quanto,
-        motivoTexto(motivo, outro),
-      )
+  async function devolver(quanto: number) {
+    const conta = account!.id
+    const motivoFinal = motivoTexto(motivo, outro)
+    try {
+      // O limite pode ter mudado desde que a tela abriu: confere de novo antes de gravar.
+      const { permitido } = await servicos.limites.verificar({ conta, tipo: 'Pix', valor: quanto })
+      if (!permitido) {
+        setErroLimite('Valor acima do limite Pix disponível agora.')
+        return
+      }
+      if (excedeAlcada(quanto)) {
+        await servicos.aprovacoes.enfileirar({
+          conta,
+          pendencia: {
+            tipo: 'Pix',
+            descricao: `Devolução de Pix para ${recebido!.contraparte}`,
+            valor: quanto,
+            lancamento: {
+              data: new Date().toISOString(),
+              canal: 'Pix',
+              tipo: 'Pix devolvido',
+              contraparte: recebido!.contraparte,
+              valor: -quanto,
+            },
+          },
+        })
+        setParaAprovacao(true)
+        return
+      }
+      const devolucao = registrarDevolucao(conta, recebido!.id, quanto, motivoFinal)
       if (!devolucao) {
         toast({
           title: 'Não foi possível devolver',
@@ -137,7 +202,29 @@ export function DevolverPixPage() {
         return
       }
       setFeita(devolucao)
+    } catch {
+      toast({
+        title: 'Não foi possível devolver',
+        description: 'Tente de novo em instantes.',
+        tone: 'erro',
+      })
+    }
+  }
+
+  const confirmar = () => {
+    const e = validarDevolucao({
+      parte,
+      valorTexto: valor,
+      disponivel,
+      motivo,
+      outro,
+      ocultarValores: ocultar,
     })
+    setErros(e)
+    setErroLimite(undefined)
+    if (Object.keys(e).length) return
+    const quanto = parte === 'total' ? disponivel : parseValor(valor)
+    auth.ask(() => void devolver(quanto))
   }
 
   return (
@@ -150,7 +237,7 @@ export function DevolverPixPage() {
         <h2 className="text-subtitle text-content">Pix recebido</h2>
         <dl className="flex flex-col divide-y divide-line-subtle">
           <Linha rotulo="De" valor={recebido.contraparte} />
-          <Linha rotulo="Data" valor={dataHoraBR(recebido.data)} />
+          <Linha rotulo="Data" valor={recebido.quando} />
           <Linha rotulo="Valor recebido" valor={<Money value={recebido.valor} />} />
           <Linha
             rotulo="Disponível para devolver"
@@ -163,6 +250,11 @@ export function DevolverPixPage() {
         aria-label="Dados da devolução"
         className="flex max-w-xl flex-col gap-5 rounded-lg bg-surface p-6 shadow-card"
       >
+        {erroLimite && (
+          <Alert tone="erro" title={erroLimite}>
+            Nada foi devolvido. Tente um valor menor ou espere o limite voltar.
+          </Alert>
+        )}
         {disponivel < recebido.valor && (
           <Alert tone="info" title="Parte deste Pix já foi devolvida">
             Você pode devolver até o valor disponível.
@@ -186,7 +278,7 @@ export function DevolverPixPage() {
             prefix="R$"
             inputMode="numeric"
             placeholder="0,00"
-            hint={`Até R$ ${valorParaCampo(disponivel)}`}
+            hint={ocultar ? 'Até o valor disponível' : `Até R$ ${valorParaCampo(disponivel)}`}
             value={valor}
             onChange={(e) => setValor(maskValor(e.target.value))}
             error={erros.valor}

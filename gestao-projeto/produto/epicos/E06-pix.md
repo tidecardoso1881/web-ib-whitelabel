@@ -131,6 +131,8 @@ Requisito para as próximas rodadas (Tide, 12/12): todo Pix agendado ativo apare
 - **d. Dado** uma linha realizada, **quando** clico, **então** abre o comprovante; numa linha "Pix recebido" há a ação "Devolver" (vai para H6.8).
 - **e. Dado** "Ocultar valores", **quando** ligo, **então** nenhum valor aparece.
 - **f. Dado** que cancelo um agendamento em Pix agendado, **quando** volto ao Extrato Pix, **então** ele não aparece mais.
+- **g. Dado** que o recurso "Devolver Pix" está bloqueado na demonstração, **quando** vejo um Pix recebido no extrato, **então** o "Devolver" mostra um cadeado e o aviso "(bloqueado na demonstração)" para o leitor de tela.
+- **h. Dado** um Pix recorrente com envios futuros, **quando** abro a aba Agendados, **então** cada envio futuro aparece numa linha (até 3), sem passar da data final.
 
 ### H6.8 Devolver Pix
 
@@ -139,3 +141,6 @@ Requisito para as próximas rodadas (Tide, 12/12): todo Pix agendado ativo apare
 - **a. Dado** um Pix recebido, **quando** clico em "Devolver", **então** abre `/banco/pix/devolver/:id` com os dados do Pix e o valor que ainda pode ser devolvido.
 - **b. Dado** que escolho total ou parcial (valor maior que zero e até o disponível) e um motivo (lista: "Pagamento em duplicidade", "Valor errado", "Não reconheço", "Outro" com texto até 140 caracteres), **quando** confirmo com token, **então** vejo o comprovante da devolução.
 - **c. Dado** a devolução feita, **quando** volto ao Extrato Pix, **então** ela aparece como "Pix devolvido" e o disponível para devolver diminui; devolvido por inteiro, o botão some.
+- **d. Dado** uma devolução acima do limite Pix disponível, **quando** confirmo, **então** ela não é gravada e aparece o erro de limite; acima da alçada, ela vai para a fila de Aprovações ("Enviado para aprovação").
+- **e. Dado** "Ocultar valores", **quando** uso a tela de devolução, **então** a ajuda e o erro do valor não mostram o número.
+- **f. Dado** um Pix recebido que vem da Home (movimento antigo, como "m2"), **quando** clico em "Devolver", **então** abre a devolução dele.
