@@ -13,6 +13,10 @@ export interface Shortcut {
   to: string
   /** Mostra o selo "Novidade". */
   isNew?: boolean
+  /** Número na bolinha do canto (ex.: aprovações pendentes). 0 ou vazio esconde. */
+  count?: number
+  /** Como o leitor de tela fala o número, ex.: "15 pendentes". */
+  countLabel?: string
 }
 
 function load(key: string, all: string[]) {
@@ -68,6 +72,7 @@ export function ShortcutStrip({
                 shape="wide"
                 onClick={() => navigate(i.to)}
                 className="h-26 w-36"
+                aria-label={i.count && i.countLabel ? `${i.label}, ${i.countLabel}` : undefined}
               >
                 {i.label}
                 {i.isNew && <span className="sr-only"> (novidade)</span>}
@@ -80,6 +85,14 @@ export function ShortcutStrip({
                   Novidade
                 </span>
               )}
+              {i.count ? (
+                <span
+                  aria-hidden
+                  className="absolute -top-2 -right-2 flex h-6 min-w-6 items-center justify-center rounded-full bg-brand-fill px-1.5 text-caption font-bold text-on-brand"
+                >
+                  {i.count}
+                </span>
+              ) : null}
             </li>
           ))}
         <li>
