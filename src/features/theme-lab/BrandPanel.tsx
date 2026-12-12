@@ -1,3 +1,4 @@
+import { X } from 'lucide-react'
 import { useId, useState, type ChangeEvent, type ReactNode } from 'react'
 import { useBrand } from '@/theme/BrandContext'
 import { brandFonts, imageSource, loginLayouts, type BrandConfig } from '@/theme/brand/schema'
@@ -109,6 +110,53 @@ function Choice<T extends string>({
         </label>
       ))}
     </div>
+  )
+}
+
+/**
+ * Quadrado de envio: mostra a miniatura do arquivo enviado ou um X quando ainda não há
+ * arquivo. Clicar no quadrado envia ou troca o arquivo.
+ */
+function UploadTile({
+  label,
+  hint,
+  src,
+  surface,
+  onChange,
+}: {
+  label: string
+  hint: string
+  src?: string
+  surface: 'light' | 'dark'
+  onChange: (e: ChangeEvent<HTMLInputElement>) => void
+}) {
+  return (
+    <label className="group flex cursor-pointer flex-col items-center gap-1 text-center">
+      <input
+        type="file"
+        accept={ACCEPTED.join(',')}
+        aria-label={`${src ? 'Trocar' : 'Enviar'} logo ${label.toLowerCase()}`}
+        onChange={onChange}
+        className="peer sr-only"
+      />
+      <span
+        className={`grid aspect-square w-full place-items-center overflow-hidden rounded-md border-2 p-2 peer-focus-visible:outline-2 peer-focus-visible:outline-line-focus ${
+          src
+            ? `border-brand-primary ${surface === 'dark' ? 'bg-overlay' : 'bg-light'}`
+            : 'border-dashed border-line-subtle text-content-secondary group-hover:border-brand-primary'
+        }`}
+      >
+        {src ? (
+          <img src={src} alt="" className="max-h-full max-w-full object-contain" />
+        ) : (
+          <X aria-hidden className="size-8" />
+        )}
+      </span>
+      <span className="text-caption font-bold text-content">{label}</span>
+      <span className="text-caption text-content-secondary">
+        {src ? 'Enviado' : 'Sem arquivo'} · {hint}
+      </span>
+    </label>
   )
 }
 
@@ -363,49 +411,50 @@ export function BrandPanel({
       )}
 
       <Group title="Importar logo">
-        <Field label="Logo normal (para fundo claro)">
-          <input
-            type="file"
-            accept={ACCEPTED.join(',')}
-            className="text-detail text-content"
+        <div className="grid grid-cols-3 gap-2">
+          <UploadTile
+            label="Normal"
+            hint="fundo claro"
+            src={brand.logo.default}
+            surface="light"
             onChange={upload((b, src) => ({
               ...b,
               id: 'personalizada',
               logo: { ...b.logo, default: src },
             }))}
           />
-        </Field>
-        <Field label="Logo negativo (para fundo escuro)">
-          <input
-            type="file"
-            accept={ACCEPTED.join(',')}
-            className="text-detail text-content"
+          <UploadTile
+            label="Negativo"
+            hint="fundo escuro"
+            src={brand.logo.negative}
+            surface="dark"
             onChange={upload((b, src) => ({
               ...b,
               id: 'personalizada',
               logo: { ...b.logo, negative: src },
             }))}
           />
-        </Field>
-        <Field label="Símbolo (menu recolhido e ícone da aba)">
-          <input
-            type="file"
-            accept={ACCEPTED.join(',')}
-            className="text-detail text-content"
+          <UploadTile
+            label="Símbolo"
+            hint="menu e aba"
+            src={brand.logo.symbol}
+            surface="light"
             onChange={upload((b, src) => ({
               ...b,
               id: 'personalizada',
               logo: { ...b.logo, symbol: src },
             }))}
           />
-        </Field>
-        <button
-          type="button"
-          className={buttonClass}
-          onClick={() => set((b) => ({ ...b, id: 'personalizada', logo: {} }))}
-        >
-          Usar o nome no lugar do logo
-        </button>
+        </div>
+        {(brand.logo.default || brand.logo.negative || brand.logo.symbol) && (
+          <button
+            type="button"
+            className={buttonClass}
+            onClick={() => set((b) => ({ ...b, id: 'personalizada', logo: {} }))}
+          >
+            Remover os logos
+          </button>
+        )}
       </Group>
 
       <Group title="Importar imagem">
