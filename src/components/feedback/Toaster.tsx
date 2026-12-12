@@ -11,7 +11,14 @@ interface Item extends ToastInput {
  * Avisos rápidos (Figma "toast"): cartão branco com texto escuro e um X para fechar.
  * Somem sozinhos; o tempo para quando o mouse está em cima ou o foco está no aviso.
  */
-export function Toaster({ children }: { children: ReactNode }) {
+export function Toaster({
+  children,
+  position = 'bottom',
+}: {
+  children: ReactNode
+  /** top: o aviso desce do alto da tela, no centro. */
+  position?: 'top' | 'bottom'
+}) {
   const [items, setItems] = useState<Item[]>([])
   const next = useRef(0)
   const show = useCallback((t: ToastInput) => {
@@ -24,7 +31,7 @@ export function Toaster({ children }: { children: ReactNode }) {
 
   return (
     <ToastContext.Provider value={show}>
-      <R.Provider label="Aviso" swipeDirection="right">
+      <R.Provider label="Aviso" swipeDirection={position === 'top' ? 'up' : 'right'}>
         {children}
         {items.map((t) => (
           <R.Root
@@ -32,7 +39,7 @@ export function Toaster({ children }: { children: ReactNode }) {
             type={t.tone === 'erro' ? 'foreground' : 'background'}
             duration={t.duration ?? 5000}
             onOpenChange={(open) => !open && remove(t.id)}
-            className="flex w-full items-start gap-4 rounded-lg bg-light px-5 py-4 text-content-on-light shadow-md"
+            className={`flex w-full items-start gap-4 rounded-lg bg-light px-5 py-4 text-content-on-light shadow-md ${position === 'top' ? 'motion-safe:data-[state=open]:animate-toast-down' : ''}`}
           >
             <div className="flex min-w-0 flex-1 flex-col gap-1">
               <R.Title className="text-body font-medium">{t.title}</R.Title>
@@ -48,7 +55,13 @@ export function Toaster({ children }: { children: ReactNode }) {
             </R.Close>
           </R.Root>
         ))}
-        <R.Viewport className="fixed right-6 bottom-6 left-6 z-50 flex flex-col gap-3 outline-none sm:left-auto sm:w-96" />
+        <R.Viewport
+          className={
+            position === 'top'
+              ? 'fixed top-6 left-1/2 z-50 flex w-96 max-w-[calc(100%-3rem)] -translate-x-1/2 flex-col gap-3 outline-none'
+              : 'fixed right-6 bottom-6 left-6 z-50 flex flex-col gap-3 outline-none sm:left-auto sm:w-96'
+          }
+        />
       </R.Provider>
     </ToastContext.Provider>
   )

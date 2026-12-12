@@ -5,6 +5,7 @@ import { brandFonts, imageSource, loginLayouts, type BrandConfig } from '@/theme
 import { AA_TEXT, deriveTokens, wcagContrast } from '@/theme/brand/derive'
 import { isSafeSvgDataUrl } from './svgSafety'
 import { BackgroundEditor, GradientTypePicker } from './BackgroundEditor'
+import { ColorSuggestions } from './ColorSuggestions'
 import { themeLabels, layoutLabels } from './labels'
 
 const MAX_UPLOAD_BYTES = 1_000_000
@@ -319,6 +320,7 @@ export function BrandPanel({
       </Group>
 
       <Group title="Cores">
+        <ColorSuggestions set={set} />
         <ColorField
           label="Cor principal"
           value={brand.colors.primary}

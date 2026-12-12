@@ -66,6 +66,12 @@ describe('E1 Monte seu banco', () => {
     expect(isSafeSvgDataUrl('data:image/png;base64,AAAA')).toBe(true)
   })
 
+  it('sugerir cores sem logo avisa que falta o logo', async () => {
+    renderWithBrand(<BrandEditor />)
+    await userEvent.click(screen.getByRole('button', { name: 'Sugerir cores' }))
+    expect(await screen.findByText('Nenhum logo carregado')).toBeInTheDocument()
+  })
+
   it('H1.3-d resetar volta ao preto, cinza e branco', async () => {
     renderWithBrand(<BrandEditor />)
     expect(screen.queryByText('Fonte dos títulos')).not.toBeInTheDocument()

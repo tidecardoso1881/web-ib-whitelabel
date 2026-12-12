@@ -152,16 +152,18 @@ function StopsRuler({
   colors,
   stops,
   onChange,
+  label,
 }: {
   colors: string[]
   stops: readonly [number, number]
   onChange: (v: [number, number]) => void
+  label: string
 }) {
   const track = useRef<HTMLDivElement>(null)
   return (
     <div className="flex flex-col gap-1.5">
       <span className="text-label text-content">
-        Limites: {stops[0]}% a {stops[1]}%
+        {label}: {stops[0]}% a {stops[1]}%
       </span>
       <div ref={track} className="relative mx-2.5 h-5">
         <div
@@ -253,8 +255,13 @@ export function BackgroundEditor({
     <>
       {/* Régua: do início (esquerda) ao fim (direita) */}
       <div className="flex flex-col gap-2">
-        {gradient === 'linear' ? (
-          <StopsRuler colors={colors} stops={stops} onChange={setStops} />
+        {gradient === 'linear' || gradient === 'radial' ? (
+          <StopsRuler
+            colors={colors}
+            stops={stops}
+            onChange={setStops}
+            label={gradient === 'radial' ? 'Tamanho do centro' : 'Limites'}
+          />
         ) : (
           <div
             aria-hidden

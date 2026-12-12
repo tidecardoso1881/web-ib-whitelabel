@@ -111,6 +111,18 @@
 
   /* Giro calmo para quem pede menos movimento: o "carregando" continua visível, mais lento. */
   --animate-spin-calm: spin 2.4s linear infinite;
+  /* Aviso que desce do alto da tela */
+  --animate-toast-down: toast-down 0.3s ease-out;
+  @keyframes toast-down {
+    from {
+      opacity: 0;
+      transform: translateY(-100%);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
 
   /* Fundos */
   --color-app: var(--ib-bg-app);

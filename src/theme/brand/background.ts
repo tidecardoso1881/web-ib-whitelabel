@@ -49,8 +49,12 @@ export function backgroundCss(
       return a
     case 'linear':
       return `linear-gradient(${angle}deg, ${a} ${stops[0]}%, ${b} ${stops[1]}%)`
-    case 'radial':
-      return `radial-gradient(circle at 50% 50%, ${a}, ${b})`
+    case 'radial': {
+      // Sempre círculo (nunca elipse), com o centro pequeno e uma passagem suave: a dica de
+      // cor no meio puxa a transição para perto do centro, sem borda marcada.
+      const hint = Math.round(stops[0] + (stops[1] - stops[0]) * 0.3)
+      return `radial-gradient(circle at 50% 50%, ${a} ${stops[0]}%, ${hint}%, ${b} ${stops[1]}%)`
+    }
     case 'conic':
       return `conic-gradient(from ${angle}deg at 50% 50%, ${a}, ${b}, ${a})`
     case 'diamond':
