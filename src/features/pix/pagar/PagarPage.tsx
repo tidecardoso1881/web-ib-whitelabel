@@ -184,7 +184,10 @@ function PagarFluxo({
     setContatoId(id)
     const c = contatos.find((x) => x.id === id)
     const d = c ? destinatarioDoContato(c) : null
-    if (!c || !d) return
+    if (!c || !d) {
+      setDoContato(null)
+      return
+    }
     setDoContato(d)
     setErros({})
     if (d.destino.via === 'chave') {
@@ -223,8 +226,14 @@ function PagarFluxo({
         novos.destino = codigo.trim() ? 'Código Pix inválido' : 'Cole o código Pix copia e cola.'
     } else {
       // Contato da agenda: o documento já vem mascarado e não é redigitado.
+      const dc = doContato?.destino
       const vemDoContato =
-        doContato?.destino.via === 'conta' && conta.documento === doContato.documento
+        dc?.via === 'conta' &&
+        conta.documento === doContato?.documento &&
+        conta.nome.trim() === doContato.nome &&
+        conta.banco === dc.banco &&
+        conta.agencia === dc.agencia &&
+        conta.conta === dc.conta
       const errosConta = validarConta(conta, { documentoDoContato: vemDoContato })
       setContaErros(errosConta)
       if (Object.keys(errosConta).length === 0) {
@@ -264,7 +273,7 @@ function PagarFluxo({
         descricao,
       })
       setResultado({ tipo: 'agendado', agendamento, destinatario })
-    }
+    } else return
     setEtapa('feito')
   }
 

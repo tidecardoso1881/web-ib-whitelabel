@@ -192,12 +192,10 @@ export const maskAgencia = (t: string) => onlyDigits(t).slice(0, 4)
 
 /** Conta com dígito: "12345-6" (o dígito pode ser X). */
 export function maskConta(t: string) {
-  const clean = t
-    .replace(/[^\dXx]/g, '')
-    .toUpperCase()
-    .slice(0, 13)
-  const body = clean.slice(0, -1).replace(/X/g, '')
-  return clean.length > 1 ? `${body}-${clean.slice(-1)}` : clean
+  // O X só vale como dígito (último caractere); no meio do número ele é descartado.
+  const raw = t.replace(/[^\dXx]/g, '').toUpperCase()
+  const clean = (raw.slice(0, -1).replace(/X/g, '') + raw.slice(-1)).slice(0, 13)
+  return clean.length > 1 ? `${clean.slice(0, -1)}-${clean.slice(-1)}` : clean
 }
 
 export const maskDocumento = (t: string) => {
