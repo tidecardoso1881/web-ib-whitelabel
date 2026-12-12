@@ -203,9 +203,14 @@ describe('E6 Pix · H6.10 Ler QR Code', () => {
     await user.click(within(tk).getByRole('textbox', { name: 'Número 1 de 6' }))
     await user.keyboard('123456')
     await user.click(within(tk).getByRole('button', { name: 'Autenticar' }))
-    expect(await screen.findByRole('heading', { name: 'Pix enviado' })).toBeInTheDocument()
-    expect(screen.getByText('PED778')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Copiar identificador do Pix' })).toBeInTheDocument()
+    const comprovante = await screen.findByRole('region', { name: 'Pix enviado' })
+    expect(
+      within(comprovante).getByRole('heading', { level: 2, name: 'Pix enviado' }),
+    ).toBeInTheDocument()
+    expect(within(comprovante).getByText('PED778')).toBeInTheDocument()
+    expect(
+      within(comprovante).getByRole('button', { name: 'Copiar identificador do Pix' }),
+    ).toBeInTheDocument()
     const enviado = readPix(atlas.id)!.transacoes[0]
     expect(enviado).toMatchObject({ contraparte: 'Papelaria Exemplo', valor: 150.5 })
   })
@@ -226,8 +231,8 @@ describe('E6 Pix · H6.10 Ler QR Code', () => {
     await user.type(valor, '42,90')
     await user.click(screen.getByRole('button', { name: 'Pagar' }))
     await senhaEToken(user)
-    expect(await screen.findByRole('heading', { name: 'Pix enviado' })).toBeInTheDocument()
-    expect(screen.getByText('R$ 42,90')).toBeInTheDocument()
+    const recibo = await screen.findByRole('region', { name: 'Pix enviado' })
+    expect(within(recibo).getByText('R$ 42,90')).toBeInTheDocument()
   })
 
   it('H6.10-e QR Code gerado em Cobrar bate com a cobrança (nome, valor e identificador)', async () => {

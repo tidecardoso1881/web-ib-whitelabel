@@ -155,10 +155,13 @@ test.describe('H6.10 Ler QR Code', () => {
     await page.keyboard.press('ControlOrMeta+a')
     await page.keyboard.type('123456')
     await token.getByRole('button', { name: 'Autenticar' }).click()
-    await expect(page.getByRole('heading', { name: 'Pix enviado' })).toBeVisible()
-    await expect(page.getByText('R$ 150,50').first()).toBeVisible()
-    await expect(page.getByText('PED778')).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Copiar identificador do Pix' })).toBeVisible()
+    const comprovante = page.getByRole('region', { name: 'Pix enviado' })
+    await expect(comprovante.getByRole('heading', { level: 2, name: 'Pix enviado' })).toBeVisible()
+    await expect(comprovante.getByText('R$ 150,50')).toBeVisible()
+    await expect(comprovante.getByText('PED778')).toBeVisible()
+    await expect(
+      comprovante.getByRole('button', { name: 'Copiar identificador do Pix' }),
+    ).toBeVisible()
     // O Pix aparece na tela inicial.
     await page.getByRole('link', { name: 'Voltar para o Pix' }).click()
     await expect(page.getByText('Papelaria Exemplo').first()).toBeVisible()
