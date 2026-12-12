@@ -8,6 +8,7 @@ import { Money } from '@/components/data/Money'
 import { EmptyState } from '@/components/feedback/EmptyState'
 import type { Canal, Curto, DadosConta, LimiteLado, Movimento, Periodo } from '@/demo/conta'
 import { cn } from '@/lib/cn'
+import { devolverPixPath } from '@/features/pix/routes'
 import type { Span } from '../layout'
 import {
   Bars,
@@ -106,7 +107,12 @@ function Movimentos({ titulo, items }: { titulo: string; items: Movimento[] }) {
             <Flow value={m.valor} />
             <span className="w-7 shrink-0">
               {m.acao === 'devolver' ? (
-                <RowAction kind="devolver" what={`${m.tipo}, ${m.contraparte}`} area="extrato" />
+                <RowAction
+                  kind="devolver"
+                  what={`${m.tipo}, ${m.contraparte}`}
+                  area="extrato"
+                  to={devolverPixPath(m.id)}
+                />
               ) : (
                 <RowAction
                   kind="comprovante"
@@ -854,7 +860,9 @@ export function AprovacoesWidget({ dados }: WidgetProps) {
       {dados.aprovacoes.map((a) => (
         <li key={a.tipo}>
           <Strip label={a.tipo}>
-            <b>{a.pendentes.toLocaleString('pt-BR')} pendentes</b>
+            <b>
+              {a.pendentes.toLocaleString('pt-BR')} {a.pendentes === 1 ? 'pendente' : 'pendentes'}
+            </b>
           </Strip>
         </li>
       ))}

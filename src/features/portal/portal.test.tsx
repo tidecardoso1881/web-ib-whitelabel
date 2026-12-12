@@ -12,6 +12,7 @@ import { ComingSoonArea } from './ComingSoonArea'
 import { HomeProvisoria } from './HomeProvisoria'
 import { PortalLayout } from './PortalLayout'
 import { BrandEditor } from '@/features/vitrine/editor/BrandEditor'
+import { CobrancaPage } from '@/features/cobranca/CobrancaRoutes'
 
 const atlas = demoUser.contas[0]
 
@@ -30,6 +31,7 @@ function App({ start = '/banco' }: { start?: string }) {
             }
           >
             <Route index element={<HomeProvisoria />} />
+            <Route path="cobranca" element={<CobrancaPage />} />
             <Route path="em-breve/:area" element={<ComingSoonArea />} />
           </Route>
         </Routes>
@@ -73,7 +75,7 @@ describe('E3 Estrutura do portal', () => {
     expect(screen.getAllByLabelText('Valor oculto').length).toBeGreaterThanOrEqual(2)
   })
 
-  it('H3.2 menu leva à área "em breve", sem erro, e destaca a área atual', async () => {
+  it('H3.2 menu abre a área e destaca a área atual', async () => {
     const user = userEvent.setup()
     render(<App />)
     const nav = screen.getByRole('navigation', { name: 'Menu principal' })
@@ -83,8 +85,8 @@ describe('E3 Estrutura do portal', () => {
     )
     await user.click(within(nav).getByRole('button', { name: 'Cobrança' }))
     expect(screen.getByRole('heading', { name: 'Cobrança' })).toBeInTheDocument()
-    expect(screen.getByText(/Em breve nesta demonstração/)).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Quero o meu banco' })).toBeInTheDocument()
+    expect(screen.getByText('Em construção nesta rodada')).toBeInTheDocument()
+    expect(screen.getByRole('navigation', { name: 'Você está em' })).toHaveTextContent('Cobrança')
     expect(within(nav).getByRole('button', { name: 'Cobrança' })).toHaveAttribute(
       'aria-current',
       'page',

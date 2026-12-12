@@ -102,7 +102,7 @@ test.describe('E2 Acesso', () => {
       .getByRole('navigation', { name: 'Menu principal' })
       .getByRole('button', { name: 'Extrato' })
       .click()
-    await expect(page).toHaveURL(/em-breve\/extrato/)
+    await expect(page).toHaveURL(/\/banco\/extrato$/)
     await page.getByRole('button', { name: /^Menu de / }).click()
     await page.getByRole('menuitem', { name: 'Sair' }).click()
     await expect(page.getByRole('heading', { name: 'Acesse sua conta' })).toBeVisible()
