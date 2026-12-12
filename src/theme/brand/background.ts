@@ -1,5 +1,14 @@
 import type { BrandConfig, GradientType } from './schema'
 
+/** Tipos de degradê que aparecem no editor ("Repetido" saiu a pedido do Tide). */
+export const GRADIENT_CHOICES: readonly GradientType[] = [
+  'linear',
+  'radial',
+  'conic',
+  'diamond',
+  'mesh',
+]
+
 /** Tipos de degradê que usam o ângulo. */
 export const ANGLED: readonly GradientType[] = ['linear', 'conic', 'repeating']
 
@@ -32,13 +41,14 @@ export function backgroundCss(
   type: GradientType | 'solid',
   angle: number,
   colors: readonly string[],
+  stops: readonly [number, number] = [0, 100],
 ): string {
   const [a, b = a, c = b, d = a] = colors
   switch (type) {
     case 'solid':
       return a
     case 'linear':
-      return `linear-gradient(${angle}deg, ${a}, ${b})`
+      return `linear-gradient(${angle}deg, ${a} ${stops[0]}%, ${b} ${stops[1]}%)`
     case 'radial':
       return `radial-gradient(circle at 50% 50%, ${a}, ${b})`
     case 'conic':
@@ -71,5 +81,6 @@ export function brandBackgroundCss(
   theme: { start: string; end: string },
 ): string {
   const type = brand.background.style === 'solid' ? 'solid' : brand.background.gradient
-  return backgroundCss(type, brand.background.angle, backgroundColors(brand, theme))
+  const { angle, stops } = brand.background
+  return backgroundCss(type, angle, backgroundColors(brand, theme), stops)
 }

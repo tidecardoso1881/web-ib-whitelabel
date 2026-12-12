@@ -1,8 +1,9 @@
-import { useId } from 'react'
+import { useId, useRef, type KeyboardEvent, type PointerEvent, type RefObject } from 'react'
 import { useBrand } from '@/theme/BrandContext'
-import { ANGLED, backgroundColors, backgroundCss } from '@/theme/brand/background'
+import { ANGLED, GRADIENT_CHOICES, backgroundColors, backgroundCss } from '@/theme/brand/background'
 import { wcagContrast } from '@/theme/brand/derive'
-import type { BrandConfig } from '@/theme/brand/schema'
+import type { BrandConfig, GradientType } from '@/theme/brand/schema'
+import { gradientLabels } from './labels'
 
 /** Bolinha de cor que abre o seletor do sistema. */
 function Swatch({
@@ -46,6 +47,150 @@ function AngleDial({ angle }: { angle: number }) {
 }
 
 /**
+ * Tipos de degradê como miniaturas: cada uma já mostra o desenho do degradê, para não
+ * confundir com os outros botões do painel.
+ */
+export function GradientTypePicker({
+  value,
+  colors,
+  onChange,
+}: {
+  value: GradientType
+  colors: string[]
+  onChange: (v: GradientType) => void
+}) {
+  const name = useId()
+  const sample = [colors[0], colors[1] ?? colors[0], colors[2] ?? colors[0], colors[3] ?? colors[1]]
+  return (
+    <div role="radiogroup" aria-label="Tipo de degradê" className="grid grid-cols-5 gap-2">
+      {GRADIENT_CHOICES.map((type) => {
+        const on = value === type
+        return (
+          <label key={type} className="group flex cursor-pointer flex-col items-center gap-1">
+            <input
+              type="radio"
+              name={name}
+              value={type}
+              checked={on}
+              onChange={() => onChange(type)}
+              className="peer sr-only"
+            />
+            <span
+              aria-hidden
+              className={`aspect-square w-full rounded-md border-2 peer-focus-visible:outline-2 peer-focus-visible:outline-line-focus ${
+                on
+                  ? 'border-brand-primary'
+                  : 'border-line-subtle group-hover:border-content-secondary'
+              }`}
+              style={{ background: backgroundCss(type, 135, sample) }}
+            />
+            <span
+              className={`text-caption ${on ? 'text-brand-primary' : 'text-content-secondary'}`}
+            >
+              {gradientLabels[type]}
+            </span>
+          </label>
+        )
+      })}
+    </div>
+  )
+}
+
+/** Alça arrastável da régua (também anda com as setas do teclado). */
+function StopHandle({
+  label,
+  value,
+  min,
+  max,
+  track,
+  onChange,
+}: {
+  label: string
+  value: number
+  min: number
+  max: number
+  track: RefObject<HTMLDivElement | null>
+  onChange: (v: number) => void
+}) {
+  const clamp = (v: number) => Math.round(Math.min(max, Math.max(min, v)))
+  const fromPointer = (e: PointerEvent) => {
+    const r = track.current?.getBoundingClientRect()
+    if (r && r.width > 0) onChange(clamp(((e.clientX - r.left) / r.width) * 100))
+  }
+  const onKey = (e: KeyboardEvent) => {
+    const step = e.shiftKey ? 10 : 1
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') onChange(clamp(value - step))
+    else if (e.key === 'ArrowRight' || e.key === 'ArrowUp') onChange(clamp(value + step))
+    else return
+    e.preventDefault()
+  }
+  return (
+    <span
+      role="slider"
+      tabIndex={0}
+      aria-label={label}
+      aria-valuemin={min}
+      aria-valuemax={max}
+      aria-valuenow={value}
+      aria-valuetext={`${value}%`}
+      onKeyDown={onKey}
+      onPointerDown={(e) => {
+        e.currentTarget.setPointerCapture(e.pointerId)
+        fromPointer(e)
+      }}
+      onPointerMove={(e) => {
+        if (e.currentTarget.hasPointerCapture(e.pointerId)) fromPointer(e)
+      }}
+      className="absolute top-1/2 size-5 -translate-1/2 cursor-ew-resize touch-none rounded-full border-2 border-content bg-app shadow-card focus-visible:outline-2 focus-visible:outline-line-focus"
+      style={{ left: `${value}%` }}
+    />
+  )
+}
+
+/** Régua do degradê linear: arraste as alças para dizer onde a transição começa e termina. */
+function StopsRuler({
+  colors,
+  stops,
+  onChange,
+}: {
+  colors: string[]
+  stops: readonly [number, number]
+  onChange: (v: [number, number]) => void
+}) {
+  const track = useRef<HTMLDivElement>(null)
+  return (
+    <div className="flex flex-col gap-1.5">
+      <span className="text-label text-content">
+        Limites: {stops[0]}% a {stops[1]}%
+      </span>
+      <div ref={track} className="relative mx-2.5 h-5">
+        <div
+          aria-hidden
+          className="absolute inset-x-0 top-1/2 h-4 -translate-y-1/2 rounded-pill border border-line-subtle"
+          style={{ background: backgroundCss('linear', 90, colors, stops) }}
+        />
+        <StopHandle
+          label="Início da transição"
+          value={stops[0]}
+          min={0}
+          max={stops[1]}
+          track={track}
+          onChange={(v) => onChange([v, stops[1]])}
+        />
+        <StopHandle
+          label="Fim da transição"
+          value={stops[1]}
+          min={stops[0]}
+          max={100}
+          track={track}
+          onChange={(v) => onChange([stops[0], v])}
+        />
+      </div>
+    </div>
+  )
+}
+
+/**
  * Cores e forma do fundo, conforme o tipo escolhido: cor sólida mostra uma cor; degradê
  * mostra a régua com início e fim (malha: 4 pontos) e, quando usa, a direção em graus.
  */
@@ -57,7 +202,7 @@ export function BackgroundEditor({
   const { brand, tokens } = useBrand()
   const angleId = useId()
   const colors = backgroundColors(brand, { start: tokens['bg-app'], end: tokens['bg-app-end'] })
-  const { style, gradient, angle } = brand.background
+  const { style, gradient, angle, stops } = brand.background
 
   const setColor = (i: number, v: string) =>
     set((b) => {
@@ -65,6 +210,8 @@ export function BackgroundEditor({
       next[i] = v
       return { ...b, id: 'personalizada', background: { ...b.background, colors: next } }
     })
+  const setStops = (v: [number, number]) =>
+    set((b) => ({ ...b, id: 'personalizada', background: { ...b.background, stops: v } }))
   const setAngle = (v: number) =>
     set((b) => ({ ...b, id: 'personalizada', background: { ...b.background, angle: v } }))
 
@@ -106,11 +253,15 @@ export function BackgroundEditor({
     <>
       {/* Régua: do início (esquerda) ao fim (direita) */}
       <div className="flex flex-col gap-2">
-        <div
-          aria-hidden
-          className="h-4 rounded-pill border border-line-subtle"
-          style={{ background: backgroundCss('linear', 90, colors) }}
-        />
+        {gradient === 'linear' ? (
+          <StopsRuler colors={colors} stops={stops} onChange={setStops} />
+        ) : (
+          <div
+            aria-hidden
+            className="h-4 rounded-pill border border-line-subtle"
+            style={{ background: backgroundCss('linear', 90, colors) }}
+          />
+        )}
         <div className="flex justify-between">
           <Swatch label="Cor inicial" value={colors[0]} onChange={(v) => setColor(0, v)} />
           <Swatch label="Cor final" value={colors[1]} onChange={(v) => setColor(1, v)} />

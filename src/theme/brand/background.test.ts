@@ -25,7 +25,10 @@ describe('fundo', () => {
   it('monta o CSS de cada tipo', () => {
     const c = ['#000000', '#FFFFFF', '#FF0000', '#0000FF']
     expect(backgroundCss('solid', 0, c)).toBe('#000000')
-    expect(backgroundCss('linear', 45, c)).toBe('linear-gradient(45deg, #000000, #FFFFFF)')
+    expect(backgroundCss('linear', 45, c)).toBe('linear-gradient(45deg, #000000 0%, #FFFFFF 100%)')
+    expect(backgroundCss('linear', 90, c, [30, 60])).toBe(
+      'linear-gradient(90deg, #000000 30%, #FFFFFF 60%)',
+    )
     expect(backgroundCss('radial', 0, c)).toContain('radial-gradient(circle')
     expect(backgroundCss('conic', 90, c)).toContain('conic-gradient(from 90deg')
     expect(backgroundCss('diamond', 0, c).match(/linear-gradient/g)).toHaveLength(4)

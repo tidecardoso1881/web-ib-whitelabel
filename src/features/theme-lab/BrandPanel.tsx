@@ -1,16 +1,10 @@
 import { useId, useState, type ChangeEvent, type ReactNode } from 'react'
 import { useBrand } from '@/theme/BrandContext'
-import {
-  gradientTypes,
-  brandFonts,
-  imageSource,
-  loginLayouts,
-  type BrandConfig,
-} from '@/theme/brand/schema'
+import { brandFonts, imageSource, loginLayouts, type BrandConfig } from '@/theme/brand/schema'
 import { AA_TEXT, deriveTokens, wcagContrast } from '@/theme/brand/derive'
 import { isSafeSvgDataUrl } from './svgSafety'
-import { BackgroundEditor } from './BackgroundEditor'
-import { gradientLabels, themeLabels, layoutLabels } from './labels'
+import { BackgroundEditor, GradientTypePicker } from './BackgroundEditor'
+import { themeLabels, layoutLabels } from './labels'
 
 const MAX_UPLOAD_BYTES = 1_000_000
 const ACCEPTED = ['image/png', 'image/jpeg', 'image/webp', 'image/svg+xml']
@@ -141,6 +135,7 @@ export function BrandPanel({ showIdentity = true, resetTo }: BrandPanelProps = {
     theme,
     createShareLink,
     storageWarning,
+    tokens,
   } = useBrand()
   const [message, setMessage] = useState<string | null>(null)
   const lowContrast =
@@ -299,10 +294,14 @@ export function BrandPanel({ showIdentity = true, resetTo }: BrandPanelProps = {
               }
             />
             {brand.background.style !== 'solid' && (
-              <Choice
-                options={gradientTypes}
-                labels={gradientLabels}
+              <GradientTypePicker
                 value={brand.background.gradient}
+                colors={[
+                  brand.colors.primary,
+                  tokens['bg-app'],
+                  brand.colors.secondary ?? brand.colors.primary,
+                  tokens['bg-app-end'],
+                ]}
                 onChange={(gradient) =>
                   set((b) => ({
                     ...b,

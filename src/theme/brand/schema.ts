@@ -57,13 +57,17 @@ export const brandSchema = z.object({
       gradient: z.enum(gradientTypes).default('linear'),
       /** Direção do degradê em graus (linear, cônico e repetido). */
       angle: z.number().int().min(0).max(359).default(135),
+      /** Limites do degradê linear, em % da régua: onde a transição começa e termina. */
+      stops: z
+        .tuple([z.number().int().min(0).max(100), z.number().int().min(0).max(100)])
+        .default([0, 100]),
       /**
        * Cores do fundo: sólida usa a 1ª; degradê usa início e fim; malha usa até 4 pontos.
        * Sem cores, o fundo usa as cores do tema.
        */
       colors: z.array(hexColor).min(1).max(4).optional(),
     })
-    .default({ style: 'gradient', gradient: 'linear', angle: 135 }),
+    .default({ style: 'gradient', gradient: 'linear', angle: 135, stops: [0, 100] }),
   login: z
     .object({
       layout: z.enum(loginLayouts).default('split-left'),
