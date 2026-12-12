@@ -51,16 +51,20 @@ function celularDigits(text: string) {
   return d
 }
 
-const isCelular = (text: string) => /^[1-9]{2}9\d{8}$/.test(celularDigits(text))
+/** Só números e os separadores de máscara: "Pedido 123.456.789-09" não é chave. */
+const NUMERIC = /^[\d.\-/()\s+]+$/
+const numeric = (text: string) => NUMERIC.test(text.trim())
+
+const isCelular = (text: string) => numeric(text) && /^[1-9]{2}9\d{8}$/.test(celularDigits(text))
 
 /** Confere se o valor é uma chave válida do tipo informado. */
 export function isValidChave(tipo: ChaveTipo, valor: string): boolean {
   const v = valor.trim()
   switch (tipo) {
     case 'cpf':
-      return isValidCpf(v)
+      return numeric(v) && isValidCpf(v)
     case 'cnpj':
-      return isValidCnpj(v)
+      return numeric(v) && isValidCnpj(v)
     case 'email':
       return v.length <= 77 && EMAIL.test(v)
     case 'celular':
@@ -79,8 +83,8 @@ export function detectChaveTipo(valor: string): ChaveTipo | null {
   if (!v) return null
   if (v.includes('@')) return isValidChave('email', v) ? 'email' : null
   if (UUID.test(v)) return 'aleatoria'
-  if (isValidCpf(v)) return 'cpf'
-  if (isValidCnpj(v)) return 'cnpj'
+  if (isValidChave('cpf', v)) return 'cpf'
+  if (isValidChave('cnpj', v)) return 'cnpj'
   if (isCelular(v)) return 'celular'
   return null
 }

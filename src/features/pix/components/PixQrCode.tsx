@@ -17,7 +17,7 @@ export function PixQrCode({
 }) {
   const qr = useMemo(() => QRCode.create(payload, { errorCorrectionLevel: 'M' }), [payload])
   const size = qr.modules.size
-  const quiet = 2
+  const quiet = 4
   const cells: string[] = []
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {

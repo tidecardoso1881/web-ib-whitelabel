@@ -33,8 +33,13 @@ export function EnviarCard({ dados }: { dados: PixDados }) {
   const achados = useMemo(() => {
     const q = norm(busca.trim())
     if (q.length < 2) return []
+    const digits = q.replace(/\D/g, '')
     return dados.contatos
-      .filter((c) => norm(c.nome).includes(q) || c.documento.replace(/\D/g, '').includes(q))
+      .filter(
+        (c) =>
+          norm(c.nome).includes(q) ||
+          (digits.length >= 2 && c.documento.replace(/\D/g, '').includes(digits)),
+      )
       .slice(0, 5)
   }, [busca, dados.contatos])
 

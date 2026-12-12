@@ -7,7 +7,13 @@ import jsQR from 'jsqr'
  */
 export async function readQrFromImage(file: Blob): Promise<string | null> {
   if (!file.type.startsWith('image/') || file.size > 10 * 1024 * 1024) return null
-  const bitmap = await createImageBitmap(file)
+  let bitmap: ImageBitmap
+  try {
+    bitmap = await createImageBitmap(file)
+  } catch {
+    // Arquivo corrompido ou formato que o navegador não abre (HEIC, SVG...).
+    return null
+  }
   try {
     const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height))
     const w = Math.max(1, Math.round(bitmap.width * scale))
@@ -20,6 +26,8 @@ export async function readQrFromImage(file: Blob): Promise<string | null> {
     ctx.drawImage(bitmap, 0, 0, w, h)
     const img = ctx.getImageData(0, 0, w, h)
     return jsQR(img.data, w, h)?.data ?? null
+  } catch {
+    return null
   } finally {
     bitmap.close()
   }

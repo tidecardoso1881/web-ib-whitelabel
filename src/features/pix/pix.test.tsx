@@ -158,3 +158,33 @@ describe('E6 Pix · dados compartilhados', () => {
     expect(readPix(atlas.id)!.contatos.length).toBeGreaterThan(0)
   })
 })
+
+describe('E6 Pix · busca por documento', () => {
+  it('H6.1-d acha o favorecido pelo CNPJ com máscara', async () => {
+    render(<App />)
+    await userEvent.type(
+      screen.getByRole('searchbox', { name: /Buscar favorecido/ }),
+      '98.765.432/0001',
+    )
+    const achados = screen.getByRole('list', { name: 'Favorecidos encontrados' })
+    expect(within(achados).getByRole('link', { name: /Café do Vale/ })).toBeInTheDocument()
+  })
+
+  it('dado salvo pela metade volta ao inicial', () => {
+    localStorage.setItem(
+      `ib:pix:${atlas.id}`,
+      JSON.stringify({
+        v: 1,
+        data: {
+          chaves: [],
+          contatos: [],
+          transacoes: [],
+          agendamentos: [],
+          cobrancas: [],
+          limites: {},
+        },
+      }),
+    )
+    expect(readPix(atlas.id)!.limites.pj.total).toBeGreaterThan(0)
+  })
+})

@@ -1,5 +1,5 @@
 import { CircleCheckBig } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { useId, type ReactNode } from 'react'
 import { CopyButton } from '@/components/data/CopyButton'
 import { Money } from '@/components/data/Money'
 
@@ -25,9 +25,10 @@ export function PixReceipt({
   endToEndId?: string
   actions?: ReactNode
 }) {
+  const id = useId()
   return (
     <section
-      aria-labelledby="pix-comprovante"
+      aria-labelledby={id}
       className="flex max-w-xl flex-col gap-6 rounded-lg bg-surface p-6 shadow-card"
     >
       <div className="flex items-center gap-3">
@@ -35,7 +36,7 @@ export function PixReceipt({
           <CircleCheckBig aria-hidden className="size-6" />
         </span>
         <div className="flex flex-col">
-          <h2 id="pix-comprovante" role="status" className="text-subtitle text-content">
+          <h2 id={id} role="status" className="text-subtitle text-content">
             {title}
           </h2>
           <Money value={valor} className="text-title font-bold text-content" />

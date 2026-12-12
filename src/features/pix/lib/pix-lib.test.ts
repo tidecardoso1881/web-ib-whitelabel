@@ -62,3 +62,31 @@ describe('BR Code', () => {
     expect(parseBrCode('qualquer texto')).toBeNull()
   })
 })
+
+describe('BR Code · limites e casos da revisão', () => {
+  it('descrição longa é cortada para o campo 26 caber em 99 letras', () => {
+    const code = buildBrCode({
+      chave: '11222333000181',
+      nome: 'X',
+      cidade: 'Y',
+      descricao: 'a'.repeat(72),
+    })
+    const lido = parseBrCode(code)
+    expect(lido?.chave).toBe('11222333000181')
+    expect(lido?.descricao?.length).toBeLessThanOrEqual(99 - 18 - 18 - 4)
+  })
+
+  it('lê QR Code dinâmico (endereço no lugar da chave)', () => {
+    const url = 'pix.exemplo.com.br/qr/v2'
+    const conta = `0014br.gov.bcb.pix25${String(url.length).padStart(2, '0')}${url}`
+    const body = `00020126${conta.length}${conta}52040000530398654041.005802BR5901X6001Y62070503***6304`
+    const lido = parseBrCode(body + crc16(body))
+    expect(lido?.url).toBe('pix.exemplo.com.br/qr/v2')
+    expect(lido?.chave).toBe('')
+  })
+
+  it('texto com números no meio não vira chave', () => {
+    expect(detectChaveTipo('Pedido 123.456.789-09')).toBeNull()
+    expect(isValidChave('celular', 'tel 11 98765-4321 x')).toBe(false)
+  })
+})

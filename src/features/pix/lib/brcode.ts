@@ -20,7 +20,10 @@ export interface BrCodeInput {
 }
 
 export interface BrCode {
+  /** Chave de quem recebe. Vazia nos QR Codes dinâmicos, que trazem só o endereço (url). */
   chave: string
+  /** QR Code dinâmico: endereço da cobrança no banco de quem recebe (sem "https://"). */
+  url?: string
   nome: string
   cidade: string
   valor: number | null
@@ -39,6 +42,7 @@ const plain = (text: string, max: number) =>
     .slice(0, max)
 
 function field(id: string, value: string) {
+  if (value.length > 99) throw new Error(`Campo ${id} do BR Code passa de 99 letras`)
   return `${id}${String(value.length).padStart(2, '0')}${value}`
 }
 
@@ -58,10 +62,11 @@ export function crc16(payload: string): string {
 /** Monta o BR Code (copia e cola) a partir dos dados da cobrança. */
 export function buildBrCode(input: BrCodeInput): string {
   const txid = (input.txid ?? '***').replace(/[^A-Za-z0-9*]/g, '').slice(0, 25) || '***'
-  const conta =
-    field('00', GUI) +
-    field('01', input.chave) +
-    (input.descricao ? field('02', plain(input.descricao, 72)) : '')
+  // O campo 26 inteiro cabe em 99 letras: a descrição usa só o espaço que sobra.
+  const base = field('00', GUI) + field('01', input.chave)
+  const room = 99 - base.length - 4
+  const descricao = input.descricao && room > 0 ? plain(input.descricao, Math.min(72, room)) : ''
+  const conta = base + (descricao ? field('02', descricao) : '')
   const body =
     field('00', '01') +
     field('26', conta) +
@@ -96,19 +101,21 @@ function readFields(text: string): Map<string, string> | null {
 export function parseBrCode(raw: string): BrCode | null {
   const text = raw.trim()
   if (text.length < 30 || text.length > 512 || !text.startsWith('000201')) return null
-  const crcAt = text.lastIndexOf('6304')
-  if (crcAt !== text.length - 8) return null
+  const crcAt = text.length - 8
+  if (text.slice(crcAt, crcAt + 4) !== '6304') return null
   if (crc16(text.slice(0, crcAt + 4)) !== text.slice(crcAt + 4).toUpperCase()) return null
   const top = readFields(text)
   if (!top) return null
   const conta = readFields(top.get('26') ?? '')
-  if (!conta || conta.get('00')?.toLowerCase() !== GUI || !conta.get('01')) return null
+  if (!conta || conta.get('00')?.toLowerCase() !== GUI) return null
+  if (!conta.get('01') && !conta.get('25')) return null
   const valorTxt = top.get('54')
   const valor = valorTxt ? Number(valorTxt) : null
   if (valor !== null && !(valor > 0)) return null
   const extra = readFields(top.get('62') ?? '')
   return {
-    chave: conta.get('01')!,
+    chave: conta.get('01') ?? '',
+    url: conta.get('25') || undefined,
     nome: top.get('59') ?? '',
     cidade: top.get('60') ?? '',
     valor,

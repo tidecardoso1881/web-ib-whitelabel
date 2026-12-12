@@ -384,12 +384,13 @@ const cache = new Map<string, { raw: string | null; value: PixDados }>()
 function isPixDados(v: unknown): v is PixDados {
   if (!v || typeof v !== 'object') return false
   const d = v as Record<string, unknown>
-  return (
-    ['chaves', 'contatos', 'transacoes', 'agendamentos', 'cobrancas'].every((k) =>
-      Array.isArray(d[k]),
-    ) &&
-    typeof d.limites === 'object' &&
-    d.limites !== null
+  const lim = d.limites as Record<string, { total?: unknown; disponivel?: unknown }> | null
+  const lado = (l: { total?: unknown; disponivel?: unknown } | undefined) =>
+    typeof l?.total === 'number' && typeof l?.disponivel === 'number'
+  if (!lim || typeof lim !== 'object' || !lado(lim.pj) || !lado(lim.pf)) return false
+  if (typeof d.aprovacoesPendentes !== 'number') return false
+  return ['chaves', 'contatos', 'transacoes', 'agendamentos', 'cobrancas'].every((k) =>
+    Array.isArray(d[k]),
   )
 }
 
@@ -539,7 +540,11 @@ export function criarCobranca(
 ): PixCobranca | null {
   const account = findAccount(accountId)
   if (!account) return null
-  const txid = input.txid ?? `COB${Date.now().toString(36).toUpperCase()}`
+  // Mesma limpeza do BR Code, para o txid guardado ser igual ao que vai no código.
+  const txid =
+    (input.txid ?? `COB${Date.now().toString(36).toUpperCase()}`)
+      .replace(/[^A-Za-z0-9]/g, '')
+      .slice(0, 25) || '***'
   const c: PixCobranca = {
     id: pixId('q'),
     valor: input.valor,
