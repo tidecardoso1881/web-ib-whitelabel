@@ -109,6 +109,9 @@ Regras que valem para todas: computador e tablet; temas Escuro e Claro; o banco 
 - **c. Dado** que abro um agendamento, **quando** vejo os detalhes, **então** posso cancelar só aquele envio ou a recorrência inteira, com confirmação.
 - **d. Dado** que não tenho agendamentos, **quando** abro a tela, **então** vejo "Nenhum Pix agendado" e o botão para agendar.
 - **e. Dado** que alterno entre "Agendados" e "Cancelados", **quando** troco a aba, **então** a lista mostra só os daquele tipo.
+- **f. Dado** que abro um agendamento ativo, **quando** clico em Editar, mudo quem recebe, valor, data, recorrência ou descrição e confirmo com senha e token, **então** a lista mostra os dados novos. _(incluído em 12/12 pelo agente 6: o coordenador pediu editar e não havia critério)_
+
+> **Pix Automático do Banco Central fica fora desta rodada (Tide, 12/12).** O atalho "Pix automático" abre o Pix agendado (envios únicos e recorrentes que a própria empresa programa). O Pix Automático do BC é outra coisa: o **recebedor** pede uma autorização de débito recorrente e o pagador aprova uma vez. Pode virar uma feature futura (autorizações recebidas, aprovar, limite por cobrança, cancelar autorização).
 
 ### H6.7 Extrato Pix (próxima rodada)
 

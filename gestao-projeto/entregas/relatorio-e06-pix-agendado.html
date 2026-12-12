@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Onda 2 · E6 Pix · Pix agendado (H6.9)</title>
+<style>
+:root{--ink:#1B1B2F;--muted:#5B6472;--line:#E3E8EC;--teal:#0F8385;--teal-d:#0A5457;--bg:#F7FAFA}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:linear-gradient(135deg,#0B1220,#0D3B40);color:#fff;padding:40px 48px}
+header img{height:52px} header h1{margin:18px 0 6px;font-size:30px} header p{margin:0;opacity:.85;max-width:920px}
+nav{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);padding:10px 48px;display:flex;gap:16px;flex-wrap:wrap;z-index:2}
+nav a{color:var(--teal-d);text-decoration:none;font-weight:600;font-size:14px}
+main{max-width:1180px;margin:0 auto;padding:24px 48px 80px}
+section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px 28px;margin:22px 0}
+h2{margin:0 0 6px;font-size:22px;color:var(--teal-d)} h3{margin:18px 0 6px;font-size:16px}
+.sub{color:var(--muted);margin:0 0 14px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0} th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#F1F6F6;font-weight:600}
+code{font:12.5px ui-monospace,Consolas,monospace;background:#F1F4F6;padding:1px 5px;border-radius:4px}
+pre{background:#0B1220;color:#D5F0EE;border-radius:10px;padding:12px 16px;font:13px/1.5 ui-monospace,Consolas,monospace;overflow:auto}
+.dec{background:#FFF8E6;border:1px solid #F3DFA8;border-radius:10px;padding:10px 14px;margin:10px 0}
+.tag{display:inline-block;border-radius:20px;padding:0 8px;font-size:12px;font-weight:600;background:#E3F4EE;color:#0A6B4F;margin-right:4px}
+.mock{border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:13px}
+.mock .bar{background:#0B1220;color:#cfe;padding:8px 12px;display:flex;gap:10px;align-items:center}
+.mock .bar span{background:#ffffff1a;border-radius:6px;padding:2px 8px}
+.mock .body{display:grid;grid-template-columns:180px 1fr}
+.mock aside{background:#F1F6F6;padding:10px 12px;line-height:1.9}
+.mock .cnt{padding:12px 14px}
+.mock .row{display:grid;grid-template-columns:1fr 220px;gap:12px}
+.mock .ref{border:1px dashed #b9c6cc;border-radius:8px;padding:8px;color:var(--muted);text-align:center}
+.btn{display:inline-block;border-radius:6px;padding:4px 12px;margin:3px;font-size:12px;border:1.5px solid #3CC8C1;color:#0A5457}
+.btn.solid{background:#3CC8C1;color:#0B1220}
+ol.check li{margin:10px 0}
+</style>
+</head>
+<body>
+<header>
+  <img src="../../design-system/brands/sinergia-soft/logo-negativo.svg" alt="Sinergia Soft">
+  <h1>Onda 2 · E6 Pix · Pix agendado (H6.9)</h1>
+  <p>Agente 6 do experimento com agentes em paralelo. Tela aberta pelo atalho "Pix automático": agendamentos únicos e recorrentes, com agendar, editar e cancelar.</p>
+</header>
+<main>
+<section>
+  <h2>O que o Tide valida na tela</h2>
+  <p class="sub">Entre com a conta Atlas, clique em <b>Pix</b> no menu e depois no atalho <b>Pix automático</b> (endereço <code>/banco/pix/agendado</code>).</p>
+  <ol class="check">
+    <li><b>Lista:</b> trilha "Início › Pix › Pix agendado", 3 indicadores (agendamentos ativos, recorrências ativas e total dos próximos 30 dias) e a aba <b>Agendados</b> com 4 Pix, do mais próximo ao mais distante, cada um com para quem (e a chave), data, recorrência (Única, Semanal ou Mensal, "até cancelar" ou "até dd/mm/aaaa") e valor.</li>
+    <li><b>Agendar:</b> clique em "Agendar Pix", escolha um contato (ou digite uma chave, por exemplo <code>rafael.costa@exemplo.com.br</code>), digite o valor, escolha Mensal e uma data a partir de amanhã. "Continuar" mostra a revisão; "Confirmar agendamento" pede senha (6 toques) e token (qualquer um menos 000000). Bom: aparece o aviso "Pix agendado" e ele entra na lista.</li>
+    <li><b>Data errada:</b> tente a data de hoje. Bom: aparece "Data passada ou de hoje" e não segue.</li>
+    <li><b>Detalhes:</b> clique em "Detalhes" (no tablet, o olho) de um Pix semanal. Bom: vê os próximos 4 envios e os botões Editar, Cancelar este envio e Cancelar recorrência.</li>
+    <li><b>Cancelar este envio:</b> confirme. Bom: a data pula para a semana seguinte e o agendamento continua.</li>
+    <li><b>Cancelar recorrência:</b> confirme num mensal. Bom: some de Agendados e aparece na aba <b>Cancelados</b>.</li>
+    <li><b>Editar:</b> mude o valor de um agendamento e confirme com senha e token. Bom: a lista mostra o valor novo.</li>
+    <li><b>Tela inicial:</b> volte para Pix. Bom: o número do atalho "Pix automático" acompanha as recorrências ativas.</li>
+    <li><b>Ocultar valores, tema claro e tablet:</b> com o olho do topo, os valores viram "R$ •••"; no tema claro e no tablet nada fica cortado (a tabela rola por dentro se faltar espaço).</li>
+  </ol>
+  <div class="dec"><b>Decisão registrada (Tide, 12/12):</b> "Pix automático" e "Pix agendado" são uma tela só nesta demonstração. O <b>Pix Automático do Banco Central</b> (o recebedor pede uma autorização de débito recorrente e o pagador aprova uma vez) ficou fora e pode virar uma feature futura: autorizações recebidas, aprovar, limite por cobrança e cancelar autorização.</div>
+</section>
+<section>
+  <h2>O que foi construído</h2>
+  <table>
+    <tr><th>Parte</th><th>Onde</th></tr>
+    <tr><td>Tela Pix agendado: resumo, abas Agendados e Cancelados, tabela</td><td><code>src/features/pix/agendado/AgendadoPage.tsx</code></td></tr>
+    <tr><td>Painel Agendar e Editar, com validação e revisão</td><td><code>AgendamentoForm.tsx</code></td></tr>
+    <tr><td>Painel de detalhes com próximos envios e cancelamentos</td><td><code>AgendamentoDetalhes.tsx</code></td></tr>
+    <tr><td>Regras: datas, recorrência, total do período, editar e pular envio</td><td><code>agenda.ts</code></td></tr>
+    <tr><td>Testes de unidade (13) e de navegador (10 critérios × 4 combinações = 40)</td><td><code>agendado.test.tsx</code>, <code>e2e/pix/h6-9-agendado.spec.ts</code></td></tr>
+    <tr><td>Spec técnica e critério novo H6.9-f (editar)</td><td><code>produto/sdd/E06-pix.md</code>, <code>produto/epicos/E06-pix.md</code></td></tr>
+  </table>
+</section>
+<section>
+  <h2>Pedidos para a base e pendências</h2>
+  <ul>
+    <li><b>Para a base:</b> incluir <code>atualizarAgendamento</code> em <code>src/demo/pix.ts</code>. Hoje editar e pular envio gravam no mesmo lugar da base por fora (mesma chave e versão), porque o contrato não deixa mexer na base.</li>
+    <li><b>Critério novo:</b> H6.9-f (editar) foi escrito porque o pedido incluía editar e o épico não tinha critério.</li>
+    <li>O "Resumo das transações" da tela inicial soma o próximo envio de cada agendamento; o "Total dos próximos 30 dias" daqui soma todos os envios do período. São números diferentes de propósito.</li>
+    <li>Agendar por agência e conta (sem chave) ficou fora: o tipo de agendamento da base guarda só chave.</li>
+  </ul>
+  <p class="sub">Skills: senior-frontend, ux-design-systems, web-accessibility, e2e-testing, code-review, security-review.</p>
+</section>
+</main>
+</body>
+</html>
