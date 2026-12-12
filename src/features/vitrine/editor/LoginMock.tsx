@@ -127,13 +127,12 @@ export function LoginMock({
             <BrandLogo surface="dark" className="h-8 max-w-36 object-contain" />
             <Contact />
           </div>
-          <div
-            className="flex shrink-0 justify-center rounded-lg p-6 shadow-card"
-            style={{
-              backgroundColor: `color-mix(in srgb, var(--ib-bg-light) ${cardOpacity}%, transparent)`,
-            }}
-          >
-            {onlyBackground ? <div className="h-80 w-72" /> : <Form />}
+          <div className="relative flex shrink-0 justify-center overflow-hidden rounded-lg p-6 shadow-card">
+            {/* Cartão branco com a transparência escolhida (o formulário fica opaco). */}
+            <div className="absolute inset-0 bg-light" style={{ opacity: cardOpacity / 100 }} />
+            <div className="relative">
+              {onlyBackground ? <div className="h-80 w-72" /> : <Form />}
+            </div>
           </div>
         </div>
       </div>
