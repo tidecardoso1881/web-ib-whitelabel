@@ -31,12 +31,16 @@ export function PixReceipt({
       aria-labelledby={id}
       className="flex max-w-xl flex-col gap-6 rounded-lg bg-surface p-6 shadow-card"
     >
+      {/* Aviso ao leitor de tela, separado do título para o h2 continuar sendo título. */}
+      <p role="status" className="sr-only">
+        {title}
+      </p>
       <div className="flex items-center gap-3">
         <span className="flex size-12 items-center justify-center rounded-full bg-surface-raised text-success">
           <CircleCheckBig aria-hidden className="size-6" />
         </span>
         <div className="flex flex-col">
-          <h2 id={id} role="status" className="text-subtitle text-content">
+          <h2 id={id} className="text-subtitle text-content">
             {title}
           </h2>
           <Money value={valor} className="text-title font-bold text-content" />

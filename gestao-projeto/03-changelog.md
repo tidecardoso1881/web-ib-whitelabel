@@ -7,6 +7,13 @@
 - Base comum: dados fictícios do Pix guardados no navegador, leitura e geração de código Pix (BR Code) e QR Code, confirmação com senha e token, comprovante e cabeçalho com trilha.
 - Épico E6 reorganizado nas 6 features do Tide, com critérios Dado/Quando/Então; contrato para os agentes em `produto/pix-contrato.md`.
 
+## 2026-12-12 · QA · Testes de navegador (E2E) no CI
+
+- Playwright testa o banco num navegador de verdade em 4 combinações: computador e tablet, temas Escuro e Claro.
+- Regressão dos épicos entregues: E2 Acesso, E3 Estrutura e a Home atual (58 testes), com checagem de acessibilidade nos dois temas.
+- Novo job no CI: "Testes de navegador (E2E)". Convenção dos testes por feature em `e2e/README.md`.
+- Achado de acessibilidade aberto: o botão do avatar mostra "MD" mas se chama "Menu de Marina Duarte" (WCAG 2.5.3).
+
 ## 2026-12-12 · Onda 1 · E3 Estrutura do portal finalizado
 
 - Banco em `/banco` com menu lateral, topo (saldo, ocultar valores, dados da conta, busca, tema, sino, menu do usuário) e rodapé fino (avaliação com comentário opcional, Fale conosco, dúvidas num balão).
