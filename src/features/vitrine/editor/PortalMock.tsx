@@ -211,6 +211,7 @@ export function PortalMock({ onlyBackground = false }: { onlyBackground?: boolea
         aria-label="Menu da prévia"
         className="relative flex flex-col items-center gap-1 bg-surface px-2 py-3"
       >
+        <BrandLogo variant="symbol" className="mb-2 size-9 object-contain" />
         {SECTIONS.map((s) => (
           <SideNavItem
             key={s.id}

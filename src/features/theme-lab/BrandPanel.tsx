@@ -355,7 +355,7 @@ export function BrandPanel({ showIdentity = true, resetTo }: BrandPanelProps = {
       </Group>
 
       <Group title="Importar logo">
-        <Field label="Logo para fundo claro">
+        <Field label="Logo normal (para fundo claro)">
           <input
             type="file"
             accept={ACCEPTED.join(',')}
@@ -367,7 +367,7 @@ export function BrandPanel({ showIdentity = true, resetTo }: BrandPanelProps = {
             }))}
           />
         </Field>
-        <Field label="Logo para fundo escuro (negativo)">
+        <Field label="Logo negativo (para fundo escuro)">
           <input
             type="file"
             accept={ACCEPTED.join(',')}
@@ -379,7 +379,7 @@ export function BrandPanel({ showIdentity = true, resetTo }: BrandPanelProps = {
             }))}
           />
         </Field>
-        <Field label="Símbolo (ícone da aba)">
+        <Field label="Símbolo (menu recolhido e ícone da aba)">
           <input
             type="file"
             accept={ACCEPTED.join(',')}
