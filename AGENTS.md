@@ -5,7 +5,7 @@ Projeto: internet banking white-label de demonstração (Vite, React 19, TypeScr
 ## Fluxo de trabalho
 
 1. Leia o seu cartão de tarefa e as instruções do ciclo que vieram com ele.
-2. Leia `gestao-projeto/produto/contrato-ib.md` (pastas, dados compartilhados, o que você não pode mudar).
+2. Leia **`gestao-projeto/produto/padroes-de-desenvolvimento.md`** (TypeScript, componentes do catálogo, tokens, rotas, dados, acessibilidade, testes) e `gestao-projeto/produto/contrato-ib.md` (pastas, dados compartilhados, o que você não pode mudar). Os dois são obrigatórios: o revisor devolve o que estiver fora deles.
 3. Trabalhe na branch que o cartão diz, saindo da `origin/develop` atualizada.
 4. **Só mexa nos arquivos que o cartão lista.** Se o cartão pede subagentes, cada subagente fica só na subpasta dele; os arquivos comuns da área são do líder.
 5. Antes de entregar: `npm run check`, `npm run build` e os testes de navegador da sua área, todos verdes.
