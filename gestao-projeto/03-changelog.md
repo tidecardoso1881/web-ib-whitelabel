@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-12 · P15 · Design system Sinergia
+
+- Componentes e Tokens e marca exibem a identidade Sinergia Soft nos temas Escuro e Claro. O menu do avatar oferece atalhos para as duas páginas no modo administrador.
+
 ## 2026-12-12 · Onda 2 · E6 Pix finalizado
 
 - Tela inicial do Pix, Receber (Cobrar com QR Code), Enviar (Pagar com Pix, inclusive recorrente), Ler QR Code, Minhas chaves e Pix agendado, aprovados na tela pelo Tide.
