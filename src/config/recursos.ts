@@ -10,6 +10,7 @@
 export type RecursoId =
   | 'home'
   | 'extrato'
+  | 'extrato.comprovante'
   | 'pix'
   | 'pix.pagar'
   | 'pix.cobrar'
@@ -47,6 +48,12 @@ export interface Recurso {
 export const RECURSOS: readonly Recurso[] = [
   { id: 'home', nome: 'Início', rota: '/banco' },
   { id: 'extrato', nome: 'Extrato', rota: '/banco/extrato' },
+  {
+    id: 'extrato.comprovante',
+    nome: 'Comprovante',
+    rota: '/banco/extrato/comprovante',
+    pai: 'extrato',
+  },
   { id: 'pix', nome: 'Pix', rota: '/banco/pix' },
   { id: 'pix.pagar', nome: 'Pagar com Pix', rota: '/banco/pix/pagar', pai: 'pix' },
   { id: 'pix.cobrar', nome: 'Cobrar com QR Code', rota: '/banco/pix/cobrar', pai: 'pix' },

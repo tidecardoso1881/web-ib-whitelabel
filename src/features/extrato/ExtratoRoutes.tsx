@@ -1,11 +1,16 @@
 import type { RouteObject } from 'react-router'
-import { AreaEmConstrucao } from '@/components/layout/AreaLayout'
+import { ExtratoPage } from './ExtratoPage'
+import { ExtratoComprovantePage } from './comprovante/ExtratoComprovantePage'
 
-export function ExtratoPage() {
-  return <AreaEmConstrucao titulo="Extrato" />
-}
+export const EXTRATO_PATH = '/banco/extrato'
 
 export const extratoRoutes: RouteObject = {
   path: 'extrato',
-  element: <ExtratoPage />,
+  children: [
+    { index: true, element: <ExtratoPage /> },
+    {
+      path: 'comprovante/:id',
+      element: <ExtratoComprovantePage extratoPath={EXTRATO_PATH} />,
+    },
+  ],
 }
