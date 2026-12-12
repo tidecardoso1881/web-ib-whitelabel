@@ -16,6 +16,7 @@ import {
   TIPO_LABEL,
   tipoDaCobranca,
 } from './cobranca'
+import { useAgora } from './useAgora'
 
 /** Valor da cobrança, ou "Sem valor definido" (quem paga digita). */
 export function ValorCobranca({ valor, className }: { valor: number | null; className?: string }) {
@@ -47,7 +48,8 @@ export function QrCodeCobranca({
   const toast = useToast()
   const codigoId = useId()
   const tipo = tipoDaCobranca(cobranca)
-  const situacao = situacaoDaCobranca(cobranca)
+  const agora = useAgora()
+  const situacao = situacaoDaCobranca(cobranca, agora)
   const fim = expiraEm(cobranca)
 
   const copiar = async () => {

@@ -17,6 +17,7 @@ import {
   tipoDaCobranca,
   ultimasCobrancas,
 } from './cobranca'
+import { useAgora } from './useAgora'
 import { QrCodeCobranca, ValorCobranca } from './QrCodeCobranca'
 
 const col = columnsFor<PixCobranca>()
@@ -53,7 +54,13 @@ const columns = col.columns([
 
 /** Últimos QR Codes (H6.5-d): valor, descrição, tipo, data e situação, e abrir de novo. */
 export function UltimosQrCodes({ cobrancas }: { cobrancas: PixCobranca[] }) {
-  const lista = useMemo(() => ultimasCobrancas(cobrancas), [cobrancas])
+  // O relógio refaz a lista a cada minuto, e a coluna Situação recalcula a validade.
+  const agora = useAgora()
+  const lista = useMemo(
+    () => ultimasCobrancas(cobrancas).map((c) => ({ ...c })),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [cobrancas, agora],
+  )
   const [abertaId, setAbertaId] = useState<string | null>(null)
   // Guarda a última aberta para a janela não ficar vazia enquanto fecha.
   const [mostrada, setMostrada] = useState<PixCobranca | null>(null)
