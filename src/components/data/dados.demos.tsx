@@ -1,3 +1,6 @@
+import { ToggleButton } from '@/components/actions/ToggleButton'
+import { Money } from './Money'
+import { setHideValues, useHideValues } from './hideValues'
 import { format } from 'date-fns'
 import { CircleCheck, CircleX, Download, Eye, Funnel, X } from 'lucide-react'
 import { useState } from 'react'
@@ -262,6 +265,21 @@ export function PeriodFilterDemo() {
           />
         )}
       </div>
+    </div>
+  )
+}
+
+/** Valores em dinheiro com o botão "Ocultar valores", que vale para todos de uma vez. */
+export function MoneyDemo() {
+  const hidden = useHideValues()
+  return (
+    <div className="flex flex-wrap items-center gap-6">
+      <Money value={248930.15} className="text-subtitle font-bold" />
+      <Money value={-1250} className="text-body" />
+      <Money value={0.5} className="text-body" />
+      <ToggleButton size="sm" pressed={hidden} onPressedChange={setHideValues}>
+        Ocultar valores
+      </ToggleButton>
     </div>
   )
 }

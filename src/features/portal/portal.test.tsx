@@ -1,0 +1,118 @@
+// @vitest-environment jsdom
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { MemoryRouter, Route, Routes } from 'react-router'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { axeViolations } from '@/test/render'
+import { BrandProvider } from '@/theme/BrandProvider'
+import { chooseAccount, startSession } from '@/demo/session'
+import { demoUser } from '@/demo/usuarios'
+import { RequireSession } from '@/features/acesso/RequireSession'
+import { ComingSoonArea } from './ComingSoonArea'
+import { HomeProvisoria } from './HomeProvisoria'
+import { PortalLayout } from './PortalLayout'
+
+const atlas = demoUser.contas[0]
+
+function App({ start = '/banco' }: { start?: string }) {
+  return (
+    <MemoryRouter initialEntries={[start]}>
+      <BrandProvider>
+        <Routes>
+          <Route path="/entrar" element={<p>Tela de login</p>} />
+          <Route
+            path="/banco"
+            element={
+              <RequireSession>
+                <PortalLayout />
+              </RequireSession>
+            }
+          >
+            <Route index element={<HomeProvisoria />} />
+            <Route path="em-breve/:area" element={<ComingSoonArea />} />
+          </Route>
+        </Routes>
+      </BrandProvider>
+    </MemoryRouter>
+  )
+}
+
+beforeEach(() => {
+  startSession(demoUser.id)
+  chooseAccount(atlas.id)
+})
+afterEach(() => {
+  sessionStorage.clear()
+  localStorage.clear()
+})
+
+describe('E3 Estrutura do portal', () => {
+  it('H3.1-a topo mostra saldo e dados da conta, sem violações de acessibilidade', async () => {
+    const { container } = render(<App />)
+    const header = screen.getByRole('banner')
+    expect(within(header).getByText('R$ 248.930,15')).toBeInTheDocument()
+    expect(within(header).getByText(atlas.razaoSocial)).toBeInTheDocument()
+    expect(within(header).getByText(/Conta 12345-6/)).toBeInTheDocument()
+    expect(await axeViolations(container)).toEqual([])
+  })
+
+  it('H3.1-b e H3.3 o olho esconde todos os valores e continua escondido ao voltar', async () => {
+    const user = userEvent.setup()
+    const { unmount } = render(<App />)
+    await user.click(screen.getByRole('button', { name: 'Ocultar valores' }))
+    expect(screen.queryByText('R$ 248.930,15')).not.toBeInTheDocument()
+    expect(screen.getAllByLabelText('Valor oculto').length).toBeGreaterThanOrEqual(2)
+    expect(screen.getByRole('button', { name: 'Mostrar valores' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    unmount()
+    render(<App />)
+    expect(screen.getAllByLabelText('Valor oculto').length).toBeGreaterThanOrEqual(2)
+  })
+
+  it('H3.2 menu leva à área "em breve", sem erro, e destaca a área atual', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    const nav = screen.getByRole('navigation', { name: 'Menu principal' })
+    expect(within(nav).getByRole('button', { name: 'Início' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
+    await user.click(within(nav).getByRole('button', { name: 'Cobrança' }))
+    expect(screen.getByRole('heading', { name: 'Cobrança' })).toBeInTheDocument()
+    expect(screen.getByText(/Em breve nesta demonstração/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Quero o meu banco' })).toBeInTheDocument()
+    expect(within(nav).getByRole('button', { name: 'Cobrança' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
+  })
+
+  it('H3.4 tema troca sem recarregar e fica guardado', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    await user.click(screen.getByRole('button', { name: 'Usar tema claro' }))
+    expect(screen.getByRole('button', { name: 'Usar tema escuro' })).toBeInTheDocument()
+    expect(localStorage.getItem('ib-theme')).toBe('light')
+  })
+
+  it('H3.5 rodapé com pesquisa, fale conosco e dúvidas; nota mostra agradecimento', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    const footer = screen.getByRole('contentinfo')
+    expect(within(footer).getByText('Fale conosco')).toBeInTheDocument()
+    expect(within(footer).getByText('Ficou com alguma dúvida?')).toBeInTheDocument()
+    await user.click(within(footer).getByRole('button', { name: 'Nota 4' }))
+    expect(within(footer).getByRole('status')).toHaveTextContent('Obrigado pela sua opinião')
+  })
+
+  it('menu do usuário: sair encerra a sessão', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    await user.click(screen.getByRole('button', { name: `Menu de ${demoUser.nome}` }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Sair' }))
+    expect(await screen.findByText('Tela de login')).toBeInTheDocument()
+    expect(sessionStorage.getItem('ib:session')).toBeNull()
+  })
+})

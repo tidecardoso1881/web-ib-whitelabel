@@ -5,7 +5,9 @@ import { ThemeLab } from '@/features/theme-lab/ThemeLab'
 import { AccountPicker } from '@/features/acesso/AccountPicker'
 import { ForgotPassword } from '@/features/acesso/ForgotPassword'
 import { LoginScreen } from '@/features/acesso/LoginScreen'
-import { PortalProvisorio } from '@/features/acesso/PortalProvisorio'
+import { ComingSoonArea } from '@/features/portal/ComingSoonArea'
+import { HomeProvisoria } from '@/features/portal/HomeProvisoria'
+import { PortalLayout } from '@/features/portal/PortalLayout'
 import { RequireSession } from '@/features/acesso/RequireSession'
 import { LandingPage } from '@/features/vitrine/LandingPage'
 import { BrandEditor } from '@/features/vitrine/editor/BrandEditor'
@@ -28,12 +30,17 @@ export const router = createBrowserRouter([
       },
       { path: 'esqueci-a-senha', element: <ForgotPassword /> },
       {
-        path: 'banco/*',
+        path: 'banco',
         element: (
           <RequireSession>
-            <PortalProvisorio />
+            <PortalLayout />
           </RequireSession>
         ),
+        children: [
+          { index: true, element: <HomeProvisoria /> },
+          { path: 'em-breve/:area', element: <ComingSoonArea /> },
+          { path: '*', element: <ComingSoonArea /> },
+        ],
       },
       { path: 'tema', element: <ThemeLab /> },
       { path: 'componentes', element: <CatalogPage /> },
