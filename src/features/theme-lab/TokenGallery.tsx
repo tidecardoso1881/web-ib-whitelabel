@@ -1,8 +1,14 @@
 import type { ReactNode } from 'react'
-import { useBrand } from '@/theme/BrandContext'
-import { AA_TEXT, wcagContrast, type BrandTokenName } from '@/theme/brand/derive'
+import { AA_TEXT, brandTokenNames, wcagContrast, type BrandTokenName } from '@/theme/brand/derive'
+import { sinergiaBrand, sinergiaTokens } from '@/theme/sinergia'
 
-function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+interface SectionProps {
+  id: string
+  title: string
+  children: ReactNode
+}
+
+function Section({ id, title, children }: SectionProps) {
   return (
     <section aria-labelledby={id} className="flex flex-col gap-4 rounded-lg bg-surface p-6">
       <h2 id={id} className="text-title text-brand-primary">
@@ -33,7 +39,9 @@ const colorGroups: { title: string; items: { token: string; label: string }[] }[
       { token: 'content-secondary', label: 'content-secondary' },
       { token: 'content-muted', label: 'content-muted' },
       { token: 'content-on-light', label: 'content-on-light' },
+      { token: 'content-on-light-secondary', label: 'content-on-light-secondary' },
       { token: 'content-on-brand', label: 'on-brand' },
+      { token: 'content-on-action', label: 'on-action' },
     ],
   },
   {
@@ -48,6 +56,7 @@ const colorGroups: { title: string; items: { token: string; label: string }[] }[
       { token: 'brand-strong', label: 'brand-strong' },
       { token: 'brand-gradient-from', label: 'brand-gradient-from' },
       { token: 'brand-gradient-to', label: 'brand-gradient-to' },
+      { token: 'brand-action', label: 'brand-action' },
     ],
   },
   {
@@ -59,7 +68,7 @@ const colorGroups: { title: string; items: { token: string; label: string }[] }[
     ],
   },
   {
-    title: 'Feedback (iguais em todas as marcas)',
+    title: 'Feedback',
     items: [
       { token: 'feedback-danger', label: 'danger' },
       { token: 'feedback-success', label: 'success' },
@@ -79,12 +88,12 @@ const colorGroups: { title: string; items: { token: string; label: string }[] }[
 ]
 
 const typeStyles = [
-  ['text-page-title', 'Título da página', '30/35 regular (no banco: 24/30)'],
+  ['text-page-title', 'Título da página', '30/35 regular'],
   ['text-section-title', 'Título de seção', '30/35 negrito'],
   ['text-modal-title', 'Título do modal', '28/33 regular'],
   ['text-title', 'Título do widget', '24/28 regular'],
   ['text-subtitle', 'Subtítulo', '18/21 médio'],
-  ['text-body', 'Corpo do texto', '18/21 regular (no banco: 16/22)'],
+  ['text-body', 'Corpo do texto', '18/21 regular'],
   ['text-input', 'Texto digitado', '18/21 leve'],
   ['text-menu', 'Menu', '18/21 negrito'],
   ['text-button', 'Botão', '16/19 regular'],
@@ -95,39 +104,78 @@ const typeStyles = [
 
 const radii = ['rounded-xs', 'rounded-sm', 'rounded-md', 'rounded-lg', 'rounded-xl', 'rounded-pill']
 const shadows = ['shadow-sm', 'shadow-md', 'shadow-card', 'shadow-glow']
+const themes = [
+  { mode: 'dark', label: 'Escuro' },
+  { mode: 'light', label: 'Claro' },
+] as const
+
+function isBrandToken(token: string): token is BrandTokenName {
+  return brandTokenNames.some((name) => name === token)
+}
 
 /** Pares de texto e fundo conferidos contra o WCAG AA. */
 const contrastPairs: [BrandTokenName, BrandTokenName, string][] = [
   ['content-primary', 'bg-app', 'Texto sobre o fundo'],
   ['content-primary', 'bg-app-end', 'Texto sobre o fim do fundo'],
-  ['content-muted', 'bg-app-end', 'Texto apagado sobre o fundo'],
+  ['content-muted', 'bg-app-end', 'Texto discreto sobre o fundo'],
   ['brand-primary', 'bg-app', 'Destaque sobre o fundo'],
   ['brand-primary', 'bg-app-end', 'Destaque sobre o fim do fundo'],
   ['brand-secondary', 'bg-app', 'Secundária sobre o fundo'],
   ['content-on-brand', 'brand-fill', 'Texto do botão preenchido'],
   ['content-on-light', 'bg-light', 'Texto em painel branco'],
 ]
+const contrastFormat = new Intl.NumberFormat('pt-BR', {
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+})
 
 export function TokenGallery() {
-  const { tokens } = useBrand()
-
   return (
     <div className="flex flex-col gap-6">
       <Section id="cores" title="Cores">
         {colorGroups.map((group) => (
           <div key={group.title} className="flex flex-col gap-2">
             <h3 className="text-subtitle text-content">{group.title}</h3>
-            <ul className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-6">
+            <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
               {group.items.map(({ token, label }) => (
-                <li key={token} className="flex flex-col gap-1">
-                  <span
-                    className="h-14 rounded-md border border-line-subtle"
-                    style={{ background: `var(--ib-${token})` }}
-                  />
-                  <code className="text-caption text-content">{label}</code>
-                  <code className="text-caption text-content-muted">
-                    {tokens[token as BrandTokenName] ?? 'fixa'}
-                  </code>
+                <li
+                  key={token}
+                  className="flex min-w-0 flex-col gap-2 rounded-md bg-surface-raised p-3"
+                >
+                  <code className="text-caption wrap-anywhere text-content">{label}</code>
+                  {isBrandToken(token) ? (
+                    <dl className="grid grid-cols-2 gap-2">
+                      {themes.map(({ mode, label: themeLabel }) => {
+                        const color = sinergiaTokens[mode][token]
+                        return (
+                          <div key={mode} className="flex min-w-0 flex-col gap-1">
+                            <dt className="text-caption text-content-secondary">{themeLabel}</dt>
+                            <dd className="flex min-w-0 flex-col gap-1">
+                              <span
+                                aria-hidden
+                                className="h-10 rounded-md border border-line-subtle"
+                                style={{ background: color }}
+                              />
+                              <code className="text-caption wrap-anywhere text-content">
+                                {color}
+                              </code>
+                            </dd>
+                          </div>
+                        )
+                      })}
+                    </dl>
+                  ) : (
+                    <>
+                      <span
+                        aria-hidden
+                        className="h-10 rounded-md border border-line-subtle"
+                        style={{ background: `var(--ib-${token})` }}
+                      />
+                      <span className="text-caption text-content-secondary">
+                        Fixa nos dois temas
+                      </span>
+                    </>
+                  )}
                 </li>
               ))}
             </ul>
@@ -136,29 +184,37 @@ export function TokenGallery() {
       </Section>
 
       <Section id="contraste" title="Contraste (WCAG AA, mínimo 4,5:1)">
-        <ul className="grid gap-2 md:grid-cols-2">
-          {contrastPairs.map(([fg, bg, label]) => {
-            const ratio = wcagContrast(tokens[fg], tokens[bg])
-            const ok = ratio >= AA_TEXT
-            return (
-              <li
-                key={label}
-                className="flex items-center justify-between gap-3 rounded-md p-3"
-                style={{ background: `var(--ib-${bg})`, color: `var(--ib-${fg})` }}
-              >
-                <span className="text-detail">{label}</span>
-                <span
-                  className={`rounded-pill px-2 text-caption font-bold ${ok ? 'bg-success' : 'bg-danger'} text-content-on-light`}
-                >
-                  {ratio.toFixed(1)}:1 {ok ? 'passa' : 'não passa'}
-                </span>
-              </li>
-            )
-          })}
+        <ul className="grid gap-3 md:grid-cols-2">
+          {contrastPairs.map(([fg, bg, label]) => (
+            <li key={label} className="flex flex-col gap-2 rounded-md bg-surface-raised p-3">
+              <span className="text-detail">{label}</span>
+              <dl className="grid grid-cols-2 gap-2">
+                {themes.map(({ mode, label: themeLabel }) => {
+                  const tokens = sinergiaTokens[mode]
+                  const ratio = wcagContrast(tokens[fg], tokens[bg])
+                  return (
+                    <div key={mode} className="flex flex-col gap-1">
+                      <dt
+                        className="rounded-sm border border-line-subtle px-2 py-1.5 text-caption"
+                        style={{ background: tokens[bg], color: tokens[fg] }}
+                      >
+                        {themeLabel}
+                      </dt>
+                      <dd className="text-caption text-content-secondary">
+                        {contrastFormat.format(ratio)}:1 ·{' '}
+                        {ratio >= AA_TEXT ? 'passa' : 'não passa'}
+                      </dd>
+                    </div>
+                  )
+                })}
+              </dl>
+            </li>
+          ))}
         </ul>
       </Section>
 
       <Section id="tipografia" title="Tipografia">
+        <p className="text-body text-content-secondary">{sinergiaBrand.fonts.brand}</p>
         <ul className="flex flex-col gap-3">
           {typeStyles.map(([cls, sample, spec]) => (
             <li key={cls} className="flex flex-wrap items-baseline gap-x-6 gap-y-1">
@@ -168,12 +224,6 @@ export function TokenGallery() {
               </code>
             </li>
           ))}
-          <li className="flex flex-wrap items-baseline gap-x-6">
-            <span className="min-w-80 font-brand text-section-title text-content">
-              Fonte da marca
-            </span>
-            <code className="text-caption text-content-muted">font-brand</code>
-          </li>
         </ul>
       </Section>
 

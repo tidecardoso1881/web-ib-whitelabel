@@ -1,96 +1,95 @@
-import { Link } from 'react-router'
 import { AppBackground } from '@/components/brand/AppBackground'
-import { BrandCard } from '@/components/brand/BrandCard'
-import { BrandLogo } from '@/components/brand/BrandLogo'
-import { useBrand } from '@/theme/BrandContext'
-import { loginLayouts } from '@/theme/brand/schema'
-import { BrandPanel } from './BrandPanel'
-import { layoutLabels } from './labels'
-import { LoginPreview } from './LoginPreview'
+import { SinergiaNavigation } from '@/theme/SinergiaNavigation'
+import { SinergiaScope } from '@/theme/SinergiaScope'
+import { SinergiaThemeControl } from '@/theme/SinergiaThemeControl'
+import { sinergiaBrand, sinergiaTokens } from '@/theme/sinergia'
 import { TokenGallery } from './TokenGallery'
 
-/** Página de teste da Fase 2: todos os tokens e a troca de marca ao vivo. */
-export function ThemeLab() {
-  const { brand, theme } = useBrand()
+const { colors, logo, name } = sinergiaBrand
+const darkTokens = sinergiaTokens.dark
+const base = colors.base ?? darkTokens['bg-app']
+const baseEnd = colors.baseEnd ?? darkTokens['bg-app-end']
+const secondary = colors.secondary ?? darkTokens['brand-secondary']
 
+const logos = [
+  { label: 'Normal', alt: `Logo normal da ${name}`, src: logo.default },
+  { label: 'Negativo', alt: `Logo negativo da ${name}`, src: logo.negative, background: base },
+  { label: 'Símbolo', alt: `Símbolo da ${name}`, src: logo.symbol },
+]
+
+const palette = [
+  { label: 'Primária', sample: colors.primary, value: colors.primary },
+  { label: 'Secundária', sample: secondary, value: secondary },
+  { label: 'Base', sample: base, value: base },
+  {
+    label: 'Degradê',
+    sample: `linear-gradient(to bottom right, ${base}, ${baseEnd})`,
+    value: `${base} → ${baseEnd}`,
+  },
+]
+
+/** Identidade visual e tokens do design system da Sinergia Soft. */
+export function ThemeLab() {
   return (
-    <div className="min-h-dvh font-base text-content">
+    <SinergiaScope className="min-h-dvh">
       <AppBackground />
-      <header className="flex flex-wrap items-center justify-between gap-4 px-8 pt-8">
-        <div className="flex items-center gap-4">
-          <BrandLogo className="h-14" />
+
+      <header className="flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-line-subtle bg-app/90 px-6 py-3">
+        <div className="flex items-center gap-3">
+          <img src={logo.symbol} alt="" className="size-9" />
+          <span className="text-subtitle">{name}</span>
         </div>
-        <div className="flex items-center gap-4 text-detail text-content-secondary">
-          <span>
-            Tema {theme === 'dark' ? 'escuro' : 'claro'} · {brand.name}
-          </span>
-          <Link to="/" className="text-brand-primary underline">
-            Início
-          </Link>
-        </div>
+        <SinergiaThemeControl />
+        <SinergiaNavigation />
       </header>
 
-      <div className="grid gap-6 p-8 lg:grid-cols-[22rem_1fr]">
-        <div className="lg:sticky lg:top-8 lg:max-h-[calc(100dvh-4rem)] lg:overflow-y-auto">
-          <BrandPanel />
-        </div>
+      <main className="mx-auto flex max-w-6xl min-w-0 flex-col gap-6 px-6 py-10">
+        <h1 className="text-page-title">Tokens e marca</h1>
 
-        <main className="flex min-w-0 flex-col gap-6">
-          <h1 className="text-page-title text-content">Tokens e marca</h1>
-
-          <section
-            aria-labelledby="marca-aplicada"
-            className="grid gap-6 rounded-lg bg-surface p-6 xl:grid-cols-2"
-          >
-            <div className="flex flex-col gap-4">
-              <h2 id="marca-aplicada" className="text-title text-brand-primary">
-                Logo e cartão da marca
-              </h2>
-              <div className="grid grid-cols-2 gap-3">
-                <div className="flex h-28 items-center justify-center rounded-lg bg-light p-4">
-                  <BrandLogo surface="light" className="max-h-16 max-w-full object-contain" />
-                </div>
-                <div className="flex h-28 items-center justify-center rounded-lg bg-linear-to-br from-brand-gradient-from to-brand-gradient-to p-4">
-                  <BrandLogo surface="dark" className="max-h-16 max-w-full object-contain" />
-                </div>
-              </div>
-              <p className="text-detail text-content-secondary">
-                O cartão do destaque da Home é desenhado em código: usa o logo negativo e o degradê
-                da marca, e muda junto quando você troca o logo ou a cor.
-              </p>
-            </div>
-            <BrandCard className="w-full max-w-md justify-self-center" />
-          </section>
-
-          <section
-            aria-labelledby="login"
-            className="flex flex-col gap-4 rounded-lg bg-surface p-6"
-          >
-            <h2 id="login" className="text-title text-brand-primary">
-              Layouts de login
-            </h2>
-            <p className="text-detail text-content-secondary">
-              Prévia simplificada. O login completo é construído no épico Login usando a opção
-              escolhida aqui.
-            </p>
-            <ul className="grid gap-4 md:grid-cols-3">
-              {loginLayouts.map((layout) => (
-                <li key={layout} className="flex flex-col gap-2">
-                  <LoginPreview layout={layout} active={brand.login.layout === layout} />
-                  <span
-                    className={`text-detail ${brand.login.layout === layout ? 'font-bold text-brand-primary' : 'text-content-secondary'}`}
+        <section aria-labelledby="logos" className="flex flex-col gap-4 rounded-lg bg-surface p-6">
+          <h2 id="logos" className="text-title text-brand-primary">
+            Logos
+          </h2>
+          <ul className="grid gap-4 md:grid-cols-3">
+            {logos.map(({ label, alt, src, background }) => (
+              <li key={label}>
+                <figure className="flex min-w-0 flex-col gap-2">
+                  <div
+                    className="flex h-28 items-center justify-center rounded-lg border border-line-subtle bg-light p-4"
+                    style={{ background }}
                   >
-                    {layoutLabels[layout]}
-                    {brand.login.layout === layout ? ' (escolhido)' : ''}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </section>
+                    <img src={src} alt={alt} className="max-h-16 max-w-full object-contain" />
+                  </div>
+                  <figcaption className="text-detail text-content-secondary">{label}</figcaption>
+                </figure>
+              </li>
+            ))}
+          </ul>
+        </section>
 
-          <TokenGallery />
-        </main>
-      </div>
-    </div>
+        <section aria-labelledby="paleta" className="flex flex-col gap-4 rounded-lg bg-surface p-6">
+          <h2 id="paleta" className="text-title text-brand-primary">
+            Paleta
+          </h2>
+          <dl className="grid grid-cols-2 gap-4 md:grid-cols-4">
+            {palette.map(({ label, sample, value }) => (
+              <div key={label} className="flex min-w-0 flex-col gap-2">
+                <dt className="text-label">{label}</dt>
+                <dd className="flex flex-col gap-2">
+                  <span
+                    aria-hidden
+                    className="h-14 rounded-md border border-line-subtle"
+                    style={{ background: sample }}
+                  />
+                  <code className="text-caption text-content-secondary">{value}</code>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+
+        <TokenGallery />
+      </main>
+    </SinergiaScope>
   )
 }
