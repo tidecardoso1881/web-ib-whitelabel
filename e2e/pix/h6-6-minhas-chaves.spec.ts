@@ -143,9 +143,13 @@ test.describe('H6.6 Minhas chaves', () => {
     )
     await context.grantPermissions(['clipboard-read', 'clipboard-write'])
     // Sem o compartilhar do sistema, a tela copia o texto pronto (o caminho do computador).
-    await page.evaluate(() => Object.defineProperty(navigator, 'share', { value: undefined }))
+    await page.addInitScript(() =>
+      Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }),
+    )
+    await page.reload()
     await page.getByRole('button', { name: `Compartilhar chave CNPJ ${CNPJ_ATLAS}` }).click()
-    await expect(page.getByText('Chave copiada para compartilhar')).toBeVisible()
+    // O aviso também vai para a região anunciada ao leitor de tela: pega o primeiro.
+    await expect(page.getByText('Chave copiada para compartilhar').first()).toBeVisible()
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
       `Chave Pix de Atlas Comércio de Alimentos Ltda (CNPJ): ${CNPJ_ATLAS}`,
     )
