@@ -227,7 +227,9 @@ function GradientPalette({
   palette: string[]
   onPick: (index: number, color: string) => void
 }) {
-  const [target, setTarget] = useState(0)
+  const [picked, setTarget] = useState(0)
+  // Ao trocar de malha (4 pontos) para degradê (2 cores), não aponta para um ponto que sumiu.
+  const target = Math.min(picked, targets.length - 1)
   if (palette.length === 0) return null
   return (
     <div className="flex flex-col gap-1.5">
