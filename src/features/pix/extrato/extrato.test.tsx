@@ -1,0 +1,287 @@
+// @vitest-environment jsdom
+import { render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { addDays, format } from 'date-fns'
+import { createMemoryRouter, RouterProvider } from 'react-router'
+import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { setHideValues } from '@/components/data/hideValues'
+import { chooseAccount, startSession } from '@/demo/session'
+import {
+  agendarPix,
+  cancelarAgendamento,
+  readPix,
+  resetPix,
+  valorDisponivelDevolucao,
+} from '@/demo/pix'
+import { demoUser } from '@/demo/usuarios'
+import { axeViolations } from '@/test/render'
+import { BrandProvider } from '@/theme/BrandProvider'
+import { pixRoutes } from '../PixRoutes'
+import { agruparPorDia, filtrar, linhasDoExtrato } from './extrato'
+import { MOTIVO_OUTRO_MAX, validarDevolucao } from '../devolver/devolucao'
+
+const atlas = demoUser.contas[0]
+
+function App({ start }: { start: string }) {
+  const router = createMemoryRouter(
+    [
+      { path: '/banco', children: [pixRoutes, { path: '*', element: <p>Outra área</p> }] },
+      { path: '/banco/em-breve/:area', element: <p>Em breve</p> },
+    ],
+    { initialEntries: [start] },
+  )
+  return (
+    <BrandProvider>
+      <RouterProvider router={router} />
+    </BrandProvider>
+  )
+}
+
+// O Select (Radix) rola até a opção marcada e o jsdom não tem essa função.
+beforeAll(() => {
+  Element.prototype.scrollIntoView = () => {}
+})
+
+beforeEach(() => {
+  startSession(demoUser.id)
+  chooseAccount(atlas.id)
+})
+afterEach(() => {
+  sessionStorage.clear()
+  localStorage.clear()
+  setHideValues(false)
+  resetPix(atlas.id)
+})
+
+const recebido = () => readPix(atlas.id)!.transacoes.find((t) => t.direcao === 'recebido')!
+const amanha = () => format(addDays(new Date(), 1), 'yyyy-MM-dd')
+const agendar = (
+  contatoNome = 'Café do Vale',
+  valor = 120,
+  recorrencia: 'unica' | 'mensal' = 'unica',
+) => agendarPix(atlas.id, { contatoNome, chave: null, valor, data: amanha(), recorrencia })
+
+async function autorizar(user: ReturnType<typeof userEvent.setup>, token = '123456') {
+  const senha = await screen.findByRole('dialog', { name: 'Senha eletrônica' })
+  const tecla = within(senha).getAllByRole('button', { name: /^\d ou \d$/ })[0]
+  for (let i = 0; i < 6; i++) await user.click(tecla)
+  await user.click(within(senha).getByRole('button', { name: 'Confirmar' }))
+  const dialog = await screen.findByRole('dialog', { name: 'Autenticação' })
+  await user.click(within(dialog).getByRole('textbox', { name: 'Número 1 de 6' }))
+  await user.keyboard(token)
+  await user.click(within(dialog).getByRole('button', { name: 'Autenticar' }))
+}
+
+describe('regras do extrato', () => {
+  it('agrupa por dia, do mais recente ao mais antigo, com o total do dia', () => {
+    const linhas = linhasDoExtrato(atlas.id, readPix(atlas.id)!)
+    const grupos = agruparPorDia(linhas)
+    const dias = grupos.map((g) => g.dia)
+    expect(dias).toEqual([...dias].sort().reverse())
+    for (const g of grupos) {
+      const soma = g.linhas.reduce((s, l) => s + Math.round(l.valor * 100), 0) / 100
+      expect(g.total).toBe(soma)
+    }
+  })
+
+  it('agendamento cancelado não entra; ativo entra como futuro e vence o filtro de período', () => {
+    const a = agendar('Fornecedor Beta')
+    const periodo = { preset: '7' as const, from: new Date(), to: new Date() }
+    const com = filtrar(linhasDoExtrato(atlas.id, readPix(atlas.id)!), { periodo, busca: '' })
+    expect(com.some((l) => l.id === a.id && l.tipo === 'agendado')).toBe(true)
+    cancelarAgendamento(atlas.id, a.id)
+    const sem = linhasDoExtrato(atlas.id, readPix(atlas.id)!)
+    expect(sem.some((l) => l.id === a.id)).toBe(false)
+  })
+
+  it('a busca ignora acento e maiúsculas', () => {
+    const periodo = { preset: '30' as const }
+    const linhas = linhasDoExtrato(atlas.id, readPix(atlas.id)!)
+    const nome = linhas[0].nome
+    const achou = filtrar(linhas, { periodo, busca: nome.toUpperCase() })
+    expect(achou.some((l) => l.nome === nome)).toBe(true)
+  })
+
+  it('valida o valor e o motivo da devolução', () => {
+    const base = {
+      parte: 'parcial' as const,
+      valorTexto: '',
+      disponivel: 100,
+      motivo: '',
+      outro: '',
+    }
+    expect(validarDevolucao(base)).toEqual({
+      valor: 'Digite um valor maior que zero',
+      motivo: 'Escolha um motivo',
+    })
+    expect(
+      validarDevolucao({ ...base, valorTexto: '10001', motivo: 'valor-errado' }).valor,
+    ).toMatch(/passa do disponível/)
+    expect(validarDevolucao({ ...base, valorTexto: '10000', motivo: 'valor-errado' })).toEqual({})
+    expect(validarDevolucao({ ...base, parte: 'total', motivo: 'outro' }).outro).toBe(
+      'Conte o motivo',
+    )
+    expect(
+      validarDevolucao({
+        ...base,
+        parte: 'total',
+        motivo: 'outro',
+        outro: 'x'.repeat(MOTIVO_OUTRO_MAX + 1),
+      }).outro,
+    ).toMatch(/até 140/)
+  })
+})
+
+describe('H6.7 Extrato Pix', () => {
+  it('H6.7-a trilha e lista agrupada por dia com o total do dia', async () => {
+    const { container } = render(<App start="/banco/pix/extrato" />)
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Extrato Pix' }),
+    ).toBeInTheDocument()
+    const trilha = screen.getByRole('navigation', { name: 'Você está em' })
+    expect(trilha).toHaveTextContent('Início')
+    expect(trilha).toHaveTextContent('Pix')
+    expect(trilha).toHaveTextContent('Extrato Pix')
+    expect(screen.getAllByRole('heading', { level: 2 }).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/Total do dia/).length).toBeGreaterThan(0)
+    expect(await axeViolations(container)).toEqual([])
+  })
+
+  it('H6.7-b as abas separam recebidos, enviados e agendados', async () => {
+    const user = userEvent.setup()
+    agendar('Fornecedor Beta', 80, 'mensal')
+    render(<App start="/banco/pix/extrato" />)
+    await screen.findByRole('heading', { level: 1, name: 'Extrato Pix' })
+    await user.click(screen.getByRole('tab', { name: /^Recebidos/ }))
+    expect(screen.queryByText('Pix enviado')).not.toBeInTheDocument()
+    expect(screen.getAllByText('Pix recebido').length).toBeGreaterThan(0)
+    await user.click(screen.getByRole('tab', { name: /^Enviados/ }))
+    expect(screen.queryByText('Pix recebido')).not.toBeInTheDocument()
+    await user.click(screen.getByRole('tab', { name: /^Agendados/ }))
+    expect(screen.getByText('Fornecedor Beta')).toBeInTheDocument()
+    expect(screen.getAllByText('Recorrente').length).toBeGreaterThan(0)
+    expect(screen.queryByText('Pix recebido')).not.toBeInTheDocument()
+  })
+
+  it('H6.7-c a busca ajusta a lista e, sem resultado, "Limpar filtros" volta tudo', async () => {
+    const user = userEvent.setup()
+    render(<App start="/banco/pix/extrato" />)
+    await screen.findByRole('heading', { level: 1, name: 'Extrato Pix' })
+    await user.type(
+      screen.getByRole('searchbox', { name: 'Buscar por nome ou chave' }),
+      'zzzz-nada',
+    )
+    expect(await screen.findByText('Nenhum Pix encontrado')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Limpar filtros' }))
+    expect(screen.queryByText('Nenhum Pix encontrado')).not.toBeInTheDocument()
+    expect(screen.getAllByText(/Total do dia/).length).toBeGreaterThan(0)
+  })
+
+  it('H6.7-d linha realizada abre o comprovante e Pix recebido tem "Devolver"', async () => {
+    render(<App start="/banco/pix/extrato" />)
+    await screen.findByRole('heading', { level: 1, name: 'Extrato Pix' })
+    const r = recebido()
+    const comprovante = screen
+      .getAllByRole('link', { name: /^Ver comprovante: Pix recebido/ })
+      .find((a) => a.getAttribute('href') === `/banco/comprovante/${encodeURIComponent(r.id)}`)
+    expect(comprovante).toBeTruthy()
+    const devolver = screen
+      .getAllByRole('link', { name: /^Devolver Pix recebido/ })
+      .find((a) => a.getAttribute('href') === `/banco/pix/devolver/${encodeURIComponent(r.id)}`)
+    expect(devolver).toBeTruthy()
+  })
+
+  it('H6.7-e com "Ocultar valores" nenhum valor aparece', async () => {
+    setHideValues(true)
+    render(<App start="/banco/pix/extrato" />)
+    await screen.findByRole('heading', { level: 1, name: 'Extrato Pix' })
+    expect(screen.queryByText(/R\$\s*\d/)).not.toBeInTheDocument()
+    expect(screen.getAllByLabelText('Valor oculto').length).toBeGreaterThan(0)
+  })
+
+  it('H6.7-f um agendamento cancelado não aparece mais no extrato', async () => {
+    const user = userEvent.setup()
+    const a = agendar('Fornecedor Gama')
+    const { unmount } = render(<App start="/banco/pix/extrato" />)
+    await user.click(await screen.findByRole('tab', { name: /^Agendados/ }))
+    expect(screen.getByText('Fornecedor Gama')).toBeInTheDocument()
+    unmount()
+    cancelarAgendamento(atlas.id, a.id)
+    render(<App start="/banco/pix/extrato" />)
+    await user.click(await screen.findByRole('tab', { name: /^Agendados/ }))
+    expect(screen.queryByText('Fornecedor Gama')).not.toBeInTheDocument()
+  })
+})
+
+describe('H6.8 Devolver Pix', () => {
+  it('H6.8-a abre com os dados do Pix e o valor que ainda pode ser devolvido', async () => {
+    const r = recebido()
+    const { container } = render(<App start={`/banco/pix/devolver/${r.id}`} />)
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Devolver Pix' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText(r.contraparte)).toBeInTheDocument()
+    expect(screen.getByText('Disponível para devolver')).toBeInTheDocument()
+    expect(await axeViolations(container)).toEqual([])
+  })
+
+  it('H6.8-b devolução parcial com motivo e token mostra o comprovante', async () => {
+    const user = userEvent.setup()
+    const r = recebido()
+    render(<App start={`/banco/pix/devolver/${r.id}`} />)
+    await screen.findByRole('heading', { level: 1, name: 'Devolver Pix' })
+    await user.click(screen.getByRole('radio', { name: 'Parte do valor' }))
+    await user.type(screen.getByRole('textbox', { name: 'Valor a devolver' }), '1000')
+    await user.click(screen.getByRole('combobox', { name: 'Motivo' }))
+    await user.click(await screen.findByRole('option', { name: 'Valor errado' }))
+    await user.click(screen.getByRole('button', { name: 'Devolver Pix' }))
+    await autorizar(user)
+    expect(await screen.findByText('Pix devolvido', { selector: 'h2' })).toBeInTheDocument()
+    expect(valorDisponivelDevolucao(atlas.id, r.id)).toBe(Math.max(0, r.valor - 10))
+  })
+
+  it('H6.8-b valor acima do disponível e motivo "Outro" sem texto são recusados', async () => {
+    const user = userEvent.setup()
+    const r = recebido()
+    render(<App start={`/banco/pix/devolver/${r.id}`} />)
+    await screen.findByRole('heading', { level: 1, name: 'Devolver Pix' })
+    await user.click(screen.getByRole('radio', { name: 'Parte do valor' }))
+    await user.type(screen.getByRole('textbox', { name: 'Valor a devolver' }), '99999999')
+    await user.click(screen.getByRole('combobox', { name: 'Motivo' }))
+    await user.click(await screen.findByRole('option', { name: 'Outro' }))
+    await user.click(screen.getByRole('button', { name: 'Devolver Pix' }))
+    expect(await screen.findByText(/passa do disponível/)).toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: 'Conte o motivo' })).toHaveAttribute(
+      'aria-invalid',
+      'true',
+    )
+    expect(screen.queryByRole('dialog', { name: 'Senha eletrônica' })).not.toBeInTheDocument()
+  })
+
+  it('H6.8-c depois de devolver tudo, o Extrato mostra "Pix devolvido" e o botão some', async () => {
+    const user = userEvent.setup()
+    const r = recebido()
+    const { unmount } = render(<App start={`/banco/pix/devolver/${r.id}`} />)
+    await screen.findByRole('heading', { level: 1, name: 'Devolver Pix' })
+    await user.click(screen.getByRole('combobox', { name: 'Motivo' }))
+    await user.click(await screen.findByRole('option', { name: 'Pagamento em duplicidade' }))
+    await user.click(screen.getByRole('button', { name: 'Devolver Pix' }))
+    await autorizar(user)
+    await screen.findByText('Pix devolvido', { selector: 'h2' })
+    unmount()
+
+    render(<App start="/banco/pix/extrato" />)
+    await screen.findByRole('heading', { level: 1, name: 'Extrato Pix' })
+    expect(screen.getAllByText('Pix devolvido').length).toBeGreaterThan(0)
+    await waitFor(() =>
+      expect(
+        screen
+          .queryAllByRole('link', { name: /^Devolver Pix recebido/ })
+          .some(
+            (a) => a.getAttribute('href') === `/banco/pix/devolver/${encodeURIComponent(r.id)}`,
+          ),
+      ).toBe(false),
+    )
+    expect(valorDisponivelDevolucao(atlas.id, r.id)).toBe(0)
+  })
+})

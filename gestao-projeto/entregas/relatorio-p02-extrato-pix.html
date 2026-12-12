@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P02 · Extrato Pix e Devolver Pix</title>
+<style>
+:root{--ink:#1B1B2F;--muted:#5B6472;--line:#E3E8EC;--teal-d:#0A5457;--bg:#F7FAFA}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#0D3B40;color:#fff;padding:36px 48px}
+header h1{margin:0 0 6px;font-size:28px} header p{margin:0;opacity:.85;max-width:900px}
+main{max-width:1000px;margin:0 auto;padding:24px 48px 80px}
+section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px 28px;margin:20px 0}
+h2{margin:0 0 8px;font-size:20px;color:var(--teal-d)}
+code{font:13px ui-monospace,Consolas,monospace;background:#F1F4F6;padding:1px 5px;border-radius:4px}
+ol li,ul li{margin:6px 0}
+table{width:100%;border-collapse:collapse;font-size:14px} th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top} th{background:#F1F6F6}
+</style>
+</head>
+<body>
+<header>
+  <h1>P02 · Extrato Pix e Devolver Pix</h1>
+  <p>O atalho "Extrato Pix" agora abre uma lista de verdade: Pix enviados, recebidos e agendados, por dia, com busca, período e comprovante. Em Pix recebido, "Devolver" leva a uma tela que devolve o valor, total ou em parte, com motivo e token.</p>
+</header>
+<main>
+  <section>
+    <h2>O que o Tide confere na tela</h2>
+    <p><strong>Extrato Pix</strong> (menu Pix, atalho "Extrato Pix")</p>
+    <ol>
+      <li>A trilha mostra "Início › Pix › Extrato Pix" e a lista vem em faixas por dia, do mais recente ao mais antigo, cada uma com o "Total do dia".</li>
+      <li>As abas Todos, Recebidos, Enviados e Agendados separam a lista; o número ao lado do nome diz quantos Pix tem cada uma.</li>
+      <li>Em Agendados aparecem os Pix futuros, com a data, para quem, valor e o selo "Recorrente" quando for o caso.</li>
+      <li>"Filtrar" abre o período (Hoje, Ontem, 7, 15, 30 dias ou Personalizado). A busca acha por nome ou chave, sem se importar com acento ou maiúscula.</li>
+      <li>Busque algo que não existe: aparece "Nenhum Pix encontrado" e o botão "Limpar filtros" traz tudo de volta.</li>
+      <li>Clique numa linha realizada: abre o comprovante. Em Pix recebido há "Devolver".</li>
+      <li>Ligue "Ocultar valores" no topo: nenhum valor aparece no extrato.</li>
+      <li>Cancele um Pix agendado em "Pix agendado": ele some do Extrato Pix (aba Agendados).</li>
+      <li>"Configurações › Baixar tabela" baixa um arquivo CSV com o que está na tela.</li>
+    </ol>
+    <p><strong>Devolver Pix</strong> (botão "Devolver" numa linha de Pix recebido)</p>
+    <ol start="10">
+      <li>A tela mostra de quem veio o Pix, a data, o valor recebido e quanto ainda pode ser devolvido.</li>
+      <li>"Parte do valor" pede um valor: zero ou acima do disponível mostra o erro no campo, antes de pedir senha. Sem motivo também não segue.</li>
+      <li>O motivo tem quatro opções; em "Outro" é preciso escrever (até 140 caracteres).</li>
+      <li>"Devolver Pix" pede senha e token. Depois mostra o comprovante "Pix devolvido".</li>
+      <li>De volta ao Extrato Pix, a devolução aparece como "Pix devolvido". Reabra o "Devolver" do mesmo Pix: o valor disponível diminuiu.</li>
+      <li>Devolva o restante: o botão "Devolver" desse Pix some do extrato.</li>
+    </ol>
+    <p>Confira nos temas Escuro e Claro, no computador e no tablet.</p>
+  </section>
+
+  <section>
+    <h2>Testes</h2>
+    <table>
+      <tr><th>Critério</th><th>Onde</th></tr>
+      <tr><td>H6.7-a a f</td><td><code>e2e/pix/h6-7-extrato.spec.ts</code> e <code>src/features/pix/extrato/extrato.test.tsx</code></td></tr>
+      <tr><td>H6.8-a a c</td><td><code>e2e/pix/h6-8-devolver.spec.ts</code> e <code>src/features/pix/extrato/extrato.test.tsx</code></td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>Fora desta entrega</h2>
+    <ul>
+      <li>O filtro de período do catálogo não tem a opção de 60 dias; ela sai pelo "Personalizado".</li>
+      <li>"Recarregar" só avisa que o extrato está atualizado: os dados da demonstração já são ao vivo.</li>
+      <li>Extrato da conta (épico Extrato, P01): os Pix agendados como lançamentos futuros já vêm do razão; esta entrega não mexeu nele.</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>

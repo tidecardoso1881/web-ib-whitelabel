@@ -203,3 +203,23 @@ _(agente 5 · `feature/pix-chaves`)_
 - Pix agendado ≠ Pix Automático (Tide, 12/12): esta tela é só o agendado; o Pix Automático do BC é feature futura. O atalho da tela inicial é da base.
 - **Requisito para H6.7 Extrato Pix e E05 Extrato:** os agendamentos ativos (Pix único e cada envio das recorrências, via `enviosDe`) entram no extrato Pix e no da conta como lançamentos futuros/programados, separados dos realizados; cancelados não entram.
 - O resumo "Pix agendados" da tela inicial soma só o próximo envio de cada agendamento; esta tela soma todos os envios de 30 dias. São números diferentes de propósito (nomes diferentes na tela).
+
+## H6.7 · Extrato Pix · H6.8 · Devolver Pix (P02)
+
+**Arquivos:** `src/features/pix/extrato/` (`ExtratoPixPage.tsx`, `extrato.ts`, `extrato.test.tsx`) e `src/features/pix/devolver/` (`DevolverPixPage.tsx`, `devolucao.ts`). E2E: `e2e/pix/h6-7-extrato.spec.ts` e `h6-8-devolver.spec.ts`. As rotas já existiam; a base não foi alterada.
+
+### Extrato Pix
+
+- **Fonte:** `dados.transacoes` (enviados, recebidos e devoluções) e `dados.agendamentos` com `status: 'ativo'` (lançamentos futuros). Cancelado sai da lista sozinho, porque a tela lê o mesmo dado de Pix agendado.
+- **Lista:** `linhasDoExtrato` junta tudo; `agruparPorDia` agrupa por dia (mais recente primeiro) com o total do dia (entradas menos saídas, em centavos); cada dia é um `h2` com o total ao lado. Linha realizada é um link para `/banco/comprovante/:id`; "Devolver" só em Pix recebido com valor disponível (`valorDisponivelDevolucao`).
+- **Abas:** Todos, Recebidos, Enviados (inclui devoluções, que são envios) e Agendados, com a contagem depois dos filtros.
+- **Período e busca:** `PeriodFilter` dentro de `FilterSheet` (padrão: últimos 30 dias) e `SearchField` por nome, chave, descrição ou identificador (sem acento e sem maiúsculas). O período não se aplica aos agendados, que são futuros. O catálogo oferece Hoje, Ontem, 7, 15 e 30 dias e Personalizado: os 60 dias saem pelo Personalizado.
+- **Estados:** vazio, sem resultado (com "Limpar filtros") e erro. "Ocultar valores" vale porque todo valor passa por `Money`.
+- **Baixar tabela:** gera um CSV com o que está na tela; "Recarregar" só avisa, porque os dados já são ao vivo.
+
+### Devolver Pix
+
+- **Tela:** dados do Pix recebido (de quem, data, valor, disponível para devolver), escolha "Valor total disponível" ou "Parte do valor", motivo (lista com "Outro" e texto de até 140 caracteres) e "Devolver Pix".
+- **Regras** (`devolucao.ts`): parcial exige valor maior que zero e até o disponível; motivo obrigatório; "Outro" exige texto. Os erros aparecem no campo antes de pedir senha.
+- **Confirmação:** `usePixAuthorize` (senha e token). Depois, `registrarDevolucao` (da base) grava a devolução como `PixTransacao` de tipo `devolucao`, e a tela mostra `PixReceipt` "Pix devolvido".
+- **Estado depois:** a devolução aparece no Extrato como "Pix devolvido"; o disponível diminui; devolvido por inteiro, o Pix vira `devolvido` e o botão "Devolver" some. Sem valor disponível ou com id desconhecido, a tela explica e volta ao Extrato.
