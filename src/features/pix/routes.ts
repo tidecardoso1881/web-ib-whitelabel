@@ -18,9 +18,11 @@ export const PIX_FEATURES: Record<PixFeature, { title: string; path: string }> =
  * Atalhos do protótipo que não têm feature nesta rodada: já têm endereço dentro do Pix
  * e mostram "Em breve".
  */
-export type PixExtra = 'planilha' | 'favorecidos'
+export type PixExtra = 'automatico' | 'planilha' | 'favorecidos'
 
 export const PIX_EXTRAS: Record<PixExtra, { title: string; path: string }> = {
+  // Pix Automático do Bacen (débito autorizado ao recebedor). Não é o Pix agendado.
+  automatico: { title: 'Pix automático', path: `${PIX_BASE}/automatico` },
   planilha: { title: 'Enviar por planilha', path: `${PIX_BASE}/planilha` },
   favorecidos: { title: 'Favorecidos cadastrados', path: `${PIX_BASE}/favorecidos` },
 }
