@@ -85,6 +85,12 @@ describe('BR Code · limites e casos da revisão', () => {
     expect(lido?.chave).toBe('')
   })
 
+  it('recusa código com chave que não é Pix', () => {
+    expect(
+      parseBrCode(buildBrCode({ chave: 'not-a-pix-key', nome: 'X', cidade: 'Y', valor: 10 })),
+    ).toBeNull()
+  })
+
   it('texto com números no meio não vira chave', () => {
     expect(detectChaveTipo('Pedido 123.456.789-09')).toBeNull()
     expect(isValidChave('celular', 'tel 11 98765-4321 x')).toBe(false)

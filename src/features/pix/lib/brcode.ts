@@ -1,3 +1,5 @@
+import { detectChaveTipo } from './chave'
+
 /**
  * BR Code do Pix (padrão EMV do Banco Central): o texto que vira o QR Code e o "copia e cola".
  * Só monta e lê o código; nada sai do navegador. Usado por Cobrar (gera), Ler QR Code e
@@ -109,6 +111,9 @@ export function parseBrCode(raw: string): BrCode | null {
   const conta = readFields(top.get('26') ?? '')
   if (!conta || conta.get('00')?.toLowerCase() !== GUI) return null
   if (!conta.get('01') && !conta.get('25')) return null
+  // Estático: a chave precisa ser uma chave Pix de verdade (CPF, CNPJ, e-mail, celular ou aleatória).
+  const chave = conta.get('01')
+  if (chave && !detectChaveTipo(chave)) return null
   const valorTxt = top.get('54')
   const valor = valorTxt ? Number(valorTxt) : null
   if (valor !== null && !(valor > 0)) return null
