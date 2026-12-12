@@ -192,7 +192,11 @@ test('P00-a menu abre as onze áreas com a trilha e a rota da área', async ({ p
     const trilha = page.getByRole('navigation', { name: 'Você está em' })
     await expect(trilha.getByRole('link', { name: 'Início' })).toHaveAttribute('href', '/banco')
     await expect(trilha.locator('[aria-current=page]')).toHaveText(titulo)
-    if (rota !== 'pix') await expect(page.getByText('Em construção nesta rodada')).toBeVisible()
+    if (rota === 'extrato') {
+      await expect(page.getByRole('region', { name: 'Saldo atual e período' })).toBeVisible()
+    } else if (rota !== 'pix') {
+      await expect(page.getByText('Em construção nesta rodada')).toBeVisible()
+    }
   }
   await tocarMenu(page, 'Início')
   await expect(page).toHaveURL(/\/banco$/)
