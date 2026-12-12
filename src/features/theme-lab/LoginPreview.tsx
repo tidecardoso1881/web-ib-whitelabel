@@ -1,16 +1,6 @@
-import { BrandArt } from '@/components/brand/BrandArt'
 import { BrandLogo } from '@/components/brand/BrandLogo'
-import { useBrand } from '@/theme/BrandContext'
+import { LoginImage } from '@/components/brand/LoginImage'
 import type { LoginLayout } from '@/theme/brand/schema'
-
-function LoginImage({ className }: { className?: string }) {
-  const { brand } = useBrand()
-  return brand.login.image ? (
-    <img src={brand.login.image} alt="" className={`object-cover ${className ?? ''}`} />
-  ) : (
-    <BrandArt className={className} />
-  )
-}
 
 /** Formulário de login simplificado (só caixas), para ver a marca no lugar. */
 function FakeForm() {

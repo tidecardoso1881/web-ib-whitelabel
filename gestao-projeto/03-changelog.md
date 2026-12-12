@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-12 · Onda 1 · E2 Acesso finalizado
+
+- Aprovado na tela pelo Tide ("Testado e aprovado"). Próximo: E3 Estrutura do portal.
+
 ## 2026-12-12 · Onda 1 · E1 Monte seu banco parcialmente aprovado
 
 - **Parcialmente aprovado pelo Tide, não 100% finalizado:** os componentes da prévia do Portal ainda serão revisados.

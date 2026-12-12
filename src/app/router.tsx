@@ -2,7 +2,11 @@ import { createBrowserRouter } from 'react-router'
 import { RootLayout } from '@/app/RootLayout'
 import { CatalogPage } from '@/features/catalog/CatalogPage'
 import { ThemeLab } from '@/features/theme-lab/ThemeLab'
-import { ComingSoonPage } from '@/features/vitrine/ComingSoonPage'
+import { AccountPicker } from '@/features/acesso/AccountPicker'
+import { ForgotPassword } from '@/features/acesso/ForgotPassword'
+import { LoginScreen } from '@/features/acesso/LoginScreen'
+import { PortalProvisorio } from '@/features/acesso/PortalProvisorio'
+import { RequireSession } from '@/features/acesso/RequireSession'
 import { LandingPage } from '@/features/vitrine/LandingPage'
 import { BrandEditor } from '@/features/vitrine/editor/BrandEditor'
 
@@ -13,13 +17,22 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <LandingPage /> },
       { path: 'montar', element: <BrandEditor /> },
+      { path: 'entrar', element: <LoginScreen /> },
       {
-        path: 'entrar',
+        path: 'entrar/conta',
         element: (
-          <ComingSoonPage
-            title="O login chega no próximo passo"
-            text="Sua marca já está salva. A tela de login com ela é o próximo épico da demonstração."
-          />
+          <RequireSession needAccount={false}>
+            <AccountPicker />
+          </RequireSession>
+        ),
+      },
+      { path: 'esqueci-a-senha', element: <ForgotPassword /> },
+      {
+        path: 'banco/*',
+        element: (
+          <RequireSession>
+            <PortalProvisorio />
+          </RequireSession>
         ),
       },
       { path: 'tema', element: <ThemeLab /> },
