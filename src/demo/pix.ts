@@ -1,7 +1,9 @@
-import { useSyncExternalStore } from 'react'
+import { useMemo, useSyncExternalStore } from 'react'
 import { buildBrCode } from '@/features/pix/lib/brcode'
 import { normalizeChave, type ChaveTipo } from '@/features/pix/lib/chave'
 import { findAccount, type DemoAccount } from './usuarios'
+import { lerAprovacoes, useAprovacoes } from './aprovacoes'
+import { dadosDaConta } from './conta'
 
 /**
  * Dados fictícios do Pix de cada conta (E6). Uma fonte só para as 6 telas do Pix:
@@ -45,6 +47,8 @@ export interface PixTransacao {
   /** Data e hora em ISO. */
   data: string
   descricao?: string
+  tipo?: 'devolucao'
+  devolucaoDe?: string
   /** Identificador do Pix no Banco Central (fictício), mostrado no comprovante. */
   endToEndId: string
   status: 'concluido' | 'devolvido'
@@ -119,7 +123,7 @@ export interface PixDados {
     pj: PixLimiteLado
     pf: PixLimiteLado
   }
-  /** Pedidos de Pix esperando aprovação (épico Aprovações). */
+  /** Pendências da conta na fila compartilhada de Aprovações. */
   aprovacoesPendentes: number
 }
 
@@ -263,7 +267,7 @@ export function seedPix(account: DemoAccount, now = new Date()): PixDados {
       direcao: recebido ? 'recebido' : 'enviado',
       contraparte: nomes[(i * 5) % nomes.length],
       valor: m(valores[i % valores.length]),
-      data: isoDaysFrom(now, -Math.floor(i * 1.4), 9 + (i % 8)),
+      data: isoDaysFrom(now, -Math.floor(i * 1.4), i === 0 ? 0 : 9 + (i % 8)),
       endToEndId: `E0000000020261201${String(1000 + i)}PIXDEMO${i % 10}`,
       status: 'concluido',
     })
@@ -386,7 +390,7 @@ export function seedPix(account: DemoAccount, now = new Date()): PixDados {
       pj: { total: m(50_000), disponivel: m(28_171) },
       pf: { total: m(20_000), disponivel: m(15_000) },
     },
-    aprovacoesPendentes: Math.max(1, Math.round(15 * Math.min(k, 2))),
+    aprovacoesPendentes: lerAprovacoes(account.id).filter((p) => p.status === 'pendente').length,
   }
 }
 
@@ -459,10 +463,19 @@ function subscribe(fn: () => void) {
 
 /** Dados do Pix da conta, atualizando a tela quando qualquer tela do Pix grava. */
 export function usePixDados(accountId: string | null | undefined): PixDados | null {
-  return useSyncExternalStore(
+  const dados = useSyncExternalStore(
     subscribe,
     () => (accountId ? readPix(accountId) : null),
     () => null,
+  )
+  const aprovacoes = useAprovacoes(accountId)
+  return useMemo(
+    () =>
+      dados && {
+        ...dados,
+        aprovacoesPendentes: aprovacoes.filter((p) => p.status === 'pendente').length,
+      },
+    [dados, aprovacoes],
   )
 }
 
@@ -527,6 +540,72 @@ export function registrarEnvio(
     },
   }))
   return t
+}
+
+function pixRecebido(accountId: string, transacaoId: string, dados: PixDados) {
+  const transacao = dados.transacoes.find((t) => t.id === transacaoId)
+  if (transacao) return transacao.direcao === 'recebido' ? transacao : null
+
+  // Os movimentos do painel anteriores ao extrato do Pix mantêm seus IDs de comprovante.
+  const conta = findAccount(accountId)
+  const anterior = conta && dadosDaConta(conta).movimentos.find((m) => m.id === transacaoId)
+  return anterior?.canal === 'Pix' && anterior.tipo.startsWith('Pix recebido') ? anterior : null
+}
+
+function centavosDisponiveis(dados: PixDados, recebido: { id: string; valor: number }) {
+  const devolvido = dados.transacoes.reduce(
+    (total, t) => (t.devolucaoDe === recebido.id ? total + Math.round(t.valor * 100) : total),
+    0,
+  )
+  return Math.max(0, Math.round(recebido.valor * 100) - devolvido)
+}
+
+export function valorDisponivelDevolucao(accountId: string, transacaoId: string): number {
+  const dados = readPix(accountId)
+  const recebido = dados && pixRecebido(accountId, transacaoId, dados)
+  if (!recebido || ('status' in recebido && recebido.status === 'devolvido')) return 0
+  return centavosDisponiveis(dados, recebido) / 100
+}
+
+/** Devolve o Pix emitido, ou null se a operação não couber no valor restante. */
+export function registrarDevolucao(
+  accountId: string,
+  transacaoId: string,
+  valor: number,
+  motivo: string,
+): PixTransacao | null {
+  const dados = readPix(accountId)
+  const recebido = dados && pixRecebido(accountId, transacaoId, dados)
+  const centavos = Math.round(valor * 100)
+  const descricao = motivo.trim()
+  if (!recebido || !Number.isSafeInteger(centavos) || centavos <= 0 || !descricao) return null
+  if ('status' in recebido && recebido.status === 'devolvido') return null
+  const disponivel = centavosDisponiveis(dados, recebido)
+  if (centavos > disponivel) return null
+
+  const agora = new Date()
+  const devolucao: PixTransacao = {
+    id: pixId('t'),
+    direcao: 'enviado',
+    tipo: 'devolucao',
+    devolucaoDe: recebido.id,
+    contraparte: recebido.contraparte,
+    valor: centavos / 100,
+    data: agora.toISOString(),
+    descricao,
+    endToEndId: endToEndId(agora),
+    status: 'concluido',
+  }
+  write(accountId, {
+    ...dados,
+    transacoes: [
+      devolucao,
+      ...dados.transacoes.map<PixTransacao>((t) =>
+        t.id === recebido.id && centavos === disponivel ? { ...t, status: 'devolvido' } : t,
+      ),
+    ],
+  })
+  return devolucao
 }
 
 /** Pix agendado (e Pagar com data futura): agenda um envio, único ou recorrente. */

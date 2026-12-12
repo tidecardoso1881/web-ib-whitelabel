@@ -10,6 +10,17 @@ import { HomePage } from '@/features/home/HomePage'
 import { TransactionDetail } from '@/features/comprovante/TransactionDetail'
 import { PortalLayout } from '@/features/portal/PortalLayout'
 import { pixRoutes } from '@/features/pix/PixRoutes'
+import { ajudaRoutes } from '@/features/ajuda/AjudaRoutes'
+import { aprovacoesRoutes } from '@/features/aprovacoes/AprovacoesRoutes'
+import { cartoesRoutes } from '@/features/cartoes/CartoesRoutes'
+import { cobrancaRoutes } from '@/features/cobranca/CobrancaRoutes'
+import { contaRoutes } from '@/features/conta/ContaRoutes'
+import { creditoRoutes } from '@/features/credito/CreditoRoutes'
+import { extratoRoutes } from '@/features/extrato/ExtratoRoutes'
+import { limitesRoutes } from '@/features/limites/LimitesRoutes'
+import { multicontasRoutes } from '@/features/multicontas/MulticontasRoutes'
+import { tarifasRoutes } from '@/features/tarifas/TarifasRoutes'
+import { transferenciasRoutes } from '@/features/transferencias/TransferenciasRoutes'
 import { RequireSession } from '@/features/acesso/RequireSession'
 import { LandingPage } from '@/features/vitrine/LandingPage'
 import { BrandEditor } from '@/features/vitrine/editor/BrandEditor'
@@ -42,6 +53,17 @@ export const router = createBrowserRouter([
           { index: true, element: <HomePage /> },
           { path: 'em-breve/:area', element: <ComingSoonArea /> },
           pixRoutes,
+          extratoRoutes,
+          transferenciasRoutes,
+          cobrancaRoutes,
+          aprovacoesRoutes,
+          cartoesRoutes,
+          creditoRoutes,
+          limitesRoutes,
+          tarifasRoutes,
+          ajudaRoutes,
+          multicontasRoutes,
+          contaRoutes,
           { path: 'comprovante/:id', element: <TransactionDetail /> },
           { path: '*', element: <ComingSoonArea /> },
         ],

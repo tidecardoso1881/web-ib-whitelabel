@@ -7,7 +7,7 @@ import { Money } from '@/components/data/Money'
 import { Badge } from '@/components/feedback/Badge'
 import { EmptyState } from '@/components/feedback/EmptyState'
 import { PageHeader } from '@/components/navigation/PageHeader'
-import { dadosDaConta } from '@/demo/conta'
+import { useLancamentos } from '@/demo/lancamentos'
 import { useSession } from '@/demo/session'
 import { useBrand } from '@/theme/BrandContext'
 import { downloadReceiptPdf } from './receiptPdf'
@@ -28,22 +28,22 @@ const authCode = (accountId: string, id: string) =>
  */
 export function TransactionDetail() {
   const { id = '' } = useParams()
-  const [today] = useState(() => new Date())
   const session = useSession()
   const { brand } = useBrand()
   const [busy, setBusy] = useState(false)
   const account = findAccount(session?.accountId)
-  const mov = account ? dadosDaConta(account).movimentos.find((m) => m.id === id) : undefined
+  const lancamentos = useLancamentos(account?.id)
+  const mov = lancamentos.find((m) => m.id === id)
   const crumbs = [
     { label: 'Início', to: '/banco' },
-    { label: 'Extrato', to: '/banco/em-breve/extrato' },
+    { label: 'Extrato', to: '/banco/extrato' },
     { label: 'Comprovante' },
   ]
 
   if (!account || !mov)
     return (
       <section className="flex flex-col gap-6">
-        <PageHeader crumbs={crumbs} title="Comprovante" />
+        <PageHeader crumbs={crumbs} title="Comprovante" helpTo="/banco/ajuda" />
         <EmptyState title="Comprovante não encontrado">
           Volte ao Extrato e escolha uma movimentação.
         </EmptyState>
@@ -52,16 +52,17 @@ export function TransactionDetail() {
 
   const saida = mov.valor < 0
   const code = authCode(account.id, mov.id)
-  const quando = new Date(today)
-  if (mov.dia === 'ontem') quando.setDate(quando.getDate() - 1)
-  const data = quando.toLocaleDateString('pt-BR')
+  const data = new Date(
+    mov.data.length === 10 ? `${mov.data}T00:00:00` : mov.data,
+  ).toLocaleDateString('pt-BR')
+  const status = { efetivado: 'Concluída', futuro: 'Agendada', cancelado: 'Cancelada' }[mov.status]
   const rows: [string, string][] = [
     ['Tipo', mov.tipo],
     ['Data', data],
     [saida ? 'Para' : 'De', mov.contraparte],
     [saida ? 'De' : 'Para', account.razaoSocial],
     ['Canal', mov.canal],
-    ['Situação', 'Concluída'],
+    ['Situação', status],
   ]
 
   return (
@@ -69,6 +70,7 @@ export function TransactionDetail() {
       <PageHeader
         crumbs={crumbs}
         title="Comprovante"
+        helpTo="/banco/ajuda"
         subtitle="Os dados da transação, prontos para conferir com quem recebeu ou pagou."
         actions={
           <Button
@@ -81,7 +83,7 @@ export function TransactionDetail() {
                 await downloadReceiptPdf(
                   {
                     title: 'Comprovante',
-                    status: 'Concluída',
+                    status,
                     account: {
                       name: account.razaoSocial,
                       details: `CNPJ ${account.cnpj} · Agência ${account.agencia} · Conta ${account.conta}`,
@@ -112,7 +114,7 @@ export function TransactionDetail() {
               CNPJ {account.cnpj} · Agência {account.agencia} · Conta {account.conta}
             </p>
           </div>
-          <Badge tone="sucesso">Concluída</Badge>
+          <Badge tone={mov.status === 'efetivado' ? 'sucesso' : 'neutro'}>{status}</Badge>
         </header>
         <dl className="grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2">
           {rows.map(([label, value]) => (

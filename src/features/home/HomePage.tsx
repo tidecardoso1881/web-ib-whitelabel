@@ -15,6 +15,7 @@ import {
   sortableKeyboardCoordinates,
 } from '@dnd-kit/sortable'
 import { LayoutDashboard, Plus, RotateCcw } from 'lucide-react'
+import { isToday, isYesterday } from 'date-fns'
 import { useState } from 'react'
 import { useBlocker } from 'react-router'
 import { Button } from '@/components/actions/Button'
@@ -24,7 +25,11 @@ import { Skeleton, SkeletonGroup } from '@/components/feedback/Skeleton'
 import { useToast } from '@/components/feedback/toastContext'
 import { ConfirmDialog } from '@/components/overlays/ConfirmDialog'
 import { Sheet } from '@/components/overlays/Sheet'
-import { useDadosConta } from '@/demo/conta'
+import { useDadosConta, type Movimento } from '@/demo/conta'
+import { useAprovacoes } from '@/demo/aprovacoes'
+import { useLancamentos } from '@/demo/lancamentos'
+import { useLimites } from '@/demo/limites'
+import { valorDisponivelDevolucao } from '@/demo/pix'
 import { useSession } from '@/demo/session'
 import { demoUser } from '@/demo/usuarios'
 import { cn } from '@/lib/cn'
@@ -36,6 +41,53 @@ import { WIDGETS } from './widgets/registry'
 
 const title = (id: string | number) => WIDGETS[id as WidgetId]?.title ?? String(id)
 
+function useDadosHome(conta: string | null | undefined) {
+  const base = useDadosConta(conta)
+  const lancamentos = useLancamentos(conta)
+  const aprovacoes = useAprovacoes(conta)
+  const limites = useLimites(conta)
+  if (!base || !conta) return null
+
+  const movimentos = lancamentos.flatMap((l): Movimento[] => {
+    if (l.status !== 'efetivado') return []
+    const data = new Date(l.data.length === 10 ? `${l.data}T00:00:00` : l.data)
+    const hoje = isToday(data)
+    if (!hoje && !isYesterday(data)) return []
+    const canal =
+      l.canal === 'Pix' || l.canal === 'TED' || l.canal === 'TEF' ? l.canal : 'Pagamentos'
+    const devolvivel = canal === 'Pix' && l.valor > 0 && valorDisponivelDevolucao(conta, l.id) > 0
+    return [
+      {
+        id: l.id,
+        dia: hoje ? 'hoje' : 'ontem',
+        canal,
+        tipo: l.tipo,
+        contraparte: l.contraparte,
+        valor: l.valor,
+        acao: devolvivel ? 'devolver' : 'comprovante',
+      },
+    ]
+  })
+
+  const grupos = [
+    { tipo: 'Transferências e pagamentos', pendentes: 0 },
+    { tipo: 'Instrução de cobrança', pendentes: 0 },
+    { tipo: 'Troca de cedente', pendentes: 0 },
+    { tipo: 'Crédito', pendentes: 0 },
+  ]
+  for (const p of aprovacoes) {
+    if (p.status !== 'pendente') continue
+    const grupo = grupos.find((g) => g.tipo === p.tipo) ?? grupos[0]
+    grupo.pendentes += 1
+  }
+  return {
+    ...base,
+    movimentos,
+    aprovacoes: grupos.filter((g) => g.pendentes > 0),
+    limites: limites ?? base.limites,
+  }
+}
+
 /**
  * Home (E4): painel de cards que cada usuário organiza. "Organizar tela" liga os controles
  * de mover, tamanho, largura e tirar; Salvar guarda a arrumação por marca e por usuário.
@@ -44,7 +96,7 @@ export function HomePage() {
   const session = useSession()
   const { brand } = useBrand()
   const toast = useToast()
-  const dados = useDadosConta(session?.accountId)
+  const dados = useDadosHome(session?.accountId)
   const home = useHomeLayout(layoutKey(brandKeyOf(brand), session?.userId ?? 'anonimo'))
   const { layout, editing } = home
   const [gallery, setGallery] = useState(false)
@@ -86,6 +138,7 @@ export function HomePage() {
     <section className="flex flex-col gap-5">
       <PageHeader
         crumbs={[{ label: 'Início' }]}
+        helpTo="/banco/ajuda"
         title={`Olá, ${demoUser.nome.split(' ')[0]}! Que bom ter você de volta.`}
         subtitle={
           editing
