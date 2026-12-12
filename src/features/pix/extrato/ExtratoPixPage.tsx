@@ -53,9 +53,14 @@ function nomeDoDia(dia: string) {
 
 function baixarCsv(linhas: PixLinha[]) {
   const celulas = (l: PixLinha) =>
-    [l.dia, TIPO_LABEL[l.tipo], l.nome, l.descricao ?? '', l.valor.toFixed(2).replace('.', ',')]
+    [
       // Texto digitado que começa com = + - @ viraria fórmula na planilha: entra como texto.
-      .map((c) => (/^[=+\-@]/.test(c) && !/^-?\d/.test(c) ? `'${c}` : c))
+      ...[l.dia, TIPO_LABEL[l.tipo], l.nome, l.descricao ?? ''].map((c) =>
+        /^[\s\uFEFF]*[=+\-@\t\r]/.test(c) ? `'${c}` : c,
+      ),
+      // O valor é gerado pelo app (só número), então sai como está.
+      l.valor.toFixed(2).replace('.', ','),
+    ]
       .map((c) => `"${c.replace(/"/g, '""')}"`)
       .join(';')
   const texto = ['Data;Tipo;Nome;Descrição;Valor', ...linhas.map(celulas)].join('\n')
