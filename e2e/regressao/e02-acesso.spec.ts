@@ -104,7 +104,11 @@ test.describe('E2 Acesso', () => {
       .click()
     await expect(page).toHaveURL(/\/banco\/extrato$/)
     await page.getByRole('button', { name: /^Menu de / }).click()
-    await page.getByRole('menuitem', { name: 'Sair' }).click()
+    await page.getByRole('menuitem', { name: 'Encerrar sessão' }).click()
+    await page
+      .getByRole('alertdialog', { name: 'Deseja encerrar a sessão?' })
+      .getByRole('button', { name: 'Encerrar sessão' })
+      .click()
     await expect(page.getByRole('heading', { name: 'Acesse sua conta' })).toBeVisible()
     await page.goBack()
     await expect(page.getByRole('heading', { name: 'Acesse sua conta' })).toBeVisible()
