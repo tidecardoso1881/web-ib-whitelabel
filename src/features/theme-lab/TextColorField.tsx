@@ -24,7 +24,7 @@ export function TextColorField({
     set((b) => ({
       ...b,
       id: 'personalizada',
-      colors: { ...b.colors, text: c === '#FFFFFF' ? undefined : c },
+      colors: { ...b.colors, text: c === options[0] ? undefined : c },
     }))
 
   return (
