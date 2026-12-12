@@ -203,7 +203,7 @@ describe('E6 Pix · H6.10 Ler QR Code', () => {
     await user.click(within(tk).getByRole('textbox', { name: 'Número 1 de 6' }))
     await user.keyboard('123456')
     await user.click(within(tk).getByRole('button', { name: 'Autenticar' }))
-    expect(await screen.findByText('Pix enviado')).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Pix enviado' })).toBeInTheDocument()
     expect(screen.getByText('PED778')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Copiar identificador do Pix' })).toBeInTheDocument()
     const enviado = readPix(atlas.id)!.transacoes[0]
@@ -226,7 +226,7 @@ describe('E6 Pix · H6.10 Ler QR Code', () => {
     await user.type(valor, '42,90')
     await user.click(screen.getByRole('button', { name: 'Pagar' }))
     await senhaEToken(user)
-    expect(await screen.findByText('Pix enviado')).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Pix enviado' })).toBeInTheDocument()
     expect(screen.getByText('R$ 42,90')).toBeInTheDocument()
   })
 

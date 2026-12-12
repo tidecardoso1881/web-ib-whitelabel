@@ -1,6 +1,5 @@
 import QRCode from 'qrcode'
 import type { Page } from '@playwright/test'
-import { buildBrCode } from '../../src/features/pix/lib/brcode'
 import {
   digitarToken,
   entrarDireto,
@@ -13,15 +12,13 @@ import {
 // H6.10 Ler QR Code: gestao-projeto/produto/epicos/E06-pix.md
 const LER_QR = '/banco/pix/ler-qr'
 
-/** Cobrança fictícia de uma loja qualquer, com valor. */
-const QR_LOJA = buildBrCode({
-  chave: 'pix@papelaria-exemplo.com.br',
-  nome: 'Papelaria Exemplo',
-  cidade: 'Campinas',
-  valor: 150.5,
-  txid: 'PED778',
-  descricao: 'Pedido 778',
-})
+/**
+ * Cobrança fictícia de uma loja qualquer, com valor: BR Code de `buildBrCode` (lib/brcode.ts)
+ * com chave pix@papelaria-exemplo.com.br, Papelaria Exemplo, Campinas, R$ 150,50, txid PED778.
+ * Fica como texto porque o código do app usa o atalho "@/" que o TypeScript dos testes não lê.
+ */
+const QR_LOJA =
+  '00020126640014br.gov.bcb.pix0128pix@papelaria-exemplo.com.br0210Pedido 7785204000053039865406150.505802BR5917Papelaria Exemplo6008Campinas62100506PED77863047B10'
 
 const png = (texto: string) => QRCode.toBuffer(texto, { type: 'png', width: 360, margin: 4 })
 
@@ -158,7 +155,7 @@ test.describe('H6.10 Ler QR Code', () => {
     await page.keyboard.press('ControlOrMeta+a')
     await page.keyboard.type('123456')
     await token.getByRole('button', { name: 'Autenticar' }).click()
-    await expect(page.getByText('Pix enviado')).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Pix enviado' })).toBeVisible()
     await expect(page.getByText('R$ 150,50').first()).toBeVisible()
     await expect(page.getByText('PED778')).toBeVisible()
     await expect(page.getByRole('button', { name: 'Copiar identificador do Pix' })).toBeVisible()
@@ -173,14 +170,8 @@ test.describe('H6.10 Ler QR Code', () => {
     await entrarDireto(page, LER_QR)
     await expect(page.getByRole('heading', { level: 1, name: 'Ler QR Code' })).toBeVisible()
     // Mesma cobrança "Pedido 1201" que a conta Atlas tem em Cobrar (src/demo/pix.ts).
-    const payload = buildBrCode({
-      chave: '11222333000181',
-      nome: 'Atlas Comércio de Alimentos Ltda',
-      cidade: 'Sao Paulo',
-      valor: 12_000,
-      txid: 'COB1201',
-      descricao: 'Pedido 1201',
-    })
+    const payload =
+      '00020126510014br.gov.bcb.pix0114112223330001810211Pedido 1201520400005303986540812000.005802BR5925Atlas Comercio de Aliment6009Sao Paulo62110507COB12016304DE58'
     await enviarImagem(page, 'cobranca-1201.png', await png(payload))
     await expect(page.getByText('Este QR Code é de uma cobrança da sua conta')).toBeVisible()
     await expect(page.getByText('Atlas Comercio de Aliment')).toBeVisible()
