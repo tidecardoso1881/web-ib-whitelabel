@@ -11,6 +11,7 @@ import { demoUser } from '@/demo/usuarios'
 import { readPix, resetPix, type PixAgendamento } from '@/demo/pix'
 import { pixRoutes } from '../PixRoutes'
 import {
+  ativos,
   atualizarAgendamento,
   diaBR,
   emDia,
@@ -100,6 +101,16 @@ describe('E6 Pix · H6.9 regras do agendamento', () => {
       agendamentos: [ag({ id: 'u', data: '2026-01-10', recorrencia: 'unica', valor: 7 })],
     }
     expect(resumoAgenda(dados, now)).toMatchObject({ envios: 0, total: 0 })
+  })
+
+  it('recorrência que passou da data final sai dos ativos', () => {
+    const now = new Date(2026, 0, 21)
+    const d = readPix(atlas.id)!
+    const dados = {
+      ...d,
+      agendamentos: [ag({ data: '2026-01-05', recorrencia: 'semanal', ate: '2026-01-20' })],
+    }
+    expect(ativos(dados, now)).toEqual([])
   })
 
   it('editar sem data final apaga a que havia', () => {

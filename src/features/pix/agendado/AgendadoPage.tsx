@@ -14,6 +14,7 @@ import { CHAVE_LABEL } from '../lib/chave'
 import { PIX_FEATURES } from '../routes'
 import { usePixConta } from '../usePixConta'
 import {
+  type Agendamento,
   PERIODO_DIAS,
   RECORRENCIA_LABEL,
   ativos,
@@ -113,12 +114,15 @@ export function AgendadoPage() {
     const editando = form?.editando
     auth.ask(() => {
       if (editando) {
-        // Campos vazios vão como undefined para apagar o que havia (data final, descrição)
-        // e o dia do mês recomeça pela nova data.
+        // Campos vazios vão como undefined para apagar o que havia (data final, descrição).
         const salvo = atualizarAgendamento(account.id, editando.id, {
           ate: undefined,
           descricao: undefined,
-          diaDoMes: undefined,
+          // O dia do mês só recomeça se a data ou a recorrência mudaram.
+          diaDoMes:
+            novo.data === editando.data && novo.recorrencia === editando.recorrencia
+              ? (editando as Agendamento).diaDoMes
+              : undefined,
           ...novo,
         })
         if (!salvo) {

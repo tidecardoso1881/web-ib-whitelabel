@@ -114,6 +114,8 @@ export const ativos = (d: PixDados, now = new Date()) =>
   d.agendamentos
     .filter((a) => a.status === 'ativo')
     .map((a) => emDia(a, now))
+    // Recorrência que já passou da data final terminou: não tem próximo envio.
+    .filter((a) => !a.ate || a.data <= a.ate)
     .sort((a, b) => a.data.localeCompare(b.data))
 
 export const cancelados = (d: PixDados) =>
