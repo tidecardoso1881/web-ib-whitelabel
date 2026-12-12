@@ -4,7 +4,7 @@ Base entregue pelo **P00** (branch `feature/ib-base`). Todo pacote lê isto ante
 
 ## 1. Arquivos compartilhados
 
-`src/app/router.tsx`, `src/features/portal/*` (inclusive `areas.ts` e `PortalLayout.tsx`), `src/features/pix/PixRoutes.tsx`, `src/features/pix/routes.ts`, `src/demo/*`, `src/servicos/*`, `src/components/*`, `src/theme/*`, tokens, `theme.css`, `package.json`, `package-lock.json`, `playwright.config.ts`, `.github/*`.
+`src/app/router.tsx`, `src/config/*` (recursos bloqueáveis, P00b), `src/features/portal/*` (inclusive `areas.ts` e `PortalLayout.tsx`), `src/features/pix/PixRoutes.tsx`, `src/features/pix/routes.ts`, `src/demo/*`, `src/servicos/*`, `src/components/*`, `src/theme/*`, tokens, `theme.css`, `package.json`, `package-lock.json`, `playwright.config.ts`, `.github/*`.
 
 Cada pacote pode criar os arquivos `src/servicos/contratos/<sua-area>.ts` e `src/servicos/simulado/<sua-area>.ts` e registrar o domínio em uma linha no `src/servicos/index.ts`.
 
@@ -101,3 +101,17 @@ Regras
 - Unitários com Vitest na sua pasta.
 - Navegador (Playwright): `e2e/<area>/h<épico>-<n>-<nome>.spec.ts`, **um teste por critério**, com o id no título (`H7.2-a ...`). Convenção em `e2e/README.md`.
 - Antes de entregar: `npm run check` e `npm run build` verdes; `npx playwright test e2e/<area>` verde.
+
+## 7. Recursos bloqueáveis (P00b)
+
+Registro em `src/config/recursos.ts`. Um id por área e por tela com rota própria; filho herda o bloqueio do pai.
+
+| Id                                                                                                                       | Rota                                                                   | Pai              |
+| ------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------- | ---------------- |
+| `home`, `extrato`, `cobranca`, `aprovacoes`, `cartoes`, `credito`, `limites`, `tarifas`, `ajuda`, `multicontas`, `conta` | `/banco`, `/banco/<id>` (conta: `/banco/conta`)                        |                  |
+| `pix`                                                                                                                    | `/banco/pix`                                                           |                  |
+| `pix.pagar`, `pix.cobrar`, `pix.ler-qr`, `pix.chaves`, `pix.agendado`, `pix.extrato`, `pix.devolver`                     | `/banco/pix/<feature>`                                                 | `pix`            |
+| `transferencias`                                                                                                         | `/banco/transferencias`                                                |                  |
+| `transferencias.ted`, `transferencias.tef`, `transferencias.favorecidos`, `pagar`, `transferencias.planilha`             | `/banco/transferencias/ted`, `tef`, `favorecidos`, `pagar`, `planilha` | `transferencias` |
+
+Pacote novo com rota própria acrescenta o id no registro (arquivo do P00/P00b) e diz isso na "Entrega" do cartão.

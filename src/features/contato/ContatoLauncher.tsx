@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Sheet } from '@/components/overlays/Sheet'
 import { useBrand } from '@/theme/BrandContext'
 import { ContactButton } from './ContactButton'
 import { ContactForm } from './ContactForm'
 import { ContatoConfirmacao } from './ContatoConfirmacao'
+import { EVENTO_ABRIR_CONTATO } from './abrirContato'
 import { jaEnviouPedido } from './leadSender'
 
 type Passo = 'formulario' | 'enviado' | 'jaEnviado'
@@ -31,10 +32,16 @@ export function ContatoLauncher() {
     }
   }, [aberto, createShareLink])
 
-  function abrir() {
+  const abrir = useCallback(() => {
     setPasso(jaEnviouPedido() ? 'jaEnviado' : 'formulario')
     setAberto(true)
-  }
+  }, [])
+
+  // Outras telas (ex.: recurso bloqueado) pedem a abertura por evento, sem importar este arquivo.
+  useEffect(() => {
+    window.addEventListener(EVENTO_ABRIR_CONTATO, abrir)
+    return () => window.removeEventListener(EVENTO_ABRIR_CONTATO, abrir)
+  }, [abrir])
 
   return (
     <>

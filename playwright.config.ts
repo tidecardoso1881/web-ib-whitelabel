@@ -47,5 +47,7 @@ export default defineConfig<Opcoes>({
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !CI,
     timeout: 180_000,
+    // Liga a página de administração de recursos (P00b) só no build dos testes.
+    env: { VITE_MODO_ADMIN: 'true' },
   },
 })

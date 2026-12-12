@@ -10,6 +10,23 @@ Use `AreaLayout` com as propriedades de `PageHeader` e, se houver atalhos, passe
 
 O saldo de abertura já inclui os movimentos fictícios iniciais. Lançamentos novos efetivados entram no cálculo com sinal. Os agendamentos Pix ativos entram com data ISO no formato `AAAA-MM-DD` e status `futuro`. O histórico mantém a entrada original do Pix e registra cada devolução como saída. A aprovação usa o ID da pendência para evitar duplicar o lançamento quando a decisão é repetida. Para abrir um comprovante, navegue até `/banco/comprovante/:id`.
 
+## P00b · Recursos liberados e bloqueados
+
+Controle de **vitrine**, não segurança: a proteção de verdade vem do BFF. Padrão: tudo liberado.
+
+- **Registro:** `src/config/recursos.ts` (`RecursoId`, `RECURSOS`, `PERFIS`, `recursoDaRota`, `modoAdmin`).
+- **Decisão:** `src/config/recursosStore.ts`, com `useSyncExternalStore`. Ordem: configuração salva (`localStorage['ib:recursos-config']`, `{ versao: 1, bloqueados }`, validada com zod; ids desconhecidos ignorados) → perfil (`localStorage['ib:recursos-perfil']`, depois `VITE_PERFIL_RECURSOS`) → `completo`.
+- **Leitura nas telas:** `useRecurso(id)` → `{ liberado, recurso }`; `useRotaLiberada(endereço)`; função pura `recursoLiberado(id, bloqueados?)`. Se o pai está bloqueado, os filhos também.
+- **Guarda:** `RecursoGuard` (por id) e `RecursoPorRota` (layout do router: acha o recurso pelo endereço, vale para filhos e URL direta). Bloqueado: `RecursoBloqueado` com a página real desfocada (`inert`, `aria-hidden`), trilha e título nítidos e o cartão "Disponível na versão completa". Os botões "Quero o meu banco" (`abrirContato()` dispara o evento `ib:abrir-contato`) e "Voltar ao início".
+- **Cadeado:** menu lateral (`SideNavItem`, nome "<Nome> (bloqueado na demonstração)"), faixa de atalhos e "Organizar atalhos" (`ShortcutStrip`, `ShortcutTileDaRota`).
+- **Administração:** `VITE_MODO_ADMIN=true` (`.env.local`, nunca commitado; modelo em `.env.example`) mostra "Recursos da demonstração" no menu do avatar e abre `/banco/admin/recursos`; sem o modo, a rota volta para a Início. A página e o id `admin` não são recursos bloqueáveis.
+
+### Como trocar o perfil sem rebuild
+
+No navegador: `localStorage.setItem('ib:recursos-perfil', 'comercial')` e recarregar (`'completo'` ou apagar a chave volta ao padrão). A configuração salva pela página de administração tem prioridade sobre o perfil; "Restaurar padrão" apaga as duas. No build: `VITE_PERFIL_RECURSOS=comercial`.
+
+O perfil `comercial` é uma lista provisória (aprovações, cartões, crédito, limites, tarifas, multicontas, pagamento em lote e Pix agendado): decisão do Tide.
+
 ## P00c · Camada de serviços
 
 ```text
