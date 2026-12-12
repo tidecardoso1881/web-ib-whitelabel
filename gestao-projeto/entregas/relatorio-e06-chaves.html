@@ -65,7 +65,7 @@ ol.check li{margin:10px 0}
     <tr><td>Tela Minhas chaves, lista, copiar, compartilhar, excluir, vazio e limite</td><td><code>src/features/pix/chaves/ChavesPage.tsx</code></td></tr>
     <tr><td>Janela de cadastrar e de trazer de outro banco</td><td><code>chaves/NovaChaveModal.tsx</code></td></tr>
     <tr><td>Regras: limite de 20, CNPJ só da empresa, repetida, inválida</td><td><code>chaves/regras.ts</code></td></tr>
-    <tr><td>Testes de unidade (10) e de navegador (7 critérios × 4 combinações = 28)</td><td><code>chaves/chaves.test.tsx</code>, <code>e2e/pix/h6-6-minhas-chaves.spec.ts</code></td></tr>
+    <tr><td>Testes de unidade (10) e de navegador (9 testes × 4 combinações = 36)</td><td><code>chaves/chaves.test.tsx</code>, <code>e2e/pix/h6-6-minhas-chaves.spec.ts</code></td></tr>
     <tr><td>Spec técnica da história</td><td><code>produto/sdd/E06-pix.md</code> (seção H6.6)</td></tr>
   </table>
 </section>
@@ -75,9 +75,8 @@ ol.check li{margin:10px 0}
     <li>Conta PJ: não oferece chave CPF. Aleatória não tem portabilidade (regra do Banco Central).</li>
     <li>A confirmação de e-mail e celular por código, que os bancos fazem de verdade, foi simulada com a senha e o token da demonstração.</li>
     <li>A chave em portabilidade conta no limite de 20 e pode ser cancelada pela lixeira. Na demonstração, ela fica "em andamento" (o outro banco nunca responde).</li>
-    <li><b>Lacunas no Gherkin</b> (o QA não cria critério sem Gherkin): "compartilhar" e "sem nenhuma chave" foram pedidos, mas não estão em H6.6. Têm teste de unidade, não E2E. Sugestão: incluir H6.6-f (compartilhar) e H6.6-g (vazio) no épico.</li>
-    <li>Na base, uma linha de <code>pix.test.tsx</code> (H6.1-b) esperava "Em breve" em Minhas chaves; saiu, porque a tela agora existe.</li>
-  </ul>
+    <li>Compartilhar e "sem nenhuma chave" viraram os critérios H6.6-f e H6.6-g no épico, com teste de unidade e de navegador.</li>
+      </ul>
   <p class="sub">Skills: senior-frontend, ux-design-systems, web-accessibility, e2e-testing, code-review, security-review.</p>
 </section>
 </main>

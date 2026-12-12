@@ -133,6 +133,42 @@ test.describe('H6.6 Minhas chaves', () => {
     await expect(page.getByRole('button', { name: 'Trazer de outro banco' })).toBeDisabled()
   })
 
+  test('H6.6-f compartilhar copia o texto pronto com a chave, o tipo e a empresa', async ({
+    page,
+    context,
+  }) => {
+    test.skip(
+      context.browser()?.browserType().name() !== 'chromium',
+      'permissão de área de transferência só no Chromium',
+    )
+    await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+    // Sem o compartilhar do sistema, a tela copia o texto pronto (o caminho do computador).
+    await page.evaluate(() => Object.defineProperty(navigator, 'share', { value: undefined }))
+    await page.getByRole('button', { name: `Compartilhar chave CNPJ ${CNPJ_ATLAS}` }).click()
+    await expect(page.getByText('Chave copiada para compartilhar')).toBeVisible()
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+      `Chave Pix de Atlas Comércio de Alimentos Ltda (CNPJ): ${CNPJ_ATLAS}`,
+    )
+  })
+
+  test('H6.6-g sem nenhuma chave mostra o vazio e o botão para cadastrar a primeira', async ({
+    page,
+  }) => {
+    const itens = lista(page).getByRole('listitem')
+    while ((await itens.count()) > 0) {
+      const antes = await itens.count()
+      await itens
+        .first()
+        .getByRole('button', { name: /^Excluir/ })
+        .click()
+      await page.getByRole('button', { name: 'Sim, excluir' }).click()
+      await expect(itens).toHaveCount(antes - 1)
+    }
+    await expect(page.getByText('Você ainda não tem chave Pix')).toBeVisible()
+    await expect(page.getByText(/Cadastre uma chave para receber Pix/)).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Cadastrar a primeira chave' })).toBeVisible()
+  })
+
   test('H6.6 tela e janela de cadastro sem violações de acessibilidade', async ({ page }) => {
     expect(await violacoesDeAcessibilidade(page, IGNORAR_A11Y)).toEqual([])
     await page.getByRole('button', { name: 'Cadastrar chave' }).click()

@@ -184,7 +184,7 @@ describe('E6 Pix · H6.6 Minhas chaves', () => {
     expect(screen.getByRole('button', { name: 'Trazer de outro banco' })).toBeDisabled()
   })
 
-  it('sem nenhuma chave mostra o estado vazio e o botão de cadastrar', async () => {
+  it('H6.6-g sem nenhuma chave mostra o estado vazio e o botão de cadastrar', async () => {
     for (const c of readPix(atlas.id)?.chaves ?? []) removeChave(atlas.id, c.id)
     const { container } = render(<App />)
     expect(screen.getByText('Você ainda não tem chave Pix')).toBeInTheDocument()
@@ -221,7 +221,7 @@ describe('E6 Pix · H6.6 Minhas chaves', () => {
     ).toHaveLength(1)
   })
 
-  it('compartilhar sem o compartilhar do sistema copia a mensagem; se falhar, avisa', async () => {
+  it('H6.6-f compartilhar sem o compartilhar do sistema copia a mensagem; se falhar, avisa', async () => {
     const user = userEvent.setup()
     render(<App />)
     const botao = screen.getByRole('button', { name: `Compartilhar chave CNPJ ${atlas.cnpj}` })
