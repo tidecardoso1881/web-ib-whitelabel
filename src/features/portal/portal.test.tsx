@@ -107,6 +107,10 @@ describe('E3 Estrutura do portal', () => {
     await user.click(within(footer).getByRole('button', { name: 'Ficou com alguma dúvida?' }))
     expect(await screen.findByText('Qual é o limite do Pix à noite?')).toBeInTheDocument()
     await user.click(within(footer).getByRole('button', { name: 'Nota 4' }))
+    expect(within(footer).getByRole('status')).toHaveTextContent('')
+    const box = await screen.findByRole('dialog', { name: 'Enviar avaliação' })
+    await user.type(within(box).getByLabelText('Quer contar mais? (opcional)'), 'Gostei')
+    await user.click(within(box).getByRole('button', { name: 'Enviar' }))
     expect(within(footer).getByRole('status')).toHaveTextContent('Obrigado pela sua opinião')
   })
 
