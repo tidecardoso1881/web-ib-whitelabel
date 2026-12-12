@@ -8,6 +8,7 @@ import { LoginScreen } from '@/features/acesso/LoginScreen'
 import { ComingSoonArea } from '@/features/portal/ComingSoonArea'
 import { HomeProvisoria } from '@/features/portal/HomeProvisoria'
 import { PortalLayout } from '@/features/portal/PortalLayout'
+import { pixRoutes } from '@/features/pix/PixRoutes'
 import { RequireSession } from '@/features/acesso/RequireSession'
 import { LandingPage } from '@/features/vitrine/LandingPage'
 import { BrandEditor } from '@/features/vitrine/editor/BrandEditor'
@@ -39,6 +40,7 @@ export const router = createBrowserRouter([
         children: [
           { index: true, element: <HomeProvisoria /> },
           { path: 'em-breve/:area', element: <ComingSoonArea /> },
+          pixRoutes,
           { path: '*', element: <ComingSoonArea /> },
         ],
       },
