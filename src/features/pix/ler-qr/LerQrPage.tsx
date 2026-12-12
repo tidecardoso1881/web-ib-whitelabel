@@ -140,8 +140,8 @@ function Ler({ onLido }: { onLido: (qr: QrPix) => void }) {
       >
         <FileDrop
           label="Imagem do QR Code"
-          accept="image/png,image/jpeg,image/webp,image/gif,image/bmp"
-          hint="PNG, JPG, WEBP, GIF ou BMP, até 10 MB"
+          accept="image/png,image/jpeg,image/webp,image/gif"
+          hint="PNG, JPG, WEBP ou GIF, até 10 MB"
           maxSize={TAMANHO_MAX}
           file={arquivo}
           onFileChange={lerImagem}

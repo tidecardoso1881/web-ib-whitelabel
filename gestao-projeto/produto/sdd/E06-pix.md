@@ -81,7 +81,7 @@ _(agente 3)_ · **Status:** entregue (aguardando validação do Tide)
 
 **Comportamento.**
 
-- Imagem: tipos PNG, JPG, WEBP, GIF, BMP até 10 MB; lida no navegador (`readQrFromImage` da base). Sem QR legível ou QR que não é Pix: "Não encontramos um QR Code Pix nesta imagem", com o campo livre para outra imagem e o colar ao lado.
+- Imagem: tipos PNG, JPG, WEBP ou GIF até 10 MB; lida no navegador (`readQrFromImage` da base). Sem QR legível ou QR que não é Pix: "Não encontramos um QR Code Pix nesta imagem", com o campo livre para outra imagem e o colar ao lado.
 - Câmera: o botão "Abrir câmera" só aparece se o navegador oferece câmera (HTTPS/localhost). Sem permissão ou sem câmera: aviso informativo, sem erro, e a imagem continua. A câmera desliga ao ler, ao fechar e ao sair da tela; nada é gravado.
 - Código colado inválido: "Código Pix inválido" no campo (até 512 letras).
 - Conferir: para, cidade, chave (com o tipo) ou "QR Code dinâmico", descrição, identificador e valor. Valor do QR não pode ser mudado; sem valor, a pessoa digita ("1.234,56"). Zero, acima do saldo e acima do limite Pix disponível são recusados com o motivo.
@@ -133,7 +133,18 @@ Lacuna: "compartilhar" e "estático × dinâmico" vieram do pedido da feature, n
 
 ### H6.6 · Minhas chaves
 
-_(agente 5)_
+_(agente 5 · `feature/pix-chaves`)_
+
+- **Arquivos:** `chaves/ChavesPage.tsx` (tela, lista e item), `chaves/NovaChaveModal.tsx` (cadastrar e trazer de outro banco, a mesma janela em dois modos), `chaves/regras.ts` (regras de tela), `chaves/chaves.test.tsx`.
+- **Dados:** `usePixConta()`; grava só pelas ações da base `addChave` (com `portabilidade: true` no pedido de portabilidade) e `removeChave`. A tela inicial lê o mesmo estado, então muda na hora (H6.1-h). Nenhum arquivo da base mudou.
+- **Regras (`regras.ts`):** limite de 20 chaves por conta PJ (contando as em portabilidade); tipos cadastráveis CNPJ, e-mail, celular e aleatória (CPF não, a conta é da empresa); portabilidade só CNPJ, e-mail e celular (aleatória não tem portabilidade); CNPJ só o da empresa (vem preenchido); repetida compara o valor normalizado (`normalizeChave`); e-mail gravado em minúsculas; celular com máscara; aleatória gerada com `crypto.randomUUID()`.
+- **Fluxo:** janela valida → fecha → `usePixAuthorize` (senha e token) → grava → aviso (toast). Token recusado não grava.
+- **Excluir:** `ConfirmDialog` ("Sim, excluir" / "Não, voltar", foco começa em voltar). Na chave em portabilidade a ação vira "Cancelar portabilidade".
+- **Compartilhar:** `navigator.share` quando o navegador oferece; senão copia a mensagem "Chave Pix de <empresa> (<tipo>): <valor>" e avisa.
+- **Limite (H6.6-e):** os dois botões ficam `disabled` com `aria-describedby` apontando para a frase do limite, que fica visível.
+- **Sem chaves:** `EmptyState` "Você ainda não tem chave Pix" com "Cadastrar a primeira chave" (H6.6-g).
+- **Acessibilidade:** lista `ul` dentro da `section` "Chaves desta conta"; botões de ícone com nome completo ("Excluir chave Celular (11) 90000-0000"); balões à esquerda para não criar rolagem lateral no tablet.
+- **Testes:** unidade `chaves/chaves.test.tsx` (H6.6-a a e, vazio, token recusado, axe); E2E `e2e/pix/h6-6-minhas-chaves.spec.ts` (H6.6-a a g e acessibilidade, nas 4 combinações).
 
 ### H6.9 · Pix agendado
 
