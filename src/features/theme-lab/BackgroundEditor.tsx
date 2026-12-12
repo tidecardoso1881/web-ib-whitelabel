@@ -255,12 +255,12 @@ export function BackgroundEditor({
     <>
       {/* Régua: do início (esquerda) ao fim (direita) */}
       <div className="flex flex-col gap-2">
-        {gradient === 'linear' || gradient === 'radial' ? (
+        {gradient !== 'repeating' ? (
           <StopsRuler
             colors={colors}
             stops={stops}
             onChange={setStops}
-            label={gradient === 'radial' ? 'Tamanho do centro' : 'Limites'}
+            label={gradient === 'linear' ? 'Limites' : 'Tamanho do centro'}
           />
         ) : (
           <div

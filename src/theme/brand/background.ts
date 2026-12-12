@@ -56,16 +56,27 @@ export function backgroundCss(
       return `radial-gradient(circle at 50% 50%, ${a} ${stops[0]}%, ${hint}%, ${b} ${stops[1]}%)`
     }
     case 'conic':
-      return `conic-gradient(from ${angle}deg at 50% 50%, ${a}, ${b}, ${a})`
-    case 'diamond':
-      // Quatro quadrantes, cada um indo do centro para o canto: as linhas de mesma cor
-      // formam um losango.
+      // Um feixe estreito da cor inicial saindo do centro, que se apaga na cor final antes
+      // das bordas: sem raios marcados.
       return [
-        `linear-gradient(to top left, ${a}, ${b} 50%) top left / calc(50% + 1px) calc(50% + 1px) no-repeat`,
-        `linear-gradient(to top right, ${a}, ${b} 50%) top right / calc(50% + 1px) calc(50% + 1px) no-repeat`,
-        `linear-gradient(to bottom left, ${a}, ${b} 50%) bottom left / calc(50% + 1px) calc(50% + 1px) no-repeat`,
-        `linear-gradient(to bottom right, ${a}, ${b} 50%) bottom right / calc(50% + 1px) calc(50% + 1px) no-repeat`,
+        `radial-gradient(circle at 50% 50%, transparent ${stops[0]}%, ${b} ${stops[1] * 0.7}%)`,
+        `conic-gradient(from ${angle}deg at 50% 50%, ${a} 0deg, ${b} 70deg, ${b} 290deg, ${a} 360deg)`,
       ].join(', ')
+    case 'diamond': {
+      // Losango pequeno no centro: cada quadrante vai do centro para o canto e chega à cor
+      // final antes do meio do caminho, com passagem suave (dica de cor perto do centro).
+      const end = Math.max(1, Math.round(stops[1] * 0.4))
+      const start = Math.min(end - 1, Math.round(stops[0] * 0.4))
+      const hint = Math.round(start + (end - start) * 0.3)
+      const q = (dir: string, pos: string) =>
+        `linear-gradient(to ${dir}, ${a} ${start}%, ${hint}%, ${b} ${end}%) ${pos} / calc(50% + 1px) calc(50% + 1px) no-repeat`
+      return [
+        q('top left', 'top left'),
+        q('top right', 'top right'),
+        q('bottom left', 'bottom left'),
+        q('bottom right', 'bottom right'),
+      ].join(', ')
+    }
     case 'mesh':
       return [
         `radial-gradient(at 15% 20%, ${a} 0, transparent 60%)`,
