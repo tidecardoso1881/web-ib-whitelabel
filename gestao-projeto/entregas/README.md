@@ -21,7 +21,7 @@ Cópias dos relatórios .html de cada entrega. Abra no navegador, a partir desta
 | 11/12/2026 | Produto: PRD, épicos e histórias | [produto-fase-4.html](produto-fase-4.html) |
 | 11/12/2026 | Onda 1 · E1 Monte seu banco (parcialmente aprovado em 12/12; falta revisar os componentes da prévia do Portal) | [relatorio-onda-1-e01.html](relatorio-onda-1-e01.html) |
 | 11/12/2026 | Onda 1 · E2 Acesso (finalizado em 12/12) | [relatorio-onda-1-e02.html](relatorio-onda-1-e02.html) |
-| 12/12/2026 | Onda 1 · E3 Estrutura do portal (para validar na tela) | [relatorio-onda-1-e03.html](relatorio-onda-1-e03.html) |
+| 12/12/2026 | Onda 1 · E3 Estrutura do portal (finalizado em 12/12) | [relatorio-onda-1-e03.html](relatorio-onda-1-e03.html) |
 | 11/12/2026 | Validação geral das fases 0 a 3 e proposta de pipeline | [validacao-geral-fases-0-3.html](validacao-geral-fases-0-3.html) |
 
 Os originais continuam em `design-system/docs/`. O da Fase 1 é gerado pelo script `design-system/scripts/report.py`.
