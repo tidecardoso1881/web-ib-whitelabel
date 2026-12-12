@@ -122,12 +122,15 @@ function UploadTile({
   hint,
   src,
   surface,
+  wide = false,
   onChange,
 }: {
   label: string
   hint: string
   src?: string
   surface: 'light' | 'dark'
+  /** Retângulo (imagem) em vez de quadrado (logo). */
+  wide?: boolean
   onChange: (e: ChangeEvent<HTMLInputElement>) => void
 }) {
   return (
@@ -135,19 +138,23 @@ function UploadTile({
       <input
         type="file"
         accept={ACCEPTED.join(',')}
-        aria-label={`${src ? 'Trocar' : 'Enviar'} logo ${label.toLowerCase()}`}
+        aria-label={`${src ? 'Trocar' : 'Enviar'} ${wide ? label.toLowerCase() : `logo ${label.toLowerCase()}`}`}
         onChange={onChange}
         className="peer sr-only"
       />
       <span
-        className={`grid aspect-square w-full place-items-center overflow-hidden rounded-md border-2 p-2 peer-focus-visible:outline-2 peer-focus-visible:outline-line-focus ${
+        className={`grid w-full place-items-center overflow-hidden rounded-md border-2 ${wide ? 'aspect-video' : 'aspect-square p-2'} peer-focus-visible:outline-2 peer-focus-visible:outline-line-focus ${
           src
             ? `border-brand-primary ${surface === 'dark' ? 'bg-overlay' : 'bg-light'}`
             : 'border-dashed border-line-subtle text-content-secondary group-hover:border-brand-primary'
         }`}
       >
         {src ? (
-          <img src={src} alt="" className="max-h-full max-w-full object-contain" />
+          <img
+            src={src}
+            alt=""
+            className={wide ? 'size-full object-cover' : 'max-h-full max-w-full object-contain'}
+          />
         ) : (
           <X aria-hidden className="size-8" />
         )}
@@ -458,18 +465,18 @@ export function BrandPanel({
       </Group>
 
       <Group title="Importar imagem">
-        <Field label="Imagem do login (opcional)">
-          <input
-            type="file"
-            accept={ACCEPTED.join(',')}
-            className="text-detail text-content"
-            onChange={upload((b, src) => ({
-              ...b,
-              id: 'personalizada',
-              login: { ...b.login, image: src },
-            }))}
-          />
-        </Field>
+        <UploadTile
+          label="Imagem do login"
+          hint="opcional"
+          src={brand.login.image}
+          surface="light"
+          wide
+          onChange={upload((b, src) => ({
+            ...b,
+            id: 'personalizada',
+            login: { ...b.login, image: src },
+          }))}
+        />
         {brand.login.image && (
           <button
             type="button"
