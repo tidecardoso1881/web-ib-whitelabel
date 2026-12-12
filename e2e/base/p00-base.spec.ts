@@ -194,6 +194,8 @@ test('P00-a menu abre as onze áreas com a trilha e a rota da área', async ({ p
     await expect(trilha.locator('[aria-current=page]')).toHaveText(titulo)
     if (rota === 'extrato') {
       await expect(page.getByRole('region', { name: 'Saldo atual e período' })).toBeVisible()
+    } else if (rota === 'transferencias') {
+      await expect(page.getByRole('region', { name: 'Resumo da semana' })).toBeVisible()
     } else if (rota !== 'pix') {
       await expect(page.getByText('Em construção nesta rodada')).toBeVisible()
     }
