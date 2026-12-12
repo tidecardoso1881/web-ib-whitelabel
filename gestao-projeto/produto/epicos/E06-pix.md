@@ -38,7 +38,7 @@ O épico foi reorganizado nas **6 features** que o Tide definiu, uma por agente,
 | Limites da conta        | Área Limites ("Em breve" até o épico chegar)                                          | —       |
 | Extrato Pix             | "Em breve" (H6.7, próxima rodada)                                                     | —       |
 | Aprovações (número)     | Área Aprovações ("Em breve" até o E9); o número é de pendentes                        | —       |
-| Organizar atalhos       | Indisponível nesta rodada                                                             | —       |
+| Organizar atalhos       | Escolher quais atalhos aparecem (faixa padrão ShortcutStrip, guardado no navegador)   | —       |
 
 Ler QR Code também abre direto pelo bloco "Enviar" da tela inicial ("Pagar com QR Code").
 
@@ -52,7 +52,7 @@ Regras que valem para todas: computador e tablet; temas Escuro e Claro; o banco 
 
 **Como** usuário, **quero** ver o resumo do Pix num lugar só, **para** enviar, receber e acompanhar sem procurar.
 
-- **a. Dado** que entrei no banco, **quando** clico em Pix no menu, **então** vejo a trilha "Início › Pix", o título "Pix" e os atalhos do protótipo, nesta ordem: Receber Pix, Enviar Pix, Pix automático, Enviar por planilha, Minhas chaves, Favorecidos cadastrados, Limites da conta, Extrato Pix, Aprovações (com o número de pendentes) e Organizar atalhos (indisponível nesta rodada).
+- **a. Dado** que entrei no banco, **quando** clico em Pix no menu, **então** vejo a trilha "Início › Pix", o título "Pix" e os atalhos do protótipo, nesta ordem: Receber Pix, Enviar Pix, Pix automático, Enviar por planilha, Minhas chaves, Favorecidos cadastrados, Limites da conta, Extrato Pix, Aprovações (com o número de pendentes) e Organizar atalhos, que deixa escolher quais atalhos aparecem.
 - **b. Dado** que estou na tela inicial do Pix, **quando** clico num atalho (Receber Pix abre Cobrar; Enviar Pix abre Pagar; o link "N Pix agendados" do Resumo abre Pix agendado; Pix automático, Enviar por planilha e Favorecidos cadastrados abrem "Em breve") ou num jeito de enviar (copia e cola, QR Code, agência e conta, chave Pix), **então** abro a tela daquela feature, com a trilha "Início › Pix › nome da tela"; o que ainda não existe mostra "Em breve nesta demonstração", sem erro.
 - **c. Dado** que estou na tela inicial, **quando** olho "Contatos recorrentes", **então** vejo os 10 contatos para quem mais enviei Pix, com a chave (ou agência e conta) e um botão "Enviar Pix para <nome>" que abre Pagar já com esse contato.
 - **d. Dado** que digito pelo menos 2 letras na busca de favorecido, **quando** existe um contato com esse nome ou documento (com ou sem acento), **então** ele aparece numa lista e leva a Pagar com ele; se não existe, vejo "Nenhum favorecido encontrado".
