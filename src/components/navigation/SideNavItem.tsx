@@ -54,7 +54,7 @@ export function SideNavItem({
         <span
           aria-hidden
           className={cn(
-            'pointer-events-none absolute top-1/2 left-full z-20 ml-3 -translate-y-1/2 rounded-md bg-app px-3 py-2 text-detail font-bold whitespace-nowrap text-content shadow-md transition-opacity duration-(--ib-duration-fast)',
+            'pointer-events-none absolute top-1/2 left-full z-20 ml-3 -translate-y-1/2 rounded-md bg-app px-3 py-2 text-detail whitespace-nowrap text-content shadow-md transition-opacity duration-(--ib-duration-fast)',
             hot
               ? 'opacity-100'
               : 'opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100',
@@ -87,8 +87,9 @@ export function SideNavItem({
       </span>
       <span
         className={cn(
-          'text-detail leading-tight font-bold',
-          accent ? 'text-brand-primary' : 'text-content group-hover:text-brand-primary',
+          // 16px regular: o item ativo se destaca pelo fundo, não pelo negrito.
+          'text-button leading-tight',
+          hot ? 'text-brand-primary' : 'text-content group-hover:text-brand-primary',
         )}
       >
         {label}
