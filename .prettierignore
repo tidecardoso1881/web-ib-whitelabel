@@ -8,3 +8,5 @@ gestao-projeto/entregas
 # Cofre do Obsidian do Tide (fora do repositório)
 .obsidian/
 Portal IB Whitelabel/
+test-results
+playwright-report
