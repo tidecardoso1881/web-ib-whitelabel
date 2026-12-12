@@ -26,6 +26,7 @@ import { Sheet } from '@/components/overlays/Sheet'
 import { useDadosConta } from '@/demo/conta'
 import { useSession } from '@/demo/session'
 import { demoUser } from '@/demo/usuarios'
+import { cn } from '@/lib/cn'
 import { useBrand } from '@/theme/BrandContext'
 import { brandKeyOf, layoutKey, move, WIDGET_IDS, type WidgetId } from './layout'
 import { useHomeLayout } from './useHomeLayout'
@@ -114,8 +115,8 @@ export function HomePage() {
       </div>
       {editing && (
         <p className="text-detail text-content-secondary">
-          Arraste pela alça para mover, use os 3 tracinhos para a altura e a borda direita para a
-          largura. O X tira o card; ele volta pela galeria.
+          Arraste pela alça para mover, use os 3 tracinhos para a altura e o lápis para a largura. O
+          X tira o card; ele volta pela galeria.
         </p>
       )}
 
@@ -139,7 +140,7 @@ export function HomePage() {
           }}
         >
           <SortableContext items={ids} strategy={rectSortingStrategy}>
-            <Grid loading={!dados}>
+            <Grid loading={!dados} editing={editing}>
               {layout.items.map((item) => {
                 const { Component } = WIDGETS[item.id]
                 return (
@@ -189,7 +190,7 @@ export function HomePage() {
                 <button
                   type="button"
                   onClick={() => {
-                    home.update((l) => ({ ...l, items: [...l.items, { id, w: 1, h: 2 }] }))
+                    home.update((l) => ({ ...l, items: [...l.items, { id, w: 1, h: 1 }] }))
                     setGallery(false)
                   }}
                   className="flex w-full items-center gap-3 rounded-md bg-surface p-3 text-left hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-line-focus"
@@ -246,9 +247,21 @@ export function HomePage() {
   )
 }
 
-function Grid({ loading, children }: { loading: boolean; children: React.ReactNode }) {
-  const cls =
-    'grid grid-flow-row-dense auto-rows-32 grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3'
+function Grid({
+  loading,
+  editing,
+  children,
+}: {
+  loading: boolean
+  editing: boolean
+  children: React.ReactNode
+}) {
+  // Linhas de altura fixa (pequeno = 1, médio = 2, grande = 3). Organizando, abre espaço
+  // entre as colunas para os controles que ficam à direita de cada card.
+  const cls = cn(
+    'grid grid-flow-row-dense auto-rows-60 grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3',
+    editing && 'gap-x-12 pr-10',
+  )
   return loading ? (
     <SkeletonGroup label="Carregando a Home" className={cls}>
       {children}

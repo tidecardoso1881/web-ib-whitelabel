@@ -17,75 +17,31 @@ export interface WidgetDef {
   title: string
   /** Área do menu para onde a seta leva (ou o "Em breve" dela). Sem área, sem seta. */
   area?: string
+  /** Texto ao lado do título (Limites: "Período diurno | 6h às 18h59"). */
+  subtitle?: (h: Span) => string
   minH: Span
   maxH: Span
   maxW: Span
   Component: ComponentType<WidgetProps>
 }
 
+const all = { minH: 1, maxH: 3, maxW: 3 } as const
+const small = { minH: 1, maxH: 1, maxW: 3 } as const
+
 export const WIDGETS: Record<WidgetId, WidgetDef> = {
-  extrato: {
-    title: 'Extrato',
-    area: 'extrato',
-    minH: 1,
-    maxH: 3,
-    maxW: 3,
-    Component: ExtratoWidget,
-  },
-  pagar: {
-    title: 'Pagar',
-    area: 'transferencias',
-    minH: 1,
-    maxH: 3,
-    maxW: 3,
-    Component: PagarWidget,
-  },
-  'banner-cartao': {
-    title: 'Cartão da empresa',
-    minH: 1,
-    maxH: 2,
-    maxW: 3,
-    Component: BannerCartaoWidget,
-  },
-  cobranca: {
-    title: 'Cobrança',
-    area: 'cobranca',
-    minH: 1,
-    maxH: 2,
-    maxW: 3,
-    Component: CobrancaWidget,
-  },
-  multicontas: {
-    title: 'Multicontas',
-    area: 'multicontas',
-    minH: 1,
-    maxH: 2,
-    maxW: 3,
-    Component: MulticontasWidget,
-  },
+  extrato: { title: 'Extrato', area: 'extrato', ...all, Component: ExtratoWidget },
+  pagar: { title: 'Pagar', area: 'transferencias', ...all, Component: PagarWidget },
+  'banner-cartao': { title: 'Cartão da empresa', ...small, Component: BannerCartaoWidget },
+  cobranca: { title: 'Cobrança', area: 'cobranca', ...all, Component: CobrancaWidget },
+  multicontas: { title: 'Multicontas', area: 'multicontas', ...all, Component: MulticontasWidget },
   limites: {
     title: 'Limites',
     area: 'limites',
-    minH: 1,
-    maxH: 2,
-    maxW: 3,
+    subtitle: (h) => (h === 1 ? 'Disponíveis · 6h às 18h59' : 'Período diurno · 6h às 18h59'),
+    ...all,
     Component: LimitesWidget,
   },
-  transferir: {
-    title: 'Transferir',
-    area: 'transferencias',
-    minH: 1,
-    maxH: 2,
-    maxW: 3,
-    Component: TransferirWidget,
-  },
-  pix: { title: 'Pix', area: 'pix', minH: 1, maxH: 2, maxW: 3, Component: PixWidget },
-  aprovacoes: {
-    title: 'Aprovações',
-    area: 'aprovacoes',
-    minH: 1,
-    maxH: 2,
-    maxW: 3,
-    Component: AprovacoesWidget,
-  },
+  transferir: { title: 'Transferir', area: 'transferencias', ...all, Component: TransferirWidget },
+  pix: { title: 'Pix', area: 'pix', ...all, Component: PixWidget },
+  aprovacoes: { title: 'Aprovações', area: 'aprovacoes', ...small, Component: AprovacoesWidget },
 }

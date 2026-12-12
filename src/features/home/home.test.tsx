@@ -40,7 +40,7 @@ const card = (name: string) => screen.getByRole('region', { name })
 const order = () =>
   screen
     .getAllByRole('region')
-    .map((r) => r.querySelector('h2')?.textContent ?? '')
+    .map((r) => r.querySelector('h2 > span')?.textContent ?? '')
     .filter(Boolean)
 
 beforeEach(() => {
@@ -70,7 +70,7 @@ describe('E4 Home e painel de widgets', () => {
     expect(screen.getByText('Carregando a Home…')).toBeInTheDocument()
   })
 
-  it('H4.1-a widgets do Figma com o saldo igual ao do topo, sem violações', async () => {
+  it('H4.1-a widgets do Figma, todos pequenos, sem violações', async () => {
     const { container } = render(<App />)
     await screen.findByText('Pagos')
     expect(order()).toEqual([
@@ -84,7 +84,8 @@ describe('E4 Home e painel de widgets', () => {
       'Pix',
       'Aprovações',
     ])
-    expect(within(card('Extrato')).getByText('R$ 248.930,15')).toBeInTheDocument()
+    expect(within(card('Extrato')).getAllByText('R$ 98.420,10')[0]).toBeInTheDocument()
+    expect(within(card('Extrato')).queryByText(/^Hoje/)).not.toBeInTheDocument()
     expect(await axeViolations(container)).toEqual([])
   })
 
@@ -96,9 +97,9 @@ describe('E4 Home e painel de widgets', () => {
       '/banco/em-breve/extrato',
     )
     const extrato = card('Extrato')
-    expect(within(extrato).getByText('R$ 98.420,10')).toBeInTheDocument()
-    await user.click(within(extrato).getByRole('radio', { name: '30 dias' }))
-    expect(within(extrato).getByText('R$ 345.742,56')).toBeInTheDocument()
+    expect(within(extrato).getAllByText('R$ 98.420,10')[0]).toBeInTheDocument()
+    await user.click(within(extrato).getByRole('radio', { name: 'Últimos 30 dias' }))
+    expect(within(extrato).getAllByText('R$ 345.742,56')[0]).toBeInTheDocument()
   })
 
   it('H4.2 banner do cartão usa o cartão da marca', async () => {
@@ -126,30 +127,30 @@ describe('E4 Home e painel de widgets', () => {
     expect(next).toHaveLength(ids.length)
   })
 
-  it('H4.5 altura muda o conteúdo, largura pelo teclado e limite por widget', async () => {
+  it('H4.5 altura muda o conteúdo, largura pelo lápis e limite por widget', async () => {
     const user = userEvent.setup()
     await ready()
     await organize(user)
-    expect(within(card('Extrato')).getByText('Hoje')).toBeInTheDocument()
-    await user.click(
-      within(screen.getByRole('radiogroup', { name: 'Tamanho do card Extrato' })).getByRole(
-        'radio',
-        {
-          name: 'Pequeno',
-        },
-      ),
-    )
-    expect(within(card('Extrato')).queryByText('Hoje')).not.toBeInTheDocument()
-    const width = screen.getByRole('slider', { name: 'Largura do card Extrato, em colunas' })
-    width.focus()
-    await user.keyboard('{ArrowRight}')
-    expect(width).toHaveAttribute('aria-valuenow', '2')
-    await user.keyboard('{ArrowLeft}{ArrowLeft}{ArrowLeft}')
-    expect(width).toHaveAttribute('aria-valuenow', '1')
+    const tamanho = (nome: string) =>
+      screen.getByRole('radiogroup', { name: `Tamanho do card ${nome}` })
+    await user.click(within(tamanho('Extrato')).getByRole('radio', { name: 'Médio' }))
+    expect(within(card('Extrato')).getByText(/^Hoje/)).toBeInTheDocument()
+    expect(within(card('Extrato')).queryByText(/^Ontem/)).not.toBeInTheDocument()
+    await user.click(within(tamanho('Extrato')).getByRole('radio', { name: 'Grande' }))
+    expect(within(card('Extrato')).getByText(/^Ontem/)).toBeInTheDocument()
+    await user.click(within(tamanho('Cobrança')).getByRole('radio', { name: 'Grande' }))
+    expect(within(card('Cobrança')).getByText('Posição da carteira')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Mudar a largura do card Extrato' }))
+    await user.click(await screen.findByRole('radio', { name: '2 colunas' }))
+    await user.click(screen.getByRole('button', { name: 'Aplicar' }))
+    await user.click(screen.getByRole('button', { name: 'Salvar' }))
+    const saved = Object.keys(localStorage).find((k) => k.startsWith('ib:home-layout:'))!
+    expect(loadLayout(saved).items[0]).toEqual({ id: 'extrato', w: 2, h: 3 })
+
+    await organize(user)
     expect(
-      within(
-        screen.getByRole('radiogroup', { name: 'Tamanho do card Cartão da empresa' }),
-      ).getByRole('radio', { name: 'Grande' }),
+      within(tamanho('Cartão da empresa')).getByRole('radio', { name: 'Médio' }),
     ).toBeDisabled()
   })
 

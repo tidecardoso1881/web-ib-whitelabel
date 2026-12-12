@@ -47,9 +47,9 @@ ol.check li{margin:10px 0}
 <table><tr><th>História</th><th>Na tela</th></tr>
 <tr><td>H4.1 Resumo da conta</td><td>Cards Extrato, Pagar, Cobrança, Multicontas, Limites, Transferir, Pix e Aprovações, como na Home do Figma. O saldo do Extrato é o mesmo do topo. Filtros de período mudam os números. A seta de cada card leva à área do menu (por enquanto, o "Em breve").</td></tr>
 <tr><td>H4.2 Cartão da marca</td><td>Card com o cartão de débito na cor da marca e o botão "Peça o seu".</td></tr>
-<tr><td>H4.3 Organizar a tela</td><td>Botão "Organizar tela" liga os controles em cada card e mostra Adicionar widget, Resetar, Cancelar e Salvar. Sair da Home sem salvar pergunta se quer salvar.</td></tr>
+<tr><td>H4.3 Organizar a tela</td><td>Botão "Organizar tela" liga os controles na coluna à direita de cada card (tamanho, mover, lápis e X) e mostra Adicionar widget, Resetar, Cancelar e Salvar. Sair da Home sem salvar pergunta se quer salvar.</td></tr>
 <tr><td>H4.4 Mover</td><td>Arrastar pela alça (⋮⋮) troca o card de lugar. Também pelo teclado: Espaço pega, setas movem, Espaço solta, Esc cancela.</td></tr>
-<tr><td>H4.5 Tamanho</td><td>Os 3 tracinhos escolhem a altura (pequeno, médio, grande): o card mostra mais ou menos informação. A borda direita muda a largura em 1, 2 ou 3 colunas (pelo mouse ou pelas setas).</td></tr>
+<tr><td>H4.5 Tamanho</td><td>Os 3 tracinhos escolhem a altura (pequeno, médio, grande), com o conteúdo de cada altura como nos prints do Figma: por exemplo, o Extrato médio ganha a lista de hoje e o grande, hoje e ontem; a Cobrança grande ganha a Posição da carteira. O lápis muda a largura para 1, 2 ou 3 colunas. Cartão da empresa e Aprovações têm um tamanho só, como no Figma.</td></tr>
 <tr><td>H4.6 Tirar e colocar</td><td>O X tira o card. "Adicionar widget" abre a galeria com os que estão fora; quando todos estão na Home, ela avisa "Todos os widgets já estão na sua Home".</td></tr>
 <tr><td>H4.7 Guardar</td><td>Salvar guarda no navegador, separado por marca e por usuário. Cancelar desfaz. Resetar volta à arrumação original.</td></tr>
 <tr><td>H4.8 Telas menores</td><td>3 colunas no notebook e monitor, 2 em telas médias, 1 na estreita. A largura salva não muda: o card só usa as colunas que existem.</td></tr>
@@ -60,18 +60,20 @@ ol.check li{margin:10px 0}
 <section id="validar"><h2>Para validar</h2>
 <p class="sub">Entre pelo login (http://localhost:5173/entrar) com o CPF 123.456.789-09, qualquer senha e token diferente de 000000, e escolha a conta Atlas.</p>
 <ol class="check">
-<li><b>Home:</b> aparecem "Olá, Marina!" e os 9 cards. O saldo do Extrato é igual ao do topo. <i>Recomendo ok.</i></li>
+<li><b>Home:</b> aparecem "Olá, Marina!" e os 9 cards, na mesma ordem da Home do Figma. <i>Recomendo ok.</i></li>
 <li><b>Filtros:</b> no Extrato, troque 7 dias por 30 dias: entradas e saídas mudam. Em Limites, troque PIX por TED. <i>Recomendo ok.</i></li>
 <li><b>Ocultar valores:</b> o olho do topo esconde também os valores dos cards. <i>Recomendo ok.</i></li>
-<li><b>Organizar tela:</b> clique em "Organizar tela": cada card ganha os 3 tracinhos, a alça e o X, e aparecem Adicionar widget, Resetar, Cancelar e Salvar. <i>Recomendo ok.</i></li>
+<li><b>Organizar tela:</b> clique em "Organizar tela": à direita de cada card aparecem os 3 tracinhos, mover, o lápis e o X, e aparecem Adicionar widget, Resetar, Cancelar e Salvar. <i>Recomendo ok.</i></li>
 <li><b>Mover:</b> arraste o Pagar pela alça até o lugar do Extrato: os dois trocam. <i>Recomendo ok.</i></li>
-<li><b>Tamanho:</b> nos 3 tracinhos do Extrato, escolha o primeiro (pequeno): o card encolhe e mostra menos. Arraste a borda direita dele para a direita: ele passa a ocupar 2 colunas. <i>Recomendo ok.</i></li>
+<li><b>Padrão:</b> todos os cards começam pequenos (altura 1 de 3) e com 1 coluna, como na Home do Figma. <i>Recomendo ok.</i></li>
+<li><b>Tamanho:</b> organizando, nos 3 tracinhos à direita de cada card escolha médio e depois grande, e compare com os prints do Figma: Extrato, Cobrança, Transferir, Pagar, Multicontas, Pix e Limites. <i>Recomendo ok.</i></li>
+<li><b>Largura:</b> no lápis do Extrato, escolha 2 colunas e Aplicar: ele passa a ocupar 2 colunas. <i>Recomendo ok.</i></li>
 <li><b>Tirar e colocar:</b> clique no X do Pix: ele sai. Em "Adicionar widget", escolha Pix: ele volta no fim. <i>Recomendo ok.</i></li>
 <li><b>Salvar:</b> clique em Salvar: aparece "Home salva". Recarregue a página: a arrumação continua. <i>Recomendo ok.</i></li>
 <li><b>Cancelar e Resetar:</b> organize, mexa em algo e clique em Cancelar: volta como estava. Organize, clique em Resetar e confirme: volta à arrumação original. <i>Recomendo ok.</i></li>
 <li><b>Sair sem salvar:</b> organizando, mexa em algo e clique em Pix no menu: o banco pergunta se quer salvar. <i>Recomendo ok.</i></li>
 <li><b>Outra conta:</b> pelo menu do usuário, troque para a Ateliê Verde: Cobrança e Aprovações aparecem vazios, com uma frase explicando. <i>Recomendo ok.</i></li>
-<li><b>Notebook 1366, monitor 1920 e zoom:</b> 3 colunas cabem sem rolagem lateral; com zoom de 150% ficam 2 colunas. <i>Recomendo ok.</i></li>
+<li><b>Notebook 1366, monitor 1920 e zoom:</b> 3 colunas cabem sem rolagem lateral. No notebook, o Extrato e o Pix pequenos se arrumam para caber (períodos em linha, chaves embaixo do QR). Com zoom de 150% ficam 2 colunas. <i>Recomendo ok.</i></li>
 </ol></section>
 <section id="tecnico"><h2>Parte técnica (não precisa validar)</h2>
 <p>176 testes automáticos passando (12 novos da Home, um por história), sem violações de acessibilidade. Arrastar usa a biblioteca dnd-kit (nova; sem vulnerabilidades no <code>npm audit</code>), com mouse, toque e teclado e avisos em português para o leitor de tela. A grade usa linhas de altura fixa e preenche buracos. A arrumação é guardada em <code>ib:home-layout:&lt;marca&gt;:&lt;usuário&gt;</code>, versão 1; um valor inválido volta à original. Os dados fictícios saem de <code>src/demo/conta.ts</code>, o mesmo lugar do saldo do topo.</p>

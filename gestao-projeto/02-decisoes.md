@@ -4,6 +4,12 @@ Mais recentes no topo. "Tide" = decidido pelo Tide; "proposta aceita" = recomend
 
 ## 12/12/2026
 
+### E4: cards fiéis aos prints de 3 alturas (Tide)
+
+- Cada card tem as 3 alturas do Figma, com o conteúdo crescendo por altura. Cartão da empresa e Aprovações têm um tamanho só. Todos começam pequenos (Tide: "como padrão todos iniciam com visão de 1x3"); o Resetar volta a isso.
+- Controles do modo organizar na coluna à direita do card, como no Figma: tamanho, mover, lápis (largura em 1, 2 ou 3 colunas) e X. Card pequeno com 240px de altura.
+- No notebook (card estreito), Extrato e Pix pequenos usam um arranjo compacto para caber.
+
 ### E4: grade da Home e dados fictícios (proposta)
 
 - 3 colunas a partir de 1280px de largura (notebook com o menu aberto), 2 a partir de 768px e 1 abaixo. A largura salva não muda em telas menores.

@@ -27,10 +27,10 @@ export interface HomeLayout {
   items: WidgetPlacement[]
 }
 
-/** Arrumação original, como a tela "Home" do Figma: 3 colunas, todos médios. */
+/** Arrumação original, como a tela "Home" do Figma: 3 colunas, todos pequenos. */
 export const DEFAULT_LAYOUT: HomeLayout = {
   version: 1,
-  items: WIDGET_IDS.map((id) => ({ id, w: 1, h: 2 })),
+  items: WIDGET_IDS.map((id) => ({ id, w: 1, h: 1 })),
 }
 
 const span = z.union([z.literal(1), z.literal(2), z.literal(3)])

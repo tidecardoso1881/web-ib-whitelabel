@@ -1,14 +1,9 @@
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { ArrowRight, GripVertical, X } from 'lucide-react'
-import {
-  useRef,
-  type CSSProperties,
-  type KeyboardEvent,
-  type PointerEvent,
-  type ReactNode,
-} from 'react'
+import { ArrowRight, Move, SquarePen, X } from 'lucide-react'
+import type { CSSProperties, ReactNode } from 'react'
 import { Link } from 'react-router'
+import { ChoicePopover } from '@/components/overlays/ChoicePopover'
 import { cn } from '@/lib/cn'
 import { areaPath, findArea } from '@/features/portal/areas'
 import type { Span, WidgetPlacement } from './layout'
@@ -24,11 +19,12 @@ const COLS: Record<Span, string> = {
 }
 const ROWS: Record<Span, string> = { 1: 'row-span-1', 2: 'row-span-2', 3: 'row-span-3' }
 
-const clampSpan = (v: number, max: number) => Math.min(max, Math.max(1, v)) as Span
+const tool =
+  'flex size-7 items-center justify-center rounded-md text-content hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-line-focus'
 
 /**
- * Card da Home. Fora do modo de organizar é só o card; organizando, ganha no canto os
- * controles do Figma: mover (alça), tamanho (3 tracinhos), largura (borda direita) e X.
+ * Card da Home. Organizando, ganha à direita a coluna de controles do Figma: tamanho
+ * (3 tracinhos), mover, largura (lápis) e tirar (X).
  */
 export function WidgetCard({
   item,
@@ -53,67 +49,61 @@ export function WidgetCard({
     transition,
     isDragging,
   } = useSortable({ id: item.id, disabled: !editing })
-  const cardRef = useRef<HTMLElement | null>(null)
   const area = findArea(def.area)
-
   const style: CSSProperties = { transform: CSS.Translate.toString(transform), transition }
 
-  // Largura: arrastar a borda direita encaixa em colunas inteiras; setas mudam 1 coluna.
-  const drag = useRef<{ x: number; w: number; col: number } | null>(null)
-  const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
-    const el = cardRef.current
-    if (!el) return
-    const shown = Number(getComputedStyle(el).gridColumnEnd.replace('span ', '')) || item.w
-    drag.current = { x: e.clientX, w: item.w, col: el.offsetWidth / shown }
-    e.currentTarget.setPointerCapture(e.pointerId)
-  }
-  const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
-    const d = drag.current
-    if (!d || d.col <= 0) return
-    const next = clampSpan(d.w + Math.round((e.clientX - d.x) / d.col), def.maxW)
-    if (next !== item.w) onChange({ ...item, w: next })
-  }
-  const onWidthKey = (e: KeyboardEvent<HTMLDivElement>) => {
-    const step =
-      e.key === 'ArrowRight' || e.key === 'ArrowUp'
-        ? 1
-        : e.key === 'ArrowLeft' || e.key === 'ArrowDown'
-          ? -1
-          : 0
-    if (!step) return
-    e.preventDefault()
-    onChange({ ...item, w: clampSpan(item.w + step, def.maxW) })
-  }
-
   return (
-    <section
-      ref={(el) => {
-        setNodeRef(el)
-        cardRef.current = el
-      }}
+    <div
+      ref={setNodeRef}
       style={style}
-      aria-labelledby={`card-${item.id}`}
       className={cn(
-        'relative flex min-h-0 flex-col gap-3 overflow-hidden rounded-lg bg-surface p-5 shadow-card',
+        'relative min-h-0',
         COLS[item.w],
         ROWS[item.h],
-        editing && 'outline-2 outline-line-subtle outline-dashed',
-        isDragging && 'z-20 opacity-80 shadow-md',
+        isDragging && 'z-20 opacity-80',
       )}
     >
-      <header className="flex items-center gap-2">
-        <h2
-          id={`card-${item.id}`}
-          className="min-w-0 flex-1 truncate text-subtitle text-brand-primary"
+      <section
+        aria-labelledby={`card-${item.id}`}
+        className={cn(
+          'flex h-full flex-col gap-4 overflow-hidden rounded-lg bg-surface p-6 shadow-card',
+          editing && 'outline-2 outline-line-subtle outline-dashed',
+          isDragging && 'shadow-md',
+        )}
+      >
+        <header className="flex items-center gap-3">
+          <h2 id={`card-${item.id}`} className="flex min-w-0 flex-1 items-baseline gap-3">
+            <span className="truncate text-subtitle text-brand-primary">{def.title}</span>
+            {def.subtitle && (
+              <span className="truncate text-caption text-content-secondary">
+                {def.subtitle(item.h)}
+              </span>
+            )}
+          </h2>
+          {!editing && area && (
+            <Link
+              to={areaPath(area)}
+              aria-label={`Abrir ${area.label}`}
+              className="flex size-8 items-center justify-center rounded-md text-content hover:bg-surface-raised hover:text-brand-primary focus-visible:outline-2 focus-visible:outline-line-focus"
+            >
+              <ArrowRight aria-hidden className="size-5" />
+            </Link>
+          )}
+        </header>
+        <div
+          className={cn('@container min-h-0 flex-1', editing && 'pointer-events-none select-none')}
         >
-          {def.title}
-        </h2>
-        {editing ? (
-          <div className="flex items-center gap-1">
+          {children}
+        </div>
+      </section>
+
+      {editing && (
+        <div className="absolute inset-y-0 left-full ml-2 flex w-8 flex-col items-center justify-between py-1">
+          <div className="flex flex-col items-center gap-2">
             <div
               role="radiogroup"
               aria-label={`Tamanho do card ${def.title}`}
-              className="flex flex-col gap-0.5 px-1"
+              className="flex flex-col gap-1"
             >
               {SIZES.map((label, i) => {
                 const h = (i + 1) as Span
@@ -129,8 +119,8 @@ export function WidgetCard({
                     title={label}
                     onClick={() => onChange({ ...item, h })}
                     className={cn(
-                      'h-1 w-5 rounded-pill focus-visible:outline-2 focus-visible:outline-line-focus disabled:opacity-30',
-                      item.h >= h ? 'bg-brand-primary' : 'bg-surface-raised',
+                      'h-2 w-5 rounded-pill border border-content focus-visible:outline-2 focus-visible:outline-line-focus disabled:opacity-30',
+                      item.h >= h && 'bg-content',
                     )}
                   />
                 )
@@ -143,49 +133,39 @@ export function WidgetCard({
               {...listeners}
               aria-label={`Mover o card ${def.title}`}
               aria-roledescription="alça de mover"
-              className="flex size-8 cursor-grab touch-none items-center justify-center rounded-md text-content hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-line-focus"
+              className={cn(tool, 'cursor-grab touch-none')}
             >
-              <GripVertical aria-hidden className="size-4" />
+              <Move aria-hidden className="size-4" />
             </button>
+          </div>
+          <div className="flex flex-col items-center gap-1">
+            <ChoicePopover
+              title={`Largura do card ${def.title}`}
+              options={([1, 2, 3] as const)
+                .filter((w) => w <= def.maxW)
+                .map((w) => ({ value: String(w), label: w === 1 ? '1 coluna' : `${w} colunas` }))}
+              confirmLabel="Aplicar"
+              onConfirm={(v) => onChange({ ...item, w: Number(v) as Span })}
+            >
+              <button
+                type="button"
+                aria-label={`Mudar a largura do card ${def.title}`}
+                className={tool}
+              >
+                <SquarePen aria-hidden className="size-4" />
+              </button>
+            </ChoicePopover>
             <button
               type="button"
               aria-label={`Tirar o card ${def.title} da Home`}
               onClick={onRemove}
-              className="flex size-8 items-center justify-center rounded-md text-content hover:bg-surface-raised hover:text-danger focus-visible:outline-2 focus-visible:outline-line-focus"
+              className={cn(tool, 'hover:text-danger')}
             >
               <X aria-hidden className="size-4" />
             </button>
           </div>
-        ) : (
-          area && (
-            <Link
-              to={areaPath(area)}
-              aria-label={`Abrir ${area.label}`}
-              className="flex size-8 items-center justify-center rounded-md text-content hover:bg-surface-raised hover:text-brand-primary focus-visible:outline-2 focus-visible:outline-line-focus"
-            >
-              <ArrowRight aria-hidden className="size-4" />
-            </Link>
-          )
-        )}
-      </header>
-      <div className={cn('min-h-0 flex-1', editing && 'pointer-events-none select-none')}>
-        {children}
-      </div>
-      {editing && (
-        <div
-          role="slider"
-          tabIndex={0}
-          aria-label={`Largura do card ${def.title}, em colunas`}
-          aria-valuemin={1}
-          aria-valuemax={def.maxW}
-          aria-valuenow={item.w}
-          onKeyDown={onWidthKey}
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={() => (drag.current = null)}
-          className="absolute inset-y-4 right-0 w-2 cursor-ew-resize touch-none rounded-pill bg-brand-primary opacity-40 hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-line-focus"
-        />
+        </div>
       )}
-    </section>
+    </div>
   )
 }
