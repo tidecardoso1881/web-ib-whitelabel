@@ -9,6 +9,7 @@ import { lancamentosSimulado } from './simulado/lancamentos'
 import { limitesSimulado } from './simulado/limites'
 import { notificacoesSimulado } from './simulado/notificacoes'
 import { pixSimulado } from './simulado/pix'
+import { transferenciasSimulado } from './simulado/transferencias'
 import { usuarioSimulado } from './simulado/usuario'
 
 export const servicos = {
@@ -20,6 +21,7 @@ export const servicos = {
   limites: escolherImplementacao(limitesSimulado),
   notificacoes: escolherImplementacao(notificacoesSimulado),
   pix: escolherImplementacao(pixSimulado),
+  transferencias: escolherImplementacao(transferenciasSimulado),
   usuario: escolherImplementacao(usuarioSimulado),
 }
 
