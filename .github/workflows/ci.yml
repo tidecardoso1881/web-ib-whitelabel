@@ -49,3 +49,36 @@ jobs:
 
       - name: Tipos e build
         run: npm run build
+
+  e2e:
+    # QA: abre o banco num navegador de verdade (computador e tablet, temas Escuro e Claro)
+    # e confere os critérios das histórias. Convenção dos testes em e2e/README.md.
+    name: Testes de navegador (E2E)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Instalar o navegador (Chromium)
+        run: npx playwright install --with-deps chromium
+
+      - name: Rodar os testes de navegador
+        run: npm run test:e2e
+
+      - name: Guardar o relatório (quando falha)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-e2e
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14

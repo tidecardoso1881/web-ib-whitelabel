@@ -523,6 +523,34 @@ export function agendarPix(
   return a
 }
 
+/**
+ * Pix agendado: muda um agendamento ativo (valor, data, recorrência, data final, descrição),
+ * por exemplo ao editar ou pular um envio (pular = avançar `data`). Não muda id nem status;
+ * para cancelar, use cancelarAgendamento. Devolve o agendamento atualizado, ou null.
+ */
+export function atualizarAgendamento(
+  accountId: string,
+  agendamentoId: string,
+  changes: Partial<Omit<PixAgendamento, 'id' | 'status'>>,
+): PixAgendamento | null {
+  let updated: PixAgendamento | null = null
+  update(accountId, (d) => ({
+    ...d,
+    agendamentos: d.agendamentos.map((a) => {
+      if (a.id !== agendamentoId || a.status !== 'ativo') return a
+      updated = {
+        ...a,
+        ...changes,
+        id: a.id,
+        status: a.status,
+        valor: changes.valor === undefined ? a.valor : round(changes.valor),
+      }
+      return updated
+    }),
+  }))
+  return updated
+}
+
 /** Pix agendado: cancela um agendamento (ou a recorrência inteira). */
 export function cancelarAgendamento(accountId: string, agendamentoId: string) {
   update(accountId, (d) => ({
