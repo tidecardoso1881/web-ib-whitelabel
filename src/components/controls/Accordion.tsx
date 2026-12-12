@@ -58,7 +58,7 @@ export function Accordion({ sections, className, size = 'md', ...props }: Accord
           />
         </R.Trigger>
       </R.Header>
-      <R.Content className={sm ? 'px-1 pb-2 text-detail text-content-secondary' : 'px-2.5 pb-4'}>
+      <R.Content className={sm ? 'px-1 pb-2 text-caption text-content-secondary' : 'px-2.5 pb-4'}>
         {s.content}
       </R.Content>
     </R.Item>
