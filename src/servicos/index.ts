@@ -3,6 +3,7 @@ import { escolherImplementacao, modoServicos } from './http'
 import { assinar as assinarSimulado } from './simulado/assinaturas'
 import { acessosSimulado } from './simulado/acessos'
 import { aprovacoesSimulado } from './simulado/aprovacoes'
+import { cartoesSimulado } from './simulado/cartoes'
 import { contasSimulado } from './simulado/contas'
 import { favorecidosSimulado } from './simulado/favorecidos'
 import { lancamentosSimulado } from './simulado/lancamentos'
@@ -14,6 +15,7 @@ import { usuarioSimulado } from './simulado/usuario'
 export const servicos = {
   acessos: escolherImplementacao(acessosSimulado),
   aprovacoes: escolherImplementacao(aprovacoesSimulado),
+  cartoes: escolherImplementacao(cartoesSimulado),
   contas: escolherImplementacao(contasSimulado),
   favorecidos: escolherImplementacao(favorecidosSimulado),
   lancamentos: escolherImplementacao(lancamentosSimulado),
