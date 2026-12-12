@@ -145,7 +145,8 @@ export function modoAdmin(): boolean {
  * comprovante) devolvem undefined e nunca ficam bloqueados.
  */
 export function recursoDaRota(caminho: string): Recurso | undefined {
-  const limpo = caminho.split(/[?#]/)[0].replace(/\/+$/, '') || '/'
+  // O React Router casa rotas sem diferenciar maiúsculas; a busca do recurso faz o mesmo.
+  const limpo = caminho.split(/[?#]/)[0].toLowerCase().replace(/\/+$/, '') || '/'
   const reescrito = limpo.replace(/^\/banco\/em-breve\//, '/banco/')
   let achado: Recurso | undefined
   for (const r of RECURSOS) {

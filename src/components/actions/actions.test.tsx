@@ -105,3 +105,18 @@ describe('ShortcutTile', () => {
     )
   })
 })
+
+describe('ShortcutTile bloqueado', () => {
+  it('mantém o aviso de bloqueio quando o atalho tem aria-label próprio', () => {
+    render(
+      <ShortcutTile icon={Download} locked aria-label="Aprovações, 15 pendentes">
+        Aprovações
+      </ShortcutTile>,
+    )
+    expect(
+      screen.getByRole('button', {
+        name: 'Aprovações, 15 pendentes (bloqueado na demonstração)',
+      }),
+    ).toBeInTheDocument()
+  })
+})

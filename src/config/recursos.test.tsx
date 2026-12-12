@@ -25,6 +25,9 @@ describe('registro de recursos', () => {
   it('acha o recurso mais específico do endereço, inclusive rotas filhas e "em breve"', () => {
     expect(recursoDaRota('/banco')?.id).toBe('home')
     expect(recursoDaRota('/banco/pix/devolver/abc')?.id).toBe('pix.devolver')
+    // O router não diferencia maiúsculas: a busca do recurso também não.
+    expect(recursoDaRota('/banco/pix/AGENDADO')?.id).toBe('pix.agendado')
+    expect(recursoDaRota('/banco/Pix/agendado/')?.id).toBe('pix.agendado')
     expect(recursoDaRota('/banco/pix/pagar?modo=chave')?.id).toBe('pix.pagar')
     expect(recursoDaRota('/banco/aprovacoes/fila')?.id).toBe('aprovacoes')
     expect(recursoDaRota('/banco/em-breve/cartoes')?.id).toBe('cartoes')
