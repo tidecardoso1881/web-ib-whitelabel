@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P13 · Área do usuário</title>
+<style>
+:root{--ink:#1B1B2F;--muted:#5B6472;--line:#E3E8EC;--teal-d:#0A5457;--bg:#F7FAFA}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#0D3B40;color:#fff;padding:36px 48px}
+header h1{margin:0 0 6px;font-size:28px} header p{margin:0;opacity:.85;max-width:900px}
+main{max-width:1000px;margin:0 auto;padding:24px 48px 80px}
+section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px 28px;margin:20px 0}
+h2{margin:0 0 8px;font-size:20px;color:var(--teal-d)} h3{margin:16px 0 4px;font-size:16px}
+code{font:13px ui-monospace,Consolas,monospace;background:#F1F4F6;padding:1px 5px;border-radius:4px}
+ol li,ul li{margin:6px 0}
+table{width:100%;border-collapse:collapse;font-size:14px} th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top} th{background:#F1F6F6}
+</style>
+</head>
+<body>
+<header>
+  <h1>P13 · Área do usuário</h1>
+  <p>Meu perfil, Dados cadastrais, Segurança, Gestão de acessos e Notificações, tudo pelo menu do avatar e pelo sino. O menu agora termina em "Encerrar sessão", com confirmação.</p>
+</header>
+<main>
+  <section>
+    <h2>O que o Tide confere na tela</h2>
+    <h3>Menu do avatar e sino</h3>
+    <ol>
+      <li>Clique no avatar: aparecem, nesta ordem, Meu perfil, Dados cadastrais, Segurança, Gestão de acessos, Editar marca, Trocar de conta e Encerrar sessão.</li>
+      <li>"Encerrar sessão" pergunta "Deseja encerrar a sessão?". "Continuar no banco" fica onde estava; "Encerrar sessão" volta ao login, e reabrir o banco pede o login de novo.</li>
+      <li>O sino mostra o número de notificações não lidas. Ao clicar, abre o painel e "Ver todas as notificações" leva à página.</li>
+    </ol>
+    <h3>Meu perfil</h3>
+    <ol start="4">
+      <li>A tela mostra avatar com as iniciais, nome, cargo, e-mail, celular, CPF mascarado, perfil de acesso e último acesso.</li>
+      <li>"Editar" abre o painel: nome curto demais, e-mail sem arroba ou celular fora do formato mostram erro no campo e levam o foco até ele.</li>
+      <li>Com dados válidos, o banco pede a senha eletrônica e o token e avisa "Perfil atualizado". Mude o nome: o avatar e o menu do topo mudam na hora.</li>
+    </ol>
+    <h3>Dados cadastrais</h3>
+    <ol start="7">
+      <li>Veja as seções Empresa, Endereço, Contato, Representantes (tabela) e Conta.</li>
+      <li>"Solicitar alteração" pede o motivo (mínimo de 10 caracteres) e mostra o protocolo ALT-AAAAMMDD-NNN; a solicitação aparece na lista como "Em análise".</li>
+    </ol>
+    <h3>Segurança</h3>
+    <ol start="9">
+      <li>Em "Trocar senha eletrônica", as regras (8 dígitos, só números, sem sequência, sem todos iguais, diferente da atual) ganham o visto enquanto você digita; confirmação diferente dá erro.</li>
+      <li>Com a senha válida, o banco pede senha e token e avisa que a senha foi alterada. O token 000000 é recusado de propósito.</li>
+      <li>Em Dispositivos, o computador atual está marcado "Este computador" e não tem botão de remover; remover o outro pede confirmação e ele some da lista.</li>
+      <li>Em Token, vê o status e a série; "Bloquear token" pede confirmação; "Ativar novo token" tem dois passos com um código de exemplo (000000 dá erro).</li>
+      <li>O histórico mostra os últimos 10 acessos, com data, hora, dispositivo e resultado.</li>
+    </ol>
+    <h3>Gestão de acessos</h3>
+    <ol start="14">
+      <li>A aba Usuários lista nome, e-mail, perfil, alçada, status e ações, com busca e filtro por status.</li>
+      <li>"Novo usuário": CPF inválido ou e-mail repetido dão erro no campo; com tudo certo e o token, ele entra como "Convite enviado".</li>
+      <li>"Editar" muda perfil e alçada; "Bloquear" e "Desbloquear" pedem confirmação. O seu próprio usuário não pode ser bloqueado (botão desabilitado, com a explicação).</li>
+      <li>A aba Perfis mostra a matriz de permissões (consultar, incluir, aprovar, administrar) por área, só para ler.</li>
+      <li>A aba Histórico mostra o que foi feito, do mais recente ao mais antigo, incluindo o que você acabou de fazer.</li>
+      <li>Ligue "Ocultar valores": as alçadas somem.</li>
+    </ol>
+    <h3>Notificações</h3>
+    <ol start="20">
+      <li>Os chips filtram por Todas, Não lidas, Transações, Segurança, Aprovações e Avisos.</li>
+      <li>Marque uma notificação, ou "Selecionar tudo", e use "Marcar como lidas": o número do sino diminui na hora.</li>
+      <li>"Limpar" pede confirmação e tira as selecionadas; sem nenhuma, aparece o estado vazio.</li>
+      <li>"Abrir" numa notificação com destino leva à tela certa (extrato, aprovações ou segurança).</li>
+    </ol>
+    <p>Confira nos temas Escuro e Claro, no computador e no tablet.</p>
+  </section>
+
+  <section>
+    <h2>Testes</h2>
+    <table>
+      <tr><th>Critério</th><th>Onde</th></tr>
+      <tr><td>H12.0 (menu e encerrar sessão)</td><td><code>e2e/conta/h12-0-sessao.spec.ts</code></td></tr>
+      <tr><td>H12.2 Gestão de acessos</td><td><code>e2e/conta/h12-2-acessos.spec.ts</code></td></tr>
+      <tr><td>H12.3 Meu perfil · H12.4 Dados</td><td><code>e2e/conta/h12-3-perfil.spec.ts</code> · <code>h12-4-dados.spec.ts</code></td></tr>
+      <tr><td>H12.5 Segurança</td><td><code>e2e/conta/h12-5-seguranca.spec.ts</code></td></tr>
+      <tr><td>H12.7 Notificações</td><td><code>e2e/conta/h12-7-notificacoes.spec.ts</code></td></tr>
+      <tr><td>Serviços</td><td><code>src/servicos/simulado/usuario.edicao.test.ts</code> e <code>acessos.test.ts</code></td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>Fora desta entrega e para decidir</h2>
+    <ul>
+      <li>O painel do sino mostra as notificações <em>não lidas</em>; o cartão pede "as 5 mais recentes". Com os dados iniciais são 3. Mostrar lidas também exige mudar o componente do sino do catálogo.</li>
+      <li>Editar usuário em Gestão de acessos não pede token (só criar); trocar a senha não confere a senha atual (só o formato).</li>
+      <li>Ativar novo token não pede senha e token, só o código.</li>
+      <li>A página "Documentos" continua como "Em construção" (é a H12.6, outro pacote).</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>

@@ -26,3 +26,47 @@ Os critérios de aceite (Dado / Quando / Então) e a spec técnica (SDD) de cada
 | F12.8  | Tarifas               | **H12.8** Como usuário, quero consultar as tarifas do pacote, para saber quanto pago.                                    |
 | F12.9  | Ajuda e FAQ           | **H12.9** Como usuário, quero buscar respostas e avaliar se ajudaram, para resolver sozinho.                             |
 | F12.10 | Visão multicontas     | **H12.10** Como usuário, quero ver o consolidado de todas as contas e trocar de conta, para gerir várias empresas.       |
+
+## Critérios de aceite da área do usuário (P13)
+
+### H12.0 Menu do usuário
+
+- **a. Dado** o menu do avatar, **quando** escolho "Encerrar sessão", **então** o banco pergunta "Deseja encerrar a sessão?"; ao confirmar, volto ao login e a sessão some.
+- **b. Dado** o menu do avatar, **quando** abro, **então** vejo, nesta ordem: Meu perfil, Dados cadastrais, Segurança, Gestão de acessos, Editar marca, Trocar de conta e Encerrar sessão. Notificações ficam no sino.
+- **c. Dado** um item do menu, **quando** clico, **então** abre a tela dele em `/banco/conta/...`.
+
+### H12.2 Gestão de acessos
+
+- **a.** Vejo os usuários (nome, e-mail, perfil, alçada, status, ações) com busca e filtro por status.
+- **b.** "Novo usuário" pede nome, CPF (com dígito), e-mail, perfil (Administrador, Aprovador, Operador, Consulta) e alçada em R$; com token, ele entra como "Convite enviado".
+- **c.** Editar perfil ou alçada, e bloquear ou desbloquear (com confirmação), muda a lista e vai para o histórico.
+- **d.** A aba Perfis mostra a matriz de permissões (consultar, incluir, aprovar, administrar) por área, só leitura.
+- **e.** A aba Histórico mostra quem fez o quê e quando, do mais recente ao mais antigo.
+- **f.** O usuário logado não pode bloquear a si mesmo.
+
+### H12.3 Meu perfil
+
+- **a.** Vejo avatar com iniciais, nome, cargo, e-mail, celular, CPF mascarado, perfil de acesso e último acesso.
+- **b.** Ao editar nome, e-mail ou celular, dado inválido mostra erro no campo; dado válido, com senha e token, salva e avisa.
+- **c.** Mudar o nome muda as iniciais e o nome no avatar e no menu na hora.
+
+### H12.4 Dados cadastrais
+
+- **a.** Vejo as seções Empresa, Endereço, Contato, Representantes (tabela) e Conta.
+- **b.** "Solicitar alteração" com o motivo gera um protocolo fictício (ALT-AAAAMMDD-NNN) e a solicitação aparece como "Em análise".
+
+### H12.5 Segurança
+
+- **a.** Trocar a senha eletrônica: a nova segue regras visíveis (8 dígitos, só números, sem sequência, sem todos iguais, diferente da atual), marcadas em tempo real; a confirmação precisa bater.
+- **b.** Com a senha válida e o token, vejo o sucesso (a senha da demonstração continua aceita no login).
+- **c.** Dispositivos: lista com o atual marcado "Este computador"; remover outro pede confirmação; o atual não pode ser removido.
+- **d.** Token: status e série mascarada; "Bloquear token" (com confirmação) e "Ativar novo token" (passos com código fictício).
+- **e.** Histórico de acessos: os últimos 10 (data, hora, dispositivo, resultado).
+
+### H12.7 Notificações
+
+- **a.** O sino mostra o contador de não lidas; ao clicar, abre o painel com as mais recentes e "Ver todas as notificações" leva a `/banco/conta/notificacoes`.
+- **b.** A página filtra por Todas, Não lidas e tipo (Transações, Segurança, Aprovações, Avisos).
+- **c.** Marcar uma, ou "Selecionar tudo" e "Marcar como lidas", diminui o contador do sino na hora.
+- **d.** "Limpar" (com confirmação) tira as selecionadas; lista vazia mostra o estado vazio.
+- **e.** Notificação com destino leva à tela certa.
