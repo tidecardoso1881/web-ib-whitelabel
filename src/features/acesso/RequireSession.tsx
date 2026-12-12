@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Navigate } from 'react-router'
-import { useSession } from '@/demo/session'
+import { useSession } from '@/servicos/react'
 
 /**
  * Portão do banco: sem sessão volta ao login; sem conta escolhida, à escolha da conta.

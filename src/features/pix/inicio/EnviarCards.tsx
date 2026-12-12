@@ -1,7 +1,7 @@
 import { Building2, Copy, KeyRound, QrCode, SendHorizontal, SlidersHorizontal } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { ShortcutTile } from '@/components/actions/ShortcutTile'
+import { ShortcutTileDaRota } from '@/components/actions/ShortcutTile'
 import { EmptyState } from '@/components/feedback/EmptyState'
 import { SearchField } from '@/components/fields/SearchField'
 import { contatosRecorrentes, type PixContato, type PixDados } from '@/demo/pix'
@@ -81,7 +81,8 @@ export function EnviarCard({ dados }: { dados: PixDados }) {
       >
         {COMO_ENVIAR.map((a) => (
           <li key={a.label}>
-            <ShortcutTile
+            <ShortcutTileDaRota
+              to={a.to}
               shape="wide"
               tone="raised"
               icon={a.icon}
@@ -89,7 +90,7 @@ export function EnviarCard({ dados }: { dados: PixDados }) {
               className="w-full"
             >
               {a.label}
-            </ShortcutTile>
+            </ShortcutTileDaRota>
           </li>
         ))}
       </ul>

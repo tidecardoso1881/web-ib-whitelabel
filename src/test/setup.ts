@@ -1,6 +1,7 @@
 import '@testing-library/jest-dom/vitest'
 import { cleanup } from '@testing-library/react'
 import { afterEach } from 'vitest'
+import '@/servicos/web'
 
 // O jsdom não tem a captura de ponteiro que os componentes Radix usam (toast, seleção).
 if (typeof Element !== 'undefined' && !Element.prototype.hasPointerCapture) {

@@ -12,7 +12,7 @@ Vite 8, React 19, TypeScript 7, Tailwind 4, React Router 8, Vitest + Testing Lib
 - **Proibido:** `any`, `as any`, `@ts-ignore`, `@ts-expect-error` sem justificativa, `!` (non-null) para calar o compilador, `enum` e `namespace` (use uniões de literais: `type Canal = 'Pix' | 'TED'`).
 - Tipos de importação com `import type { ... }`.
 - Props de componente em `interface <Nome>Props`, documentadas com `/** */` quando o significado não é óbvio. Estenda os atributos HTML quando o componente embrulha um elemento (`extends ButtonHTMLAttributes<HTMLButtonElement>`).
-- Tipos de domínio (lançamento, pendência, favorecido...) vêm de `src/demo/*`; não redeclare.
+- Tipos de domínio (lançamento, pendência, favorecido...) são inferidos dos contratos Zod em `src/servicos/contratos/`.
 - Funções puras de regra (cálculo, validação, formatação) ficam em arquivos `.ts` separados da tela, com teste unitário.
 - Imports pelo atalho `@/` (`@/components/actions/Button`), nunca `../../..` entre áreas.
 
@@ -21,7 +21,7 @@ Vite 8, React 19, TypeScript 7, Tailwind 4, React Router 8, Vitest + Testing Lib
 - **Use o catálogo primeiro.** Antes de criar qualquer elemento visual, procure em `src/components/` e no catálogo `/componentes` (botões, campos, controles, feedback, sobreposições, dados, segurança, navegação). Botão é `Button`, campo é `TextField`/`Select`/`Combobox`, tabela é `DataTable` com `ListToolbar`, valor em dinheiro é `Money`, data é `DateField`/`PeriodFilter`, vazio é `EmptyState`, confirmação é `ConfirmDialog`, painel lateral é `Sheet`, senha e token são `PasswordDialog`/`TokenDialog`, cabeçalho é `PageHeader` com trilha, atalhos são `ShortcutStrip`.
 - Componente novo que só a sua área usa: dentro da pasta da área (`src/features/<area>/components/`). Se servir a outras áreas, diga na entrega; ele só vai para `src/components/` (com arquivo `*.catalog.tsx` ao lado, que o catálogo encontra sozinho) por decisão do revisor.
 - Componentes de função, **export nomeado** (`export function ExtratoPage()`), um componente principal por arquivo, nome do arquivo igual ao do componente em PascalCase. Hooks em `useAlgo.ts`. Arquivos de regra em camelCase.
-- Estado: local (`useState`) por padrão; dados da conta pelos hooks de `src/demo/*`. Nada de estado global novo, contexto novo ou biblioteca de estado.
+- Estado local (`useState`) por padrão. Para dados da conta, use as consultas e mutações de `src/servicos/react.ts`.
 - Classes com `cn()` de `@/lib/cn` (não use tailwind-merge).
 - Textos da tela em português do Brasil, curtos, sem jargão; números e datas no formato brasileiro (`Money`, `toLocaleDateString('pt-BR')`, `date-fns` com `ptBR`).
 
@@ -40,11 +40,14 @@ Vite 8, React 19, TypeScript 7, Tailwind 4, React Router 8, Vitest + Testing Lib
 - Endereços em português, minúsculos, com hífen: `/banco/transferencias/ted`, `/banco/pix/extrato`.
 - Ligações entre áreas usam as funções de rota exportadas pela área (como `pagarPath()` do Pix), nunca texto de endereço repetido.
 
-## 6. Dados de demonstração
+## 6. Camada de serviços
 
-- Tudo fictício, por conta da sessão, em `localStorage` com chave `ib:<modulo>:<conta>` e versão. Só o módulo dono escreve na sua chave; os outros usam as funções dele.
-- Operação que movimenta dinheiro: `useConfirmarOperacao()` (senha ou token) → `cabeNoLimite()` → `registrarLancamento()` e comprovante, ou `enfileirar()` em Aprovações. Contrato completo: [contrato-ib.md](contrato-ib.md).
-- Atraso simulado com `demoDelay` e estado de carregamento com `Skeleton`, para a demo parecer real.
+- A tela usa `useConsulta` para ler ou `useMutacao` para gravar por meio de `servicos.<dominio>`. O índice seleciona a implementação simulada ou a API conforme `VITE_SERVICOS`.
+- Crie contratos em `src/servicos/contratos` e implementações em `src/servicos/simulado`. Defina entradas, respostas e tipos inferidos no contrato Zod. Documente a rota REST de cada método no JSDoc. Registre o domínio em `src/servicos/index.ts`.
+- Em features, importe a interface pública de `@/servicos` e os hooks de `@/servicos/react`. Os imports de `@/demo` ainda existentes em Home e Pix são exceções temporárias. O [contrato do IB](contrato-ib.md) lista os serviços e seus métodos.
+- Rejeite falhas com `ErroServico`. Use `ConsultaEstado` para exibir o Skeleton durante o carregamento, o Alert com “Tentar de novo” em caso de erro e o EmptyState quando não houver resultados.
+- Para movimentar dinheiro, confirme a operação, consulte o limite e decida entre registrar no razão ou enfileirar para aprovação.
+- Os dados fictícios são versionados por conta ou usuário. A implementação web injeta o armazenamento do navegador. O domínio dono grava seus dados e notifica assinantes após alterações; `useConsulta` refaz a leitura quando recebe a notificação.
 
 ## 7. Acessibilidade (WCAG AA)
 
@@ -77,3 +80,12 @@ Vite 8, React 19, TypeScript 7, Tailwind 4, React Router 8, Vitest + Testing Lib
 ## 10. O que o revisor devolve
 
 Qualquer item acima fora do padrão, e em especial: elemento visual recriado quando já existe no catálogo; `any` ou supressão de tipo; cor ou medida fixa; arquivo fora da pasta do pacote; critério de aceite sem teste de navegador; texto em inglês ou com jargão na tela; tela que quebra no tablet ou num dos temas; arquivo de processo no commit.
+
+## 11. Recursos liberados e bloqueados
+
+Na demonstração comercial só alguns recursos ficam abertos; os outros continuam no menu, com cadeado (P00b).
+
+- Toda funcionalidade nova com rota própria registra o id em `src/config/recursos.ts` (um id por área e por tela com rota própria) e ganha o nome e a rota ali. O `RecursoPorRota` do router já protege o endereço e os filhos dele; não é preciso envolver a rota à mão.
+- Menu, atalhos e qualquer botão que leva a um recurso leem **só** `useRecurso(id)` (ou `useRotaLiberada(endereço)`). Nunca escreva lista de bloqueados fora do registro.
+- Atalho novo: use `ShortcutStrip` ou `ShortcutTileDaRota`; o cadeado aparece sozinho.
+- O padrão é tudo liberado (perfil `completo`). Quem decide o que fica bloqueado é o Tide, pela página de administração ou pelo perfil.

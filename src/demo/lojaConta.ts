@@ -1,4 +1,5 @@
-import { useSyncExternalStore } from 'react'
+import { armazenamentoSimulado } from '@/servicos/http'
+import { notificarMudanca } from '@/servicos/simulado/assinaturas'
 import { findAccount, type DemoAccount } from './usuarios'
 
 export type ContaId = string | null | undefined
@@ -7,11 +8,10 @@ export type ContaId = string | null | undefined
 export function criarLojaConta<T>(modulo: string, inicial: (conta: DemoAccount) => T) {
   const prefixo = `ib:${modulo}:`
   const versao = 1
-  const listeners = new Set<() => void>()
   const cache = new Map<string, { raw: string | null; dados: T }>()
   const lerRaw = (key: string) => {
     try {
-      return localStorage.getItem(key)
+      return armazenamentoSimulado().get(key)
     } catch {
       return null
     }
@@ -38,33 +38,13 @@ export function criarLojaConta<T>(modulo: string, inicial: (conta: DemoAccount) 
   function gravar(conta: string, dados: T) {
     const key = prefixo + conta
     try {
-      localStorage.setItem(key, JSON.stringify({ v: versao, data: dados }))
+      armazenamentoSimulado().set(key, JSON.stringify({ v: versao, data: dados }))
     } catch {
       // A atualização continua disponível na aba atual.
     }
     cache.set(conta, { raw: lerRaw(key), dados })
-    listeners.forEach((fn) => fn())
+    notificarMudanca(modulo)
   }
 
-  function inscrever(fn: () => void) {
-    const onStorage = (e: StorageEvent) => {
-      if (!e.key || e.key.startsWith(prefixo)) fn()
-    }
-    listeners.add(fn)
-    window.addEventListener('storage', onStorage)
-    return () => {
-      listeners.delete(fn)
-      window.removeEventListener('storage', onStorage)
-    }
-  }
-
-  function useDados(conta: ContaId) {
-    return useSyncExternalStore(
-      inscrever,
-      () => ler(conta),
-      () => null,
-    )
-  }
-
-  return { ler, gravar, useDados }
+  return { ler, gravar }
 }

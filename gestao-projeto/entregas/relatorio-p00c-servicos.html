@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>P00c — Camada de serviços</title>
+  </head>
+  <body>
+    <main>
+      <h1>P00c — Camada de serviços</h1>
+      <p>
+        A Home, o comprovante e o pagamento Pix mantêm a apresentação e o fluxo. Os valores do
+        extrato passam a refletir as movimentações reais da demonstração.
+      </p>
+      <h2>O que conferir na tela</h2>
+      <ol>
+        <li>Abra a Home e confira o saldo e o extrato depois do carregamento.</li>
+        <li>Abra um comprovante pela lista de movimentações e confira os dados.</li>
+        <li>
+          Pague um Pix de R$ 1.000,00 e volte à Home. As saídas do extrato aumentam e o limite Pix
+          disponível diminui pelo mesmo valor.
+        </li>
+      </ol>
+      <h2>Integração com o BFF</h2>
+      <p>
+        Cada domínio tem contratos Zod de entrada e de resposta com a rota REST documentada. Quando
+        o BFF estiver pronto, o índice selecionará sua implementação. As telas continuam usando os
+        mesmos métodos. O app React Native poderá reaproveitar os contratos.
+      </p>
+    </main>
+  </body>
+</html>

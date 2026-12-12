@@ -3,8 +3,9 @@ import { ArrowLeftRight, LogOut } from 'lucide-react'
 import { Button } from '@/components/actions/Button'
 import { AppBackground } from '@/components/brand/AppBackground'
 import { BrandLogo } from '@/components/brand/BrandLogo'
-import { endSession, useSession } from '@/demo/session'
-import { findAccount } from '@/demo/usuarios'
+import { endSession } from '@/servicos'
+import { useSession } from '@/servicos/react'
+import { findAccount } from '@/servicos'
 
 /** Tela provisória do banco até o E3 (estrutura do portal): mostra a conta, trocar e sair. */
 export function PortalProvisorio() {

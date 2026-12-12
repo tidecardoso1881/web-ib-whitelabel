@@ -149,7 +149,11 @@ Mais recentes no topo. "Tide" = decidido pelo Tide; "proposta aceita" = recomend
 
 ### Abordagem
 
+- **Camada de serviços com contrato de API e respostas simuladas (Tide, 12/12).** O web consome serviços assíncronos definidos por contratos Zod. O BFF vai implementar essas rotas quando as APIs reais estiverem disponíveis.
+- **Computador e tablet no web (Tide, 12/12).** Em telas menores, o portal mantém a mensagem para usar uma tela maior. O app de celular será o segundo projeto, em React Native, e reaproveitará os contratos de serviço.
+
 - **Fonte da verdade: Figma.** Primeiro a biblioteca de componentes, depois épico a épico. (Tide)
 - **React + Tailwind com tokens em variáveis CSS**, para trocar fundo, cores e logo por cliente. (Tide)
 - **Oxlint em vez de ESLint**, porque o typescript-eslint ainda não suporta TypeScript 7. (Técnica, fase 0)
 - **Leitura do Figma pela API REST com cache local**, por causa do limite de chamadas do plano. (Técnica, fase 1)
+- **Recursos bloqueáveis para a demonstração comercial (Tide, 12/12).** O IB completo segue sendo construído; na demonstração só os recursos mais atraentes ficam abertos e os demais aparecem com cadeado e a tela "Disponível na versão completa". O padrão é tudo liberado até o Tide fechar a lista. Controle de vitrine por registro (`src/config/recursos.ts`) e página de administração só no modo administrador; a proteção de verdade virá do BFF.

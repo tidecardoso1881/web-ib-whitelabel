@@ -4,6 +4,7 @@ import { Alert } from './Alert'
 import { Badge } from './Badge'
 import { ClosableAlertDemo, ToastDemo } from './feedback.demos'
 import { HelpCard } from './HelpCard'
+import { RecursoBloqueado } from './RecursoBloqueado'
 import { Highlight } from './Highlight'
 
 const entries: CatalogEntry[] = [
@@ -103,6 +104,31 @@ const entries: CatalogEntry[] = [
           Passe o mouse sobre os pontos de interrogação para ver como funciona cada parte. Você
           também pode reorganizar os blocos pelo botão de organizar, no topo da tela.
         </HelpCard>
+      </Demo>
+    ),
+  },
+  {
+    id: 'recurso-bloqueado',
+    name: 'Recurso bloqueado',
+    group: 'feedback',
+    order: 6,
+    description:
+      'Tela de um recurso fora da demonstração comercial: a trilha e o título ficam nítidos, a página de verdade aparece desfocada e sem clique, e um cartão convida a falar com a gente. Quem controla é o registro src/config/recursos.ts.',
+    usage: [
+      'Nunca esconda o recurso: ele continua no menu, com cadeado, para mostrar a amplitude do banco.',
+      'Use useRecurso(id) para saber se algo está liberado; não crie listas de bloqueados fora do registro.',
+    ],
+    render: () => (
+      <Demo title="Aprovações bloqueada" wide>
+        <div className="w-full">
+          <RecursoBloqueado id="aprovacoes" modoCatalogo>
+            <section className="flex flex-1 flex-col gap-4">
+              <header>Cabeçalho da página</header>
+              <div className="h-40 rounded-lg bg-surface" />
+              <div className="h-40 rounded-lg bg-surface" />
+            </section>
+          </RecursoBloqueado>
+        </div>
       </Demo>
     ),
   },
