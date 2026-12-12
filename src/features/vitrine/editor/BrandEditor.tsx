@@ -7,6 +7,7 @@ import { neutralBrand } from '@/brands'
 import { BrandPanel } from '@/features/theme-lab/BrandPanel'
 import { useBrand } from '@/theme/BrandContext'
 import { useSession } from '@/demo/session'
+import { ContatoLauncher } from '@/features/contato/ContatoLauncher'
 import { EditorPreview } from './EditorPreview'
 
 /** Editor "Monte seu banco" (E1): opções à esquerda, pré-visualização ao vivo à direita. */
@@ -71,6 +72,7 @@ export function BrandEditor() {
             <EditorPreview />
           </main>
         </div>
+        <ContatoLauncher />
       </Toaster>
     </div>
   )

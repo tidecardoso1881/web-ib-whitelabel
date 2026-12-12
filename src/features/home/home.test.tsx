@@ -89,12 +89,12 @@ describe('E4 Home e painel de widgets', () => {
     expect(await axeViolations(container)).toEqual([])
   })
 
-  it('H4.1-b seta leva à área (ou ao Em breve) e H4.1-c filtro muda os números', async () => {
+  it('H4.1-b seta leva à área e H4.1-c filtro muda os números', async () => {
     const user = userEvent.setup()
     await ready()
     expect(within(card('Extrato')).getByRole('link', { name: 'Abrir Extrato' })).toHaveAttribute(
       'href',
-      '/banco/em-breve/extrato',
+      '/banco/extrato',
     )
     const extrato = card('Extrato')
     expect(within(extrato).getAllByText('R$ 98.420,10')[0]).toBeInTheDocument()

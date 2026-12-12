@@ -20,7 +20,9 @@ import { NotificationBell, type NotificationItem } from '@/components/feedback/N
 import { SearchField } from '@/components/fields/SearchField'
 import { menuItemClass, menuPanelClass, panelClass } from '@/components/overlays/overlayStyles'
 import { endSession, useSession } from '@/demo/session'
+import { useSaldoAtual } from '@/demo/lancamentos'
 import { demoUser, findAccount, type DemoAccount } from '@/demo/usuarios'
+import { contaMenu } from '@/features/conta/rotas'
 import { useBrand } from '@/theme/BrandContext'
 
 const NOTIFICATIONS: NotificationItem[] = [
@@ -80,6 +82,7 @@ export function Topbar({ onOpenMenu }: { onOpenMenu?: () => void }) {
   const navigate = useNavigate()
   const session = useSession()
   const account = findAccount(session?.accountId)
+  const saldo = useSaldoAtual(account?.id)
   const hidden = useHideValues()
   const { theme, setThemePreference } = useBrand()
   const [search, setSearch] = useState('')
@@ -101,7 +104,7 @@ export function Topbar({ onOpenMenu }: { onOpenMenu?: () => void }) {
       <div className="flex flex-col">
         <span className="text-caption text-content-secondary">Saldo disponível</span>
         <div className="flex items-center gap-2">
-          <Money value={account.saldo} className="text-subtitle font-bold text-content" />
+          <Money value={saldo} className="text-subtitle font-bold text-content" />
           <IconButton
             variant="plain"
             icon={hidden ? EyeOff : Eye}
@@ -145,8 +148,8 @@ export function Topbar({ onOpenMenu }: { onOpenMenu?: () => void }) {
         <NotificationBell
           items={notifications}
           onMarkRead={(id) => setNotifications((l) => l.filter((n) => n.id !== id))}
-          onOpen={() => navigate('/banco/em-breve/notificacoes')}
-          onSeeAll={() => navigate('/banco/em-breve/notificacoes')}
+          onOpen={() => navigate(contaMenu.notificacoes.path)}
+          onSeeAll={() => navigate(contaMenu.notificacoes.path)}
         />
         <DropdownMenu.Root>
           <DropdownMenu.Trigger
@@ -164,6 +167,17 @@ export function Topbar({ onOpenMenu }: { onOpenMenu?: () => void }) {
               <DropdownMenu.Label className="px-3 py-2 text-detail font-bold">
                 {demoUser.nome}
               </DropdownMenu.Label>
+              {Object.values(contaMenu).map(({ label, path, Icon }) => (
+                <DropdownMenu.Item
+                  key={path}
+                  className={menuItemClass}
+                  onSelect={() => navigate(path)}
+                >
+                  <Icon aria-hidden className="size-4" />
+                  {label}
+                </DropdownMenu.Item>
+              ))}
+              <DropdownMenu.Separator className="my-1 h-px bg-line-light" />
               <DropdownMenu.Item className={menuItemClass} onSelect={() => navigate('/montar')}>
                 <Palette aria-hidden className="size-4" />
                 Editar marca

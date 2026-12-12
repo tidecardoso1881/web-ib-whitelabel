@@ -5,6 +5,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { axeViolations } from '@/test/render'
 import { BrandProvider } from '@/theme/BrandProvider'
+import { lerAprovacoes } from '@/demo/aprovacoes'
 import { chooseAccount, startSession } from '@/demo/session'
 import { demoUser } from '@/demo/usuarios'
 import {
@@ -64,8 +65,9 @@ describe('E6 Pix · H6.1 Tela inicial', () => {
       'Extrato Pix',
     ])
       expect(within(atalhos).getByRole('button', { name: nome })).toBeInTheDocument()
+    const pendentes = lerAprovacoes(atlas.id).filter((p) => p.status === 'pendente').length
     expect(
-      within(atalhos).getByRole('button', { name: 'Aprovações, 15 pendentes' }),
+      within(atalhos).getByRole('button', { name: `Aprovações, ${pendentes} pendentes` }),
     ).toBeInTheDocument()
     expect(within(atalhos).getByRole('button', { name: 'Organizar atalhos' })).toBeEnabled()
     for (const titulo of [
