@@ -49,6 +49,7 @@ export function BrandEditor() {
             <BrandPanel
               showIdentity={false}
               showLogin={false}
+              showShare={false}
               showFont={false}
               resetTo={neutralBrand}
             />

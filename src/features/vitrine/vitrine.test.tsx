@@ -116,6 +116,7 @@ describe('E1 Monte seu banco', () => {
   it('H1.3-d resetar volta ao preto, cinza e branco', async () => {
     renderWithBrand(<BrandEditor />)
     expect(screen.queryByText('Fonte dos títulos')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Compartilhar' })).not.toBeInTheDocument()
     await userEvent.click(screen.getByLabelText('Diamante'))
     expect(screen.getByLabelText('Diamante')).toBeChecked()
     await userEvent.click(screen.getByRole('button', { name: 'Resetar' }))

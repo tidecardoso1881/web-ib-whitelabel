@@ -79,3 +79,4 @@ Não há tela no Figma. A base é a página `/tema` da fase 2, que já troca mar
 
 - **H1.7 Nome e slogan do banco:** o visitante digita o nome e o slogan do banco e eles aparecem no topo, no login e no cartão. Tirado da primeira versão a pedido do Tide em 11/12/2026 ("isso pode ficar para um segundo momento"). Até lá o nome é "Seu banco". A página de teste `/tema` continua com os campos.
 - **H1.8 Fonte dos títulos:** o visitante escolhe a fonte dos títulos entre uma lista curta testada. Tirado da primeira versão a pedido do Tide em 12/12/2026 ("é somente título e isso não muda muita coisa"). Até lá tudo fica em Roboto.
+- **H1.9 Compartilhar no fim da jornada:** o botão "Compartilhar" (link da marca montada) sai do painel e volta no fim da jornada, depois de experimentar o IB, junto do formulário de contato. Tirado a pedido do Tide em 12/12/2026 ("esse botão não faz sentido aqui ainda"). O link continua funcionando no código e na página `/tema`.

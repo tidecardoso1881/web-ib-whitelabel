@@ -177,6 +177,8 @@ interface BrandPanelProps {
   showIdentity?: boolean
   /** Mostra a escolha da fonte dos títulos (no editor fica tudo em Roboto; escolha no backlog). */
   showFont?: boolean
+  /** Mostra o botão Compartilhar (no editor, fica para o fim da jornada; backlog). */
+  showShare?: boolean
   /** Mostra o grupo Login (no editor, o layout é escolhido acima da prévia). */
   showLogin?: boolean
   /** Marca de "Voltar ao padrão". Sem ela, volta à marca padrão do site. */
@@ -188,6 +190,7 @@ export function BrandPanel({
   showIdentity = true,
   showLogin = true,
   showFont = true,
+  showShare = true,
   resetTo,
 }: BrandPanelProps = {}) {
   const {
@@ -503,11 +506,13 @@ export function BrandPanel({
         )}
       </Group>
 
-      <div className="flex flex-wrap gap-2 border-t border-line-subtle pt-4">
-        <button type="button" className={buttonClass} onClick={copyLink}>
-          Compartilhar
-        </button>
-      </div>
+      {showShare && (
+        <div className="flex flex-wrap gap-2 border-t border-line-subtle pt-4">
+          <button type="button" className={buttonClass} onClick={copyLink}>
+            Compartilhar
+          </button>
+        </div>
+      )}
 
       {(message ?? storageWarning) && (
         <p role="status" className="text-detail break-all text-content-secondary">
