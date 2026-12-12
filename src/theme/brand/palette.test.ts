@@ -1,6 +1,6 @@
 import { wcagContrast } from 'culori'
 import { describe, expect, it } from 'vitest'
-import { dominantColors, isChromatic, suggestPalettes } from './palette'
+import { backgroundFor, dominantColors, isChromatic, suggestPalettes } from './palette'
 
 describe('sugestão de cores', () => {
   it('acha a cor dominante e ignora transparente, preto e branco', () => {
@@ -32,5 +32,12 @@ describe('sugestão de cores', () => {
       expect(wcagContrast(s.primary, '#111111')).toBeGreaterThanOrEqual(3)
       expect(wcagContrast(s.secondary, '#FFFFFF')).toBeGreaterThanOrEqual(4.5)
     }
+  })
+
+  it('o fundo acompanha a combinação, escuro o bastante para o texto claro', () => {
+    const [s] = suggestPalettes('#0066CC', '#111111')
+    const bg = backgroundFor(s)
+    expect(bg).toHaveLength(4)
+    for (const c of bg) expect(wcagContrast('#FFFFFF', c)).toBeGreaterThanOrEqual(4.5)
   })
 })

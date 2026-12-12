@@ -116,3 +116,15 @@ export function suggestPalettes(base: string, darkBackground: string): PaletteSu
     make('triade', 'Tríade', [l, c, (h + 120) % 360]),
   ]
 }
+
+/**
+ * Cores do fundo (tema escuro) a partir de uma combinação: tons escuros da principal e da
+ * secundária, para o texto claro continuar legível. Ordem: início, fim e os dois pontos
+ * extras da malha.
+ */
+export function backgroundFor(s: Pick<PaletteSuggestion, 'primary' | 'secondary'>): string[] {
+  const p = toOklch(s.primary)
+  const q = toOklch(s.secondary)
+  const tone = (o: Oklch | undefined, l: number) => hex(l, Math.min(o?.c ?? 0, 0.09), o?.h ?? 0)
+  return [tone(p, 0.22), tone(q, 0.3), tone(p, 0.32), tone(q, 0.2)]
+}

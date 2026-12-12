@@ -4,6 +4,7 @@ import { ToastContext } from '@/components/feedback/toastContext'
 import { neutralBrand } from '@/brands'
 import { useBrand } from '@/theme/BrandContext'
 import {
+  backgroundFor,
   extractColors,
   isChromatic,
   suggestPalettes,
@@ -83,6 +84,8 @@ export function ColorSuggestions({
       ...b,
       id: 'personalizada',
       colors: { ...b.colors, primary: s.primary, secondary: s.secondary },
+      // O fundo acompanha a combinação: início, fim (e pontos da malha) em tons escuros dela.
+      background: { ...b.background, colors: backgroundFor(s) },
     }))
 
   return (
