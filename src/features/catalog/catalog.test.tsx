@@ -39,7 +39,6 @@ describe('registro do catálogo', () => {
   })
 })
 
-// A página inteira cresce a cada grupo de componentes; cada teste renderiza tudo.
 describe('página /componentes', { timeout: 30_000 }, () => {
   it('mostra os grupos no menu e avisa os que ainda não chegaram', () => {
     renderWithBrand(<CatalogPage />)
@@ -53,12 +52,24 @@ describe('página /componentes', { timeout: 30_000 }, () => {
     expect(within(nav).queryByText(/^passo \d/)).not.toBeInTheDocument()
   })
 
-  it('troca o tema pelo topo', async () => {
-    renderWithBrand(<CatalogPage />)
-    const claro = screen.getByRole('button', { name: 'Claro' })
+  it('oferece só os temas Escuro e Claro no topo e não permite editar a marca', async () => {
+    renderWithBrand(<CatalogPage entries={[]} />)
+    const topo = within(screen.getByRole('banner'))
+    const temas = within(topo.getByRole('group', { name: 'Tema' }))
+    const escuro = temas.getByRole('button', { name: 'Escuro' })
+    const claro = temas.getByRole('button', { name: 'Claro' })
+    expect(temas.getAllByRole('button')).toEqual([escuro, claro])
+    expect(topo.queryByLabelText('Marca')).not.toBeInTheDocument()
+    expect(topo.queryByLabelText('Cor principal')).not.toBeInTheDocument()
+    expect(topo.getByRole('img', { name: 'Sinergia Soft' })).toBeInTheDocument()
+
     await userEvent.click(claro)
     expect(claro).toHaveAttribute('aria-pressed', 'true')
     expect(document.documentElement.dataset.theme).toBe('light')
+
+    await userEvent.click(escuro)
+    expect(escuro).toHaveAttribute('aria-pressed', 'true')
+    expect(document.documentElement.dataset.theme).toBe('dark')
   })
 
   it('mostra e esconde a referência do Figma', async () => {
