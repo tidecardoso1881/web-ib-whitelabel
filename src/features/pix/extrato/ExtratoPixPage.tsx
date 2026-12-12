@@ -54,6 +54,8 @@ function nomeDoDia(dia: string) {
 function baixarCsv(linhas: PixLinha[]) {
   const celulas = (l: PixLinha) =>
     [l.dia, TIPO_LABEL[l.tipo], l.nome, l.descricao ?? '', l.valor.toFixed(2).replace('.', ',')]
+      // Texto digitado que começa com = + - @ viraria fórmula na planilha: entra como texto.
+      .map((c) => (/^[=+\-@]/.test(c) && !/^-?\d/.test(c) ? `'${c}` : c))
       .map((c) => `"${c.replace(/"/g, '""')}"`)
       .join(';')
   const texto = ['Data;Tipo;Nome;Descrição;Valor', ...linhas.map(celulas)].join('\n')
@@ -62,7 +64,8 @@ function baixarCsv(linhas: PixLinha[]) {
   a.href = url
   a.download = 'extrato-pix.csv'
   a.click()
-  URL.revokeObjectURL(url)
+  // Alguns navegadores ainda leem o endereço logo depois do clique.
+  setTimeout(() => URL.revokeObjectURL(url), 0)
 }
 
 /**
