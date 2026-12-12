@@ -81,7 +81,7 @@ _(agente 3)_ · **Status:** entregue (aguardando validação do Tide)
 
 **Comportamento.**
 
-- Imagem: tipos PNG, JPG, WEBP, GIF, BMP até 10 MB; lida no navegador (`readQrFromImage` da base). Sem QR legível ou QR que não é Pix: "Não encontramos um QR Code Pix nesta imagem", com o campo livre para outra imagem e o colar ao lado.
+- Imagem: tipos PNG, JPG, WEBP ou GIF até 10 MB; lida no navegador (`readQrFromImage` da base). Sem QR legível ou QR que não é Pix: "Não encontramos um QR Code Pix nesta imagem", com o campo livre para outra imagem e o colar ao lado.
 - Câmera: o botão "Abrir câmera" só aparece se o navegador oferece câmera (HTTPS/localhost). Sem permissão ou sem câmera: aviso informativo, sem erro, e a imagem continua. A câmera desliga ao ler, ao fechar e ao sair da tela; nada é gravado.
 - Código colado inválido: "Código Pix inválido" no campo (até 512 letras).
 - Conferir: para, cidade, chave (com o tipo) ou "QR Code dinâmico", descrição, identificador e valor. Valor do QR não pode ser mudado; sem valor, a pessoa digita ("1.234,56"). Zero, acima do saldo e acima do limite Pix disponível são recusados com o motivo.
