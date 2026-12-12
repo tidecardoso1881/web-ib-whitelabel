@@ -148,4 +148,58 @@ _(agente 5 · `feature/pix-chaves`)_
 
 ### H6.9 · Pix agendado
 
-_(agente 6)_
+**História:** [H6.9](../epicos/E06-pix.md#h69-pix-agendado) · **Agente:** 6 · **Status:** entregue (aguardando a tela do Tide)
+
+#### Escopo
+
+- Entra: lista de agendamentos ativos (ordem de data) e cancelados (abas), resumo (ativos, recorrências e total dos próximos 30 dias), agendar (contato ou chave, valor, data a partir de amanhã, única/semanal/mensal com data final opcional, descrição), revisão, senha e token, detalhes com próximos envios, editar, cancelar só o próximo envio e cancelar a recorrência inteira.
+- Não entra: Pix Automático do Banco Central (autorização de débito pedida pelo recebedor; conceito diferente do agendado, feature futura); envio por agência e conta agendado; execução real dos envios na data (é demonstração: o agendamento não "sai").
+
+#### Arquivos
+
+| Arquivo                                             | O que muda                                                                                              |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `src/features/pix/agendado/AgendadoPage.tsx`        | novo: tela (resumo, abas, tabela, ações)                                                                |
+| `src/features/pix/agendado/AgendamentoForm.tsx`     | novo: painel Agendar / Editar com validação e revisão                                                   |
+| `src/features/pix/agendado/AgendamentoDetalhes.tsx` | novo: painel de detalhes e confirmações de cancelamento                                                 |
+| `src/features/pix/agendado/agenda.ts`               | novo: datas, próximos envios, total do período, máscara de valor, `atualizarAgendamento` e `pularEnvio` |
+| `src/features/pix/agendado/agendado.test.tsx`       | novo: unidade (regras e H6.9-a a f)                                                                     |
+| `e2e/pix/h6-9-agendado.spec.ts`                     | novo: navegador (H6.9-a a f e acessibilidade)                                                           |
+
+#### Dados e estado
+
+- `PixAgendamento` de `src/demo/pix.ts`; grava com `agendarPix` e `cancelarAgendamento` da base.
+- **Editar e pular envio** usam `atualizarAgendamento` da base (entrou na base em 12/12); `agenda.ts` só normaliza os campos (apaga data final e descrição vazias) e guarda `diaDoMes` para o mensal.
+- Datas `aaaa-mm-dd` lidas no fuso local (`parseDia`), para não "voltar um dia" no Brasil.
+
+#### Comportamento
+
+- Lista: só ativos, da data mais próxima à mais distante; colunas Para quem (com a chave), Data, Recorrência (com "até dd/mm/aaaa" ou "até cancelar"), Valor; 10 por página.
+- Total do período: soma cada envio dos próximos 30 dias (uma recorrência semanal conta 4 ou 5 vezes), respeitando a data final.
+- Agendar: contato (só os que têm chave) ou chave digitada (tipo reconhecido sozinho; fora dos contatos, nome fictício fixo para a chave). Valor maior que zero e até o limite total PJ. Data a partir de amanhã (hoje ou passada é recusada). Data final ≥ primeiro envio. Descrição até 140 caracteres.
+- Mensal no dia 31 vira o último dia dos meses curtos (`addMonths`).
+- Cancelar este envio: recorrente pula para a próxima data; se não houver próxima (passou da data final) ou for Pix único, cancela o agendamento.
+- Cancelar recorrência: status `cancelado`, vai para a aba Cancelados.
+- Todo valor usa `Money` ("Ocultar valores").
+
+#### Acessibilidade
+
+- Tabela com legenda; botão "Ver detalhes do Pix para <nome> em <data>" (no tablet só o ícone, com o mesmo nome).
+- Painéis são diálogos com título; cancelamentos usam `ConfirmDialog` (alertdialog). Erros ficam no campo (`aria-invalid` e descrição).
+
+#### Critérios → testes
+
+| Critério | Unidade (`agendado.test.tsx`)                                         | Navegador (`e2e/pix/h6-9-agendado.spec.ts`)                         |
+| -------- | --------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| a        | `H6.9-a lista os ativos…`                                             | `H6.9-a lista…` e `H6.9-a "Pix agendados" no resumo…`               |
+| b        | `H6.9-b agenda um Pix mensal…`, `H6.9-b data de hoje…`                | `H6.9-b agenda um Pix por chave…`, `H6.9-b data de hoje é recusada` |
+| c        | `H6.9-c cancela só o próximo envio…`, `H6.9-c cancela a recorrência…` | `H6.9-c nos detalhes…`, `H6.9-c cancela a recorrência…`             |
+| d        | `H6.9-d sem agendamentos…`                                            | `H6.9-d sem agendamentos…`                                          |
+| e        | `H6.9-c … vai para Cancelados (H6.9-e)`                               | `H6.9-e as abas…`                                                   |
+| f        | `H6.9-f edita um agendamento…`                                        | `H6.9-f edita o valor…`                                             |
+
+#### Riscos e decisões
+
+- Pix agendado ≠ Pix Automático (Tide, 12/12): esta tela é só o agendado; o Pix Automático do BC é feature futura. O atalho da tela inicial é da base.
+- **Requisito para H6.7 Extrato Pix e E05 Extrato:** os agendamentos ativos (Pix único e cada envio das recorrências, via `enviosDe`) entram no extrato Pix e no da conta como lançamentos futuros/programados, separados dos realizados; cancelados não entram.
+- O resumo "Pix agendados" da tela inicial soma só o próximo envio de cada agendamento; esta tela soma todos os envios de 30 dias. São números diferentes de propósito (nomes diferentes na tela).
