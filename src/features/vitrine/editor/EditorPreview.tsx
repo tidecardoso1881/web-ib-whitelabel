@@ -66,7 +66,7 @@ export function EditorPreview() {
             })}
           </div>
         </div>
-        <div className="ib-brand">
+        <div className="ib-brand ib-brand-light">
           <LoginMock layout={brand.login.layout} onlyBackground={onlyBackground} />
         </div>
       </div>

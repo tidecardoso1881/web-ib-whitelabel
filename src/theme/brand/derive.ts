@@ -167,7 +167,8 @@ export function deriveTokens(brand: BrandConfig, mode: ThemeMode): BrandTokens {
     }
   }
 
-  const baseEnd = hex(oklch(0.975, 0.012 * tint, h))
+  // Tema claro no padrão do IB: fundo sempre branco e a cor secundária vai para o texto.
+  const baseEnd = WHITE
   const raised = lightSubtle
   const bgs = [WHITE, baseEnd, raised]
   const primary = ensureContrast(brand.colors.primary, bgs, AA_TEXT, 'down')
@@ -179,7 +180,7 @@ export function deriveTokens(brand: BrandConfig, mode: ThemeMode): BrandTokens {
     'bg-overlay': 'rgb(0 0 0 / 75%)',
     'bg-light': WHITE,
     'bg-light-subtle': lightSubtle,
-    'content-primary': ink,
+    'content-primary': ensureContrast(secondaryRaw, bgs, AA_TEXT, 'down'),
     'content-secondary': ensureContrast(inkSecondary, bgs, AA_TEXT, 'down'),
     'content-muted': ensureContrast(hex(oklch(0.55, 0.015 * tint, h)), bgs, AA_TEXT, 'down'),
     'content-on-light': ink,
@@ -213,7 +214,9 @@ export function brandCss(brand: BrandConfig): string {
     // .ib-brand: devolve as cores da marca a um trecho dentro de uma área neutra
     // (.ib-tool, a ferramenta), como as prévias do editor "Monte seu banco".
     `:root,:root[data-theme='dark'],.ib-brand{${block('dark')}${fonts}}` +
-    `:root[data-theme='light'],:root[data-theme='light'] .ib-brand{${block('light')}${fonts}}`
+    `:root[data-theme='light'],:root[data-theme='light'] .ib-brand{${block('light')}${fonts}}` +
+    // .ib-brand-light: sempre no tema claro (a tela de login do IB é sempre branca).
+    `.ib-brand-light{${block('light')}${fonts}}`
   )
 }
 

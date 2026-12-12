@@ -154,9 +154,18 @@ describe('E1 Monte seu banco', () => {
     renderWithBrand(<BrandEditor />)
     await userEvent.click(screen.getByRole('button', { name: 'Ver só o fundo' }))
     expect(screen.queryByRole('button', { name: 'Pix' })).not.toBeInTheDocument()
-    expect(screen.getByRole('img', { name: 'Fundo da tela de login' })).toBeInTheDocument()
+    expect(screen.queryByText('Acesse sua conta')).not.toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Mostrar o conteúdo' }))
     expect(screen.getByRole('button', { name: 'Pix' })).toBeInTheDocument()
+  })
+
+  it('tema claro: fundo sempre branco, sem escolha de fundo; login sempre branco', async () => {
+    renderWithBrand(<BrandEditor />)
+    await userEvent.click(screen.getByLabelText('Claro'))
+    expect(screen.getByText(/No tema claro o fundo é sempre branco/)).toBeInTheDocument()
+    expect(screen.queryByLabelText('Cor inicial')).not.toBeInTheDocument()
+    const preview = screen.getByRole('region', { name: 'Pré-visualização' })
+    expect(preview.querySelector('.ib-brand-light')).not.toBeNull()
   })
 
   it('editor sem violações de acessibilidade', async () => {

@@ -1,6 +1,5 @@
 import { Check, Delete, Globe, Mail, Phone } from 'lucide-react'
 import { BrandArt } from '@/components/brand/BrandArt'
-import { BrandBackdrop } from '@/components/brand/BrandBackdrop'
 import { BrandLogo } from '@/components/brand/BrandLogo'
 import { useBrand } from '@/theme/BrandContext'
 import type { LoginLayout } from '@/theme/brand/schema'
@@ -40,7 +39,7 @@ function Contact() {
 /** Formulário do login (Figma v5): CPF, senha pelo teclado virtual e Entrar. Só para ver. */
 function Form() {
   const box =
-    'flex h-9 items-center rounded-md bg-surface-raised px-3 text-detail text-content-secondary'
+    'flex h-9 items-center rounded-md bg-light-subtle px-3 text-detail text-content-secondary'
   const key =
     'flex h-8 items-center justify-center rounded-md border border-content text-detail text-content'
   return (
@@ -73,7 +72,7 @@ function Form() {
 }
 
 /** Painel da imagem com o logo em cima e o contato embaixo. */
-function ImagePanel({ side }: { side: 'left' | 'right' }) {
+function ImagePanel({ side, bare }: { side: 'left' | 'right'; bare?: boolean }) {
   // Corte em diagonal com uma faixa na cor da marca, do lado do formulário.
   const cut =
     side === 'left'
@@ -92,8 +91,8 @@ function ImagePanel({ side }: { side: 'left' | 'right' }) {
         <div
           className={`absolute inset-0 flex flex-col justify-between p-5 ${side === 'right' ? 'items-end pl-12' : 'pr-12'}`}
         >
-          <BrandLogo surface="dark" className="h-8 max-w-36 object-contain" />
-          <Contact />
+          {!bare && <BrandLogo surface="dark" className="h-8 max-w-36 object-contain" />}
+          {!bare && <Contact />}
         </div>
       </div>
     </div>
@@ -111,16 +110,10 @@ export function LoginMock({
   layout: LoginLayout
   onlyBackground?: boolean
 }) {
+  const { brand } = useBrand()
+  const cardOpacity = brand.login.cardOpacity
   const frame =
-    'relative flex min-h-96 w-full overflow-hidden rounded-lg border border-line-subtle shadow-card'
-
-  if (onlyBackground) {
-    return (
-      <div role="img" aria-label="Fundo da tela de login" className={frame}>
-        <BrandBackdrop />
-      </div>
-    )
-  }
+    'relative flex min-h-96 w-full overflow-hidden rounded-lg border border-line-subtle bg-light shadow-card'
 
   if (layout === 'background-card') {
     return (
@@ -128,15 +121,19 @@ export function LoginMock({
         <Photo className="absolute inset-0 size-full" />
         <div className="absolute inset-0 bg-overlay/50" />
         <div className="relative flex w-full items-center justify-between gap-6 p-6">
-          <div className="flex h-full flex-col justify-between">
+          <div
+            className={`flex h-full flex-col justify-between ${onlyBackground ? 'invisible' : ''}`}
+          >
             <BrandLogo surface="dark" className="h-8 max-w-36 object-contain" />
             <Contact />
           </div>
-          <div className="relative flex shrink-0 justify-center overflow-hidden rounded-lg p-6 shadow-card">
-            <BrandBackdrop />
-            <div className="relative">
-              <Form />
-            </div>
+          <div
+            className="flex shrink-0 justify-center rounded-lg p-6 shadow-card"
+            style={{
+              backgroundColor: `color-mix(in srgb, var(--ib-bg-light) ${cardOpacity}%, transparent)`,
+            }}
+          >
+            {onlyBackground ? <div className="h-80 w-72" /> : <Form />}
           </div>
         </div>
       </div>
@@ -144,24 +141,21 @@ export function LoginMock({
   }
 
   const form = (
-    <div className="relative flex flex-1 items-center justify-center p-6">
-      <BrandBackdrop />
-      <div className="relative flex w-full justify-center">
-        <Form />
-      </div>
+    <div className="flex flex-1 items-center justify-center bg-light p-6">
+      {!onlyBackground && <Form />}
     </div>
   )
   return (
     <div role="img" aria-label="Prévia da tela de login" className={frame}>
       {layout === 'split-left' ? (
         <>
-          <ImagePanel side="left" />
+          <ImagePanel side="left" bare={onlyBackground} />
           {form}
         </>
       ) : (
         <>
           {form}
-          <ImagePanel side="right" />
+          <ImagePanel side="right" bare={onlyBackground} />
         </>
       )}
     </div>

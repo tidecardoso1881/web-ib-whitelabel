@@ -283,29 +283,38 @@ export function BrandPanel({ showIdentity = true, resetTo }: BrandPanelProps = {
       </Group>
 
       <Group title="Fundo">
-        <Choice
-          options={['gradient', 'solid'] as const}
-          labels={{ gradient: 'Degradê', solid: 'Cor sólida' }}
-          value={brand.background.style === 'solid' ? 'solid' : 'gradient'}
-          onChange={(style) =>
-            set((b) => ({ ...b, id: 'personalizada', background: { ...b.background, style } }))
-          }
-        />
-        {brand.background.style !== 'solid' && (
-          <Choice
-            options={gradientTypes}
-            labels={gradientLabels}
-            value={brand.background.gradient}
-            onChange={(gradient) =>
-              set((b) => ({
-                ...b,
-                id: 'personalizada',
-                background: { ...b.background, style: 'gradient', gradient },
-              }))
-            }
-          />
+        {theme === 'light' ? (
+          <p className="text-detail text-content-secondary">
+            No tema claro o fundo é sempre branco e a cor secundária vai para os textos. Troque para
+            o tema escuro para escolher o fundo.
+          </p>
+        ) : (
+          <>
+            <Choice
+              options={['gradient', 'solid'] as const}
+              labels={{ gradient: 'Degradê', solid: 'Cor sólida' }}
+              value={brand.background.style === 'solid' ? 'solid' : 'gradient'}
+              onChange={(style) =>
+                set((b) => ({ ...b, id: 'personalizada', background: { ...b.background, style } }))
+              }
+            />
+            {brand.background.style !== 'solid' && (
+              <Choice
+                options={gradientTypes}
+                labels={gradientLabels}
+                value={brand.background.gradient}
+                onChange={(gradient) =>
+                  set((b) => ({
+                    ...b,
+                    id: 'personalizada',
+                    background: { ...b.background, style: 'gradient', gradient },
+                  }))
+                }
+              />
+            )}
+            <BackgroundEditor set={set} />
+          </>
         )}
-        <BackgroundEditor set={set} />
       </Group>
 
       <Group title="Fonte dos títulos">
@@ -326,6 +335,24 @@ export function BrandPanel({ showIdentity = true, resetTo }: BrandPanelProps = {
             set((b) => ({ ...b, id: 'personalizada', login: { ...b.login, layout } }))
           }
         />
+        {brand.login.layout === 'background-card' && (
+          <Field label={`Transparência do cartão: ${100 - brand.login.cardOpacity}%`}>
+            <input
+              type="range"
+              min={0}
+              max={60}
+              value={100 - brand.login.cardOpacity}
+              onChange={(e) =>
+                set((b) => ({
+                  ...b,
+                  id: 'personalizada',
+                  login: { ...b.login, cardOpacity: 100 - Number(e.target.value) },
+                }))
+              }
+              className="accent-brand-primary"
+            />
+          </Field>
+        )}
       </Group>
 
       <Group title="Importar logo">
@@ -392,7 +419,11 @@ export function BrandPanel({ showIdentity = true, resetTo }: BrandPanelProps = {
             type="button"
             className={buttonClass}
             onClick={() =>
-              set((b) => ({ ...b, id: 'personalizada', login: { layout: b.login.layout } }))
+              set((b) => ({
+                ...b,
+                id: 'personalizada',
+                login: { layout: b.login.layout, cardOpacity: b.login.cardOpacity },
+              }))
             }
           >
             Remover a imagem

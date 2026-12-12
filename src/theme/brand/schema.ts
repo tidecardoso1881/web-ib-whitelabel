@@ -68,8 +68,10 @@ export const brandSchema = z.object({
     .object({
       layout: z.enum(loginLayouts).default('split-left'),
       image: imageSource.optional(),
+      /** Opacidade do cartão branco no layout "imagem de fundo e cartão", em %. */
+      cardOpacity: z.number().int().min(40).max(100).default(100),
     })
-    .default({ layout: 'split-left' }),
+    .default({ layout: 'split-left', cardOpacity: 100 }),
   fonts: z
     .object({
       brand: z.enum(brandFonts).default('Montserrat'),
