@@ -118,15 +118,29 @@ test.describe('H6.6 Minhas chaves', () => {
   test('H6.6-e no limite de 20 chaves o cadastro fica indisponível com a explicação', async ({
     page,
   }) => {
-    // 17 chaves aleatórias levam a conta de 3 para 20.
-    for (let i = 0; i < 17; i++) {
-      await page.getByRole('button', { name: 'Cadastrar chave' }).click()
-      const modal = page.getByRole('dialog', { name: 'Cadastrar chave Pix' })
-      await modal.getByRole('radio', { name: 'Aleatória' }).click()
-      await modal.getByRole('button', { name: 'Continuar' }).click()
-      const token = await autorizar(page)
-      await expect(token).toBeHidden()
-    }
+    // Uma chave pela tela (3 → 4); as outras 16 entram direto nos dados da demonstração,
+    // para o teste caber no tempo do CI (17 cadastros pela tela levam mais de 30 s no tablet).
+    await page.getByRole('button', { name: 'Cadastrar chave' }).click()
+    const modal = page.getByRole('dialog', { name: 'Cadastrar chave Pix' })
+    await modal.getByRole('radio', { name: 'Aleatória' }).click()
+    await modal.getByRole('button', { name: 'Continuar' }).click()
+    await expect(await autorizar(page)).toBeHidden()
+    await expect(page.getByText('4 de 20 chaves cadastradas', { exact: false })).toBeVisible()
+    await page.evaluate(() => {
+      const chave = 'ib:pix:atlas'
+      const salvo = JSON.parse(localStorage.getItem(chave) ?? 'null')
+      for (let i = 0; i < 16; i++)
+        salvo.data.chaves.push({
+          id: `e2e-${i}`,
+          tipo: 'aleatoria',
+          valor: crypto.randomUUID(),
+          criadaEm: new Date().toISOString(),
+          status: 'ativa',
+        })
+      localStorage.setItem(chave, JSON.stringify(salvo))
+    })
+    await page.reload()
+    await expect(lista(page).getByRole('listitem')).toHaveCount(20)
     const cadastrar = page.getByRole('button', { name: 'Cadastrar chave' })
     await expect(cadastrar).toBeDisabled()
     await expect(page.getByText(/Você chegou ao limite de 20 chaves desta conta/)).toBeVisible()
