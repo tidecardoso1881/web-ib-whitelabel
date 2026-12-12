@@ -1,5 +1,4 @@
 import type { Page } from '@playwright/test'
-import { buildBrCode } from '../../src/features/pix/lib/brcode'
 import {
   digitarToken,
   entrarDireto,
@@ -12,19 +11,14 @@ import {
 // saldo R$ 248.930,15 e limite Pix PJ disponível R$ 28.171,00 (src/demo).
 const PAGAR = '/banco/pix/pagar'
 
-/** Copia e cola fictício, montado como o Cobrar monta (mesma biblioteca). */
-const codigoComValor = buildBrCode({
-  chave: '12345678000195',
-  nome: 'Loja Exemplo Ltda',
-  cidade: 'Curitiba',
-  valor: 87.5,
-  txid: 'PED42',
-})
-const codigoSemValor = buildBrCode({
-  chave: 'vendas@exemplo.com.br',
-  nome: 'Feira Exemplo',
-  cidade: 'Recife',
-})
+/**
+ * Copia e cola fictícios, montados com buildBrCode (src/features/pix/lib/brcode.ts), como o
+ * Cobrar monta: Loja Exemplo Ltda, Curitiba, R$ 87,50; e Feira Exemplo, Recife, sem valor.
+ */
+const codigoComValor =
+  '00020126360014br.gov.bcb.pix011412345678000195520400005303986540587.505802BR5917Loja Exemplo Ltda6008Curitiba62090505PED42630408A6'
+const codigoSemValor =
+  '00020126430014br.gov.bcb.pix0121vendas@exemplo.com.br5204000053039865802BR5913Feira Exemplo6006Recife62070503***6304DF48'
 
 const campo = (page: Page, nome: string) => page.getByRole('textbox', { name: nome, exact: true })
 const continuar = (page: Page) => page.getByRole('button', { name: 'Continuar' }).click()

@@ -267,6 +267,16 @@ function PagarFluxo({
       const agendamento = agendarPix(accountId, {
         contatoNome: destinatario.nome,
         chave: chaveDoDestino(destinatario),
+        bancario:
+          destinatario.destino.via === 'conta'
+            ? {
+                banco: destinatario.destino.banco,
+                agencia: destinatario.destino.agencia,
+                conta: destinatario.destino.conta,
+                tipo: destinatario.destino.tipoConta,
+              }
+            : null,
+        documento: destinatario.documento || undefined,
         valor,
         data: isoDate(data),
         recorrencia: 'unica',

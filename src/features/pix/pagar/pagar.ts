@@ -161,7 +161,13 @@ export function destinatarioDoContato(c: PixContato): Destinatario | null {
       nome: c.nome,
       documento: maskDocumentoTerceiro(c.documento),
       instituicao: bancoNome(c.bancario.banco),
-      destino: { via: 'conta', ...c.bancario, tipoConta: 'corrente' },
+      destino: {
+        via: 'conta',
+        banco: c.bancario.banco,
+        agencia: c.bancario.agencia,
+        conta: c.bancario.conta,
+        tipoConta: c.bancario.tipo ?? 'corrente',
+      },
       contatoId: c.id,
     }
   }
