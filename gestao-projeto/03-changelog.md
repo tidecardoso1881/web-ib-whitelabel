@@ -8,6 +8,11 @@
 - O atalho "Pix automático" passa a mostrar "Em breve", porque é outro produto do Bacen; o Pix agendado abre pelo link do Resumo.
 - Épico E6 reorganizado nas 6 features do Tide, com critérios Dado/Quando/Então; contrato para os agentes em `produto/pix-contrato.md`.
 
+## 2026-12-12 · Comprovante em PDF (em validação)
+
+- "Baixar comprovante" gera um arquivo .pdf a partir de um modelo, sem menu nem rodapé: logo e cores da marca, conta de origem, status, dados da transação, código de autenticação, valor e data e hora de emissão.
+- Modelo único em `src/features/comprovante/receiptPdf.ts`, para os comprovantes do Pix usarem também.
+
 ## 2026-12-12 · Padrões do benchmark no IB finalizado
 
 - Banco com tipografia mais leve, cabeçalho padrão com trilha em todas as telas, ocultar valores também nas notificações, faixa de atalhos com "Novidade" e "Organizar atalhos" em cada área e comprovante em página aberto pelo Extrato.

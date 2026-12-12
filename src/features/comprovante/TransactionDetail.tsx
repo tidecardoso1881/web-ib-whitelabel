@@ -9,6 +9,8 @@ import { EmptyState } from '@/components/feedback/EmptyState'
 import { PageHeader } from '@/components/navigation/PageHeader'
 import { dadosDaConta } from '@/demo/conta'
 import { useSession } from '@/demo/session'
+import { useBrand } from '@/theme/BrandContext'
+import { downloadReceiptPdf } from './receiptPdf'
 import { findAccount } from '@/demo/usuarios'
 
 /** Código de autenticação fictício e estável para o comprovante. */
@@ -28,6 +30,8 @@ export function TransactionDetail() {
   const { id = '' } = useParams()
   const [today] = useState(() => new Date())
   const session = useSession()
+  const { brand } = useBrand()
+  const [busy, setBusy] = useState(false)
   const account = findAccount(session?.accountId)
   const mov = account ? dadosDaConta(account).movimentos.find((m) => m.id === id) : undefined
   const crumbs = [
@@ -51,7 +55,7 @@ export function TransactionDetail() {
   const quando = new Date(today)
   if (mov.dia === 'ontem') quando.setDate(quando.getDate() - 1)
   const data = quando.toLocaleDateString('pt-BR')
-  const rows: [string, React.ReactNode][] = [
+  const rows: [string, string][] = [
     ['Tipo', mov.tipo],
     ['Data', data],
     [saida ? 'Para' : 'De', mov.contraparte],
@@ -67,7 +71,35 @@ export function TransactionDetail() {
         title="Comprovante"
         subtitle="Os dados da transação, prontos para conferir com quem recebeu ou pagou."
         actions={
-          <Button icon={Download} onClick={() => window.print()}>
+          <Button
+            icon={Download}
+            loading={busy}
+            loadingText="Gerando PDF"
+            onClick={async () => {
+              setBusy(true)
+              try {
+                await downloadReceiptPdf(
+                  {
+                    title: 'Comprovante',
+                    status: 'Concluída',
+                    account: {
+                      name: account.razaoSocial,
+                      details: `CNPJ ${account.cnpj} · Agência ${account.agencia} · Conta ${account.conta}`,
+                    },
+                    rows: rows.map(([label, value]) => ({ label, value: String(value) })),
+                    amountLabel: saida ? 'Valor enviado' : 'Valor recebido',
+                    amount: Math.abs(mov.valor),
+                    authCode: code,
+                    issuedAt: new Date(),
+                    fileName: `comprovante-${mov.id}`,
+                  },
+                  brand,
+                )
+              } finally {
+                setBusy(false)
+              }
+            }}
+          >
             Baixar comprovante
           </Button>
         }
