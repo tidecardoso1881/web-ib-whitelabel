@@ -93,3 +93,11 @@ interface HomeLayout {
 
 - `@dnd-kit` é dependência nova: passa pelo `npm audit` e pela checagem de tamanho do bundle.
 - O jsdom não mede layout: testes de posição conferem a **ordem** e os `w/h`; a aparência é conferida no navegador e na validação do Tide.
+
+## Notas da implementação (12/12/2026)
+
+- Feito em `src/features/home/`: `layout.ts` (modelo, chave, validação), `useHomeLayout.ts`, `WidgetCard.tsx` (controles do modo organizar), `HomePage.tsx`, `widgets/` (9 cards e `registry.ts`).
+- Grade: 3 colunas a partir de `xl` (1280px), não `lg`, porque o menu aberto ocupa espaço; 2 em `md`; 1 abaixo. Linhas de altura fixa (`auto-rows-32`) e `grid-flow-row-dense`.
+- Mover em 1 coluna usa a mesma estratégia de grade (`rectSortingStrategy`): funciona para subir e descer, sem estratégia separada.
+- Largura pelo mouse arrasta a borda direita e encaixa em colunas inteiras; pelo teclado, setas no controle (`role="slider"`).
+- Testes em `home.test.tsx`: 12, um ou mais por história.
