@@ -95,18 +95,24 @@ function Movimentos({ titulo, items }: { titulo: string; items: Movimento[] }) {
       <ul className="flex flex-col gap-2 pl-2">
         {items.map((m) => (
           <li key={m.id} className="flex items-center gap-3">
-            <span className="min-w-0 flex-1 leading-tight">
+            {/* A linha inteira abre o comprovante da transação. */}
+            <Link
+              to={`/banco/comprovante/${m.id}`}
+              className="min-w-0 flex-1 rounded-sm leading-tight hover:underline focus-visible:outline-2 focus-visible:outline-line-focus"
+            >
               <span className="block truncate text-detail text-brand-primary">{m.tipo}</span>
               <span className="block truncate text-detail">{m.contraparte}</span>
-            </span>
+            </Link>
             <Flow value={m.valor} />
             <span className="w-7 shrink-0">
-              {m.acao && (
+              {m.acao === 'devolver' ? (
+                <RowAction kind="devolver" what={`${m.tipo}, ${m.contraparte}`} area="extrato" />
+              ) : (
                 <RowAction
-                  kind={m.acao}
+                  kind="comprovante"
                   what={`${m.tipo}, ${m.contraparte}`}
                   area="extrato"
-                  to={m.acao === 'comprovante' ? `/banco/comprovante/${m.id}` : undefined}
+                  to={`/banco/comprovante/${m.id}`}
                 />
               )}
             </span>
