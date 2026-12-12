@@ -223,3 +223,11 @@ _(agente 5 · `feature/pix-chaves`)_
 - **Regras** (`devolucao.ts`): parcial exige valor maior que zero e até o disponível; motivo obrigatório; "Outro" exige texto. Os erros aparecem no campo antes de pedir senha.
 - **Confirmação:** `usePixAuthorize` (senha e token). Depois, `registrarDevolucao` (da base) grava a devolução como `PixTransacao` de tipo `devolucao`, e a tela mostra `PixReceipt` "Pix devolvido".
 - **Estado depois:** a devolução aparece no Extrato como "Pix devolvido"; o disponível diminui; devolvido por inteiro, o Pix vira `devolvido` e o botão "Devolver" some. Sem valor disponível ou com id desconhecido, a tela explica e volta ao Extrato.
+
+### Ajustes do P02b (revisão do PR 49)
+
+- **Limite e alçada na devolução:** antes de gravar, `servicos.limites.verificar({ conta, tipo: 'Pix', valor })`. Fora do limite: erro "Valor acima do limite Pix disponível agora." e nada é gravado. Acima da alçada (`excedeAlcada`, reexportada por `@/servicos`): `servicos.aprovacoes.enfileirar` com tipo Pix e o lançamento da devolução, e a tela diz "Enviado para aprovação". Dentro dos dois: `registrarDevolucao`.
+- **Ocultar valores:** `validarDevolucao` aceita `ocultarValores` e o texto do erro e da ajuda saem sem o número.
+- **Cadeado:** o "Devolver" do extrato lê `useRotaLiberada(devolverPixPath(id))`; bloqueado, ganha o ícone e o aviso "(bloqueado na demonstração)".
+- **Pix da Home:** a tela de devolução também resolve os movimentos de `dadosDaConta` (ids como `m2`, "Pix recebido"); mostra "Hoje" ou "Ontem" no lugar da data.
+- **Agendados:** `linhasDoExtrato` usa `ativos` e `enviosDe` do Pix agendado e cria uma linha por envio futuro (até 3, até a data final); o id da linha é `<agendamento>:<data>`.

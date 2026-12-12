@@ -2,7 +2,7 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { salvarBloqueados } from '@/config/recursosStore'
 import { axeViolations } from '@/test/render'
 import { BrandProvider } from '@/theme/BrandProvider'
@@ -46,6 +46,7 @@ beforeEach(() => {
   chooseAccount(atlas.id)
 })
 afterEach(() => {
+  vi.unstubAllEnvs()
   sessionStorage.clear()
   localStorage.clear()
 })
@@ -144,6 +145,20 @@ describe('E3 Estrutura do portal', () => {
     expect(acessos).toHaveTextContent('Gestão de acessos (bloqueado na demonstração)')
     expect(screen.getByRole('menuitem', { name: 'Meu perfil' })).not.toHaveTextContent('bloqueado')
   })
+
+  it.each([true, false])(
+    'links do design system com modo administrador igual a %s',
+    async (admin) => {
+      vi.stubEnv('VITE_MODO_ADMIN', String(admin))
+      const user = userEvent.setup()
+      render(<App />)
+      await user.click(screen.getByRole('button', { name: `Menu de ${demoUser.nome}` }))
+      const menu = within(await screen.findByRole('menu'))
+      for (const name of ['Recursos da demonstração', 'Componentes', 'Tokens e marca']) {
+        expect(menu.queryAllByRole('menuitem', { name })).toHaveLength(admin ? 1 : 0)
+      }
+    },
+  )
 
   it('Editar marca: quem já entrou volta direto ao banco, com o login a um clique', () => {
     render(

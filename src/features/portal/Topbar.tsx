@@ -2,6 +2,7 @@ import { DropdownMenu, Popover } from 'radix-ui'
 import {
   SlidersHorizontal,
   ArrowLeftRight,
+  Blocks,
   Building2,
   ChevronDown,
   Eye,
@@ -12,6 +13,7 @@ import {
   Moon,
   Palette,
   Sun,
+  SwatchBook,
 } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
@@ -197,13 +199,26 @@ export function Topbar({ onOpenMenu }: { onOpenMenu?: () => void }) {
               ))}
               <DropdownMenu.Separator className="my-1 h-px bg-line-light" />
               {modoAdmin() && (
-                <DropdownMenu.Item
-                  className={menuItemClass}
-                  onSelect={() => navigate('/banco/admin/recursos')}
-                >
-                  <SlidersHorizontal aria-hidden className="size-4" />
-                  Recursos da demonstração
-                </DropdownMenu.Item>
+                <>
+                  <DropdownMenu.Item
+                    className={menuItemClass}
+                    onSelect={() => navigate('/banco/admin/recursos')}
+                  >
+                    <SlidersHorizontal aria-hidden className="size-4" />
+                    Recursos da demonstração
+                  </DropdownMenu.Item>
+                  <DropdownMenu.Item
+                    className={menuItemClass}
+                    onSelect={() => navigate('/componentes')}
+                  >
+                    <Blocks aria-hidden className="size-4" />
+                    Componentes
+                  </DropdownMenu.Item>
+                  <DropdownMenu.Item className={menuItemClass} onSelect={() => navigate('/tema')}>
+                    <SwatchBook aria-hidden className="size-4" />
+                    Tokens e marca
+                  </DropdownMenu.Item>
+                </>
               )}
               <DropdownMenu.Item className={menuItemClass} onSelect={() => navigate('/montar')}>
                 <Palette aria-hidden className="size-4" />

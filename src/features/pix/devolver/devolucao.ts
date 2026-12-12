@@ -36,13 +36,17 @@ export function validarDevolucao(entrada: {
   disponivel: number
   motivo: string
   outro: string
+  /** "Ocultar valores" ligado: a mensagem não mostra o número. */
+  ocultarValores?: boolean
 }): Erros {
   const erros: Erros = {}
   if (entrada.parte === 'parcial') {
     const v = parseValor(entrada.valorTexto)
     if (v <= 0) erros.valor = 'Digite um valor maior que zero'
     else if (Math.round(v * 100) > Math.round(entrada.disponivel * 100))
-      erros.valor = `O valor passa do disponível (R$ ${formatar(entrada.disponivel)})`
+      erros.valor = entrada.ocultarValores
+        ? 'O valor passa do disponível'
+        : `O valor passa do disponível (R$ ${formatar(entrada.disponivel)})`
   }
   if (!entrada.motivo) erros.motivo = 'Escolha um motivo'
   else if (entrada.motivo === 'outro') {

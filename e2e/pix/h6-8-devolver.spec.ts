@@ -124,4 +124,57 @@ test.describe('H6.8 Devolver Pix', () => {
       page.locator(`a[href="/banco/pix/devolver/${encodeURIComponent(id)}"]`),
     ).toHaveCount(0)
   })
+
+  test('H6.8-d acima do limite Pix disponível, a devolução não é gravada e mostra o erro', async ({
+    page,
+  }) => {
+    const par = { total: 1, disponivel: 0, cadastrados: 0, naoCadastrados: 0 }
+    await page.addInitScript((limite) => {
+      const tipos = Object.fromEntries(
+        ['Pix', 'TED', 'TEF', 'Pagamentos', 'Saque', 'Compras'].map((t) => [
+          t,
+          { pj: limite, pf: limite },
+        ]),
+      )
+      localStorage.setItem(
+        'ib:limites:atlas',
+        JSON.stringify({ v: 1, data: { periodo: 'Diário', tipos, horarios: [] } }),
+      )
+    }, par)
+    const id = await abrirDevolver(page)
+    const antes = await disponivel(page)
+    await motivo(page, 'Valor errado')
+    await page.getByRole('button', { name: 'Devolver Pix' }).click()
+    await senha(page)
+    await digitarToken(page, '123456')
+    await expect(page.getByText('Valor acima do limite Pix disponível agora.')).toBeVisible()
+    await expect(page.getByRole('region', { name: 'Pix devolvido' })).toHaveCount(0)
+    await page.goto(`/banco/pix/devolver/${encodeURIComponent(id)}`)
+    expect(await disponivel(page)).toBe(antes)
+  })
+
+  test('H6.8-e com "Ocultar valores" a ajuda e o erro do valor não mostram o número', async ({
+    page,
+  }) => {
+    await abrirDevolver(page)
+    await page.getByRole('button', { name: 'Ocultar valores' }).click()
+    await page.getByRole('radio', { name: 'Parte do valor' }).click()
+    await expect(page.getByText('Até o valor disponível')).toBeVisible()
+    await page.getByRole('textbox', { name: 'Valor a devolver' }).fill('99999999')
+    await motivo(page, 'Valor errado')
+    await page.getByRole('button', { name: 'Devolver Pix' }).click()
+    await expect(page.getByText('O valor passa do disponível')).toBeVisible()
+    await expect(page.getByText(/R\$\s?\d/)).toHaveCount(0)
+  })
+
+  test('H6.8-f o Pix recebido da Home (endereço do "Devolver" do widget, id m2) abre a devolução dele', async ({
+    page,
+  }) => {
+    // O widget Extrato da Home só mostra a lista no tamanho maior; o link dele leva a este endereço.
+    await entrarDireto(page, '/banco/pix/devolver/m2')
+    await expect(page.getByRole('heading', { level: 1, name: 'Devolver Pix' })).toBeVisible()
+    await expect(page.getByText('Comercial Sol Ltda.')).toBeVisible()
+    await expect(page.getByText('Não encontramos esse Pix recebido')).toHaveCount(0)
+    expect(await disponivel(page)).toBe(3450)
+  })
 })

@@ -4,6 +4,10 @@ Mais recentes no topo. "Tide" = decidido pelo Tide; "proposta aceita" = recomend
 
 ## 12/12/2026
 
+### Identidade das páginas do design system (Tide)
+
+- Componentes e Tokens e marca usam o logo, a paleta, a tipografia e a escala da Sinergia Soft. A personalização do banco fica em Monte seu banco.
+
 ### Novo modelo de trabalho até a demonstração de 14/12 (Tide: "Sim, pode começar")
 
 - **Papéis.** O Claude (Opus) é PO, arquiteto, QA e orquestrador: escreve critérios e cartões de tarefa, revisa (code review e security review), testa e faz o merge na `develop`. Não coda funcionalidade. O desenvolvimento é do Codex (dev sênior, raciocínio médio; alto na base e na Cobrança) e do Claude Code (dev júnior, Sonnet), cada um num terminal no computador do Tide, como líder que abre subagentes paralelos (1 a 6 por cartão, cada um numa subpasta).

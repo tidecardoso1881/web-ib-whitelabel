@@ -10,6 +10,7 @@ import { lancamentosSimulado } from './simulado/lancamentos'
 import { limitesSimulado } from './simulado/limites'
 import { notificacoesSimulado } from './simulado/notificacoes'
 import { pixSimulado } from './simulado/pix'
+import { transferenciasSimulado } from './simulado/transferencias'
 import { usuarioSimulado } from './simulado/usuario'
 
 export const servicos = {
@@ -22,6 +23,7 @@ export const servicos = {
   limites: escolherImplementacao(limitesSimulado),
   notificacoes: escolherImplementacao(notificacoesSimulado),
   pix: escolherImplementacao(pixSimulado),
+  transferencias: escolherImplementacao(transferenciasSimulado),
   usuario: escolherImplementacao(usuarioSimulado),
 }
 
@@ -36,3 +38,4 @@ export { ErroServico } from './http'
 export type { Lancamento } from './contratos/lancamentos'
 export { chooseAccount, endSession, startSession } from '@/demo/session'
 export { demoUser, findAccount, type DemoAccount } from '@/demo/usuarios'
+export { excedeAlcada } from '@/demo/limites'

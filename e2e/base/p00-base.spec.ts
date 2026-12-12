@@ -197,6 +197,8 @@ test('P00-a menu abre as onze áreas com a trilha e a rota da área', async ({ p
     } else if (rota === 'cartoes') {
       // Cartões (P09) já tem tela de verdade: a lista de todos os cartões.
       await expect(page.getByRole('region', { name: 'Todos os cartões' })).toBeVisible()
+    } else if (rota === 'transferencias') {
+      await expect(page.getByRole('region', { name: 'Resumo da semana' })).toBeVisible()
     } else if (rota !== 'pix') {
       await expect(page.getByText('Em construção nesta rodada')).toBeVisible()
     }
