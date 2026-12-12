@@ -5,6 +5,7 @@
 - Tela inicial do Pix em `/banco/pix` (Figma "PIX - Painel"): atalhos, Enviar com busca de favorecido e 4 jeitos de enviar, Minhas chaves, Contatos recorrentes, Fluxo de caixa Pix (1D a 1A), Resumo das transações, Aprovações e Limites.
 - Pix passa a abrir pelo menu. As 5 telas internas (Pagar, Ler QR Code, Cobrar, Minhas chaves, Agendado) já têm endereço e mostram "Em breve" até os agentes 2 a 6 entregarem.
 - Base comum: dados fictícios do Pix guardados no navegador, leitura e geração de código Pix (BR Code) e QR Code, confirmação com senha e token, comprovante e cabeçalho com trilha.
+- O atalho "Pix automático" passa a mostrar "Em breve", porque é outro produto do Bacen; o Pix agendado abre pelo link do Resumo.
 - Épico E6 reorganizado nas 6 features do Tide, com critérios Dado/Quando/Então; contrato para os agentes em `produto/pix-contrato.md`.
 
 ## 2026-12-12 · QA · Testes de navegador (E2E) no CI
