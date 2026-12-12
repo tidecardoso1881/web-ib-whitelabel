@@ -159,28 +159,33 @@ test.describe('H6.1 Tela inicial do Pix', () => {
     const totais = fluxo.getByRole('definition')
     const grafico = fluxo.getByRole('img', { name: /Entradas e saídas por Pix/ })
     const periodos = fluxo.getByRole('radiogroup', { name: 'Período do fluxo de caixa' })
-    const barras = new Set<string>()
+    const linhas = new Set<string>()
     const valores = new Set<string>()
     for (const p of ['1D', '1S', '1M', '3M', '6M', '1A']) {
       const opcao = periodos.getByRole('radio', { name: p })
       await opcao.click()
       await expect(opcao).toBeChecked()
       await expect(grafico).toHaveAccessibleName(/Entradas e saídas por Pix/)
-      // Barras e totais conferidos à parte, sem o nome do período, que sempre muda.
-      barras.add(
-        (
-          await grafico.locator('rect').evaluateAll((r) => r.map((e) => e.getAttribute('height')))
-        ).join(','),
+      // Linhas e totais conferidos à parte, sem o nome do período, que sempre muda.
+      await expect(grafico.locator('path')).toHaveCount(2)
+      linhas.add(
+        (await grafico.locator('path').evaluateAll((r) => r.map((e) => e.getAttribute('d')))).join(
+          '|',
+        ),
       )
       valores.add((await totais.allInnerTexts()).join('|'))
     }
-    expect(barras.size, 'cada período deve desenhar barras diferentes').toBe(6)
+    expect(linhas.size, 'cada período deve desenhar linhas diferentes').toBe(6)
     expect(valores.size, 'cada período deve ter totais diferentes').toBe(6)
+    // Cada dia do gráfico é um botão que destaca o ponto e diz os valores.
+    const dias = fluxo.getByRole('button', { name: /: entradas R\$ .*, saídas R\$ / })
+    await dias.first().click()
+    await expect(dias.first()).toHaveAttribute('aria-pressed', 'true')
     for (const bloco of ['Resumo das transações', 'Aprovações', 'Limites disponíveis'])
       await expect(page.getByRole('region', { name: bloco })).toBeVisible()
   })
 
-  test('H6.1-g com "Ocultar valores" todo valor vira "R$ •••" e o gráfico esconde as barras', async ({
+  test('H6.1-g com "Ocultar valores" todo valor vira "R$ •••" e o gráfico esconde as linhas', async ({
     page,
   }) => {
     await entrarDireto(page, '/banco/pix')
@@ -190,7 +195,8 @@ test.describe('H6.1 Tela inicial do Pix', () => {
     await expect(main.getByText(/R\$\s?\d/)).toHaveCount(0)
     const fluxo = page.getByRole('region', { name: 'Fluxo de caixa Pix' })
     await expect(fluxo.getByRole('img', { name: /valores ocultos/ })).toBeVisible()
-    await expect(fluxo.locator('svg rect')).toHaveCount(0)
+    await expect(fluxo.getByRole('img', { name: /valores ocultos/ }).locator('path')).toHaveCount(0)
+    await expect(fluxo.getByRole('button', { name: /valores ocultos/ }).first()).toBeVisible()
   })
 
   test(
