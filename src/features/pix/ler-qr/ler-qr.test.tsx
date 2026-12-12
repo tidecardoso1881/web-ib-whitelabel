@@ -111,6 +111,16 @@ describe('E6 Pix · H6.10 leitura segura do payload', () => {
     expect(lerQrPix(base('10.00', ruim))).toBeNull()
   })
 
+  it('recusa tamanho de campo negativo sem travar a leitura (revisão Codex)', () => {
+    expect(lerQrPix(comCrc('00020126-45204000053039865802BR5901X6001Y62070503***'))).toBeNull()
+    expect(lerQrPix('00020126-45204000053039865802BR5901X6001Y62070503***6304DAB4')).toBeNull()
+  })
+
+  it('celular com +55 continua celular mesmo quando os dígitos formam um CPF', () => {
+    const qr = lerQrPix(buildBrCode({ chave: '+5511987654374', nome: 'Loja', cidade: 'Sao Paulo' }))
+    expect(qr).toMatchObject({ chaveTipo: 'celular', chave: '(11) 98765-4374' })
+  })
+
   it('tira caracteres invisíveis e de direção de texto do nome', () => {
     expect(textoSeguro('Loja‮\u0007 Boa\n\nVista', 25)).toBe('Loja Boa Vista')
     expect(textoSeguro('A'.repeat(40), 25)).toHaveLength(25)

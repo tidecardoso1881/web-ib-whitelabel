@@ -86,6 +86,13 @@ function Ler({ onLido }: { onLido: (qr: QrPix) => void }) {
     return !!qr
   })
   const vez = useRef(0)
+  // Saiu da leitura (código colado ou câmera): uma imagem ainda sendo lida não muda mais a tela.
+  useEffect(
+    () => () => {
+      vez.current += 1
+    },
+    [],
+  )
 
   const lerImagem = async (file: File | null) => {
     setArquivo(file)

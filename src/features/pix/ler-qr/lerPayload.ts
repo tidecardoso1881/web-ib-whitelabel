@@ -1,6 +1,6 @@
 import type { PixCobranca } from '@/demo/pix'
 import { parseBrCode } from '../lib/brcode'
-import { detectChaveTipo, formatChave, type ChaveTipo } from '../lib/chave'
+import { detectChaveTipo, formatChave, isValidChave, type ChaveTipo } from '../lib/chave'
 
 /**
  * Ler QR Code (H6.10): validação extra do texto lido do QR Code, por cima do `parseBrCode`
@@ -47,17 +47,35 @@ export function textoSeguro(texto: string | undefined, max: number): string {
     .slice(0, max)
 }
 
-/** Lê só os campos de primeiro nível (id, tamanho, valor) para conferir o formato do valor. */
-function campoBruto(texto: string, alvo: string): string | undefined {
+/**
+ * Lê os campos (id de 2 dígitos, tamanho de 2 dígitos, valor) de um nível do BR Code, com
+ * regra estrita: um tamanho como "-4" travaria a leitura num laço sem fim. Devolve null se
+ * o texto não for uma sequência de campos bem formada.
+ */
+function camposEstritos(texto: string): Map<string, string> | null {
+  const out = new Map<string, string>()
   let i = 0
-  while (i + 4 <= texto.length) {
+  while (i < texto.length) {
     const id = texto.slice(i, i + 2)
-    const len = Number(texto.slice(i + 2, i + 4))
-    if (!Number.isInteger(len)) return undefined
-    if (id === alvo) return texto.slice(i + 4, i + 4 + len)
-    i += 4 + len
+    const tam = texto.slice(i + 2, i + 4)
+    if (!/^\d{2}$/.test(id) || !/^\d{2}$/.test(tam)) return null
+    const fim = i + 4 + Number(tam)
+    if (fim > texto.length) return null
+    out.set(id, texto.slice(i + 4, fim))
+    i = fim
   }
-  return undefined
+  return out
+}
+
+/** Estrutura do BR Code conferida antes do parseBrCode da base (nível de cima, 26 e 62). */
+function estruturaValida(texto: string): Map<string, string> | null {
+  const topo = camposEstritos(texto)
+  if (!topo) return null
+  for (const id of ['26', '62']) {
+    const dentro = topo.get(id)
+    if (dentro !== undefined && !camposEstritos(dentro)) return null
+  }
+  return topo
 }
 
 const VALOR_FORMATO = /^\d{1,10}(\.\d{1,2})?$/
@@ -71,10 +89,13 @@ const TXID_FORMATO = /^[A-Za-z0-9]{1,35}$/
 export function lerQrPix(bruto: string | null | undefined): QrPix | null {
   if (typeof bruto !== 'string') return null
   const payload = bruto.trim()
+  if (payload.length > 512) return null
+  const topo = estruturaValida(payload)
+  if (!topo) return null
   const br = parseBrCode(payload)
   if (!br) return null
 
-  const valorTxt = campoBruto(payload, '54')
+  const valorTxt = topo.get('54')
   if (valorTxt !== undefined && !VALOR_FORMATO.test(valorTxt)) return null
   if (br.valor !== null && (!Number.isFinite(br.valor) || br.valor > VALOR_MAXIMO_QR)) return null
 
@@ -85,11 +106,17 @@ export function lerQrPix(bruto: string | null | undefined): QrPix | null {
   let chaveTipo: ChaveTipo | null = null
   let url: string | undefined
   if (br.chave) {
-    // No QR Code o celular vem com +55; para reconhecer o tipo, tiramos o código do país.
-    const semPais = /^\+55\d{11}$/.test(br.chave) ? br.chave.slice(3) : br.chave
-    chaveTipo = detectChaveTipo(semPais)
-    if (!chaveTipo) return null
-    chave = formatChave(chaveTipo, semPais)
+    // No QR Code o celular vem com +55: é celular, mesmo que os 11 dígitos também formem um CPF.
+    if (br.chave.startsWith('+')) {
+      const nacional = br.chave.slice(3)
+      if (!/^\+55\d{11}$/.test(br.chave) || !isValidChave('celular', nacional)) return null
+      chaveTipo = 'celular'
+      chave = formatChave('celular', nacional)
+    } else {
+      chaveTipo = detectChaveTipo(br.chave)
+      if (!chaveTipo || chaveTipo === 'celular') return null
+      chave = formatChave(chaveTipo, br.chave)
+    }
   } else {
     url = textoSeguro(br.url, 77)
     if (!URL_FORMATO.test(url)) return null
