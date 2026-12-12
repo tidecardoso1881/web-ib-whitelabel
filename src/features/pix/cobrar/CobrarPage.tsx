@@ -8,7 +8,7 @@ import { EmptyState } from '@/components/feedback/EmptyState'
 import { useToast } from '@/components/feedback/toastContext'
 import { Select } from '@/components/fields/Select'
 import { TextField } from '@/components/fields/TextField'
-import { criarCobranca } from '@/demo/pix'
+import { criarCobranca, type PixChave } from '@/demo/pix'
 import { PixCard, pixLinkButton } from '../components/PixCard'
 import { PixPageHeader } from '../components/PixPageHeader'
 import { PIX_FEATURES } from '../routes'
@@ -16,6 +16,7 @@ import { usePixConta } from '../usePixConta'
 import {
   chaveTexto,
   descricaoMax,
+  limparDescricao,
   maskValor,
   parseValor,
   VALIDADE_DINAMICO_HORAS,
@@ -50,8 +51,11 @@ export function CobrarPage() {
   const [valor, setValor] = useState('')
   const [descricao, setDescricao] = useState('')
   const [erroValor, setErroValor] = useState<string>()
+  const [erroDescricao, setErroDescricao] = useState<string>()
   const [geradaId, setGeradaId] = useState<string | null>(null)
+  const [geradaChave, setGeradaChave] = useState<PixChave>()
   const resultadoRef = useRef<HTMLHeadingElement>(null)
+  const formRef = useRef<HTMLFormElement>(null)
 
   const chave = ativas.find((c) => c.id === chaveId) ?? ativas[0]
   const maxDescricao = descricaoMax(chave)
@@ -71,11 +75,18 @@ export function CobrarPage() {
       setErroValor('Informe o valor: o QR Code dinâmico é uma cobrança com valor definido.')
       return
     }
+    // O código leva a descrição sem acento: grava igual, para a tela mostrar o que quem paga vê.
+    const desc = limparDescricao(descricao)
+    if (desc.length > maxDescricao) {
+      setErroDescricao(`Com esta chave, a descrição cabe em até ${maxDescricao} letras.`)
+      return
+    }
     setErroValor(undefined)
+    setErroDescricao(undefined)
     const c = criarCobranca(account.id, {
       chave,
       valor: v,
-      descricao: descricao.trim().slice(0, maxDescricao) || undefined,
+      descricao: desc || undefined,
       // Estático: sem identificador ("***"). Dinâmico: a base gera um identificador único.
       txid: tipo === 'estatico' ? '***' : undefined,
     })
@@ -84,6 +95,7 @@ export function CobrarPage() {
       return
     }
     setGeradaId(c.id)
+    setGeradaChave(chave)
     toast({ title: 'QR Code gerado' })
   }
 
@@ -91,6 +103,8 @@ export function CobrarPage() {
     setGeradaId(null)
     setValor('')
     setDescricao('')
+    // Volta o foco para o começo do formulário (quem usa teclado não se perde).
+    formRef.current?.querySelector<HTMLElement>('[role="radio"][data-state="checked"]')?.focus()
   }
 
   return (
@@ -120,6 +134,7 @@ export function CobrarPage() {
             description="Valor e descrição são opcionais no QR Code estático."
           >
             <form
+              ref={formRef}
               noValidate
               className="flex flex-col gap-5"
               onSubmit={(e) => {
@@ -141,7 +156,10 @@ export function CobrarPage() {
                 label="Chave para receber"
                 options={ativas.map((c) => ({ value: c.id, label: chaveTexto(c) }))}
                 value={chave?.id}
-                onValueChange={setChaveId}
+                onValueChange={(v) => {
+                  setChaveId(v)
+                  setErroDescricao(undefined)
+                }}
               />
               <TextField
                 label="Valor"
@@ -164,10 +182,18 @@ export function CobrarPage() {
               <TextField
                 label="Descrição"
                 autoComplete="off"
-                maxLength={maxDescricao}
+                disabled={maxDescricao === 0}
                 value={descricao}
-                onChange={(e) => setDescricao(e.target.value)}
-                hint={`Opcional. Aparece para quem paga, até ${maxDescricao} letras.`}
+                onChange={(e) => {
+                  setDescricao(e.target.value)
+                  setErroDescricao(undefined)
+                }}
+                error={erroDescricao}
+                hint={
+                  maxDescricao === 0
+                    ? 'Com esta chave não cabe descrição no código.'
+                    : `Opcional. Aparece para quem paga, sem acentos, até ${maxDescricao} letras.`
+                }
               />
               <div>
                 <Button type="submit" icon={QrCode}>
@@ -192,7 +218,7 @@ export function CobrarPage() {
               </h2>
               <QrCodeCobranca
                 cobranca={gerada}
-                chave={chave ? chaveTexto(chave) : undefined}
+                chave={geradaChave ? chaveTexto(geradaChave) : undefined}
                 actions={
                   <Button variant="ghost" icon={RotateCcw} onClick={novo}>
                     Gerar outro QR Code

@@ -138,6 +138,17 @@ describe('E6 Pix · H6.5 Cobrar com QR Code · tela', () => {
     expect(readPix(atlas.id)?.cobrancas[0].valor).toBe(1250.5)
   })
 
+  it('H6.5-a descrição sai sem acento e o cartão mantém a chave usada', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    await user.type(campo('Descrição'), 'Café nº 5')
+    await user.click(screen.getByRole('button', { name: 'Gerar QR Code' }))
+    const resultado = screen.getByRole('region', { name: 'QR Code gerado' })
+    expect(within(resultado).getByText('Cafe n 5')).toBeInTheDocument()
+    expect(readPix(atlas.id)?.cobrancas[0].descricao).toBe('Cafe n 5')
+    expect(within(resultado).getByText(/^CNPJ · /)).toBeInTheDocument()
+  })
+
   it('H6.5-b copiar mostra "Código copiado" e baixar gera a imagem', async () => {
     const user = userEvent.setup()
     render(<App />)

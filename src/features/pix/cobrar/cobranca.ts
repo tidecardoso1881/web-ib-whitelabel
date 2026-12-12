@@ -104,6 +104,15 @@ export function descricaoMax(chave: PixChave | undefined): number {
   return Math.max(0, Math.min(72, 99 - usado))
 }
 
+/** Descrição como vai no código: sem acentos e só com letras simples (igual ao BR Code). */
+export const limparDescricao = (text: string) =>
+  text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^\x20-\x7E]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+
 /* ---------------- imagem ---------------- */
 
 /** Nome do arquivo da imagem baixada (só letras e números). */

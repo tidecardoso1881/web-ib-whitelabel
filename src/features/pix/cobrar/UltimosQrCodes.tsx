@@ -55,7 +55,9 @@ const columns = col.columns([
 export function UltimosQrCodes({ cobrancas }: { cobrancas: PixCobranca[] }) {
   const lista = useMemo(() => ultimasCobrancas(cobrancas), [cobrancas])
   const [abertaId, setAbertaId] = useState<string | null>(null)
-  const aberta = lista.find((c) => c.id === abertaId)
+  // Guarda a última aberta para a janela não ficar vazia enquanto fecha.
+  const [mostrada, setMostrada] = useState<PixCobranca | null>(null)
+  const aberta = lista.find((c) => c.id === abertaId) ?? null
 
   return (
     <PixCard title="Últimos QR Codes" description="Os 10 QR Codes mais recentes desta conta.">
@@ -72,7 +74,10 @@ export function UltimosQrCodes({ cobrancas }: { cobrancas: PixCobranca[] }) {
             size="sm"
             variant="ghost"
             icon={QrCode}
-            onClick={() => setAbertaId(c.id)}
+            onClick={() => {
+              setAbertaId(c.id)
+              setMostrada(c)
+            }}
             aria-label={`Abrir ${rotuloCobranca(c)}`}
           >
             Abrir
@@ -85,7 +90,7 @@ export function UltimosQrCodes({ cobrancas }: { cobrancas: PixCobranca[] }) {
         title="QR Code da cobrança"
         size="lg"
       >
-        {aberta && <QrCodeCobranca cobranca={aberta} />}
+        {(aberta ?? mostrada) && <QrCodeCobranca cobranca={(aberta ?? mostrada)!} />}
       </Modal>
     </PixCard>
   )

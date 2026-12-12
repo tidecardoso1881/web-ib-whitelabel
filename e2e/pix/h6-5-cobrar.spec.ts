@@ -54,7 +54,7 @@ test.describe('H6.5 Cobrar com QR Code', () => {
       .getByRole('textbox', { name: 'Código copia e cola' })
       .inputValue()
     await resultado.getByRole('button', { name: 'Copiar código' }).click()
-    await expect(page.getByText('Código copiado')).toBeVisible()
+    await expect(page.getByText('Código copiado').first()).toBeVisible()
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(codigo)
     const download = page.waitForEvent('download')
     await resultado.getByRole('button', { name: 'Baixar imagem' }).click()
@@ -95,6 +95,8 @@ test.describe('H6.5 Cobrar com QR Code', () => {
   })
 
   test('H6.5 tela sem violações de acessibilidade, antes e depois de gerar', async ({ page }) => {
+    // Sem animação: o axe mede o contraste do aviso já parado, não no meio do surgimento.
+    await page.emulateMedia({ reducedMotion: 'reduce' })
     await entrarDireto(page, COBRAR)
     await expect(page.getByRole('heading', { level: 1, name: 'Cobrar com QR Code' })).toBeVisible()
     // Avatar "MD" com nome "Menu de Marina Duarte": achado já reportado no PR 23 (qa-e2e.md).
