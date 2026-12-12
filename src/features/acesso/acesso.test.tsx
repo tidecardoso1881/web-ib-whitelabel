@@ -85,7 +85,7 @@ describe('E2 Acesso', () => {
     await typePassword(user)
     const dialog = await typeToken(user, '000000')
     expect(within(dialog).getByText(/token inválido/i)).toBeInTheDocument()
-    expect(within(dialog).getByText(/Sinergia Soft/)).toBeInTheDocument()
+    expect(within(dialog).getByText(/aplicativo do banco/)).toBeInTheDocument()
     await user.click(within(dialog).getByRole('textbox', { name: 'Número 1 de 6' }))
     await user.keyboard('{Control>}a{/Control}')
     await typeToken(user, '123456')
