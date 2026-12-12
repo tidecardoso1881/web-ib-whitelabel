@@ -55,11 +55,20 @@ describe('E6 Pix · H6.1 Tela inicial', () => {
     for (const nome of [
       'Receber Pix',
       'Enviar Pix',
-      'Ler QR Code',
+      'Enviar por planilha',
       'Minhas chaves',
-      'Pix agendado',
+      'Favorecidos cadastrados',
+      'Limites da conta',
+      'Extrato Pix',
     ])
       expect(within(atalhos).getByRole('button', { name: nome })).toBeInTheDocument()
+    expect(
+      within(atalhos).getByRole('button', { name: 'Pix automático, 3 recorrências ativas' }),
+    ).toBeInTheDocument()
+    expect(
+      within(atalhos).getByRole('button', { name: 'Aprovações, 15 pendentes' }),
+    ).toBeInTheDocument()
+    expect(within(atalhos).getByRole('button', { name: 'Organizar atalhos' })).toBeDisabled()
     for (const titulo of [
       'Enviar',
       'Minhas chaves',

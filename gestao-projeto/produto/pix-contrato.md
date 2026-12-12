@@ -24,6 +24,10 @@ Critérios (Gherkin) de cada história: [epicos/E06-pix.md](epicos/E06-pix.md). 
 6. Cada agente na sua cópia do projeto (nuvem ou `git worktree`) e, se rodar o servidor, na sua porta (5174 a 5178).
 7. Antes do PR: traga a `develop` mais recente para a sua branch, `npm run check`, `npm run build`, code review e security review.
 
+## 2b. Onde a sua feature aparece
+
+Atalhos da tela inicial (protótipo do Tide): Receber Pix → **Cobrar** (4); Enviar Pix → **Pagar** (2), que oferece o caminho para **Ler QR Code** (3); Pix automático → **Pix agendado** (6); Minhas chaves → **Minhas chaves** (5). O bloco "Enviar" também leva a Pagar (por modo) e a Ler QR Code. Enviar por planilha e Favorecidos cadastrados abrem "Em breve" (`PIX_EXTRAS`: `/banco/pix/planilha` e `/banco/pix/favorecidos`), fora desta rodada.
+
 ## 3. Rotas (use as funções de `src/features/pix/routes.ts`)
 
 | Endereço              | Tela               | Como chegar no código                     |

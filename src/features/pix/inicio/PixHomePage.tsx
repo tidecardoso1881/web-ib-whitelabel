@@ -1,30 +1,49 @@
 import {
   ArrowDownLeft,
   ArrowUpRight,
-  CalendarClock,
+  CircleCheckBig,
+  FileText,
   KeyRound,
   List,
-  ScanLine,
+  Plus,
+  RefreshCw,
   SlidersVertical,
+  UserCheck,
 } from 'lucide-react'
 import { useNavigate } from 'react-router'
 import { ShortcutTile } from '@/components/actions/ShortcutTile'
 import { EmptyState } from '@/components/feedback/EmptyState'
-import { OUTRAS_AREAS, PIX_FEATURES } from '../routes'
+import { proximosAgendamentos, type PixDados } from '@/demo/pix'
+import { OUTRAS_AREAS, PIX_EXTRAS, PIX_FEATURES } from '../routes'
 import { PixPageHeader } from '../components/PixPageHeader'
 import { usePixConta } from '../usePixConta'
 import { AprovacoesCard, LimitesCard, ResumoCard } from './ResumoCards'
 import { ContatosCard, EnviarCard, MinhasChavesCard } from './EnviarCards'
 import { FluxoCard } from './FluxoCard'
 
-const ATALHOS = [
+/** Atalhos na ordem do protótipo do Tide (12/12). `count` mostra a bolinha com o número. */
+const atalhos = (d: PixDados) => [
   { label: 'Receber Pix', icon: ArrowDownLeft, to: PIX_FEATURES.cobrar.path },
   { label: 'Enviar Pix', icon: ArrowUpRight, to: PIX_FEATURES.pagar.path },
-  { label: 'Ler QR Code', icon: ScanLine, to: PIX_FEATURES['ler-qr'].path },
+  {
+    label: 'Pix automático',
+    icon: RefreshCw,
+    to: PIX_FEATURES.agendado.path,
+    count: proximosAgendamentos(d).filter((a) => a.recorrencia !== 'unica').length,
+    countLabel: 'recorrências ativas',
+  },
+  { label: 'Enviar por planilha', icon: FileText, to: PIX_EXTRAS.planilha.path },
   { label: 'Minhas chaves', icon: KeyRound, to: PIX_FEATURES.chaves.path },
-  { label: 'Pix agendado', icon: CalendarClock, to: PIX_FEATURES.agendado.path },
-  { label: 'Extrato Pix', icon: List, to: OUTRAS_AREAS.extratoPix },
+  { label: 'Favorecidos cadastrados', icon: UserCheck, to: PIX_EXTRAS.favorecidos.path },
   { label: 'Limites da conta', icon: SlidersVertical, to: OUTRAS_AREAS.limites },
+  { label: 'Extrato Pix', icon: List, to: OUTRAS_AREAS.extratoPix },
+  {
+    label: 'Aprovações',
+    icon: CircleCheckBig,
+    to: OUTRAS_AREAS.aprovacoes,
+    count: d.aprovacoesPendentes,
+    countLabel: 'pendentes',
+  },
 ]
 
 /**
@@ -42,13 +61,30 @@ export function PixHomePage() {
       <PixPageHeader title="Pix" />
       <nav aria-label="Atalhos do Pix">
         <ul className="flex flex-wrap gap-4">
-          {ATALHOS.map((a) => (
-            <li key={a.label}>
-              <ShortcutTile icon={a.icon} onClick={() => navigate(a.to)}>
+          {atalhos(dados).map((a) => (
+            <li key={a.label} className="relative">
+              <ShortcutTile
+                icon={a.icon}
+                onClick={() => navigate(a.to)}
+                aria-label={a.count ? `${a.label}, ${a.count} ${a.countLabel}` : undefined}
+              >
                 {a.label}
               </ShortcutTile>
+              {a.count ? (
+                <span
+                  aria-hidden
+                  className="absolute -top-2 -right-2 flex h-6 min-w-6 items-center justify-center rounded-full bg-light px-1.5 text-caption font-bold text-content-on-light"
+                >
+                  {a.count}
+                </span>
+              ) : null}
             </li>
           ))}
+          <li>
+            <ShortcutTile icon={Plus} disabled title="Em breve nesta demonstração">
+              Organizar atalhos
+            </ShortcutTile>
+          </li>
         </ul>
       </nav>
       <div className="grid gap-6 xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
