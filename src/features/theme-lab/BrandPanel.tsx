@@ -118,12 +118,18 @@ interface BrandPanelProps {
    * desligado: o visitante monta a própria marca, e nome e slogan ficam para depois.
    */
   showIdentity?: boolean
+  /** Mostra o grupo Login (no editor, o layout é escolhido acima da prévia). */
+  showLogin?: boolean
   /** Marca de "Voltar ao padrão". Sem ela, volta à marca padrão do site. */
   resetTo?: BrandConfig
 }
 
 /** Painel para editar a marca ao vivo (página /tema e editor "Monte seu banco"). */
-export function BrandPanel({ showIdentity = true, resetTo }: BrandPanelProps = {}) {
+export function BrandPanel({
+  showIdentity = true,
+  showLogin = true,
+  resetTo,
+}: BrandPanelProps = {}) {
   const {
     brand,
     presets,
@@ -325,34 +331,36 @@ export function BrandPanel({ showIdentity = true, resetTo }: BrandPanelProps = {
         />
       </Group>
 
-      <Group title="Login">
-        <Choice
-          options={loginLayouts}
-          labels={layoutLabels}
-          value={brand.login.layout}
-          onChange={(layout) =>
-            set((b) => ({ ...b, id: 'personalizada', login: { ...b.login, layout } }))
-          }
-        />
-        {brand.login.layout === 'background-card' && (
-          <Field label={`Transparência do cartão: ${100 - brand.login.cardOpacity}%`}>
-            <input
-              type="range"
-              min={0}
-              max={60}
-              value={100 - brand.login.cardOpacity}
-              onChange={(e) =>
-                set((b) => ({
-                  ...b,
-                  id: 'personalizada',
-                  login: { ...b.login, cardOpacity: 100 - Number(e.target.value) },
-                }))
-              }
-              className="accent-brand-primary"
-            />
-          </Field>
-        )}
-      </Group>
+      {showLogin && (
+        <Group title="Login">
+          <Choice
+            options={loginLayouts}
+            labels={layoutLabels}
+            value={brand.login.layout}
+            onChange={(layout) =>
+              set((b) => ({ ...b, id: 'personalizada', login: { ...b.login, layout } }))
+            }
+          />
+          {brand.login.layout === 'background-card' && (
+            <Field label={`Transparência do cartão: ${100 - brand.login.cardOpacity}%`}>
+              <input
+                type="range"
+                min={0}
+                max={60}
+                value={100 - brand.login.cardOpacity}
+                onChange={(e) =>
+                  set((b) => ({
+                    ...b,
+                    id: 'personalizada',
+                    login: { ...b.login, cardOpacity: 100 - Number(e.target.value) },
+                  }))
+                }
+                className="accent-brand-primary"
+              />
+            </Field>
+          )}
+        </Group>
+      )}
 
       <Group title="Importar logo">
         <Field label="Logo normal (para fundo claro)">

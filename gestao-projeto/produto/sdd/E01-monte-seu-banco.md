@@ -11,7 +11,7 @@
 - O editor começa na marca `neutralBrand` (`src/brands/index.ts`): preto, cinza e branco, sem logo, nome "Seu banco". Uma marca que o visitante já montou (`id: 'personalizada'`) é mantida; marcas prontas são trocadas pela neutra ao abrir o editor.
 - `BrandPanel` com `showIdentity={false}` (sem marca pronta, nome e slogan) e `resetTo={neutralBrand}` no editor. A página `/tema` continua completa.
 - Nome e slogan: backlog (H1.7).
-- Painel na ordem Tema, Cores, Fundo, Fonte dos títulos, Login, Importar logo, Importar imagem; botão "Resetar" no topo volta ao neutro.
+- Painel na ordem Tema, Cores, Fundo, Fonte dos títulos, Importar logo (normal, negativo e símbolo), Importar imagem; o layout do login e a transparência do cartão ficam acima da prévia do Login; botão "Resetar" no topo volta ao neutro.
 - Fundo: Cor sólida (1 cor) ou Degradê (Linear, Radial, Cônico, Diamante, Malha; Repetido saiu a pedido do Tide), sem Imagem; tipos em miniaturas; no Linear, alças arrastáveis definem os limites da transição (`background.stops`). Régua com cor inicial e final, direção em graus (linear, cônico, repetido) e 4 pontos na malha. `background.gradient`, `background.angle` e `background.colors` no schema; CSS em `src/theme/brand/background.ts`. Botão "Ver só o fundo" nas prévias. Cores do fundo saíram do grupo Cores.
 - Tema claro: fundo sempre branco e cor secundária no texto (`deriveTokens`, modo light); o grupo Fundo mostra só um aviso. Login sempre branco (`.ib-brand-light`) com `login.cardOpacity` (40 a 100) para o cartão.
 - Página do editor com a classe `.ib-neutral` (cores fixas em `theme.css`); as prévias usam `.ib-brand`, que o `brandCss` preenche com as cores da marca. Tema só Escuro e Claro.

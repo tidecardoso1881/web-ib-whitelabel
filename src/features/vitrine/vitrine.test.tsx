@@ -77,7 +77,7 @@ describe('E1 Monte seu banco', () => {
 
   it('H1.4-a o layout de login escolhido aparece na pré-visualização', async () => {
     renderWithBrand(<BrandEditor />)
-    await userEvent.click(screen.getByLabelText('Imagem à direita'))
+    await userEvent.click(screen.getByRole('button', { name: 'Imagem à direita' }))
     expect(screen.getByRole('button', { name: 'Imagem à direita' })).toHaveAttribute(
       'aria-pressed',
       'true',
@@ -106,7 +106,7 @@ describe('E1 Monte seu banco', () => {
   it('H1.6-a "Ver meu banco" leva ao login e H1.6-c a marca fica salva', async () => {
     renderWithBrand(<App />)
     await userEvent.click(screen.getByRole('link', { name: 'Monte seu banco' }))
-    await userEvent.click(screen.getByLabelText('Imagem de fundo e cartão'))
+    await userEvent.click(screen.getByRole('button', { name: 'Imagem de fundo e cartão' }))
     await userEvent.click(screen.getByRole('link', { name: /ver meu banco/i }))
     expect(screen.getByText('Tela de login')).toBeInTheDocument()
     await waitFor(() => expect(JSON.stringify(localStorage)).toContain('background-card'))
@@ -138,6 +138,8 @@ describe('E1 Monte seu banco', () => {
     const card = within(preview).getByRole('button', { name: 'Imagem de fundo e cartão' })
     await userEvent.click(card)
     expect(card).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByLabelText(/Transparência do cartão/)).toBeInTheDocument()
+    expect(screen.queryByRole('group', { name: 'Login' })).not.toBeInTheDocument()
     expect(
       within(preview).getByRole('img', { name: 'Prévia da tela de login' }),
     ).toBeInTheDocument()

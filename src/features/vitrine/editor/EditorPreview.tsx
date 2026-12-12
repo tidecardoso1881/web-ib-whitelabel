@@ -66,6 +66,25 @@ export function EditorPreview() {
             })}
           </div>
         </div>
+        {brand.login.layout === 'background-card' && (
+          <label className="flex items-center gap-3 self-end text-detail text-content">
+            Transparência do cartão: {100 - brand.login.cardOpacity}%
+            <input
+              type="range"
+              min={0}
+              max={60}
+              value={100 - brand.login.cardOpacity}
+              onChange={(e) =>
+                updateBrand((b) => ({
+                  ...b,
+                  id: 'personalizada',
+                  login: { ...b.login, cardOpacity: 100 - Number(e.target.value) },
+                }))
+              }
+              className="w-40 accent-brand-primary"
+            />
+          </label>
+        )}
         <div className="ib-brand ib-brand-light">
           <LoginMock layout={brand.login.layout} onlyBackground={onlyBackground} />
         </div>
