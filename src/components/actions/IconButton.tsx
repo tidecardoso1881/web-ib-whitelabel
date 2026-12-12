@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, ComponentType, SVGProps } from 'react'
+import type { ButtonHTMLAttributes, ComponentType, Ref, SVGProps } from 'react'
 import { cn } from '@/lib/cn'
 
 export type IconButtonVariant = 'outline' | 'round' | 'plain'
@@ -9,6 +9,8 @@ export interface IconButtonProps extends Omit<
   'children' | 'aria-label'
 > {
   icon: Icon
+  /** Para quem precisa do elemento (ex.: alça de arrastar do dnd-kit). */
+  ref?: Ref<HTMLButtonElement>
   /** Nome da ação. Vai para o leitor de tela e aparece num balão ao passar o mouse. */
   label: string
   /**

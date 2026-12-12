@@ -43,6 +43,9 @@ export function ShortcutTile({
   ...rest
 }: ShortcutTileProps) {
   const hot = preview === 'hover'
+  // Um aria-label explícito apaga o texto de dentro: o aviso de bloqueio entra nele também.
+  const rotulo = rest['aria-label']
+  if (locked && rotulo) rest['aria-label'] = `${rotulo} (bloqueado na demonstração)`
   return (
     <button
       type={type}
