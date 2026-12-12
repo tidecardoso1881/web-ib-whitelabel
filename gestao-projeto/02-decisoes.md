@@ -9,7 +9,20 @@ Mais recentes no topo. "Tide" = decidido pelo Tide; "proposta aceita" = recomend
 - Agente 1 entrega a base (tela inicial, rotas, dados, componentes comuns) e o contrato; depois os agentes 2 a 6 constroem Pagar, Ler QR Code, Cobrar, Minhas chaves e Pix agendado ao mesmo tempo, cada um na sua pasta e branch. Um agente de QA testa no navegador contra os critérios.
 - Histórias reorganizadas pelas 6 features. Códigos antigos mantidos (H6.3 e H6.4 entraram em H6.2; Ler QR Code é H6.10). Extrato Pix (H6.7) e Devolver Pix (H6.8) ficam para a próxima rodada.
 - Para não haver conflito, os agentes não editam roadmap, changelog e decisões: cada um escreve no próprio relatório e o coordenador consolida.
+- **Pix agendado ≠ Pix Automático.** O atalho "Pix automático" (produto do Bacen, débito autorizado ao recebedor) mostra "Em breve"; o Pix agendado abre pelo link do Resumo das transações. Agendados ativos devem aparecer como lançamentos futuros no Extrato Pix e no Extrato da conta. (Tide, 12/12, revendo a decisão anterior)
 - Dependências novas na base, para os agentes não mexerem no `package.json`: `qrcode` (desenhar o QR Code) e `jsqr` (ler QR Code de imagem). Tudo roda no navegador.
+
+### E4 Home e padrões do benchmark: finalizados (Tide: "o restante aprovado", "Aprovado comprovante")
+
+- Todos os itens validados na tela. O comprovante passou a abrir pelo nome de qualquer lançamento do Extrato.
+- Próximo: "Baixar comprovante" gera um PDF de verdade a partir de um modelo com o logo e as cores da marca (Tide: "seria melhor montar um template que gere um pdf e não um print da Tela"), reaproveitado nos comprovantes do Pix.
+
+### Padrões do benchmark aplicados no IB (Tide: "Aceito aplicar sua recomendação já")
+
+- As 6 melhorias prioritárias do estudo de um IB PJ de mercado entram no banco: tipografia mais leve (títulos 24px, texto 16px, menu 16px regular com o ativo só pelo fundo), cabeçalho padrão com trilha em todas as telas (Tide: "importante implementar a trilha"), ocultar valores em tudo com teste, faixa de atalhos por área, molde de lista PJ e comprovante em página.
+- Sem copiar marca, textos ou imagens do banco estudado. A ferramenta (Monte seu banco, catálogo) mantém os tamanhos de texto do Figma.
+- Risco aceito: a tipografia do banco se afasta um pouco do Figma.
+- Os outros padrões da seção "Componentes e padrões que valem aprender" (Tide gostou dela para a componentização) ficam no backlog, cada um ligado ao épico que vai usá-lo. Relatório: `entregas/padroes-benchmark.html`.
 
 ### E4: cards fiéis aos prints de 3 alturas (Tide)
 
@@ -126,4 +139,3 @@ Mais recentes no topo. "Tide" = decidido pelo Tide; "proposta aceita" = recomend
 - **React + Tailwind com tokens em variáveis CSS**, para trocar fundo, cores e logo por cliente. (Tide)
 - **Oxlint em vez de ESLint**, porque o typescript-eslint ainda não suporta TypeScript 7. (Técnica, fase 0)
 - **Leitura do Figma pela API REST com cache local**, por causa do limite de chamadas do plano. (Técnica, fase 1)
-- **Pix agendado ≠ Pix Automático.** O atalho "Pix automático" (produto do Bacen, débito autorizado ao recebedor) mostra "Em breve"; o Pix agendado abre pelo link do Resumo das transações. Agendados ativos devem aparecer como lançamentos futuros no Extrato Pix e no Extrato da conta. (Tide, 12/12, revendo a decisão anterior)

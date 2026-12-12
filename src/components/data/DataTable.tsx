@@ -132,7 +132,7 @@ export function DataTable<T extends RowData>({
               {(renderDetail || rowActions) && (
                 <th
                   scope="col"
-                  className="h-row px-3 text-right text-body font-normal text-brand-primary"
+                  className="sticky right-0 h-row bg-app px-3 text-right text-body font-normal text-brand-primary"
                 >
                   {rowActions ? 'Ações' : <span className="sr-only">Detalhes</span>}
                 </th>
@@ -181,7 +181,8 @@ export function DataTable<T extends RowData>({
                       </td>
                     ))}
                     {(renderDetail || rowActions) && (
-                      <td className="px-3">
+                      // Ações fixas à direita: continuam à mão ao rolar a tabela de lado.
+                      <td className="sticky right-0 bg-app px-3">
                         <div className="flex items-center justify-end gap-2">
                           {rowActions?.(row.original)}
                           {renderDetail && (
