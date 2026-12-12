@@ -27,7 +27,46 @@ Cada agente escreve aqui a spec da sua história, a partir do [modelo](_modelo.m
 
 ### H6.2 · Pagar com Pix
 
-_(agente 2)_
+**História:** [E06-pix.md › H6.2](../epicos/E06-pix.md#h62-pagar-com-pix-chave-agência-e-conta-copia-e-cola)  
+**Status:** entregue (agente 2, branch `feature/pix-pagar`)
+
+**Escopo.** Entra: pagar por chave (tipo reconhecido sozinho), por agência e conta e por copia e cola; valor, mensagem, agora ou data futura; revisão, senha e token, comprovante; contato já preenchido (`?contato=`), modo pelo endereço (`?modo=`) e código colado (`?codigo=`). Não entra: salvar favorecido, Pix recorrente (é o Pix agendado, agente 6), leitura de QR (agente 3, a tela só leva até lá).
+
+**Arquivos** (só `src/features/pix/pagar/`): `PagarPage.tsx` (tela e etapas dados › revisar › feito), `QuemRecebe.tsx` (prévia de quem recebe), `pagar.ts` (regras puras), `pagar.test.tsx`; E2E em `e2e/pix/h6-2-pagar.spec.ts`. Nenhum arquivo da base foi alterado; usa `LimitesCard` de `inicio/` só para leitura.
+
+**Dados.** Lê `usePixConta()` (saldo, limite PJ disponível, contatos). Grava com `registrarEnvio` (agora) ou `agendarPix` (data futura, recorrência `unica`). A "consulta" da chave é fictícia e local: chave de contato devolve o contato; outra chave devolve um nome inventado, sempre o mesmo para a mesma chave. Bancos da lista são inventados (código + nome fictício).
+
+**Regras.**
+
+- Chave: `detectChaveTipo`; inválida mostra "Chave Pix inválida" ao sair do campo ou ao continuar.
+- Agência e conta: banco, tipo, agência (4 números), conta com dígito (máscara `00000-0`), nome (3+ letras) e CPF/CNPJ válido; cada erro aparece no seu campo. Contato da agenda não precisa redigitar o documento.
+- Copia e cola: `parseBrCode`; inválido mostra "Código Pix inválido". Com valor no código, o valor é fixo (não há campo); sem valor, a pessoa digita.
+- Valor: digitado pelos centavos. Recusa zero, acima do saldo e (só para "agora") acima do limite Pix PJ disponível. O agendado usa o limite do dia em que sair.
+- Data: "Agendar para outra data" pede data a partir de amanhã.
+- Confirmação: `usePixAuthorize` (senha + token; `000000` é recusado e deixa tentar de novo).
+- Comprovante: `PixReceipt` com para quem, documento, chave ou banco/agência/conta, data e hora, mensagem e identificador com copiar. Agendado mostra a data e o link "Ver Pix agendados".
+- Todo valor usa `Money` ("Ocultar valores"). A mensagem do erro de valor não mostra quantias.
+
+**Acessibilidade.** Modos em grupo de escolha única (rádios do `ChipGroup`); erros ligados ao campo (`aria-invalid` + descrição); prévia e revisão em regiões com nome ("Quem recebe", "Confira o Pix"); comprovante com `role=status`.
+
+**Critérios → testes.**
+
+| Critério | E2E (`e2e/pix/h6-2-pagar.spec.ts`)  | Unidade (`pagar.test.tsx`) |
+| -------- | ----------------------------------- | -------------------------- |
+| a        | `H6.2-a chave reconhecida…`         | `H6.2-a …` (2)             |
+| b        | `H6.2-b agência e conta…`           | `H6.2-b …`                 |
+| c        | `H6.2-c copia e cola…`              | `H6.2-c …`                 |
+| d        | `H6.2-d valor zero…`                | `H6.2-d …`                 |
+| e        | `H6.2-e confirma com senha…`        | `H6.2-e …`                 |
+| f        | `H6.2-f quem chega por um contato…` | `H6.2-f …` (com axe)       |
+| g        | `H6.2-g data futura…`               | `H6.2-g …`                 |
+| —        | `acessibilidade da tela…`           |                            |
+
+**Riscos e decisões.**
+
+- Ler QR Code pode mandar para `pagarPath({ codigo })`: a tela já abre no copia e cola com o código lido e segue a mesma confirmação (opcional para o agente 3).
+- O H6.2-g é verificado pelo número de agendados no Resumo da tela inicial, porque a tela Pix agendado ainda é do agente 6.
+- Pedido à base (não feito aqui): `registrarEnvio` poderia aceitar a chave/conta de destino, para o futuro Extrato Pix mostrar.
 
 ### H6.10 · Ler QR Code
 
