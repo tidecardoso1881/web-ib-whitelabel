@@ -15,7 +15,7 @@ Tamanho: **P** até 3 features, **M** de 4 a 6, **G** 7 ou mais.
 | 1    | [E4 Home e painel de widgets](E04-home-painel-de-widgets.md) | G    | Home, Home - Edição, Home - Widgets                                                               | Pronto para validar |
 | 1    | [E13 Contato](E13-contato.md)                                | P    | Sem tela no Figma                                                                                 | Pronto para validar |
 | 2    | [E5 Extrato e comprovantes](E05-extrato.md)                  | M    | Extrato e comprovantes                                                                            | Planejado           |
-| 2    | [E6 PIX](E06-pix.md)                                         | G    | PIX - Painel, Transferir, Receber PIX, Chaves PIX, Extrato PIX                                    | Planejado           |
+| 2    | [E6 Pix](E06-pix.md)                                         | G    | PIX - Painel, Transferir, Receber PIX, Chaves PIX, Extrato PIX                                    | Em andamento        |
 | 2    | [E7 Transferir e pagar](E07-transferir-e-pagar.md)           | G    | Transferências - Painel, Transferir, Pagar, Favorecidos, Planilhas                                | Planejado           |
 | 3    | [E8 Cobrança](E08-cobranca.md)                               | G    | As 13 seções de cobrança                                                                          | Planejado           |
 | 3    | [E9 Aprovações](E09-aprovacoes.md)                           | M    | Aprovações                                                                                        | Planejado           |

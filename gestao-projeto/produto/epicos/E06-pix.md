@@ -1,27 +1,102 @@
-# E06 · PIX
+# E06 · Pix
 
-**Onda 2 · Tamanho G**
+**Onda 2 · Tamanho G · SDD: [E06](../sdd/E06-pix.md) · Contrato dos agentes: [pix-contrato.md](../pix-contrato.md)**
 
 ## Objetivo
 
-Mostrar o PIX completo de uma empresa: enviar, receber, gerenciar chaves e acompanhar o fluxo de caixa.
+Mostrar o Pix completo de uma empresa: enviar, pagar QR Code, cobrar, gerenciar chaves e agendar, a partir de uma tela inicial do Pix.
 
 ## Telas do Figma
 
-PIX - Painel, Transferir, Receber PIX, Chaves PIX, Extrato PIX.
+PIX - Painel, Transferir - PIX (chave e dados bancários), Popup - confirmação PIX, Receber PIX, Minhas chaves PIX (e Portabilidade), Extrato PIX (Agendados, Recorrentes), Modal - Detalhes - PIX agendado.
 
-## Features e histórias
+## Organização (Tide, 12/12/2026)
 
-Os critérios de aceite (Dado / Quando / Então) e a spec técnica (SDD) de cada história são escritos quando este épico começar, com o Tide decidindo o detalhe na revisão.
+O épico foi reorganizado nas **6 features** que o Tide definiu, uma por agente, construídas em paralelo depois da base (tela inicial). Os códigos das histórias antigas foram mantidos para não confundir os testes: H6.3 e H6.4 entraram em H6.2, e Ler QR Code ganhou o código novo H6.10.
 
-| #    | Feature                        | História                                                                                                                   |
-| ---- | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
-| F6.1 | Painel PIX                     | **H6.1** Como usuário, quero ver o resumo do PIX com o gráfico de fluxo de caixa, para entender entradas e saídas por PIX. |
-| F6.2 | Transferir por chave           | **H6.2** Como usuário, quero enviar um PIX pela chave, com senha e token, para pagar alguém em segundos.                   |
-| F6.3 | Transferir por dados bancários | **H6.3** Como usuário, quero enviar um PIX por agência e conta, para pagar quem não passou a chave.                        |
-| F6.4 | PIX copia e cola               | **H6.4** Como usuário, quero pagar colando o código, para pagar uma cobrança PIX.                                          |
-| F6.5 | Receber com QR Code            | **H6.5** Como usuário, quero gerar um QR Code com ou sem valor, para cobrar um cliente.                                    |
-| F6.6 | Minhas chaves e portabilidade  | **H6.6** Como usuário, quero cadastrar, excluir e trazer chaves de outro banco, para organizar como recebo.                |
-| F6.7 | Extrato PIX                    | **H6.7** Como usuário, quero ver os PIX enviados, recebidos, agendados e recorrentes, para acompanhar só o PIX.            |
-| F6.8 | Devolver PIX                   | **H6.8** Como usuário, quero devolver um PIX recebido, total ou parcial, para corrigir um recebimento errado.              |
-| F6.9 | PIX agendado e recorrente      | **H6.9** Como usuário, quero agendar e programar PIX que se repetem, para não esquecer pagamentos fixos.                   |
+| #    | Feature            | História | Agente | Situação        |
+| ---- | ------------------ | -------- | ------ | --------------- |
+| F6.1 | Tela inicial Pix   | H6.1     | 1      | Em construção   |
+| F6.2 | Pagar com Pix      | H6.2     | 2      | Aguardando base |
+| F6.3 | Ler QR Code        | H6.10    | 3      | Aguardando base |
+| F6.4 | Cobrar com QR Code | H6.5     | 4      | Aguardando base |
+| F6.5 | Minhas chaves      | H6.6     | 5      | Aguardando base |
+| F6.6 | Pix agendado       | H6.9     | 6      | Aguardando base |
+| —    | Extrato Pix        | H6.7     | —      | Próxima rodada  |
+| —    | Devolver Pix       | H6.8     | —      | Próxima rodada  |
+
+Regras que valem para todas: computador e tablet; temas Escuro e Claro; o banco nasce neutro e muda só com a marca do visitante; todo valor usa "Ocultar valores"; dados fictícios; confirmação com senha eletrônica e token (na demonstração, qualquer senha de 6 dígitos e qualquer token menos 000000).
+
+## Histórias
+
+### H6.1 Tela inicial do Pix
+
+**Como** usuário, **quero** ver o resumo do Pix num lugar só, **para** enviar, receber e acompanhar sem procurar.
+
+- **a. Dado** que entrei no banco, **quando** clico em Pix no menu, **então** vejo a trilha "Início › Pix", o título "Pix" e os atalhos Receber Pix, Enviar Pix, Ler QR Code, Minhas chaves, Pix agendado, Extrato Pix e Limites da conta.
+- **b. Dado** que estou na tela inicial do Pix, **quando** clico num atalho ou num jeito de enviar (copia e cola, QR Code, agência e conta, chave Pix), **então** abro a tela daquela feature, com a trilha "Início › Pix › nome da tela"; o que ainda não existe mostra "Em breve nesta demonstração", sem erro.
+- **c. Dado** que estou na tela inicial, **quando** olho "Contatos recorrentes", **então** vejo os 10 contatos para quem mais enviei Pix, com a chave (ou agência e conta) e um botão "Enviar Pix para <nome>" que abre Pagar já com esse contato.
+- **d. Dado** que digito pelo menos 2 letras na busca de favorecido, **quando** existe um contato com esse nome ou documento (com ou sem acento), **então** ele aparece numa lista e leva a Pagar com ele; se não existe, vejo "Nenhum favorecido encontrado".
+- **e. Dado** que tenho chaves ativas, **quando** olho "Minhas chaves", **então** vejo cada chave com o tipo e um botão de copiar, e "Gerir chaves Pix" leva a Minhas chaves; sem chave, vejo "Você ainda não tem chave Pix".
+- **f. Dado** que olho a coluna da direita, **quando** troco o período do "Fluxo de caixa Pix" (1D, 1S, 1M, 3M, 6M, 1A), **então** as barras de entradas e saídas e os totais de entradas, saídas e saldo mudam; abaixo vejo o Resumo das transações (recebidos, enviados, agendados), as Aprovações pendentes e os Limites disponíveis.
+- **g. Dado** que ativei "Ocultar valores", **quando** abro a tela inicial do Pix, **então** todos os valores aparecem como "R$ •••" e o gráfico esconde as barras.
+- **h. Dado** que fiz algo em outra tela do Pix (cadastrei uma chave, enviei ou agendei um Pix), **quando** volto à tela inicial, **então** a mudança já aparece.
+
+### H6.2 Pagar com Pix (chave, agência e conta, copia e cola)
+
+**Como** usuário, **quero** enviar um Pix pela chave, por agência e conta ou colando o código, **para** pagar alguém em segundos.
+
+- **a. Dado** que abro Pagar com Pix, **quando** escolho "Chave Pix" e digito a chave, **então** o tipo (CPF, CNPJ, e-mail, celular ou aleatória) é reconhecido sozinho e, se a chave for válida, vejo o nome e o documento mascarado de quem recebe; se não for, vejo "Chave Pix inválida".
+- **b. Dado** que escolho "Agência e conta", **quando** preencho banco, agência, conta, tipo de conta, nome e CPF/CNPJ, **então** sigo para o valor; campo vazio ou CPF/CNPJ inválido mostra o erro no campo.
+- **c. Dado** que escolho "Copia e cola", **quando** colo um código Pix válido, **então** vejo quem recebe, a cidade e o valor do código (que não pode ser mudado; sem valor no código, eu digito); código inválido mostra "Código Pix inválido".
+- **d. Dado** que informei quem recebe, **quando** digito o valor e uma mensagem opcional, **então** valor zero, acima do saldo ou acima do limite disponível é recusado com o motivo.
+- **e. Dado** que revisei os dados, **quando** confirmo, **então** peço senha eletrônica e token; com token recusado vejo o erro e posso tentar de novo; com sucesso vejo o comprovante (valor, para quem, chave ou conta, data e hora, identificador com copiar) e o Pix aparece na tela inicial.
+- **f. Dado** que cheguei por um contato (tela inicial ou busca), **quando** a tela abre, **então** o contato já vem preenchido.
+- **g. Dado** que escolho uma data futura em vez de "agora", **quando** confirmo, **então** o Pix vira um agendamento e aparece em Pix agendado.
+
+### H6.10 Ler QR Code
+
+**Como** usuário, **quero** pagar um QR Code Pix pelo computador, **para** quitar uma cobrança sem digitar nada.
+
+- **a. Dado** que abro Ler QR Code, **quando** envio uma imagem (arrastando ou escolhendo o arquivo) com um QR Code Pix, **então** o código é lido no próprio navegador e vejo quem recebe, a cidade e o valor.
+- **b. Dado** que a imagem não tem QR Code legível, ou o QR não é de Pix, **quando** ela é lida, **então** vejo "Não encontramos um QR Code Pix nesta imagem" e posso tentar outra ou colar o código.
+- **c. Dado** que o computador tem câmera e eu permito o acesso, **quando** aponto o QR Code, **então** ele é lido como na imagem; sem câmera ou sem permissão, a opção de imagem continua disponível, sem erro.
+- **d. Dado** que o QR Code foi lido, **quando** confirmo com senha e token, **então** vejo o comprovante, como em Pagar com Pix (H6.2-e).
+- **e. Dado** que gerei um QR Code em Cobrar, **quando** leio esse QR Code aqui, **então** os dados batem com a cobrança (nome, valor e identificador).
+
+### H6.5 Cobrar com QR Code
+
+**Como** usuário, **quero** gerar um QR Code com ou sem valor, **para** cobrar um cliente.
+
+- **a. Dado** que abro Cobrar com QR Code, **quando** escolho uma das minhas chaves, digito um valor (opcional) e uma descrição (opcional), **então** gero o QR Code e vejo a imagem, o valor (ou "Sem valor definido") e o código copia e cola.
+- **b. Dado** que o QR Code foi gerado, **quando** clico em copiar o código, **então** vejo "Código copiado" e o código vai para a área de transferência; **quando** clico em baixar, salvo a imagem do QR Code.
+- **c. Dado** que não tenho chave ativa, **quando** abro Cobrar, **então** vejo o aviso e o caminho para cadastrar uma chave em Minhas chaves.
+- **d. Dado** que já gerei cobranças, **quando** olho a lista "Últimos QR Codes", **então** vejo valor, descrição, data e situação (aberta, paga, expirada), e posso abrir o QR Code de novo.
+
+### H6.6 Minhas chaves
+
+**Como** usuário, **quero** cadastrar, excluir e trazer chaves de outro banco, **para** organizar como recebo.
+
+- **a. Dado** que abro Minhas chaves, **quando** a tela carrega, **então** vejo cada chave com tipo, valor, data de cadastro e copiar, e quantas ainda posso cadastrar (até 20 por conta PJ).
+- **b. Dado** que cadastro uma chave CNPJ, e-mail, celular ou aleatória, **quando** confirmo com senha e token, **então** a chave aparece na lista e na tela inicial; CNPJ só pode ser o da empresa; chave repetida ou inválida é recusada com o motivo.
+- **c. Dado** que excluo uma chave, **quando** confirmo no aviso de confirmação, **então** ela sai da lista e da tela inicial.
+- **d. Dado** que peço a portabilidade de uma chave que está em outro banco, **quando** confirmo, **então** ela aparece como "Portabilidade em andamento", sem poder ser usada para cobrar até concluir.
+- **e. Dado** que cheguei ao limite de chaves, **quando** tento cadastrar outra, **então** o botão fica indisponível com a explicação.
+
+### H6.9 Pix agendado
+
+**Como** usuário, **quero** agendar Pix únicos e recorrentes, **para** não esquecer pagamentos fixos.
+
+- **a. Dado** que abro Pix agendado, **quando** a tela carrega, **então** vejo os agendamentos ativos do mais próximo ao mais distante, com para quem, valor, data, recorrência (única, semanal, mensal) e total do período.
+- **b. Dado** que crio um agendamento, **quando** escolho quem recebe (contato ou chave), valor, data a partir de amanhã e recorrência (com data final opcional), **então**, depois de senha e token, ele aparece na lista e na tela inicial; data passada é recusada.
+- **c. Dado** que abro um agendamento, **quando** vejo os detalhes, **então** posso cancelar só aquele envio ou a recorrência inteira, com confirmação.
+- **d. Dado** que não tenho agendamentos, **quando** abro a tela, **então** vejo "Nenhum Pix agendado" e o botão para agendar.
+- **e. Dado** que alterno entre "Agendados" e "Cancelados", **quando** troco a aba, **então** a lista mostra só os daquele tipo.
+
+### H6.7 Extrato Pix (próxima rodada)
+
+**Como** usuário, quero ver os Pix enviados, recebidos, agendados e recorrentes, para acompanhar só o Pix. Critérios escritos quando a rodada começar. Por enquanto, "Extrato Pix" abre o "Em breve".
+
+### H6.8 Devolver Pix (próxima rodada)
+
+**Como** usuário, quero devolver um Pix recebido, total ou parcial, para corrigir um recebimento errado. Depende do Extrato Pix.

@@ -22,12 +22,13 @@
 
 ## Specs
 
-| Épico                       | Arquivo                                                        | Histórias     |
-| --------------------------- | -------------------------------------------------------------- | ------------- |
-| E1 Monte seu banco          | [E01-monte-seu-banco.md](E01-monte-seu-banco.md)               | H1.1 a H1.6   |
-| E2 Acesso                   | [E02-acesso.md](E02-acesso.md)                                 | H2.1 a H2.5   |
-| E3 Estrutura do portal      | [E03-estrutura-do-portal.md](E03-estrutura-do-portal.md)       | H3.1 a H3.5   |
-| E4 Home e painel de widgets | [E04-home-painel-de-widgets.md](E04-home-painel-de-widgets.md) | H4.1 a H4.9   |
-| E13 Contato                 | [E13-contato.md](E13-contato.md)                               | H13.1 a H13.3 |
+| Épico                       | Arquivo                                                        | Histórias                           |
+| --------------------------- | -------------------------------------------------------------- | ----------------------------------- |
+| E1 Monte seu banco          | [E01-monte-seu-banco.md](E01-monte-seu-banco.md)               | H1.1 a H1.6                         |
+| E2 Acesso                   | [E02-acesso.md](E02-acesso.md)                                 | H2.1 a H2.5                         |
+| E3 Estrutura do portal      | [E03-estrutura-do-portal.md](E03-estrutura-do-portal.md)       | H3.1 a H3.5                         |
+| E4 Home e painel de widgets | [E04-home-painel-de-widgets.md](E04-home-painel-de-widgets.md) | H4.1 a H4.9                         |
+| E6 Pix                      | [E06-pix.md](E06-pix.md)                                       | H6.1, H6.2, H6.5, H6.6, H6.9, H6.10 |
+| E13 Contato                 | [E13-contato.md](E13-contato.md)                               | H13.1 a H13.3                       |
 
 Uma spec por história, agrupadas num arquivo por épico para ficar fácil de achar. Ondas 2 a 4: as specs são escritas quando o épico começar.
