@@ -1,7 +1,13 @@
 import { ArrowLeftRight } from 'lucide-react'
 import { useId, useRef, type KeyboardEvent, type PointerEvent, type RefObject } from 'react'
 import { useBrand } from '@/theme/BrandContext'
-import { ANGLED, GRADIENT_CHOICES, backgroundColors, backgroundCss } from '@/theme/brand/background'
+import {
+  ANGLED,
+  GRADIENT_CHOICES,
+  MIN_GAP,
+  backgroundColors,
+  backgroundCss,
+} from '@/theme/brand/background'
 import { wcagContrast } from '@/theme/brand/derive'
 import type { BrandConfig, GradientType } from '@/theme/brand/schema'
 import { gradientLabels } from './labels'
@@ -176,14 +182,14 @@ function StopsRuler({
           label="Início da transição"
           value={stops[0]}
           min={0}
-          max={stops[1]}
+          max={stops[1] - MIN_GAP}
           track={track}
           onChange={(v) => onChange([v, stops[1]])}
         />
         <StopHandle
           label="Fim da transição"
           value={stops[1]}
-          min={stops[0]}
+          min={stops[0] + MIN_GAP}
           max={100}
           track={track}
           onChange={(v) => onChange([stops[0], v])}

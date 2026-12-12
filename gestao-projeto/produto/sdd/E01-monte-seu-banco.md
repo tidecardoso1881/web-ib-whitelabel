@@ -54,3 +54,4 @@
 - Logo em data URL pesa no `localStorage` (limite ~5 MB): limite de 1 MB por imagem e aviso ao exceder.
 - Cores: botão "Sugerir cores" lê, no navegador, as cores dominantes do logo (ou da imagem do login, se o logo for preto, branco ou cinza) e propõe 4 combinações (monocromática, análoga, complementar, tríade) já ajustadas ao contraste (principal 3:1 sobre o fundo escuro, secundária 4,5:1 sobre o branco); aplicar uma combinação também troca as cores do Fundo (início, fim e pontos da malha) por tons escuros dela. Sem logo, um aviso desce do alto da tela.
 - Radial, Diamante e Cônico: mais sutis, com centro pequeno e passagem suave para a cor final (radial sempre círculo; cônico vira um feixe estreito que se apaga antes das bordas); a régua ajusta o "Tamanho do centro".
+- Degradês suaves: todas as passagens usam paradas intermediárias misturadas em Oklab e espaçadas por uma curva suave (smoothstep), e as alças da régua ficam a pelo menos 20% uma da outra.
