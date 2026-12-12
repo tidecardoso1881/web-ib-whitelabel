@@ -46,7 +46,9 @@ export function Accordion({ sections, className, size = 'md', ...props }: Accord
         <R.Trigger
           className={cn(
             'group/acc flex w-full items-center gap-3 text-left text-content outline-none hover:text-brand-primary focus-visible:outline-2 focus-visible:outline-line-focus disabled:cursor-not-allowed',
-            sm ? 'px-1 py-2 text-detail' : 'px-2.5 py-3.5 text-subtitle font-medium',
+            sm
+              ? 'px-1 py-2 text-detail font-normal group-data-[state=open]/acc:font-medium'
+              : 'px-2.5 py-3.5 text-subtitle font-medium',
           )}
         >
           <span className="flex-1">{s.title}</span>
