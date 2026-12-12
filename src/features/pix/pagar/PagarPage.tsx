@@ -12,6 +12,7 @@ import { Select } from '@/components/fields/Select'
 import { TextField } from '@/components/fields/TextField'
 import {
   agendarPix,
+  readPix,
   registrarEnvio,
   type PixAgendamento,
   type PixContato,
@@ -256,6 +257,14 @@ function PagarFluxo({
     const { destinatario, valor } = revisao
     const descricao = mensagem.trim() || undefined
     if (quando === 'agora') {
+      // O limite pode ter mudado desde a revisão (outro Pix, outra aba): confere de novo.
+      const limiteAgora = readPix(accountId)?.limites.pj.disponivel ?? 0
+      const motivo = validarValor(valor, { saldo, limite: limiteAgora, agora: true })
+      if (motivo) {
+        setErros({ valor: motivo })
+        setEtapa('dados')
+        return
+      }
       const transacao = registrarEnvio(accountId, {
         contraparte: destinatario.nome,
         valor,

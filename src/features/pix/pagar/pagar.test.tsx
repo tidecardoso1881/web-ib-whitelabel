@@ -8,7 +8,7 @@ import { demoUser } from '@/demo/usuarios'
 import { readPix, resetPix } from '@/demo/pix'
 import { axeViolations } from '@/test/render'
 import { BrandProvider } from '@/theme/BrandProvider'
-import { buildBrCode } from '../lib/brcode'
+import { buildBrCode, crc16 } from '../lib/brcode'
 import { pixRoutes } from '../PixRoutes'
 import {
   amanha,
@@ -56,6 +56,18 @@ describe('E6 Pix · H6.2 Pagar com Pix (regras)', () => {
     expect(lerChave('isto não é chave', [])).toBeNull()
     const a = consultarChave('email', 'x@exemplo.com.br')
     expect(consultarChave('email', 'X@exemplo.com.br').nome).toBe(a.nome)
+  })
+
+  it('H6.2-a CNPJ diferente que termina igual ao de um contato não vira o contato', () => {
+    const contatos = readPix(atlas.id)!.contatos
+    expect(lerChave('04.965.432/0001-98', contatos)?.contatoId).toBeUndefined()
+    expect(lerChave('98.765.432/0001-98', contatos)?.contatoId).toBe('c1')
+  })
+
+  it('H6.2-c código com tamanho de campo inválido é recusado sem travar', () => {
+    const ok = buildBrCode({ chave: '12345678000195', nome: 'Loja', cidade: 'Curitiba', valor: 10 })
+    const corpo = ok.slice(0, -8) + '99-4' + '6304'
+    expect(lerCodigo(corpo + crc16(corpo))).toBeNull()
   })
 
   it('H6.2-a chave de um contato devolve o próprio contato', () => {

@@ -120,7 +120,10 @@ export function consultarChave(
 function sameChave(tipo: ChaveTipo, a: string, b: string) {
   if (tipo === 'email' || tipo === 'aleatoria')
     return a.trim().toLowerCase() === b.trim().toLowerCase()
-  return onlyDigits(a).slice(-11) === onlyDigits(b).slice(-11) && onlyDigits(a).length > 0
+  // Celular: compara sem o +55. CPF e CNPJ: todos os dígitos.
+  const [da, db] = [onlyDigits(a), onlyDigits(b)]
+  if (tipo === 'celular') return da.slice(-11) === db.slice(-11) && da.length >= 10
+  return da.length > 0 && da === db
 }
 
 const instituicaoDe = (seed: string) => BANCOS[hash(seed) % BANCOS.length].label
@@ -132,9 +135,35 @@ export function lerChave(texto: string, contatos: PixContato[]) {
   return consultarChave(tipo, texto, contatos)
 }
 
+/**
+ * Confere o formato EMV (id de 2 números + tamanho de 2 números + valor) antes de ler o código,
+ * no topo e nos blocos 26 (conta) e 62 (identificador). Um tamanho que não é de 2 números
+ * (ex.: "-4") é recusado aqui, antes de chegar ao leitor da base.
+ */
+function estruturaValida(payload: string): boolean {
+  if (payload.length > 512) return false
+  const campos = (t: string): Map<string, string> | null => {
+    const out = new Map<string, string>()
+    let i = 0
+    while (i < t.length) {
+      const cab = t.slice(i, i + 4)
+      if (!/^\d{4}$/.test(cab)) return null
+      const len = Number(cab.slice(2))
+      if (i + 4 + len > t.length) return null
+      out.set(cab.slice(0, 2), t.slice(i + 4, i + 4 + len))
+      i += 4 + len
+    }
+    return out
+  }
+  const topo = campos(payload)
+  if (!topo) return false
+  return ['26', '62'].every((id) => !topo.has(id) || campos(topo.get(id) ?? '') !== null)
+}
+
 /** Lê o copia e cola: quem recebe, a cidade e o valor do código, ou null se é inválido. */
 export function lerCodigo(texto: string): Destinatario | null {
   const payload = texto.trim()
+  if (!estruturaValida(payload)) return null
   const codigo = parseBrCode(payload)
   if (!codigo) return null
   const tipo = codigo.chave ? detectChaveTipo(codigo.chave) : null
