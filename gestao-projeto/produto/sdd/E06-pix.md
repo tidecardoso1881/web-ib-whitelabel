@@ -31,7 +31,36 @@ _(agente 2)_
 
 ### H6.10 · Ler QR Code
 
-_(agente 3)_
+_(agente 3)_ · **Status:** entregue (aguardando validação do Tide)
+
+**Escopo.** Entra: ler o QR Code por imagem (arrastar ou escolher), por câmera (quando o navegador oferece e a pessoa permite) e por código colado; conferir; pagar com senha e token; comprovante. Não entra: QR dinâmico de verdade (o endereço da cobrança só é mostrado, nunca buscado), Pix com troco/saque, pagar um QR de valor diferente do definido.
+
+**Arquivos** (só `src/features/pix/ler-qr/`): `LerQrPage.tsx` (3 etapas: ler → conferir → comprovante), `lerPayload.ts` (validação segura do texto lido, valor digitado, cobrança da própria conta), `useCameraQr.ts` (câmera com `getUserMedia` + `jsqr` a cada 250 ms), `ler-qr.test.tsx`. E2E: `e2e/pix/h6-10-ler-qr.spec.ts`.
+
+**Dados.** `usePixConta()`; grava com `registrarEnvio` (o Pix aparece na tela inicial e desconta o limite PJ). Compara com `dados.cobrancas` para H6.10-e (mesmo código ou mesmo identificador).
+
+**Comportamento.**
+
+- Imagem: tipos PNG, JPG, WEBP, GIF, BMP até 10 MB; lida no navegador (`readQrFromImage` da base). Sem QR legível ou QR que não é Pix: "Não encontramos um QR Code Pix nesta imagem", com o campo livre para outra imagem e o colar ao lado.
+- Câmera: o botão "Abrir câmera" só aparece se o navegador oferece câmera (HTTPS/localhost). Sem permissão ou sem câmera: aviso informativo, sem erro, e a imagem continua. A câmera desliga ao ler, ao fechar e ao sair da tela; nada é gravado.
+- Código colado inválido: "Código Pix inválido" no campo (até 512 letras).
+- Conferir: para, cidade, chave (com o tipo) ou "QR Code dinâmico", descrição, identificador e valor. Valor do QR não pode ser mudado; sem valor, a pessoa digita ("1.234,56"). Zero, acima do saldo e acima do limite Pix disponível são recusados com o motivo.
+- QR de uma cobrança da própria conta: aviso "Este QR Code é de uma cobrança da sua conta".
+- Pagar: `usePixAuthorize` (senha + token; 000000 recusado) → comprovante (`PixReceipt`) com identificador e copiar.
+
+**Segurança do payload** (`lerQrPix`, por cima de `parseBrCode`): CRC e formato da base; valor só no formato `123.45` (sem notação científica) e até 9.999.999.999,99; chave tem de ser válida (`detectChaveTipo`); endereço do QR dinâmico só como texto, sem protocolo (recusa `javascript:` e afins), nunca aberto nem buscado; nome, cidade e descrição sem caracteres de controle e de direção de texto (evita nome disfarçado), cortados no tamanho do padrão; tudo exibido como texto pelo React (sem HTML).
+
+**Acessibilidade.** Cada bloco é `section` com `h2`; o foco vai para o conteúdo novo ao trocar de etapa; avisos com `role="status"`/`alert`; vídeo com nome "Imagem da câmera"; diálogos de senha e token fora do formulário.
+
+**Critérios → testes.**
+
+| Critério | Unidade (`ler-qr.test.tsx`)                             | Navegador (`h6-10-ler-qr.spec.ts`)                                |
+| -------- | ------------------------------------------------------- | ----------------------------------------------------------------- |
+| a        | `H6.10-a imagem com QR Code Pix...`                     | `H6.10-a enviar a imagem...`, `H6.10-a o bloco "Pagar com QR"...` |
+| b        | `H6.10-b imagem sem QR Pix...`                          | `H6.10-b imagem sem QR Code...`                                   |
+| c        | `H6.10-c sem câmera no navegador...`                    | `H6.10-c com câmera e permissão...`, `H6.10-c sem permissão...`   |
+| d        | `H6.10-d confirma com senha e token...`, `...sem valor` | `H6.10-d confirmar com senha e token...`                          |
+| e        | `H6.10-e QR Code gerado em Cobrar...`                   | `H6.10-e QR Code gerado em Cobrar...`                             |
 
 ### H6.5 · Cobrar com QR Code
 
