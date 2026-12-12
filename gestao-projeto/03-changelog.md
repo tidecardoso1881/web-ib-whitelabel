@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-12 · Onda 1 · E1 Monte seu banco parcialmente aprovado
+
+- **Parcialmente aprovado pelo Tide, não 100% finalizado:** os componentes da prévia do Portal ainda serão revisados.
+- Logos (normal, negativo e símbolo) e imagem do login em quadros com miniatura ou X; nome do banco nunca em texto.
+- Fundo: degradês suaves (linear, radial, cônico, diamante e malha) com régua de limites e "Tamanho do centro", inverter cores, sugestões da paleta da marca e alerta de fundo parecido com a marca.
+- Cores: "Sugerir cores" a partir do logo (monocromática, análoga, complementar e tríade, com teste de contraste); cor do texto em tons claros no tema escuro.
+- Tema claro: fundo sempre branco, texto na cor secundária e blocos em cinza bem claro; login sempre branco.
+- Saíram do painel: fonte dos títulos (H1.8), seção Login (fica acima da prévia) e Compartilhar (H1.9).
+
 ## 2026-12-11 · Onda 1 · E1 Monte seu banco
 
 - Página inicial da vitrine (`/`) e editor "Monte seu banco" (`/montar`) com prévia ao vivo do portal e do login.

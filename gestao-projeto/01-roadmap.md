@@ -28,11 +28,11 @@ Uma fase por vez, cada uma com plano aprovado antes, PR, revisão e validação 
 
 Plano completo: [plano-fase-4](entregas/plano-fase-4.html). Documentação de produto (PRD, épicos, histórias e SDD): [produto/](produto/README.md) e o resumo [produto-fase-4](entregas/produto-fase-4.html). Telas: computador e tablet; em tela menor, aviso.
 
-| Onda | Épico                       | Situação                                                               |
-| ---- | --------------------------- | ---------------------------------------------------------------------- |
-| 1    | E1 Monte seu banco          | Para validar na tela ([relatório](entregas/relatorio-onda-1-e01.html)) |
-| 1    | E2 Acesso                   | Próximo                                                                |
-| 1    | E3 Estrutura do portal      | A fazer                                                                |
-| 1    | E4 Home e painel de widgets | A fazer                                                                |
-| 1    | E13 Contato                 | A fazer                                                                |
-| 2–4  | E5 a E12                    | Planejado                                                              |
+| Onda | Épico                       | Situação                                                                                                                          |
+| ---- | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | E1 Monte seu banco          | Parcialmente aprovado (12/12): falta revisar os componentes da prévia do Portal ([relatório](entregas/relatorio-onda-1-e01.html)) |
+| 1    | E2 Acesso                   | Em andamento                                                                                                                      |
+| 1    | E3 Estrutura do portal      | A fazer                                                                                                                           |
+| 1    | E4 Home e painel de widgets | A fazer                                                                                                                           |
+| 1    | E13 Contato                 | A fazer                                                                                                                           |
+| 2–4  | E5 a E12                    | Planejado                                                                                                                         |

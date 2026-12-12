@@ -2,7 +2,14 @@
 
 Mais recentes no topo. "Tide" = decidido pelo Tide; "proposta aceita" = recomendação aprovada pelo Tide.
 
-## 11/12/2026
+## 12/12/2026
+
+### E1 Monte seu banco: parcialmente aprovado (Tide: "quero deixar essa parte parcialmente aprovada [...] Somente deixe registrado que não está 100% finalizado")
+
+- **Situação:** E1 aprovado em parte para seguir com a onda 1 e ganhar mais insumo. **Não está 100% finalizado.**
+- **Pendência:** os componentes da prévia do Portal (cartões, atalhos, gráfico, listas) ainda incomodam o Tide; voltam a ser revisados depois, com o que as próximas telas ensinarem.
+- **Ajustes de 12/12 já feitos:** sem nome do banco em texto (só o logo ou o lugar dele); logo normal, negativo e símbolo em 3 quadrados; imagem do login em retângulo; tudo em Roboto (escolha de fonte vai para H1.8); tipos de degradê em miniaturas, sem Repetido; degradês suaves (curva suave em Oklab, alças a 20% no mínimo) e "Tamanho do centro" em radial, cônico e diamante; botão inverter cores; "Sugerir cores" pelo logo; sugestões de fundo e de degradê da paleta da marca; alerta de fundo parecido com a marca; cor do texto em tons claros no tema escuro; botão Compartilhar para o fim da jornada (H1.9).
+- **Próximo:** E2 Acesso.
 
 ### Onda 1 (Tide: "Sim para as 2", "Importante que a página seja responsiva", depois "desktop e tablet, celular não")
 

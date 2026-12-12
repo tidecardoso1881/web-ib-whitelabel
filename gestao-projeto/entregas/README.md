@@ -19,7 +19,7 @@ Cópias dos relatórios .html de cada entrega. Abra no navegador, a partir desta
 | 11/12/2026 | Fase 3, passo 7: Estados e segurança | [relatorio-fase-3-passo-7.html](relatorio-fase-3-passo-7.html) |
 | 11/12/2026 | Plano da fase 4: épicos, features e histórias | [plano-fase-4.html](plano-fase-4.html) |
 | 11/12/2026 | Produto: PRD, épicos e histórias | [produto-fase-4.html](produto-fase-4.html) |
-| 11/12/2026 | Onda 1 · E1 Monte seu banco | [relatorio-onda-1-e01.html](relatorio-onda-1-e01.html) |
+| 11/12/2026 | Onda 1 · E1 Monte seu banco (parcialmente aprovado em 12/12; falta revisar os componentes da prévia do Portal) | [relatorio-onda-1-e01.html](relatorio-onda-1-e01.html) |
 | 11/12/2026 | Validação geral das fases 0 a 3 e proposta de pipeline | [validacao-geral-fases-0-3.html](validacao-geral-fases-0-3.html) |
 
 Os originais continuam em `design-system/docs/`. O da Fase 1 é gerado pelo script `design-system/scripts/report.py`.
