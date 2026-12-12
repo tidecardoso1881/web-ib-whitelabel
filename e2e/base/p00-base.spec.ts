@@ -115,7 +115,7 @@ test('P00-b lançamento efetivado atualiza o saldo e abre o comprovante na Home'
   await mostrarUltimasTransacoes(page)
   const movimento = page
     .getByRole('region', { name: 'Extrato' })
-    .getByRole('link', { name: /TED de teste P00/ })
+    .getByRole('link', { name: /^TED de teste P00/ })
   await expect(movimento).toBeVisible()
   await movimento.click()
   await expect(page.getByRole('heading', { name: 'Comprovante' })).toBeVisible()
@@ -166,7 +166,7 @@ test('P00-c aprovar reduz a fila e registra uma saída uma única vez', async ({
   await expect(pagamentos).toContainText('5 pendentes')
   await expect(page.getByRole('banner').getByText('R$ 248.880,15')).toBeVisible()
   await mostrarUltimasTransacoes(page)
-  await expect(page.getByRole('link', { name: /TED aprovada P00/ })).toHaveCount(1)
+  await expect(page.getByRole('link', { name: /^TED aprovada P00/ })).toHaveCount(1)
   await tocarMenu(page, 'Pix')
   await expect(page.getByRole('button', { name: 'Aprovações, 8 pendentes' })).toBeVisible()
 })
