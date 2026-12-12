@@ -1,5 +1,12 @@
 import { ArrowLeftRight } from 'lucide-react'
-import { useId, useRef, type KeyboardEvent, type PointerEvent, type RefObject } from 'react'
+import {
+  useId,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type PointerEvent,
+  type RefObject,
+} from 'react'
 import { useBrand } from '@/theme/BrandContext'
 import {
   ANGLED,
@@ -9,7 +16,12 @@ import {
   backgroundCss,
 } from '@/theme/brand/background'
 import { wcagContrast } from '@/theme/brand/derive'
-import { backgroundFor, solidSuggestions, tooSimilar } from '@/theme/brand/palette'
+import {
+  backgroundFor,
+  gradientSuggestions,
+  solidSuggestions,
+  tooSimilar,
+} from '@/theme/brand/palette'
 import type { BrandConfig, GradientType } from '@/theme/brand/schema'
 import { gradientLabels } from './labels'
 
@@ -201,6 +213,65 @@ function StopsRuler({
 }
 
 /**
+ * Paleta de sugestões para as cores do degradê: escolha onde aplicar (cor inicial, final
+ * ou ponto da malha) e clique na cor.
+ */
+function GradientPalette({
+  targets,
+  colors,
+  palette,
+  onPick,
+}: {
+  targets: string[]
+  colors: string[]
+  palette: string[]
+  onPick: (index: number, color: string) => void
+}) {
+  const [target, setTarget] = useState(0)
+  if (palette.length === 0) return null
+  return (
+    <div className="flex flex-col gap-1.5">
+      <span className="text-caption text-content-secondary">
+        Sugestões que combinam com as suas cores
+      </span>
+      <div role="group" aria-label="Aplicar a sugestão em" className="flex flex-wrap gap-1.5">
+        {targets.map((t, i) => (
+          <button
+            key={t}
+            type="button"
+            aria-pressed={target === i}
+            onClick={() => setTarget(i)}
+            className={`rounded-pill border px-2 py-0.5 text-caption focus-visible:outline-2 focus-visible:outline-line-focus ${
+              target === i
+                ? 'border-brand-fill bg-brand-fill text-on-brand'
+                : 'border-line-subtle text-content'
+            }`}
+          >
+            {t}
+          </button>
+        ))}
+      </div>
+      <div className="flex flex-wrap gap-2">
+        {palette.map((c) => (
+          <button
+            key={c}
+            type="button"
+            aria-label={`Usar ${c} em ${targets[target].toLowerCase()}`}
+            aria-pressed={colors[target] === c}
+            title={c}
+            onClick={() => onPick(target, c)}
+            className={`size-8 rounded-md border-2 focus-visible:outline-2 focus-visible:outline-line-focus ${
+              colors[target] === c ? 'border-brand-primary' : 'border-line-subtle'
+            }`}
+            style={{ background: c }}
+          />
+        ))}
+      </div>
+    </div>
+  )
+}
+
+/**
  * Cores e forma do fundo, conforme o tipo escolhido: cor sólida mostra uma cor; degradê
  * mostra a régua com início e fim (malha: 4 pontos) e, quando usa, a direção em graus.
  */
@@ -322,6 +393,12 @@ export function BackgroundEditor({
             <Swatch key={i} label={`Ponto ${i + 1}`} value={c} onChange={(v) => setColor(i, v)} />
           ))}
         </div>
+        <GradientPalette
+          targets={['Ponto 1', 'Ponto 2', 'Ponto 3', 'Ponto 4']}
+          colors={colors}
+          palette={gradientSuggestions(primary, secondary)}
+          onPick={setColor}
+        />
         {warning}
       </>
     )
@@ -359,6 +436,12 @@ export function BackgroundEditor({
           <Swatch label="Cor final" value={colors[1]} onChange={(v) => setColor(1, v)} />
         </div>
       </div>
+      <GradientPalette
+        targets={['Cor inicial', 'Cor final']}
+        colors={colors}
+        palette={gradientSuggestions(primary, secondary)}
+        onPick={setColor}
+      />
       {ANGLED.includes(gradient) && (
         <div className="flex flex-col gap-1.5">
           <label htmlFor={angleId} className="text-label text-content">

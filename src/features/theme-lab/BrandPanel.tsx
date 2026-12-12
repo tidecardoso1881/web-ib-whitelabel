@@ -6,7 +6,7 @@ import { AA_TEXT, deriveTokens, wcagContrast } from '@/theme/brand/derive'
 import { isSafeSvgDataUrl } from './svgSafety'
 import { BackgroundEditor, GradientTypePicker } from './BackgroundEditor'
 import { ColorSuggestions } from './ColorSuggestions'
-import { TextToneField } from './TextToneField'
+import { TextColorField } from './TextColorField'
 import { themeLabels, layoutLabels } from './labels'
 
 const MAX_UPLOAD_BYTES = 1_000_000
@@ -342,7 +342,7 @@ export function BrandPanel({
             set((b) => ({ ...b, id: 'personalizada', colors: { ...b.colors, secondary: v } }))
           }
         />
-        {theme === 'dark' && <TextToneField set={set} />}
+        {theme === 'dark' && <TextColorField set={set} />}
       </Group>
 
       <Group title="Fundo">

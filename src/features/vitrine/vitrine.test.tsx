@@ -76,15 +76,35 @@ describe('E1 Monte seu banco', () => {
     expect((screen.getByLabelText('Cor final') as HTMLInputElement).value).toBe(a)
   })
 
-  it('fundo sólido igual à cor da marca: alerta, sugestões e texto escuro bloqueado no fundo escuro', async () => {
+  it('fundo sólido igual à cor da marca: alerta e sugestões; cor do texto em tons claros', async () => {
     renderWithBrand(<BrandEditor />)
     await userEvent.click(screen.getByLabelText('Cor sólida'))
     expect(screen.getByText('Sugestões que combinam com as suas cores')).toBeInTheDocument()
-    expect(screen.getByLabelText('Texto escuro')).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Texto branco' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    await userEvent.click(screen.getByLabelText('Claro'))
+    expect(screen.queryByRole('group', { name: 'Cor do texto' })).not.toBeInTheDocument()
+    await userEvent.click(screen.getByLabelText('Escuro'))
     fireEvent.input(screen.getByLabelText('Cor do fundo'), { target: { value: '#b5b5b5' } })
     expect(await screen.findByRole('alert')).toHaveTextContent('muito parecido')
     await userEvent.click(screen.getByRole('button', { name: 'Corrigir com uma cor que combine' }))
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('degradê: paleta de sugestões aplica na cor escolhida', async () => {
+    renderWithBrand(<BrandEditor />)
+    const final = screen.getByLabelText('Cor final') as HTMLInputElement
+    await userEvent.click(screen.getByRole('button', { name: 'Cor final', pressed: false }))
+    const chip = within(
+      screen.getByRole('group', { name: 'Aplicar a sugestão em' }).parentElement!,
+    ).getAllByRole('button', { name: /^Usar .* em cor final$/ })[0]
+    await userEvent.click(chip)
+    expect(final.value).not.toBe('')
+    expect((screen.getByLabelText('Cor final') as HTMLInputElement).value.toUpperCase()).toBe(
+      chip.getAttribute('title'),
+    )
   })
 
   it('sugerir cores sem logo avisa que falta o logo', async () => {

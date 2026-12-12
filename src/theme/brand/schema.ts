@@ -27,9 +27,6 @@ export const gradientTypes = ['linear', 'radial', 'conic', 'diamond', 'mesh', 'r
 export const brandFonts = ['Montserrat', 'Roboto'] as const
 export const themeModes = ['dark', 'light'] as const
 
-export const textTones = ['auto', 'light', 'dark'] as const
-export type TextTone = (typeof textTones)[number]
-
 export const brandSchema = z.object({
   id: z
     .string()
@@ -45,6 +42,8 @@ export const brandSchema = z.object({
     base: hexColor.optional(),
     /** Fim do degradê de fundo no tema escuro */
     baseEnd: hexColor.optional(),
+    /** Cor do texto no tema escuro (sempre clara; sem valor, branco). */
+    text: hexColor.optional(),
   }),
   logo: z
     .object({
@@ -85,8 +84,6 @@ export const brandSchema = z.object({
     })
     .default({ brand: 'Montserrat' }),
   defaultTheme: z.enum(themeModes).default('dark'),
-  /** Cor do texto no tema escuro: automático (o mais legível no fundo), claro ou escuro. */
-  textTone: z.enum(textTones).default('auto'),
 })
 
 export type BrandConfig = z.infer<typeof brandSchema>

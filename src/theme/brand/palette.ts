@@ -162,3 +162,32 @@ const distance = differenceEuclidean('oklab')
 export function tooSimilar(a: string, b: string): boolean {
   return distance(a, b) < 0.12
 }
+
+/**
+ * Cores claras para o texto no tema escuro, começando pelo branco: off-white e tons bem
+ * claros da principal e da secundária. Só entram as que têm contraste 4,5:1 em todo o fundo.
+ */
+export function textSuggestions(
+  primary: string,
+  secondary: string,
+  backgrounds: readonly string[],
+): string[] {
+  const p = toOklch(primary)
+  const q = toOklch(secondary)
+  const list = [
+    WHITE,
+    hex(0.97, 0.012, p?.h ?? 0),
+    hex(0.96, 0.02, 85),
+    hex(0.92, 0.05, p?.h ?? 0),
+    hex(0.92, 0.05, q?.h ?? p?.h ?? 0),
+    hex(0.88, 0.08, q?.h ?? p?.h ?? 0),
+  ]
+  const readable = (c: string) => backgrounds.every((bg) => wcagContrast(c, bg) >= 4.5)
+  return [...new Set(list)].filter(readable)
+}
+
+/** Paleta para as cores do degradê: os fundos sugeridos e os tons escuros da combinação. */
+export function gradientSuggestions(primary: string, secondary: string): string[] {
+  const all = [...solidSuggestions(primary, secondary), ...backgroundFor({ primary, secondary })]
+  return [...new Set(all)].filter((c) => !tooSimilar(c, primary) && !tooSimilar(c, secondary))
+}

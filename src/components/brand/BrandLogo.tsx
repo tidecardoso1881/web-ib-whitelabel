@@ -48,7 +48,7 @@ export function BrandLogo({ variant = 'auto', surface = 'auto', className }: Bra
     <span
       role="img"
       aria-label={name}
-      className={`inline-flex w-fit shrink-0 items-center gap-2 rounded-md border border-dashed border-current px-3 py-1.5 text-detail whitespace-nowrap opacity-80 ${color} ${className ?? ''}`}
+      className={`inline-flex h-auto! w-fit max-w-none! shrink-0 items-center justify-center gap-2 rounded-md border border-dashed border-current px-3 py-1.5 text-detail leading-none whitespace-nowrap opacity-80 ${color} ${className ?? ''}`}
     >
       <ImageIcon aria-hidden className="size-4" />
       Logo do seu banco

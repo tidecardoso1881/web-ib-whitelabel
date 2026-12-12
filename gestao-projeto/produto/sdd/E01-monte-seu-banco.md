@@ -57,4 +57,6 @@
 - Degradês suaves: todas as passagens usam paradas intermediárias misturadas em Oklab e espaçadas por uma curva suave (smoothstep), e as alças da régua ficam a pelo menos 20% uma da outra.
 - Cor sólida: sugestões de fundo pela teoria das cores (tons escuros da principal e da secundária, complementar, tríade e um neutro), sempre longe das cores da marca.
 - Alerta quando o fundo fica igual ou muito parecido com a principal ou a secundária (distância em Oklab abaixo de 0,12), com o botão "Corrigir com uma cor que combine".
-- Cor do texto (tema escuro): Automático (o mais legível no fundo), Texto claro ou Texto escuro; a opção ilegível no fundo atual fica bloqueada. O aviso de contraste da cor principal foi reescrito em linguagem clara.
+- Cor do texto (só no tema escuro): paleta de cores claras começando pelo branco (off-white e tons claros da principal e da secundária), só com as que têm contraste 4,5:1 no fundo atual. No tema claro o texto usa a secundária. O aviso de contraste da cor principal foi reescrito em linguagem clara.
+- Degradê e malha: paleta de sugestões que combinam com as cores da marca, aplicada na cor inicial, na final ou no ponto escolhido.
+- O espaço "Logo do seu banco" se ajusta ao texto em qualquer lugar.
