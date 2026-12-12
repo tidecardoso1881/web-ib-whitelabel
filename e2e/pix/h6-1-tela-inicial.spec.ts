@@ -5,7 +5,7 @@ import { entrarDireto, expect, test, violacoesDeAcessibilidade } from '../suppor
 const ATALHOS: (string | RegExp)[] = [
   'Receber Pix',
   'Enviar Pix',
-  /^Pix automático, \d+ recorrências? ativas?$/,
+  'Pix automático',
   'Enviar por planilha',
   'Minhas chaves',
   'Favorecidos cadastrados',
@@ -36,7 +36,7 @@ test.describe('H6.1 Tela inicial do Pix', () => {
   const destinos: [string | RegExp, string, RegExp][] = [
     ['Receber Pix', 'Cobrar com QR Code', /\/banco\/pix\/cobrar$/],
     ['Enviar Pix', 'Pagar com Pix', /\/banco\/pix\/pagar$/],
-    [/^Pix automático/, 'Pix agendado', /\/banco\/pix\/agendado$/],
+    ['Pix automático', 'Pix automático', /\/banco\/pix\/automatico$/],
     ['Enviar por planilha', 'Enviar por planilha', /\/banco\/pix\/planilha$/],
     ['Minhas chaves', 'Minhas chaves', /\/banco\/pix\/chaves$/],
     ['Favorecidos cadastrados', 'Favorecidos cadastrados', /\/banco\/pix\/favorecidos$/],
@@ -58,8 +58,17 @@ test.describe('H6.1 Tela inicial do Pix', () => {
     })
   }
 
-  test('H6.1-b Extrato Pix, Limites e Aprovações abrem "Em breve", sem erro', async ({ page }) => {
-    for (const atalho of ['Extrato Pix', 'Limites da conta', /^Aprovações/]) {
+  test('H6.1-b Pix automático, planilha, favorecidos, Extrato, Limites e Aprovações abrem "Em breve"', async ({
+    page,
+  }) => {
+    for (const atalho of [
+      'Pix automático',
+      'Enviar por planilha',
+      'Favorecidos cadastrados',
+      'Extrato Pix',
+      'Limites da conta',
+      /^Aprovações/,
+    ]) {
       await entrarDireto(page, '/banco/pix')
       await page
         .getByRole('navigation', { name: 'Atalhos do Pix' })
@@ -67,6 +76,16 @@ test.describe('H6.1 Tela inicial do Pix', () => {
         .click()
       await expect(page.getByText(/Em breve nesta demonstração/)).toBeVisible()
     }
+  })
+
+  test('H6.1-b o link "N Pix agendados" do Resumo abre Pix agendado', async ({ page }) => {
+    await entrarDireto(page, '/banco/pix')
+    await page
+      .getByRole('region', { name: 'Resumo das transações' })
+      .getByRole('link', { name: /\d+ Pix agendados?/ })
+      .click()
+    await expect(page).toHaveURL(/\/banco\/pix\/agendado$/)
+    await expect(page.getByRole('heading', { level: 1, name: 'Pix agendado' })).toBeVisible()
   })
 
   const jeitos: [string, RegExp][] = [
