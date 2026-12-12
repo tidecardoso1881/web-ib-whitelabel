@@ -53,16 +53,17 @@ Parâmetros de Pagar (o agente 2 precisa ler; os outros podem mandar):
 const { account, dados } = usePixConta() // conta da sessão e PixDados, sempre atualizados
 ```
 
-| Tipo             | Campos principais                                                             | Quem grava (ação)                                                                      |
-| ---------------- | ----------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| `PixChave`       | `id, tipo, valor (com máscara), criadaEm, status: 'ativa' \| 'portabilidade'` | Minhas chaves: `addChave`, `removeChave`                                               |
-| `PixContato`     | `id, nome, documento (mascarado), chave \| null, bancario \| null, envios`    | — (fixo; `registrarEnvio` soma `envios`)                                               |
-| `PixTransacao`   | `id, direcao, contraparte, valor, data, descricao?, endToEndId, status`       | Pagar e Ler QR: `registrarEnvio`                                                       |
-| `PixAgendamento` | `id, contatoNome, chave, valor, data (aaaa-mm-dd), recorrencia, ate?, status` | Agendado e Pagar com data: `agendarPix`, `atualizarAgendamento`, `cancelarAgendamento` |
-| `PixCobranca`    | `id, valor \| null, descricao?, txid, payload (BR Code), criadaEm, status`    | Cobrar: `criarCobranca`                                                                |
-| `limites`        | `periodo, faixa, pj/pf: { total, disponivel }`                                | `registrarEnvio` desconta do PJ                                                        |
+| Tipo             | Campos principais                                                                                                                                      | Quem grava (ação)                                                                      |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
+| `PixChave`       | `id, tipo, valor (com máscara), criadaEm, status: 'ativa' \| 'portabilidade'`                                                                          | Minhas chaves: `addChave`, `removeChave`                                               |
+| `PixContato`     | `id, nome, documento (mascarado), chave \| null, bancario \| null, envios`                                                                             | — (fixo; `registrarEnvio` soma `envios`)                                               |
+| `PixTransacao`   | `id, direcao, contraparte, valor, data, descricao?, endToEndId, status`                                                                                | Pagar e Ler QR: `registrarEnvio`                                                       |
+| `PixAgendamento` | `id, contatoNome, chave \| null, bancario? (banco, agencia, conta, tipo), documento?, valor, data (aaaa-mm-dd), recorrencia, ate?, descricao?, status` | Agendado e Pagar com data: `agendarPix`, `atualizarAgendamento`, `cancelarAgendamento` |
+| `PixCobranca`    | `id, valor \| null, descricao?, txid, payload (BR Code), criadaEm, status`                                                                             | Cobrar: `criarCobranca`                                                                |
+| `limites`        | `periodo, faixa, pj/pf: { total, disponivel }`                                                                                                         | `registrarEnvio` desconta do PJ                                                        |
 
 - Saldo da conta: `account.saldo` (o mesmo do topo). Na demonstração o saldo não diminui; o limite disponível sim.
+- Pix por agência e conta: `PixDadosBancarios` = `{ banco (3 dígitos), agencia, conta, tipo?: 'corrente' | 'poupanca' | 'pagamento' }`. Use em `agendarPix({ ..., chave: null, bancario, documento })` e em `PixContato.bancario`. Pedido do agente 2.
 - `atualizarAgendamento(conta, id, mudancas)`: edita um agendamento ativo (valor, data, recorrência, `ate`, descrição). Pular um envio = avançar `data`. Devolve o agendamento ou `null` (inexistente ou cancelado). Pedido do agente 6.
 - Para voltar aos dados iniciais: `resetPix(accountId)`. Testes de unidade devem chamar no `afterEach`.
 - Ações já validam o básico (arredondam valor, geram id e E2E). **As regras de tela** (chave repetida, valor acima do limite, data passada) ficam na feature.
