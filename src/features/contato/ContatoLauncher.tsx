@@ -5,6 +5,7 @@ import { ContactButton } from './ContactButton'
 import { ContactForm } from './ContactForm'
 import { ContatoConfirmacao } from './ContatoConfirmacao'
 import { jaEnviouPedido } from './leadSender'
+import { linkDaMarca } from './linkMarca'
 
 type Passo = 'formulario' | 'enviado' | 'jaEnviado'
 
@@ -23,7 +24,7 @@ export function ContatoLauncher() {
     if (!aberto) return
     let atual = true
     createShareLink().then(
-      (link) => atual && setLinkMarca(link),
+      (link) => atual && setLinkMarca(linkDaMarca(link)),
       () => atual && setLinkMarca(undefined),
     )
     return () => {
