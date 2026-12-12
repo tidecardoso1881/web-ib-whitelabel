@@ -42,7 +42,7 @@ const colunas = col.columns([
     sortFn: 'text',
     cell: (c) => (
       <Link
-        to={`/banco/cartoes/${c.row.original.id}`}
+        to={`/banco/cartoes/cartao/${c.row.original.id}`}
         aria-label={`Ver cartão final ${c.row.original.final}, ${c.getValue()}`}
         className="rounded-sm font-bold text-brand-primary underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-line-focus"
       >

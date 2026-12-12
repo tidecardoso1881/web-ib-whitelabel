@@ -58,7 +58,7 @@ describe('H10.1 Visão master dos cartões', () => {
     expect(within(resumo).getByText(/Vence em \d{2}\/\d{2}\/\d{4}/)).toBeInTheDocument()
     expect(within(t).getAllByRole('row')).toHaveLength(7)
     const link = within(t).getByRole('link', { name: 'Ver cartão final 4821, Marina Duarte' })
-    expect(link).toHaveAttribute('href', '/banco/cartoes/cartao-1')
+    expect(link).toHaveAttribute('href', '/banco/cartoes/cartao/cartao-1')
     expect(within(t).getByText('Bloqueado')).toBeInTheDocument()
     expect(within(t).getAllByText('A caminho').length).toBeGreaterThan(0)
     expect(within(t).queryByText(/\d{4} \d{4} \d{4}/)).not.toBeInTheDocument()

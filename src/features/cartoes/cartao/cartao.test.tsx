@@ -11,7 +11,7 @@ import { cartoesRoutes } from '../CartoesRoutes'
 
 function App({ id }: { id: string }) {
   const router = createMemoryRouter([{ path: '/banco', children: [cartoesRoutes] }], {
-    initialEntries: [`/banco/cartoes/${id}`],
+    initialEntries: [`/banco/cartoes/cartao/${id}`],
   })
   return (
     <BrandProvider>

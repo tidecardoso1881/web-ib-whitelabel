@@ -21,7 +21,7 @@ test.describe('H10.1 Cartões da empresa (visão master)', () => {
     await expect(tabela.getByText('Virtual').first()).toBeVisible()
 
     await tabela.getByRole('link', { name: 'Ver cartão final 4821, Marina Duarte' }).click()
-    await expect(page).toHaveURL(/\/banco\/cartoes\/cartao-1$/)
+    await expect(page).toHaveURL(/\/banco\/cartoes\/cartao\/cartao-1$/)
   })
 
   test('H10.1-b a busca pelo portador e o filtro por situação ajustam a lista', async ({

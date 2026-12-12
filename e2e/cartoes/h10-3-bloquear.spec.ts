@@ -13,7 +13,7 @@ test.describe('H10.3 Bloquear cartão', () => {
   test('H10.3-a bloqueia um cartão ativo com senha e token, vira Bloqueado e avisa', async ({
     page,
   }) => {
-    await entrarDireto(page, '/banco/cartoes/cartao-1')
+    await entrarDireto(page, '/banco/cartoes/cartao/cartao-1')
     const resumo = page.getByRole('region', { name: 'Resumo do cartão' })
     await expect(resumo.getByText('Ativo')).toBeVisible()
     await page.getByRole('button', { name: 'Bloquear' }).click()
@@ -25,7 +25,7 @@ test.describe('H10.3 Bloquear cartão', () => {
   })
 
   test('H10.3-b desbloqueia um cartão bloqueado com token e volta a Ativo', async ({ page }) => {
-    await entrarDireto(page, '/banco/cartoes/cartao-4')
+    await entrarDireto(page, '/banco/cartoes/cartao/cartao-4')
     const resumo = page.getByRole('region', { name: 'Resumo do cartão' })
     await expect(resumo.getByText('Bloqueado')).toBeVisible()
     await page.getByRole('button', { name: 'Desbloquear' }).click()
@@ -37,7 +37,7 @@ test.describe('H10.3 Bloquear cartão', () => {
   })
 
   test('H10.3-a o token recusado (000000) não bloqueia o cartão', async ({ page }) => {
-    await entrarDireto(page, '/banco/cartoes/cartao-1')
+    await entrarDireto(page, '/banco/cartoes/cartao/cartao-1')
     await page.getByRole('button', { name: 'Bloquear' }).click()
     await senha(page)
     await digitarToken(page, '000000')

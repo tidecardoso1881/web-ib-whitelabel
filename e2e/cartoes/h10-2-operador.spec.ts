@@ -6,7 +6,7 @@ test.describe('H10.2 Cartão e compras', () => {
   test('H10.2-a mostra o cartão, o limite, o gasto e as compras por dia, sem violações de acessibilidade', async ({
     page,
   }) => {
-    await entrarDireto(page, '/banco/cartoes/cartao-1')
+    await entrarDireto(page, '/banco/cartoes/cartao/cartao-1')
     await expect(page.getByRole('heading', { level: 1, name: 'Cartão final 4821' })).toBeVisible()
     const trilha = page.getByRole('navigation', { name: 'Você está em' })
     await expect(trilha).toContainText('Início')
@@ -25,7 +25,7 @@ test.describe('H10.2 Cartão e compras', () => {
   })
 
   test('H10.2-a cartão a caminho mostra as etapas no lugar das compras', async ({ page }) => {
-    await entrarDireto(page, '/banco/cartoes/cartao-5')
+    await entrarDireto(page, '/banco/cartoes/cartao/cartao-5')
     await expect(page.getByRole('heading', { level: 1, name: 'Cartão final 3017' })).toBeVisible()
     await expect(page.getByRole('list', { name: 'Etapas da entrega do cartão' })).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Compras' })).toHaveCount(0)
@@ -34,7 +34,7 @@ test.describe('H10.2 Cartão e compras', () => {
   test('H10.2-a cartão inexistente mostra "Não encontramos esse cartão" e volta a Cartões', async ({
     page,
   }) => {
-    await entrarDireto(page, '/banco/cartoes/cartao-99')
+    await entrarDireto(page, '/banco/cartoes/cartao/cartao-99')
     await expect(page.getByText('Não encontramos esse cartão')).toBeVisible()
     await page.getByRole('link', { name: 'Voltar para Cartões' }).click()
     await expect(page).toHaveURL(/\/banco\/cartoes$/)
@@ -43,7 +43,7 @@ test.describe('H10.2 Cartão e compras', () => {
   test('H10.2-b o período e a categoria ajustam a lista e "Limpar filtros" desfaz', async ({
     page,
   }) => {
-    await entrarDireto(page, '/banco/cartoes/cartao-1')
+    await entrarDireto(page, '/banco/cartoes/cartao/cartao-1')
     await expect(page.getByText(/Total do dia/).first()).toBeVisible()
     const atual = await page.getByText(/Total do dia/).count()
 

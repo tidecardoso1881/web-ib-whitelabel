@@ -28,6 +28,7 @@ export type RecursoId =
   | 'cobranca'
   | 'aprovacoes'
   | 'cartoes'
+  | 'cartoes.cartao'
   | 'credito'
   | 'limites'
   | 'tarifas'
@@ -101,6 +102,12 @@ export const RECURSOS: readonly Recurso[] = [
   { id: 'cobranca', nome: 'Cobrança', rota: '/banco/cobranca' },
   { id: 'aprovacoes', nome: 'Aprovações', rota: '/banco/aprovacoes' },
   { id: 'cartoes', nome: 'Cartões', rota: '/banco/cartoes' },
+  {
+    id: 'cartoes.cartao',
+    nome: 'Detalhe e gestão do cartão',
+    rota: '/banco/cartoes/cartao',
+    pai: 'cartoes',
+  },
   { id: 'credito', nome: 'Crédito', rota: '/banco/credito' },
   { id: 'limites', nome: 'Limites', rota: '/banco/limites' },
   { id: 'tarifas', nome: 'Tarifas', rota: '/banco/tarifas' },
