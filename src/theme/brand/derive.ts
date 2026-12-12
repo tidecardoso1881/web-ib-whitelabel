@@ -168,14 +168,16 @@ export function deriveTokens(brand: BrandConfig, mode: ThemeMode): BrandTokens {
   }
 
   // Tema claro no padrão do IB: fundo sempre branco e a cor secundária vai para o texto.
+  // Os blocos (atalhos, cartões de conteúdo) ganham um cinza bem claro para não sumir no branco.
   const baseEnd = WHITE
-  const raised = lightSubtle
-  const bgs = [WHITE, baseEnd, raised]
+  const surface = hex(oklch(0.97, 0.006 * tint, h))
+  const raised = hex(oklch(0.935, 0.01 * tint, h))
+  const bgs = [WHITE, baseEnd, surface, raised]
   const primary = ensureContrast(brand.colors.primary, bgs, AA_TEXT, 'down')
   return {
     'bg-app': WHITE,
     'bg-app-end': baseEnd,
-    'bg-surface': WHITE,
+    'bg-surface': surface,
     'bg-surface-raised': raised,
     'bg-overlay': 'rgb(0 0 0 / 75%)',
     'bg-light': WHITE,
