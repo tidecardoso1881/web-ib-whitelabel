@@ -198,15 +198,18 @@ export function RowAction({
   kind,
   what,
   area,
+  to,
 }: {
   kind: keyof typeof ACTION
   what: string
   area: string
+  /** Endereço próprio (ex.: o comprovante da transação); sem ele, o "Em breve" da área. */
+  to?: string
 }) {
   const { icon: Icon, label } = ACTION[kind]
   return (
     <Link
-      to={`/banco/em-breve/${area}`}
+      to={to ?? `/banco/em-breve/${area}`}
       aria-label={`${label}: ${what}`}
       className="flex size-7 shrink-0 items-center justify-center rounded-md text-content-secondary hover:bg-surface-raised hover:text-content focus-visible:outline-2 focus-visible:outline-line-focus"
     >

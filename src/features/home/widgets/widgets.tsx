@@ -102,7 +102,12 @@ function Movimentos({ titulo, items }: { titulo: string; items: Movimento[] }) {
             <Flow value={m.valor} />
             <span className="w-7 shrink-0">
               {m.acao && (
-                <RowAction kind={m.acao} what={`${m.tipo}, ${m.contraparte}`} area="extrato" />
+                <RowAction
+                  kind={m.acao}
+                  what={`${m.tipo}, ${m.contraparte}`}
+                  area="extrato"
+                  to={m.acao === 'comprovante' ? `/banco/comprovante/${m.id}` : undefined}
+                />
               )}
             </span>
           </li>
