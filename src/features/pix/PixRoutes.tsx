@@ -1,4 +1,5 @@
 import type { RouteObject } from 'react-router'
+import { PixEmBreve } from './components/PixEmBreve'
 import { PixLayout } from './PixLayout'
 import { AgendadoPage } from './agendado/AgendadoPage'
 import { ChavesPage } from './chaves/ChavesPage'
@@ -21,5 +22,8 @@ export const pixRoutes: RouteObject = {
     { path: 'cobrar', element: <CobrarPage /> },
     { path: 'chaves', element: <ChavesPage /> },
     { path: 'agendado', element: <AgendadoPage /> },
+    // Atalhos do protótipo sem feature nesta rodada.
+    { path: 'planilha', element: <PixEmBreve feature="planilha" /> },
+    { path: 'favorecidos', element: <PixEmBreve feature="favorecidos" /> },
   ],
 }

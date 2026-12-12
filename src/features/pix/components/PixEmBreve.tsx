@@ -1,15 +1,16 @@
 import { Construction } from 'lucide-react'
 import { Link } from 'react-router'
 import { EmptyState } from '@/components/feedback/EmptyState'
-import { PIX_BASE, PIX_FEATURES, type PixFeature } from '../routes'
+import { PIX_BASE, PIX_EXTRAS, PIX_FEATURES, type PixExtra, type PixFeature } from '../routes'
 import { PixPageHeader } from './PixPageHeader'
 
 /**
  * Tela do Pix ainda em construção: cabeçalho certo e um aviso, sem erro.
  * Cada agente troca o stub da sua feature pela tela de verdade.
  */
-export function PixEmBreve({ feature }: { feature: PixFeature }) {
-  const { title } = PIX_FEATURES[feature]
+export function PixEmBreve({ feature }: { feature: PixFeature | PixExtra }) {
+  const { title } =
+    feature in PIX_FEATURES ? PIX_FEATURES[feature as PixFeature] : PIX_EXTRAS[feature as PixExtra]
   return (
     <div className="flex flex-col gap-6">
       <PixPageHeader title={title} />

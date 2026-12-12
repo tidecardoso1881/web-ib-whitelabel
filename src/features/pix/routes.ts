@@ -14,6 +14,17 @@ export const PIX_FEATURES: Record<PixFeature, { title: string; path: string }> =
   agendado: { title: 'Pix agendado', path: `${PIX_BASE}/agendado` },
 }
 
+/**
+ * Atalhos do protótipo que não têm feature nesta rodada: já têm endereço dentro do Pix
+ * e mostram "Em breve".
+ */
+export type PixExtra = 'planilha' | 'favorecidos'
+
+export const PIX_EXTRAS: Record<PixExtra, { title: string; path: string }> = {
+  planilha: { title: 'Enviar por planilha', path: `${PIX_BASE}/planilha` },
+  favorecidos: { title: 'Favorecidos cadastrados', path: `${PIX_BASE}/favorecidos` },
+}
+
 /** Como chegar em Pagar já no jeito certo: por chave, agência e conta, ou copia e cola. */
 export type PagarModo = 'chave' | 'agencia' | 'copia-e-cola'
 

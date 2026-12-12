@@ -25,6 +25,23 @@ O épico foi reorganizado nas **6 features** que o Tide definiu, uma por agente,
 | —    | Extrato Pix        | H6.7     | —      | Próxima rodada  |
 | —    | Devolver Pix       | H6.8     | —      | Próxima rodada  |
 
+### Onde cada feature aparece na tela inicial (atalhos do protótipo do Tide, 12/12)
+
+| Atalho                  | Abre                                                                                  | Agente  |
+| ----------------------- | ------------------------------------------------------------------------------------- | ------- |
+| Receber Pix             | Cobrar com QR Code                                                                    | 4       |
+| Enviar Pix              | Pagar com Pix (chave, agência e conta, copia e cola), que tem o link para Ler QR Code | 2 (e 3) |
+| Pix automático (número) | Pix agendado (agendamentos únicos e recorrentes); o número é de recorrências ativas   | 6       |
+| Enviar por planilha     | "Em breve" (fora desta rodada)                                                        | —       |
+| Minhas chaves           | Minhas chaves                                                                         | 5       |
+| Favorecidos cadastrados | "Em breve" (fora desta rodada)                                                        | —       |
+| Limites da conta        | Área Limites ("Em breve" até o épico chegar)                                          | —       |
+| Extrato Pix             | "Em breve" (H6.7, próxima rodada)                                                     | —       |
+| Aprovações (número)     | Área Aprovações ("Em breve" até o E9); o número é de pendentes                        | —       |
+| Organizar atalhos       | Indisponível nesta rodada                                                             | —       |
+
+Ler QR Code também abre direto pelo bloco "Enviar" da tela inicial ("Pagar com QR Code").
+
 Regras que valem para todas: computador e tablet; temas Escuro e Claro; o banco nasce neutro e muda só com a marca do visitante; todo valor usa "Ocultar valores"; dados fictícios; confirmação com senha eletrônica e token (na demonstração, qualquer senha de 6 dígitos e qualquer token menos 000000).
 
 ## Histórias
@@ -33,8 +50,8 @@ Regras que valem para todas: computador e tablet; temas Escuro e Claro; o banco 
 
 **Como** usuário, **quero** ver o resumo do Pix num lugar só, **para** enviar, receber e acompanhar sem procurar.
 
-- **a. Dado** que entrei no banco, **quando** clico em Pix no menu, **então** vejo a trilha "Início › Pix", o título "Pix" e os atalhos Receber Pix, Enviar Pix, Ler QR Code, Minhas chaves, Pix agendado, Extrato Pix e Limites da conta.
-- **b. Dado** que estou na tela inicial do Pix, **quando** clico num atalho ou num jeito de enviar (copia e cola, QR Code, agência e conta, chave Pix), **então** abro a tela daquela feature, com a trilha "Início › Pix › nome da tela"; o que ainda não existe mostra "Em breve nesta demonstração", sem erro.
+- **a. Dado** que entrei no banco, **quando** clico em Pix no menu, **então** vejo a trilha "Início › Pix", o título "Pix" e os atalhos do protótipo, nesta ordem: Receber Pix, Enviar Pix, Pix automático (com o número de recorrências ativas), Enviar por planilha, Minhas chaves, Favorecidos cadastrados, Limites da conta, Extrato Pix, Aprovações (com o número de pendentes) e Organizar atalhos (indisponível nesta rodada).
+- **b. Dado** que estou na tela inicial do Pix, **quando** clico num atalho (Receber Pix abre Cobrar; Enviar Pix abre Pagar; Pix automático abre Pix agendado) ou num jeito de enviar (copia e cola, QR Code, agência e conta, chave Pix), **então** abro a tela daquela feature, com a trilha "Início › Pix › nome da tela"; o que ainda não existe mostra "Em breve nesta demonstração", sem erro.
 - **c. Dado** que estou na tela inicial, **quando** olho "Contatos recorrentes", **então** vejo os 10 contatos para quem mais enviei Pix, com a chave (ou agência e conta) e um botão "Enviar Pix para <nome>" que abre Pagar já com esse contato.
 - **d. Dado** que digito pelo menos 2 letras na busca de favorecido, **quando** existe um contato com esse nome ou documento (com ou sem acento), **então** ele aparece numa lista e leva a Pagar com ele; se não existe, vejo "Nenhum favorecido encontrado".
 - **e. Dado** que tenho chaves ativas, **quando** olho "Minhas chaves", **então** vejo cada chave com o tipo e um botão de copiar, e "Gerir chaves Pix" leva a Minhas chaves; sem chave, vejo "Você ainda não tem chave Pix".
