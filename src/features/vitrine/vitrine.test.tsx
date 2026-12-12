@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Route, Routes } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -74,6 +74,17 @@ describe('E1 Monte seu banco', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Inverter cores' }))
     expect((screen.getByLabelText('Cor inicial') as HTMLInputElement).value).toBe(b)
     expect((screen.getByLabelText('Cor final') as HTMLInputElement).value).toBe(a)
+  })
+
+  it('fundo sólido igual à cor da marca: alerta, sugestões e texto escuro bloqueado no fundo escuro', async () => {
+    renderWithBrand(<BrandEditor />)
+    await userEvent.click(screen.getByLabelText('Cor sólida'))
+    expect(screen.getByText('Sugestões que combinam com as suas cores')).toBeInTheDocument()
+    expect(screen.getByLabelText('Texto escuro')).toBeDisabled()
+    fireEvent.input(screen.getByLabelText('Cor do fundo'), { target: { value: '#b5b5b5' } })
+    expect(await screen.findByRole('alert')).toHaveTextContent('muito parecido')
+    await userEvent.click(screen.getByRole('button', { name: 'Corrigir com uma cor que combine' }))
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
   it('sugerir cores sem logo avisa que falta o logo', async () => {

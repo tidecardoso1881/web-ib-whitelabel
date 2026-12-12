@@ -1,4 +1,11 @@
-import { clampChroma, converter, formatHex, wcagContrast, type Oklch } from 'culori'
+import {
+  clampChroma,
+  converter,
+  differenceEuclidean,
+  formatHex,
+  wcagContrast,
+  type Oklch,
+} from 'culori'
 
 /**
  * Sugestão de cores pela teoria das cores, toda no navegador (sem serviço externo):
@@ -127,4 +134,31 @@ export function backgroundFor(s: Pick<PaletteSuggestion, 'primary' | 'secondary'
   const q = toOklch(s.secondary)
   const tone = (o: Oklch | undefined, l: number) => hex(l, Math.min(o?.c ?? 0, 0.09), o?.h ?? 0)
   return [tone(p, 0.22), tone(q, 0.3), tone(p, 0.32), tone(q, 0.2)]
+}
+
+/**
+ * Cores sugeridas para o fundo sólido pela teoria das cores, a partir da principal e da
+ * secundária: tons escuros de cada uma, a complementar da principal e um neutro. Todas
+ * ficam longe das duas cores da marca, para cartões e gráficos não se misturarem ao fundo.
+ */
+export function solidSuggestions(primary: string, secondary: string): string[] {
+  const p = toOklch(primary)
+  const q = toOklch(secondary)
+  const hp = p?.h ?? 0
+  const hq = q?.h ?? hp
+  const list = [
+    hex(0.2, Math.min(p?.c ?? 0, 0.08), hp),
+    hex(0.22, Math.min(q?.c ?? 0, 0.08), hq),
+    hex(0.22, 0.07, (hp + 180) % 360),
+    hex(0.2, 0.06, (hp + 120) % 360),
+    hex(0.18, 0.012, hp),
+  ]
+  return list.filter((c) => !tooSimilar(c, primary) && !tooSimilar(c, secondary))
+}
+
+const distance = differenceEuclidean('oklab')
+
+/** Duas cores quase iguais aos olhos (diferença perceptual baixa em Oklab). */
+export function tooSimilar(a: string, b: string): boolean {
+  return distance(a, b) < 0.12
 }

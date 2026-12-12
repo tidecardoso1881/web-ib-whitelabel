@@ -6,6 +6,7 @@ import { AA_TEXT, deriveTokens, wcagContrast } from '@/theme/brand/derive'
 import { isSafeSvgDataUrl } from './svgSafety'
 import { BackgroundEditor, GradientTypePicker } from './BackgroundEditor'
 import { ColorSuggestions } from './ColorSuggestions'
+import { TextToneField } from './TextToneField'
 import { themeLabels, layoutLabels } from './labels'
 
 const MAX_UPLOAD_BYTES = 1_000_000
@@ -329,9 +330,9 @@ export function BrandPanel({
           }
         />
         {lowContrast && (
-          <p className="text-detail text-warning">
-            Esta cor tem pouco contraste com o fundo. Ajustamos o tom dos textos e links para
-            continuarem legíveis.
+          <p className="text-detail text-content-secondary">
+            Esta cor some um pouco sobre o fundo. Por isso, nos textos e links ela aparece num tom
+            ajustado; nos botões, fica igual.
           </p>
         )}
         <ColorField
@@ -341,6 +342,7 @@ export function BrandPanel({
             set((b) => ({ ...b, id: 'personalizada', colors: { ...b.colors, secondary: v } }))
           }
         />
+        {theme === 'dark' && <TextToneField set={set} />}
       </Group>
 
       <Group title="Fundo">

@@ -1,4 +1,5 @@
 import { clampChroma, converter, formatHex, wcagContrast, type Oklch } from 'culori'
+import { backgroundColors } from './background'
 import type { BrandConfig, ThemeMode } from './schema'
 
 const toOklch = converter('oklch')
@@ -109,6 +110,23 @@ function darkEnough(color: string, maxL = 0.34): string {
   return c.l <= maxL ? hex(c) : hex({ ...c, l: maxL })
 }
 
+/** Texto mais legível sobre as cores do fundo: claro (branco) ou escuro (tinta da marca). */
+export function autoTextTone(backgrounds: string[], ink: string): 'light' | 'dark' {
+  return minContrast(WHITE, backgrounds) >= minContrast(ink, backgrounds) ? 'light' : 'dark'
+}
+
+/** Contraste do texto claro e do escuro sobre o fundo atual (o pior ponto do fundo). */
+export function textContrast(brand: BrandConfig): { light: number; dark: number } {
+  const p = parse(brand.colors.primary)
+  const h = p.h ?? 0
+  const tint = p.c < 0.02 ? 0 : 1
+  const base = darkEnough(brand.colors.base ?? hex(oklch(0.18, 0.04 * tint, h)))
+  const baseEnd = darkEnough(brand.colors.baseEnd ?? hex(oklch(0.3, Math.min(p.c, 0.07), h)))
+  const bgs = backgroundColors(brand, { start: base, end: baseEnd })
+  const ink = hex(oklch(0.22, 0.03 * tint, h))
+  return { light: minContrast(WHITE, bgs), dark: minContrast(ink, bgs) }
+}
+
 /** Gera todas as variáveis de cor de uma marca para um tema. */
 export function deriveTokens(brand: BrandConfig, mode: ThemeMode): BrandTokens {
   const p = parse(brand.colors.primary)
@@ -134,19 +152,26 @@ export function deriveTokens(brand: BrandConfig, mode: ThemeMode): BrandTokens {
     // O fundo do tema escuro precisa ser escuro: cores claras escolhidas são escurecidas.
     const base = darkEnough(brand.colors.base ?? hex(oklch(0.18, 0.04 * tint, h)))
     const baseEnd = darkEnough(brand.colors.baseEnd ?? hex(oklch(0.3, Math.min(p.c, 0.07), h)))
-    const bgs = [base, baseEnd]
-    const primary = ensureContrast(brand.colors.primary, bgs, AA_TEXT, 'up')
+    // As cores que o fundo realmente mostra (sólida, degradê ou malha) decidem o texto.
+    const bgs =
+      brand.background.style === 'image'
+        ? [base, baseEnd]
+        : backgroundColors(brand, { start: base, end: baseEnd })
+    const tone = brand.textTone === 'auto' ? autoTextTone(bgs, ink) : brand.textTone
+    const darkText = tone === 'dark'
+    const dir = darkText ? 'down' : 'up'
+    const primary = ensureContrast(brand.colors.primary, bgs, AA_TEXT, dir)
     return {
       'bg-app': base,
       'bg-app-end': baseEnd,
-      'bg-surface': 'rgb(255 255 255 / 5%)',
-      'bg-surface-raised': 'rgb(255 255 255 / 10%)',
+      'bg-surface': darkText ? 'rgb(255 255 255 / 35%)' : 'rgb(255 255 255 / 5%)',
+      'bg-surface-raised': darkText ? 'rgb(255 255 255 / 50%)' : 'rgb(255 255 255 / 10%)',
       'bg-overlay': 'rgb(0 0 0 / 75%)',
       'bg-light': WHITE,
       'bg-light-subtle': lightSubtle,
-      'content-primary': WHITE,
-      'content-secondary': 'rgb(255 255 255 / 75%)',
-      'content-muted': ensureContrast('#8f8f8f', bgs, AA_TEXT, 'up'),
+      'content-primary': darkText ? ink : WHITE,
+      'content-secondary': darkText ? inkSecondary : 'rgb(255 255 255 / 75%)',
+      'content-muted': ensureContrast('#8f8f8f', bgs, AA_TEXT, dir),
       'content-on-light': ink,
       'content-on-light-secondary': inkSecondary,
       'content-on-brand': onFill,
@@ -156,12 +181,12 @@ export function deriveTokens(brand: BrandConfig, mode: ThemeMode): BrandTokens {
       'brand-primary-hover': shift(primary, 0.06),
       'brand-primary-soft': shift(primary, 0.14, 0.6),
       'brand-primary-subtle': withAlpha(primary, 0.15),
-      'brand-secondary': ensureContrast(secondaryRaw, bgs, AA_TEXT, 'up'),
+      'brand-secondary': ensureContrast(secondaryRaw, bgs, AA_TEXT, dir),
       'brand-strong': strong,
       'brand-gradient-from': gradientFrom,
       'brand-gradient-to': deep,
       'brand-action': action,
-      'line-subtle': 'rgb(255 255 255 / 25%)',
+      'line-subtle': darkText ? 'rgb(0 0 0 / 20%)' : 'rgb(255 255 255 / 25%)',
       'line-focus': primary,
       'line-light': hex(oklch(0.9, 0.01 * tint, h)),
     }

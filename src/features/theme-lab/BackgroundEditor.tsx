@@ -9,6 +9,7 @@ import {
   backgroundCss,
 } from '@/theme/brand/background'
 import { wcagContrast } from '@/theme/brand/derive'
+import { backgroundFor, solidSuggestions, tooSimilar } from '@/theme/brand/palette'
 import type { BrandConfig, GradientType } from '@/theme/brand/schema'
 import { gradientLabels } from './labels'
 
@@ -231,17 +232,78 @@ export function BackgroundEditor({
   const setAngle = (v: number) =>
     set((b) => ({ ...b, id: 'personalizada', background: { ...b.background, angle: v } }))
 
-  const hardToRead = colors.some((c) => wcagContrast(tokens['content-primary'], c) < 3)
-  const warning = hardToRead && (
-    <p className="text-detail text-warning">
-      O texto pode ficar difícil de ler neste fundo. Escolha um tom mais escuro ou troque o tema.
-    </p>
+  const { primary } = brand.colors
+  const secondary = brand.colors.secondary ?? primary
+  const shown = colors.slice(0, style === 'solid' ? 1 : gradient === 'mesh' ? 4 : 2)
+  const suggestions = solidSuggestions(primary, secondary)
+  const clash = shown.some((c) => tooSimilar(c, primary) || tooSimilar(c, secondary))
+  const fix = () =>
+    set((b) => ({
+      ...b,
+      id: 'personalizada',
+      background: {
+        ...b.background,
+        colors:
+          style === 'solid'
+            ? [suggestions[0] ?? backgroundFor({ primary, secondary })[0]]
+            : backgroundFor({ primary, secondary }),
+      },
+    }))
+
+  const hardToRead = shown.some((c) => wcagContrast(tokens['content-primary'], c) < 3)
+  const warning = (
+    <>
+      {clash && (
+        <div role="alert" className="flex flex-col gap-2 text-detail text-warning">
+          <p>
+            O fundo está igual ou muito parecido com a cor principal ou a secundária. Cartões,
+            botões e gráficos vão se misturar a ele.
+          </p>
+          <button
+            type="button"
+            onClick={fix}
+            className="w-fit rounded-pill border border-warning px-3 py-1 text-detail hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-line-focus"
+          >
+            Corrigir com uma cor que combine
+          </button>
+        </div>
+      )}
+      {!clash && hardToRead && (
+        <p className="text-detail text-warning">
+          O texto fica difícil de ler neste fundo. Escolha um tom mais escuro ou mude a cor do texto
+          em Cores.
+        </p>
+      )}
+    </>
   )
 
   if (style === 'solid') {
     return (
       <>
         <Swatch label="Cor do fundo" value={colors[0]} onChange={(v) => setColor(0, v)} />
+        {suggestions.length > 0 && (
+          <div className="flex flex-col gap-1.5">
+            <span className="text-caption text-content-secondary">
+              Sugestões que combinam com as suas cores
+            </span>
+            <div className="flex flex-wrap gap-2">
+              {suggestions.map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  aria-label={`Usar ${c} no fundo`}
+                  aria-pressed={colors[0] === c}
+                  title={c}
+                  onClick={() => setColor(0, c)}
+                  className={`size-8 rounded-md border-2 focus-visible:outline-2 focus-visible:outline-line-focus ${
+                    colors[0] === c ? 'border-brand-primary' : 'border-line-subtle'
+                  }`}
+                  style={{ background: c }}
+                />
+              ))}
+            </div>
+          </div>
+        )}
         {warning}
       </>
     )

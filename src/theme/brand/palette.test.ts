@@ -1,6 +1,13 @@
 import { wcagContrast } from 'culori'
 import { describe, expect, it } from 'vitest'
-import { backgroundFor, dominantColors, isChromatic, suggestPalettes } from './palette'
+import {
+  backgroundFor,
+  dominantColors,
+  isChromatic,
+  solidSuggestions,
+  suggestPalettes,
+  tooSimilar,
+} from './palette'
 
 describe('sugestão de cores', () => {
   it('acha a cor dominante e ignora transparente, preto e branco', () => {
@@ -39,5 +46,21 @@ describe('sugestão de cores', () => {
     const bg = backgroundFor(s)
     expect(bg).toHaveLength(4)
     for (const c of bg) expect(wcagContrast('#FFFFFF', c)).toBeGreaterThanOrEqual(4.5)
+  })
+})
+
+describe('fundo sólido', () => {
+  it('acusa fundo igual ou quase igual à cor da marca', () => {
+    expect(tooSimilar('#5A5FA8', '#6066AE')).toBe(true)
+    expect(tooSimilar('#1A1D33', '#6066AE')).toBe(false)
+  })
+
+  it('sugere fundos longe da principal e da secundária', () => {
+    const list = solidSuggestions('#2E7D4F', '#6066AE')
+    expect(list.length).toBeGreaterThanOrEqual(3)
+    for (const c of list) {
+      expect(tooSimilar(c, '#2E7D4F')).toBe(false)
+      expect(wcagContrast('#FFFFFF', c)).toBeGreaterThanOrEqual(4.5)
+    }
   })
 })
