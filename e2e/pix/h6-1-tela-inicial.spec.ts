@@ -1,14 +1,18 @@
 import { entrarDireto, expect, test, violacoesDeAcessibilidade } from '../support/fixtures'
 
 // H6.1 Tela inicial do Pix: gestao-projeto/produto/epicos/E06-pix.md
-const ATALHOS = [
+// Ordem do protótipo (H6.1-a). Os com número têm o número no nome acessível.
+const ATALHOS: (string | RegExp)[] = [
   'Receber Pix',
   'Enviar Pix',
-  'Ler QR Code',
+  /^Pix automático, \d+ recorrências? ativas?$/,
+  'Enviar por planilha',
   'Minhas chaves',
-  'Pix agendado',
-  'Extrato Pix',
+  'Favorecidos cadastrados',
   'Limites da conta',
+  'Extrato Pix',
+  /^Aprovações, \d+ pendentes?$/,
+  'Organizar atalhos',
 ]
 
 test.describe('H6.1 Tela inicial do Pix', () => {
@@ -29,15 +33,18 @@ test.describe('H6.1 Tela inicial do Pix', () => {
       await expect(atalhos.getByRole('button', { name: nome })).toBeVisible()
   })
 
-  const destinos: [string, string, RegExp][] = [
+  const destinos: [string | RegExp, string, RegExp][] = [
     ['Receber Pix', 'Cobrar com QR Code', /\/banco\/pix\/cobrar$/],
     ['Enviar Pix', 'Pagar com Pix', /\/banco\/pix\/pagar$/],
-    ['Ler QR Code', 'Ler QR Code', /\/banco\/pix\/ler-qr$/],
+    [/^Pix automático/, 'Pix agendado', /\/banco\/pix\/agendado$/],
+    ['Enviar por planilha', 'Enviar por planilha', /\/banco\/pix\/planilha$/],
     ['Minhas chaves', 'Minhas chaves', /\/banco\/pix\/chaves$/],
-    ['Pix agendado', 'Pix agendado', /\/banco\/pix\/agendado$/],
+    ['Favorecidos cadastrados', 'Favorecidos cadastrados', /\/banco\/pix\/favorecidos$/],
   ]
   for (const [atalho, titulo, url] of destinos) {
-    test(`H6.1-b atalho "${atalho}" abre "${titulo}" com a trilha certa`, async ({ page }) => {
+    test(`H6.1-b atalho "${String(atalho).replace(/[/^]/g, '')}" abre "${titulo}" com a trilha certa`, async ({
+      page,
+    }) => {
       await entrarDireto(page, '/banco/pix')
       await page
         .getByRole('navigation', { name: 'Atalhos do Pix' })
@@ -51,8 +58,8 @@ test.describe('H6.1 Tela inicial do Pix', () => {
     })
   }
 
-  test('H6.1-b Extrato Pix e Limites abrem "Em breve", sem erro', async ({ page }) => {
-    for (const atalho of ['Extrato Pix', 'Limites da conta']) {
+  test('H6.1-b Extrato Pix, Limites e Aprovações abrem "Em breve", sem erro', async ({ page }) => {
+    for (const atalho of ['Extrato Pix', 'Limites da conta', /^Aprovações/]) {
       await entrarDireto(page, '/banco/pix')
       await page
         .getByRole('navigation', { name: 'Atalhos do Pix' })
@@ -152,16 +159,23 @@ test.describe('H6.1 Tela inicial do Pix', () => {
     const totais = fluxo.getByRole('definition')
     const grafico = fluxo.getByRole('img', { name: /Entradas e saídas por Pix/ })
     const periodos = fluxo.getByRole('radiogroup', { name: 'Período do fluxo de caixa' })
-    const vistos = new Set<string>()
+    const barras = new Set<string>()
+    const valores = new Set<string>()
     for (const p of ['1D', '1S', '1M', '3M', '6M', '1A']) {
       const opcao = periodos.getByRole('radio', { name: p })
       await opcao.click()
       await expect(opcao).toBeChecked()
-      vistos.add(
-        `${await grafico.getAttribute('aria-label')}|${(await totais.allInnerTexts()).join('|')}`,
+      await expect(grafico).toHaveAccessibleName(/Entradas e saídas por Pix/)
+      // Barras e totais conferidos à parte, sem o nome do período, que sempre muda.
+      barras.add(
+        (
+          await grafico.locator('rect').evaluateAll((r) => r.map((e) => e.getAttribute('height')))
+        ).join(','),
       )
+      valores.add((await totais.allInnerTexts()).join('|'))
     }
-    expect(vistos.size, 'cada período deve mudar o gráfico e os totais').toBe(6)
+    expect(barras.size, 'cada período deve desenhar barras diferentes').toBe(6)
+    expect(valores.size, 'cada período deve ter totais diferentes').toBe(6)
     for (const bloco of ['Resumo das transações', 'Aprovações', 'Limites disponíveis'])
       await expect(page.getByRole('region', { name: bloco })).toBeVisible()
   })
