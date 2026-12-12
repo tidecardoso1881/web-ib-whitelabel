@@ -79,12 +79,12 @@ const colorGroups: { title: string; items: { token: string; label: string }[] }[
 ]
 
 const typeStyles = [
-  ['text-page-title', 'Título da página', '30/35 regular'],
+  ['text-page-title', 'Título da página', '30/35 regular (no banco: 24/30)'],
   ['text-section-title', 'Título de seção', '30/35 negrito'],
   ['text-modal-title', 'Título do modal', '28/33 regular'],
   ['text-title', 'Título do widget', '24/28 regular'],
   ['text-subtitle', 'Subtítulo', '18/21 médio'],
-  ['text-body', 'Corpo do texto', '18/21 regular'],
+  ['text-body', 'Corpo do texto', '18/21 regular (no banco: 16/22)'],
   ['text-input', 'Texto digitado', '18/21 leve'],
   ['text-menu', 'Menu', '18/21 negrito'],
   ['text-button', 'Botão', '16/19 regular'],

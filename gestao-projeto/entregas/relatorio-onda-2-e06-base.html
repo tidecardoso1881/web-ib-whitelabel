@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Onda 2 · E6 Pix · Base e tela inicial</title>
+<style>
+:root{--ink:#1B1B2F;--muted:#5B6472;--line:#E3E8EC;--teal:#0F8385;--teal-d:#0A5457;--bg:#F7FAFA}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:linear-gradient(135deg,#0B1220,#0D3B40);color:#fff;padding:40px 48px}
+header img{height:52px} header h1{margin:18px 0 6px;font-size:30px} header p{margin:0;opacity:.85;max-width:920px}
+nav{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);padding:10px 48px;display:flex;gap:16px;flex-wrap:wrap;z-index:2}
+nav a{color:var(--teal-d);text-decoration:none;font-weight:600;font-size:14px}
+main{max-width:1180px;margin:0 auto;padding:24px 48px 80px}
+section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px 28px;margin:22px 0}
+h2{margin:0 0 6px;font-size:22px;color:var(--teal-d)} h3{margin:18px 0 6px;font-size:16px}
+.sub{color:var(--muted);margin:0 0 14px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0} th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#F1F6F6;font-weight:600}
+code{font:12.5px ui-monospace,Consolas,monospace;background:#F1F4F6;padding:1px 5px;border-radius:4px}
+pre{background:#0B1220;color:#D5F0EE;border-radius:10px;padding:12px 16px;font:13px/1.5 ui-monospace,Consolas,monospace;overflow:auto}
+.dec{background:#FFF8E6;border:1px solid #F3DFA8;border-radius:10px;padding:10px 14px;margin:10px 0}
+.tag{display:inline-block;border-radius:20px;padding:0 8px;font-size:12px;font-weight:600;background:#E3F4EE;color:#0A6B4F;margin-right:4px}
+.mock{border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:13px}
+.mock .bar{background:#0B1220;color:#cfe;padding:8px 12px;display:flex;gap:10px;align-items:center}
+.mock .bar span{background:#ffffff1a;border-radius:6px;padding:2px 8px}
+.mock .body{display:grid;grid-template-columns:180px 1fr}
+.mock aside{background:#F1F6F6;padding:10px 12px;line-height:1.9}
+.mock .cnt{padding:12px 14px}
+.mock .row{display:grid;grid-template-columns:1fr 220px;gap:12px}
+.mock .ref{border:1px dashed #b9c6cc;border-radius:8px;padding:8px;color:var(--muted);text-align:center}
+.btn{display:inline-block;border-radius:6px;padding:4px 12px;margin:3px;font-size:12px;border:1.5px solid #3CC8C1;color:#0A5457}
+.btn.solid{background:#3CC8C1;color:#0B1220}
+ol.check li{margin:10px 0}
+</style>
+</head>
+<body>
+<header>
+  <img src="../../design-system/brands/sinergia-soft/logo-negativo.svg" alt="Sinergia Soft">
+  <h1>Onda 2 · E6 Pix · Base e tela inicial</h1>
+  <p>Agente 1 do experimento com 6 agentes em paralelo. Entrega a tela inicial do Pix e tudo o que os agentes 2 a 6 precisam para trabalhar ao mesmo tempo sem conflito.</p>
+</header>
+<main>
+<section>
+  <h2>O que o Tide valida na tela</h2>
+  <p class="sub">Abra o banco, entre com a conta Atlas e clique em <b>Pix</b> no menu (endereço <code>/banco/pix</code>).</p>
+  <ol class="check">
+    <li><b>Topo da tela:</b> trilha "Início › Pix", título "Pix" e os atalhos do seu protótipo, na mesma ordem: Receber Pix, Enviar Pix, Pix automático (com número), Enviar por planilha, Minhas chaves, Favorecidos cadastrados, Limites da conta, Extrato Pix, Aprovações (com número) e Organizar atalhos (apagado, fica para depois). Bom: cada atalho abre a tela certa; as que ainda não existem dizem "Em breve nesta demonstração".</li>
+    <li><b>Enviar:</b> digite "clinica" na busca. Bom: aparece "Clínica Vida Plena" e, ao clicar, abre Pagar com Pix. Os 4 blocos (copia e cola, QR Code, agência e conta, chave) também levam a Pagar ou Ler QR Code.</li>
+    <li><b>Minhas chaves:</b> CNPJ, e-mail e celular da conta, com copiar. "Gerir chaves Pix" abre Minhas chaves.</li>
+    <li><b>Contatos recorrentes:</b> 10 contatos com a chave e a setinha de enviar.</li>
+    <li><b>Coluna da direita:</b> troque o período do Fluxo de caixa (1D a 1A); as duas linhas e os totais mudam, e clicar num dia o destaca, como no seu protótipo. Abaixo: Resumo, Aprovações e Limites.</li>
+    <li><b>Ocultar valores</b> (olho do topo): todos os valores viram "R$ •••" e o gráfico esconde as linhas.</li>
+    <li><b>Tema claro e tablet:</b> troque o tema e diminua a janela (ou aumente o zoom). Bom: abaixo de ~1280 px a tela vira uma coluna só, sem nada cortado.</li>
+  </ol>
+  <div class="dec"><b>Recomendação do Claude:</b> se a tela estiver ok, liberar os agentes 2 a 6 logo após o merge. A tipografia mais leve do benchmark BTG ainda não está aplicada; ela entra para todas as telas pela outra tarefa.</div>
+</section>
+<section>
+  <h2>O que foi construído</h2>
+  <table>
+    <tr><th>Parte</th><th>Onde</th></tr>
+    <tr><td>Tela inicial do Pix (H6.1)</td><td><code>src/features/pix/inicio/</code></td></tr>
+    <tr><td>Endereços das 5 telas, já no menu, com "Em breve"</td><td><code>PixRoutes.tsx</code>, <code>routes.ts</code></td></tr>
+    <tr><td>Dados fictícios do Pix, guardados no navegador por conta</td><td><code>src/demo/pix.ts</code></td></tr>
+    <tr><td>Código Pix (BR Code) e QR Code: gerar, desenhar e ler de imagem</td><td><code>lib/brcode.ts</code>, <code>components/PixQrCode.tsx</code>, <code>lib/qrImage.ts</code></td></tr>
+    <tr><td>Chaves: reconhecer tipo, validar, formatar</td><td><code>lib/chave.ts</code></td></tr>
+    <tr><td>Confirmação com senha e token, comprovante, cabeçalho com trilha</td><td><code>components/</code></td></tr>
+    <tr><td>Épico reorganizado nas 6 features, com critérios de todas</td><td><code>produto/epicos/E06-pix.md</code></td></tr>
+    <tr><td>Contrato para os agentes 2 a 6 (rotas, dados, componentes, testes)</td><td><code>produto/pix-contrato.md</code></td></tr>
+  </table>
+</section>
+<section>
+  <h2>Decisões e pendências</h2>
+  <ul>
+    <li>Códigos das histórias mantidos: Pagar (H6.2) absorveu H6.3 e H6.4; Ler QR Code é H6.10. Extrato e Devolver Pix na próxima rodada.</li>
+    <li>O cabeçalho com trilha do Pix é provisório; quando o cabeçalho padrão do benchmark entrar no catálogo, ele passa a usá-lo, sem mexer nas telas.</li>
+    <li>"Organizar tela" do Figma (mostrar e esconder blocos) ficou fora: entra se o Tide quiser, como na Home.</li>
+    <li>O widget Pix da Home ainda aponta para "Em breve"; passa a apontar para <code>/banco/pix</code> depois que a Home (PR 20) entrar.</li>
+  </ul>
+  <p class="sub">Skills: figma-design-to-code (leitura do cache do Figma), senior-frontend, ux-design-systems, web-accessibility, code-review, security-review.</p>
+</section>
+</main>
+</body>
+</html>

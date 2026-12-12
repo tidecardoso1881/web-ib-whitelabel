@@ -1,5 +1,38 @@
 # Changelog
 
+## 2026-12-12 · Onda 2 · E6 Pix: base e tela inicial (para validar)
+
+- Tela inicial do Pix em `/banco/pix` (Figma "PIX - Painel"): atalhos, Enviar com busca de favorecido e 4 jeitos de enviar, Minhas chaves, Contatos recorrentes, Fluxo de caixa Pix (1D a 1A), Resumo das transações, Aprovações e Limites.
+- Pix passa a abrir pelo menu. As 5 telas internas (Pagar, Ler QR Code, Cobrar, Minhas chaves, Agendado) já têm endereço e mostram "Em breve" até os agentes 2 a 6 entregarem.
+- Base comum: dados fictícios do Pix guardados no navegador, leitura e geração de código Pix (BR Code) e QR Code, confirmação com senha e token, comprovante e cabeçalho com trilha.
+- O atalho "Pix automático" passa a mostrar "Em breve", porque é outro produto do Bacen; o Pix agendado abre pelo link do Resumo.
+- Épico E6 reorganizado nas 6 features do Tide, com critérios Dado/Quando/Então; contrato para os agentes em `produto/pix-contrato.md`.
+
+## 2026-12-12 · Comprovante em PDF (em validação)
+
+- "Baixar comprovante" gera um arquivo .pdf a partir de um modelo, sem menu nem rodapé: logo e cores da marca, conta de origem, status, dados da transação, código de autenticação, valor e data e hora de emissão.
+- Modelo único em `src/features/comprovante/receiptPdf.ts`, para os comprovantes do Pix usarem também.
+
+## 2026-12-12 · Padrões do benchmark no IB finalizado
+
+- Banco com tipografia mais leve, cabeçalho padrão com trilha em todas as telas, ocultar valores também nas notificações, faixa de atalhos com "Novidade" e "Organizar atalhos" em cada área e comprovante em página aberto pelo Extrato.
+- Catálogo: Cabeçalho de página e trilha, Faixa de atalhos da área e Molde de lista PJ; selo de status com ícone; ações da tabela fixas ao rolar de lado.
+- Padrões restantes do estudo registrados no backlog dos épicos. Relatório: `entregas/padroes-benchmark.html`.
+
+## 2026-12-12 · Onda 1 · E4 Home e painel de widgets finalizado
+
+- Home do banco com 9 cards: Extrato, Pagar, cartão da marca, Cobrança, Multicontas, Limites, Transferir, Pix e Aprovações. Saldo igual ao do topo.
+- "Organizar tela": mover (mouse, toque e teclado), altura em 3 tamanhos, largura de 1 a 3 colunas, tirar e colocar pela galeria, Salvar, Cancelar e Resetar.
+- Arrumação guardada por marca e por usuário; pergunta antes de sair sem salvar.
+- Carregando e versões vazias por card. Relatório: `entregas/relatorio-onda-1-e04.html`.
+
+## 2026-12-12 · QA · Testes de navegador (E2E) no CI
+
+- Playwright testa o banco num navegador de verdade em 4 combinações: computador e tablet, temas Escuro e Claro.
+- Regressão dos épicos entregues: E2 Acesso, E3 Estrutura e a Home atual (58 testes), com checagem de acessibilidade nos dois temas.
+- Novo job no CI: "Testes de navegador (E2E)". Convenção dos testes por feature em `e2e/README.md`.
+- Achado de acessibilidade aberto: o botão do avatar mostra "MD" mas se chama "Menu de Marina Duarte" (WCAG 2.5.3).
+
 ## 2026-12-12 · Onda 1 · E3 Estrutura do portal finalizado
 
 - Banco em `/banco` com menu lateral, topo (saldo, ocultar valores, dados da conta, busca, tema, sino, menu do usuário) e rodapé fino (avaliação com comentário opcional, Fale conosco, dúvidas num balão).

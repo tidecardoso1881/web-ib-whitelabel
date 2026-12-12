@@ -5,6 +5,8 @@ import type { CatalogEntry } from '@/features/catalog/types'
 import { SideNav, sideNavItems } from './SideNav'
 import { SideNavItem } from './SideNavItem'
 import { SideNavToggle } from './SideNavToggle'
+import { Button } from '@/components/actions/Button'
+import { PageHeader } from './PageHeader'
 
 const cobranca = menuIcons.find((m) => m.id === 'cobranca')!
 
@@ -126,6 +128,30 @@ const entries: CatalogEntry[] = [
           </ul>
         </Demo>
       </>
+    ),
+  },
+  {
+    id: 'cabecalho-de-pagina',
+    name: 'Cabeçalho de página e trilha',
+    group: 'navegacao',
+    order: 10,
+    description:
+      'Topo padrão de toda tela do banco: trilha de navegação (Início > Área > Tela), título, uma linha dizendo para que serve a tela, ações à direita e Ajuda no canto. A tela atual na trilha não é link e o leitor de tela ouve "página atual".',
+    render: () => (
+      <Demo title="Comprovante aberto a partir do Extrato" wide>
+        <PageHeader
+          className="w-full"
+          crumbs={[
+            { label: 'Início', to: '/componentes' },
+            { label: 'Extrato', to: '/componentes' },
+            { label: 'Comprovante' },
+          ]}
+          title="Comprovante"
+          subtitle="Os dados da transação, prontos para conferir com quem recebeu ou pagou."
+          helpTo="/componentes"
+          actions={<Button size="sm">Baixar comprovante</Button>}
+        />
+      </Demo>
     ),
   },
 ]

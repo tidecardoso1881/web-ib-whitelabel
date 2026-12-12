@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router'
 import { BrandBackdrop } from '@/components/brand/BrandBackdrop'
 import { BrandLogo } from '@/components/brand/BrandLogo'
+import { Toaster } from '@/components/feedback/Toaster'
 import { SideNav } from '@/components/navigation/SideNav'
 import { useMediaQuery } from '@/lib/useMediaQuery'
 import { cn } from '@/lib/cn'
@@ -71,7 +72,9 @@ export function PortalLayout() {
       <div className="relative flex min-w-0 flex-1 flex-col">
         <Topbar onOpenMenu={drawer ? () => setExpanded(true) : undefined} />
         <main id="conteudo" className="flex flex-1 flex-col px-6 py-6">
-          <Outlet />
+          <Toaster position="top">
+            <Outlet />
+          </Toaster>
         </main>
         <Footer />
       </div>
