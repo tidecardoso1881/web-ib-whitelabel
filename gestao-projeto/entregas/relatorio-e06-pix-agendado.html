@@ -39,12 +39,12 @@ ol.check li{margin:10px 0}
 <header>
   <img src="../../design-system/brands/sinergia-soft/logo-negativo.svg" alt="Sinergia Soft">
   <h1>Onda 2 · E6 Pix · Pix agendado (H6.9)</h1>
-  <p>Agente 6 do experimento com agentes em paralelo. Tela aberta pelo atalho "Pix automático": agendamentos únicos e recorrentes, com agendar, editar e cancelar.</p>
+  <p>Agente 6 do experimento com agentes em paralelo. Agendamentos únicos e recorrentes (Pix agendado, que não é o Pix Automático do Banco Central), com agendar, editar e cancelar.</p>
 </header>
 <main>
 <section>
   <h2>O que o Tide valida na tela</h2>
-  <p class="sub">Entre com a conta Atlas, clique em <b>Pix</b> no menu e depois no atalho <b>Pix automático</b> (endereço <code>/banco/pix/agendado</code>).</p>
+  <p class="sub">Entre com a conta Atlas, clique em <b>Pix</b> no menu e depois em <b>Pix agendados</b> no Resumo das transações (endereço <code>/banco/pix/agendado</code>; o atalho da tela inicial é ajustado pela base).</p>
   <ol class="check">
     <li><b>Lista:</b> trilha "Início › Pix › Pix agendado", 3 indicadores (agendamentos ativos, recorrências ativas e total dos próximos 30 dias) e a aba <b>Agendados</b> com 4 Pix, do mais próximo ao mais distante, cada um com para quem (e a chave), data, recorrência (Única, Semanal ou Mensal, "até cancelar" ou "até dd/mm/aaaa") e valor.</li>
     <li><b>Agendar:</b> clique em "Agendar Pix", escolha um contato (ou digite uma chave, por exemplo <code>rafael.costa@exemplo.com.br</code>), digite o valor, escolha Mensal e uma data a partir de amanhã. "Continuar" mostra a revisão; "Confirmar agendamento" pede senha (6 toques) e token (qualquer um menos 000000). Bom: aparece o aviso "Pix agendado" e ele entra na lista.</li>
@@ -53,10 +53,10 @@ ol.check li{margin:10px 0}
     <li><b>Cancelar este envio:</b> confirme. Bom: a data pula para a semana seguinte e o agendamento continua.</li>
     <li><b>Cancelar recorrência:</b> confirme num mensal. Bom: some de Agendados e aparece na aba <b>Cancelados</b>.</li>
     <li><b>Editar:</b> mude o valor de um agendamento e confirme com senha e token. Bom: a lista mostra o valor novo.</li>
-    <li><b>Tela inicial:</b> volte para Pix. Bom: o número do atalho "Pix automático" acompanha as recorrências ativas.</li>
+    <li><b>Tela inicial:</b> volte para Pix. Bom: "Pix agendados" no Resumo das transações mostra a quantidade nova.</li>
     <li><b>Ocultar valores, tema claro e tablet:</b> com o olho do topo, os valores viram "R$ •••"; no tema claro e no tablet nada fica cortado (a tabela rola por dentro se faltar espaço).</li>
   </ol>
-  <div class="dec"><b>Decisão registrada (Tide, 12/12):</b> "Pix automático" e "Pix agendado" são uma tela só nesta demonstração. O <b>Pix Automático do Banco Central</b> (o recebedor pede uma autorização de débito recorrente e o pagador aprova uma vez) ficou fora e pode virar uma feature futura: autorizações recebidas, aprovar, limite por cobrança e cancelar autorização.</div>
+  <div class="dec"><b>Decisão (Tide, 12/12):</b> Pix agendado e Pix Automático são conceitos diferentes. Esta tela é só o <b>Pix agendado</b> (envios que a empresa programa). O <b>Pix Automático do Banco Central</b> (o recebedor pede uma autorização de débito recorrente e o pagador aprova uma vez) é feature futura.<br><b>Requisito para o Extrato Pix (H6.7) e o Extrato da conta (E05):</b> os agendados aparecem nos dois extratos como lançamentos futuros/programados, separados dos realizados.</div>
 </section>
 <section>
   <h2>O que foi construído</h2>

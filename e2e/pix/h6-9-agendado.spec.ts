@@ -9,7 +9,7 @@ import {
 } from '../support/fixtures'
 
 /**
- * H6.9 Pix agendado (aberto pelo atalho "Pix automático"). Critérios em
+ * H6.9 Pix agendado (não é o Pix Automático do Banco Central). Critérios em
  * gestao-projeto/produto/epicos/E06-pix.md. Dados fictícios da conta Atlas:
  * 4 agendamentos (1 semanal, 2 mensais, 1 único).
  */
@@ -53,9 +53,9 @@ test.describe('H6.9 Pix agendado', () => {
     await semRolagemLateral(page)
   })
 
-  test('H6.9-a o atalho "Pix automático" da tela inicial abre o Pix agendado', async ({ page }) => {
+  test('H6.9-a "Pix agendados" no resumo da tela inicial abre o Pix agendado', async ({ page }) => {
     await entrarDireto(page, '/banco/pix')
-    await page.getByRole('button', { name: /^Pix automático/ }).click()
+    await page.getByRole('link', { name: '4 Pix agendados' }).click()
     await expect(page).toHaveURL(/\/banco\/pix\/agendado$/)
     await expect(page.getByRole('heading', { level: 1, name: 'Pix agendado' })).toBeVisible()
   })
@@ -84,9 +84,7 @@ test.describe('H6.9 Pix agendado', () => {
     await expect(linha).toContainText('R$ 987,65')
 
     await page.getByRole('link', { name: 'Pix', exact: true }).click()
-    await expect(
-      page.getByRole('button', { name: 'Pix automático, 4 recorrências ativas' }),
-    ).toBeVisible()
+    await expect(page.getByRole('link', { name: '5 Pix agendados' })).toBeVisible()
   })
 
   test('H6.9-b data de hoje é recusada', async ({ page }) => {

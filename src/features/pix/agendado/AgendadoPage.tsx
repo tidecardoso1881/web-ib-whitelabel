@@ -86,7 +86,7 @@ const naoGravou = {
 const rotulo = (a: PixAgendamento) => `Pix para ${a.contatoNome} em ${diaBR(a.data)}`
 
 /**
- * Pix agendado (H6.9), aberto pelo atalho "Pix automático": agendamentos únicos e
+ * Pix agendado (H6.9): agendamentos únicos e
  * recorrentes, do mais próximo ao mais distante, com total do período, detalhes, edição,
  * cancelamento e a aba dos cancelados.
  */

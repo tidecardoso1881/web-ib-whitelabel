@@ -48,7 +48,7 @@ _(agente 5)_
 #### Escopo
 
 - Entra: lista de agendamentos ativos (ordem de data) e cancelados (abas), resumo (ativos, recorrências e total dos próximos 30 dias), agendar (contato ou chave, valor, data a partir de amanhã, única/semanal/mensal com data final opcional, descrição), revisão, senha e token, detalhes com próximos envios, editar, cancelar só o próximo envio e cancelar a recorrência inteira.
-- Não entra: Pix Automático do Banco Central (autorização de débito pedida pelo recebedor); envio por agência e conta agendado; execução real dos envios na data (é demonstração: o agendamento não "sai").
+- Não entra: Pix Automático do Banco Central (autorização de débito pedida pelo recebedor; conceito diferente do agendado, feature futura); envio por agência e conta agendado; execução real dos envios na data (é demonstração: o agendamento não "sai").
 
 #### Arquivos
 
@@ -86,7 +86,7 @@ _(agente 5)_
 
 | Critério | Unidade (`agendado.test.tsx`)                                         | Navegador (`e2e/pix/h6-9-agendado.spec.ts`)                         |
 | -------- | --------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| a        | `H6.9-a lista os ativos…`                                             | `H6.9-a lista…` e `H6.9-a o atalho "Pix automático"…`               |
+| a        | `H6.9-a lista os ativos…`                                             | `H6.9-a lista…` e `H6.9-a "Pix agendados" no resumo…`               |
 | b        | `H6.9-b agenda um Pix mensal…`, `H6.9-b data de hoje…`                | `H6.9-b agenda um Pix por chave…`, `H6.9-b data de hoje é recusada` |
 | c        | `H6.9-c cancela só o próximo envio…`, `H6.9-c cancela a recorrência…` | `H6.9-c nos detalhes…`, `H6.9-c cancela a recorrência…`             |
 | d        | `H6.9-d sem agendamentos…`                                            | `H6.9-d sem agendamentos…`                                          |
@@ -95,5 +95,6 @@ _(agente 5)_
 
 #### Riscos e decisões
 
-- Pix Automático do BC fora do escopo (decisão do Tide, 12/12); registrado em E06 e no relatório.
+- Pix agendado ≠ Pix Automático (Tide, 12/12): esta tela é só o agendado; o Pix Automático do BC é feature futura. O atalho da tela inicial é da base.
+- **Requisito para H6.7 Extrato Pix e E05 Extrato:** os agendamentos ativos (Pix único e cada envio das recorrências, via `enviosDe`) entram no extrato Pix e no da conta como lançamentos futuros/programados, separados dos realizados; cancelados não entram.
 - O resumo "Pix agendados" da tela inicial soma só o próximo envio de cada agendamento; esta tela soma todos os envios de 30 dias. São números diferentes de propósito (nomes diferentes na tela).

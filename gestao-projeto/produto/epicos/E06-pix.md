@@ -113,7 +113,9 @@ Regras que valem para todas: computador e tablet; temas Escuro e Claro; o banco 
 - **e. Dado** que alterno entre "Agendados" e "Cancelados", **quando** troco a aba, **então** a lista mostra só os daquele tipo.
 - **f. Dado** que abro um agendamento ativo, **quando** clico em Editar, mudo quem recebe, valor, data, recorrência ou descrição e confirmo com senha e token, **então** a lista mostra os dados novos. _(incluído em 12/12 pelo agente 6: o coordenador pediu editar e não havia critério)_
 
-> **Pix Automático do Banco Central fica fora desta rodada (Tide, 12/12).** O atalho "Pix automático" abre o Pix agendado (envios únicos e recorrentes que a própria empresa programa). O Pix Automático do BC é outra coisa: o **recebedor** pede uma autorização de débito recorrente e o pagador aprova uma vez. Pode virar uma feature futura (autorizações recebidas, aprovar, limite por cobrança, cancelar autorização).
+> **Pix agendado não é Pix Automático (Tide, 12/12).** Pix agendado são envios únicos e recorrentes que a própria empresa programa; o Pix Automático do Banco Central é a autorização de débito recorrente pedida pelo recebedor, que o pagador aprova uma vez. São conceitos diferentes: esta história é só o Pix agendado, e o Pix Automático fica para uma feature futura (o ponto de entrada da tela é definido pela base).
+>
+> **Requisito para H6.7 Extrato Pix e para o épico E05 Extrato:** os Pix agendados (únicos e cada envio das recorrências) aparecem no extrato Pix e no extrato da conta como lançamentos **futuros/programados**, separados dos realizados.
 
 ### H6.7 Extrato Pix (próxima rodada)
 
