@@ -85,6 +85,13 @@ describe('BR Code · limites e casos da revisão', () => {
     expect(lido?.chave).toBe('')
   })
 
+  it('recusa tamanho de campo negativo ou fora do formato, sem travar (CRC válido)', () => {
+    for (const lixo of ['99-4', '99 4', '994.']) {
+      const body = `000201${lixo}26300014br.gov.bcb.pix0108a@b.co5802BR6304`
+      expect(parseBrCode(body + crc16(body))).toBeNull()
+    }
+  })
+
   it('recusa código com chave que não é Pix', () => {
     expect(
       parseBrCode(buildBrCode({ chave: 'not-a-pix-key', nome: 'X', cidade: 'Y', valor: 10 })),
