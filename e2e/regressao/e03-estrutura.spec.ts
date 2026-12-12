@@ -23,7 +23,7 @@ test.describe('E3 Estrutura do portal', () => {
     await menu.getByRole('button', { name: 'Extrato' }).click()
     await expect(page).toHaveURL(/\/banco\/extrato$/)
     await expect(page.getByRole('heading', { name: 'Extrato', level: 1 })).toBeVisible()
-    await expect(page.getByText('Em construção nesta rodada')).toBeVisible()
+    await expect(page.getByRole('region', { name: 'Saldo atual e período' })).toBeVisible()
     await expect(menu.getByRole('button', { name: 'Extrato' })).toHaveAttribute(
       'aria-current',
       'page',

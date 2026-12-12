@@ -22,8 +22,8 @@ O épico foi reorganizado nas **6 features** que o Tide definiu, uma por agente,
 | F6.4 | Cobrar com QR Code | H6.5     | 4      | Aguardando base |
 | F6.5 | Minhas chaves      | H6.6     | 5      | Aguardando base |
 | F6.6 | Pix agendado       | H6.9     | 6      | Aguardando base |
-| —    | Extrato Pix        | H6.7     | —      | Próxima rodada  |
-| —    | Devolver Pix       | H6.8     | —      | Próxima rodada  |
+| —    | Extrato Pix        | H6.7     | —      | Rodada 2 (P02)  |
+| —    | Devolver Pix       | H6.8     | —      | Rodada 2 (P02)  |
 
 ### Onde cada feature aparece na tela inicial (atalhos do protótipo do Tide, 12/12)
 
@@ -36,7 +36,7 @@ O épico foi reorganizado nas **6 features** que o Tide definiu, uma por agente,
 | Minhas chaves           | Minhas chaves                                                                         | 5       |
 | Favorecidos cadastrados | "Em breve" (fora desta rodada)                                                        | —       |
 | Limites da conta        | Área Limites ("Em breve" até o épico chegar)                                          | —       |
-| Extrato Pix             | "Em breve" (H6.7, próxima rodada)                                                     | —       |
+| Extrato Pix             | Extrato Pix (H6.7, P02)                                                               | —       |
 | Aprovações (número)     | Área Aprovações ("Em breve" até o E9); o número é de pendentes                        | —       |
 | Organizar atalhos       | Escolher quais atalhos aparecem (faixa padrão ShortcutStrip, guardado no navegador)   | —       |
 
@@ -121,10 +121,21 @@ Regras que valem para todas: computador e tablet; temas Escuro e Claro; o banco 
 
 Requisito para as próximas rodadas (Tide, 12/12): todo Pix agendado ativo aparece como **lançamento futuro** no Extrato Pix (H6.7) e no Extrato da conta (épico Extrato), com data, para quem e valor. Cancelado sai dos dois.
 
-### H6.7 Extrato Pix (próxima rodada)
+### H6.7 Extrato Pix
 
-**Como** usuário, quero ver os Pix enviados, recebidos, agendados e recorrentes, para acompanhar só o Pix. Os agendados ativos aparecem como lançamentos futuros (ver H6.9). Critérios escritos quando a rodada começar. Por enquanto, "Extrato Pix" abre o "Em breve".
+**Como** usuário, quero ver os Pix enviados, recebidos, agendados e recorrentes, para acompanhar só o Pix. Os agendados ativos aparecem como lançamentos futuros (ver H6.9).
 
-### H6.8 Devolver Pix (próxima rodada)
+- **a. Dado** que clico no atalho "Extrato Pix", **quando** a tela abre, **então** vejo a trilha "Início › Pix › Extrato Pix" e a lista agrupada por dia (faixa do dia com o total do dia), do mais recente ao mais antigo.
+- **b. Dado** a lista, **quando** escolho a aba Todos, Recebidos, Enviados ou Agendados, **então** só aparecem os daquele tipo; Agendados mostra os ativos como futuros (data, para quem, valor, "Recorrente" quando for).
+- **c. Dado** o filtro de período e a busca por nome ou chave, **quando** uso, **então** a lista se ajusta; sem resultado aparece o estado vazio com a ação "Limpar filtros".
+- **d. Dado** uma linha realizada, **quando** clico, **então** abre o comprovante; numa linha "Pix recebido" há a ação "Devolver" (vai para H6.8).
+- **e. Dado** "Ocultar valores", **quando** ligo, **então** nenhum valor aparece.
+- **f. Dado** que cancelo um agendamento em Pix agendado, **quando** volto ao Extrato Pix, **então** ele não aparece mais.
 
-**Como** usuário, quero devolver um Pix recebido, total ou parcial, para corrigir um recebimento errado. Depende do Extrato Pix.
+### H6.8 Devolver Pix
+
+**Como** usuário, quero devolver um Pix recebido, total ou parcial, para corrigir um recebimento errado.
+
+- **a. Dado** um Pix recebido, **quando** clico em "Devolver", **então** abre `/banco/pix/devolver/:id` com os dados do Pix e o valor que ainda pode ser devolvido.
+- **b. Dado** que escolho total ou parcial (valor maior que zero e até o disponível) e um motivo (lista: "Pagamento em duplicidade", "Valor errado", "Não reconheço", "Outro" com texto até 140 caracteres), **quando** confirmo com token, **então** vejo o comprovante da devolução.
+- **c. Dado** a devolução feita, **quando** volto ao Extrato Pix, **então** ela aparece como "Pix devolvido" e o disponível para devolver diminui; devolvido por inteiro, o botão some.
