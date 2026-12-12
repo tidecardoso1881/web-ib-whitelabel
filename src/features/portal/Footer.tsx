@@ -20,7 +20,7 @@ const FAQ = [
   },
   {
     value: 'acesso',
-    title: 'Como dou acesso a outra pessoa da empresa?',
+    title: 'Como dou acesso a outra pessoa?',
     content: 'Em Conta e configurações, no cadastro de usuários e alçadas.',
   },
 ]
@@ -77,9 +77,9 @@ export function Footer() {
             align="end"
             sideOffset={8}
             aria-label="Dúvidas comuns"
-            className={cn(panelClass, 'w-96 rounded-lg p-4')}
+            className={cn(panelClass, 'w-80 rounded-lg px-3 py-1')}
           >
-            <Accordion type="single" sections={FAQ} />
+            <Accordion type="single" size="sm" sections={FAQ} />
           </Popover.Content>
         </Popover.Portal>
       </Popover.Root>
