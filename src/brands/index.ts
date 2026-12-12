@@ -41,7 +41,8 @@ export const presetBrands: BrandConfig[] = [
  */
 export const neutralBrand: BrandConfig = brandSchema.parse({
   id: 'neutra',
-  name: 'Seu banco',
+  // Sem nome: no IB o nome do banco nunca aparece em texto, só o logo.
+  name: '',
   tagline: '',
   colors: { primary: '#B5B5B5', secondary: '#7A7A7A', base: '#111111', baseEnd: '#2B2B2B' },
   logo: {},

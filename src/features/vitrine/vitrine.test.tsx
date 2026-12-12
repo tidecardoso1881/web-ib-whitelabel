@@ -50,7 +50,12 @@ describe('E1 Monte seu banco', () => {
     expect(screen.queryByLabelText('Marca pronta')).not.toBeInTheDocument()
     expect(screen.queryByLabelText('Nome')).not.toBeInTheDocument()
     expect(screen.queryByLabelText('Slogan')).not.toBeInTheDocument()
-    expect(screen.getByRole('region', { name: 'Pré-visualização' })).toHaveTextContent('Seu banco')
+    expect(screen.getByRole('region', { name: 'Pré-visualização' })).toHaveTextContent(
+      'Logo do seu banco',
+    )
+    expect(screen.getByRole('region', { name: 'Pré-visualização' })).not.toHaveTextContent(
+      'Seu banco',
+    )
   })
 
   it('H1.2-e SVG com código embutido é recusado; imagem comum passa', () => {
@@ -89,8 +94,9 @@ describe('E1 Monte seu banco', () => {
     window.history.replaceState(null, '', '/montar#marca=codigo')
     renderWithBrand(<BrandEditor />)
     await waitFor(() =>
-      expect(screen.getByRole('region', { name: 'Pré-visualização' })).toHaveTextContent(
-        'Banco do Link',
+      expect(screen.getByRole('button', { name: 'Imagem de fundo e cartão' })).toHaveAttribute(
+        'aria-pressed',
+        'true',
       ),
     )
     expect(window.location.hash).toBe('')

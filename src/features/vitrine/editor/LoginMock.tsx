@@ -91,7 +91,9 @@ function ImagePanel({ side, bare }: { side: 'left' | 'right'; bare?: boolean }) 
         <div
           className={`absolute inset-0 flex flex-col justify-between p-5 ${side === 'right' ? 'items-end pl-12' : 'pr-12'}`}
         >
-          {!bare && <BrandLogo surface="dark" className="h-8 max-w-36 object-contain" />}
+          {!bare && (
+            <BrandLogo surface="dark" className="h-8 max-w-36 object-contain text-light!" />
+          )}
           {!bare && <Contact />}
         </div>
       </div>
@@ -124,7 +126,7 @@ export function LoginMock({
           <div
             className={`flex h-full flex-col justify-between ${onlyBackground ? 'invisible' : ''}`}
           >
-            <BrandLogo surface="dark" className="h-8 max-w-36 object-contain" />
+            <BrandLogo surface="dark" className="h-8 max-w-36 object-contain text-light!" />
             <Contact />
           </div>
           <div className="relative flex shrink-0 justify-center overflow-hidden rounded-lg p-6 shadow-card">

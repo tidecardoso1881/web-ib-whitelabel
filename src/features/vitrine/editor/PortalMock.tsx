@@ -8,7 +8,6 @@ import { Accordion } from '@/components/controls/Accordion'
 import { Badge, type BadgeTone } from '@/components/feedback/Badge'
 import { SideNavItem } from '@/components/navigation/SideNavItem'
 import { menuIcons } from '@/components/ui/icons/menuIcons'
-import { useBrand } from '@/theme/BrandContext'
 
 /** Seções da prévia, na ordem do menu. FAQ usa o ícone de Ajuda. */
 const SECTIONS = [
@@ -34,13 +33,9 @@ function Panel({ title, children }: { title?: string; children: ReactNode }) {
 }
 
 function Home() {
-  const { brand } = useBrand()
   return (
     <>
-      <p className="text-subtitle text-content">
-        Olá! Bem-vindo ao{' '}
-        <span className="font-brand text-brand-primary">{brand.name || 'seu banco'}</span>
-      </p>
+      <p className="text-subtitle text-content">Olá! Que bom ter você de volta.</p>
       <div className="grid gap-3 md:grid-cols-[1fr_1.2fr]">
         <Panel title="Entradas e saídas">
           <div className="flex h-20 items-end gap-1.5">

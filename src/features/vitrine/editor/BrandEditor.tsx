@@ -11,7 +11,10 @@ import { EditorPreview } from './EditorPreview'
 export function BrandEditor() {
   const { brand, setBrand } = useBrand()
   // Começa em preto, cinza e branco. Uma marca que o visitante já montou continua.
-  const startsNeutral = brand.id !== 'personalizada' && brand.id !== neutralBrand.id
+  // Também troca uma marca neutra antiga, salva quando ela ainda tinha nome.
+  const startsNeutral =
+    brand.id !== 'personalizada' &&
+    (brand.id !== neutralBrand.id || brand.name !== neutralBrand.name)
   useEffect(() => {
     if (startsNeutral) setBrand(neutralBrand)
   }, [startsNeutral, setBrand])
