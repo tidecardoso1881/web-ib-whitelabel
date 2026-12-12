@@ -8,7 +8,7 @@ export interface PortalArea {
   ready: boolean
 }
 
-const READY = new Set(['home'])
+const READY = new Set(['home', 'pix'])
 
 /** Áreas do menu lateral, na ordem do Figma. */
 export const portalAreas: PortalArea[] = menuIcons
