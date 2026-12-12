@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P09 · Cartões</title>
+<style>
+:root{--ink:#1B1B2F;--muted:#5B6472;--line:#E3E8EC;--teal-d:#0A5457;--bg:#F7FAFA}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#0D3B40;color:#fff;padding:36px 48px}
+header h1{margin:0 0 6px;font-size:28px} header p{margin:0;opacity:.85;max-width:900px}
+main{max-width:1000px;margin:0 auto;padding:24px 48px 80px}
+section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px 28px;margin:20px 0}
+h2{margin:0 0 8px;font-size:20px;color:var(--teal-d)} h3{margin:16px 0 4px;font-size:16px}
+code{font:13px ui-monospace,Consolas,monospace;background:#F1F4F6;padding:1px 5px;border-radius:4px}
+ol li,ul li{margin:6px 0}
+table{width:100%;border-collapse:collapse;font-size:14px} th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top} th{background:#F1F6F6}
+</style>
+</head>
+<body>
+<header>
+  <h1>P09 · Cartões</h1>
+  <p>A área Cartões do menu ganhou uma visão da empresa (limites, gastos, lista de cartões) e a tela de cada cartão, com compras, bloquear, cancelar e limite. Tudo com dados fictícios.</p>
+</header>
+<main>
+  <section>
+    <h2>O que o Tide confere na tela</h2>
+    <h3>Visão da empresa (menu Cartões)</h3>
+    <ol>
+      <li>No topo, o resumo: limite total, usado, disponível e a fatura atual com a data de vencimento.</li>
+      <li>Abaixo, o bloco "Cartão a caminho" com as etapas Pedido, Produção, Enviado e Entregue; a etapa atual vem marcada.</li>
+      <li>Em "Todos os cartões", seis cartões: portador, final (•••• 4821), tipo físico ou virtual, situação (Ativo, Bloqueado ou A caminho), gasto do mês e limite. O número inteiro do cartão nunca aparece.</li>
+      <li>A busca acha o portador (sem se importar com acento ou maiúscula) e o filtro de situação separa os cartões. Sem resultado, aparece "Limpar filtros".</li>
+      <li>Ligue "Ocultar valores": nenhum valor aparece.</li>
+    </ol>
+    <h3>Limite do cartão</h3>
+    <ol start="6">
+      <li>"Ajustar limite" numa linha abre o painel com o limite atual; digite o novo valor, confirme com senha e token e a lista mostra o novo limite.</li>
+      <li>Tente passar do total da empresa (R$ 250.000,00 somando todos os cartões): o erro explica quanto cabe naquele cartão. Também não deixa ficar abaixo do que o cartão já gastou no mês.</li>
+      <li>Num cartão a caminho ou cancelado o botão "Ajustar limite" fica desabilitado.</li>
+    </ol>
+    <h3>Cartão (clique num cartão da lista)</h3>
+    <ol start="9">
+      <li>Veja o desenho do cartão na cor do seu banco, a situação, o limite, o gasto do mês e o que ainda está disponível. A trilha mostra "Início › Cartões › Cartão final ...".</li>
+      <li>As compras do mês vêm agrupadas por dia, com estabelecimento, categoria, valor e parcela ("Parcela 2 de 3" ou "À vista").</li>
+      <li>Troque entre mês atual e mês anterior e escolha uma categoria: a lista se ajusta; sem resultado aparece "Limpar filtros".</li>
+      <li>"Bloquear" pede senha e token; o cartão vira "Bloqueado" na hora e a lista da visão da empresa acompanha. "Desbloquear" volta para Ativo.</li>
+      <li>"Cancelar cartão" pede o motivo (perda, roubo ou outro), pergunta de novo "Tem certeza que deseja cancelar?" e pede senha e token. O cartão fica "Cancelado" e oferece "Pedir segunda via", que o deixa "A caminho" na etapa Pedido, com final novo.</li>
+      <li>Um cartão "A caminho" mostra as etapas da entrega no lugar das compras. Um endereço de cartão que não existe mostra "Não encontramos esse cartão".</li>
+    </ol>
+    <h3>Erro e demonstração comercial</h3>
+    <ol start="15">
+      <li>Se o serviço falhar, aparece o aviso "Não foi possível carregar os dados" com "Tentar de novo" (uma tentativa recarrega a tela toda).</li>
+      <li>Em "Recursos da demonstração" (modo administrador), bloqueie Cartões: o menu ganha cadeado e a tela mostra "Disponível na versão completa".</li>
+    </ol>
+    <p>Confira nos temas Escuro e Claro, no computador e no tablet.</p>
+  </section>
+
+  <section>
+    <h2>Testes</h2>
+    <table>
+      <tr><th>Critério</th><th>Onde</th></tr>
+      <tr><td>H10.1 visão da empresa</td><td><code>e2e/cartoes/h10-1-empresa.spec.ts</code></td></tr>
+      <tr><td>H10.2 compras do cartão</td><td><code>e2e/cartoes/h10-2-operador.spec.ts</code></td></tr>
+      <tr><td>H10.3 bloquear e desbloquear</td><td><code>e2e/cartoes/h10-3-bloquear.spec.ts</code></td></tr>
+      <tr><td>H10.4 cancelar e segunda via</td><td><code>e2e/cartoes/h10-4-cancelar.spec.ts</code></td></tr>
+      <tr><td>H10.5 limite do cartão</td><td><code>e2e/cartoes/h10-5-limite.spec.ts</code></td></tr>
+      <tr><td>Serviço e telas</td><td><code>src/servicos/simulado/cartoes.test.ts</code>, <code>src/features/cartoes/*/*.test.tsx</code></td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>Fora desta entrega e para decidir</h2>
+    <ul>
+      <li>O limite total da empresa (R$ 250.000,00) é fixo na demonstração.</li>
+      <li>Bloquear e desbloquear pedem senha e token direto, sem uma pergunta antes; só o cancelamento tem confirmação dupla.</li>
+      <li>Pedir a segunda via não pede token.</li>
+      <li>Sem marca real de bandeira: o desenho diz só "Crédito empresarial".</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>
