@@ -145,7 +145,12 @@ test.describe('H6.10 Ler QR Code', () => {
   test('H6.10-d confirmar com senha e token mostra o comprovante; token recusado deixa tentar', async ({
     page,
   }) => {
-    await entrarDireto(page, LER_QR)
+    // Quantos Pix enviados a tela inicial mostra antes de pagar.
+    await entrarDireto(page, '/banco/pix')
+    const resumo = page.getByRole('region', { name: 'Resumo das transações' })
+    const enviados = resumo.getByRole('listitem').filter({ hasText: 'Pix enviados' })
+    const antes = Number((await enviados.innerText()).match(/\d+/)?.[0])
+    await page.getByRole('button', { name: 'Pagar com QR Code' }).click()
     await colarCodigo(page, QR_LOJA)
     await page.getByRole('button', { name: 'Pagar' }).click()
     await senhaEletronica(page)
@@ -162,9 +167,9 @@ test.describe('H6.10 Ler QR Code', () => {
     await expect(
       comprovante.getByRole('button', { name: 'Copiar identificador do Pix' }),
     ).toBeVisible()
-    // O Pix aparece na tela inicial.
+    // O Pix aparece na tela inicial: um enviado a mais no resumo.
     await page.getByRole('link', { name: 'Voltar para o Pix' }).click()
-    await expect(page.getByText('Papelaria Exemplo').first()).toBeVisible()
+    await expect(enviados).toContainText(`${antes + 1} Pix enviados`)
   })
 
   test('H6.10-e QR Code gerado em Cobrar bate com a cobrança (nome, valor e identificador)', async ({
