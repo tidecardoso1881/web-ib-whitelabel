@@ -1,3 +1,5 @@
+import { Eye, EyeOff } from 'lucide-react'
+import { useState } from 'react'
 import { layoutLabels } from '@/features/theme-lab/labels'
 import { useBrand } from '@/theme/BrandContext'
 import { loginLayouts } from '@/theme/brand/schema'
@@ -7,15 +9,29 @@ import { PortalMock } from './PortalMock'
 /** Pré-visualização ao vivo do editor (H1.2 a H1.4): portal navegável e tela de login. */
 export function EditorPreview() {
   const { brand, updateBrand } = useBrand()
+  const [onlyBackground, setOnlyBackground] = useState(false)
   return (
     <section aria-label="Pré-visualização" className="flex flex-col gap-6">
+      <button
+        type="button"
+        aria-pressed={onlyBackground}
+        onClick={() => setOnlyBackground((v) => !v)}
+        className="flex h-control-sm items-center gap-2 self-end rounded-md border border-brand-primary px-4 text-button text-brand-primary hover:bg-brand-primary-subtle"
+      >
+        {onlyBackground ? (
+          <Eye aria-hidden className="size-4" />
+        ) : (
+          <EyeOff aria-hidden className="size-4" />
+        )}
+        {onlyBackground ? 'Mostrar o conteúdo' : 'Ver só o fundo'}
+      </button>
       <div className="flex flex-col gap-2">
         <h2 className="text-subtitle text-content">
           Portal{' '}
           <span className="text-detail text-content-secondary">· clique no menu para navegar</span>
         </h2>
         <div className="ib-brand">
-          <PortalMock />
+          <PortalMock onlyBackground={onlyBackground} />
         </div>
       </div>
       <div className="flex flex-col gap-2">
@@ -51,7 +67,7 @@ export function EditorPreview() {
           </div>
         </div>
         <div className="ib-brand">
-          <LoginMock layout={brand.login.layout} />
+          <LoginMock layout={brand.login.layout} onlyBackground={onlyBackground} />
         </div>
       </div>
     </section>

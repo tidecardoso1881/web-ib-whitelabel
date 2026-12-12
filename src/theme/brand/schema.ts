@@ -22,6 +22,8 @@ export const imageSource = z
 
 export const loginLayouts = ['split-left', 'split-right', 'background-card'] as const
 export const backgroundStyles = ['gradient', 'solid', 'image'] as const
+/** Tipos de degradê do fundo (pedido do Tide). Diamante e malha são montados com camadas. */
+export const gradientTypes = ['linear', 'radial', 'conic', 'diamond', 'mesh', 'repeating'] as const
 export const brandFonts = ['Montserrat', 'Roboto'] as const
 export const themeModes = ['dark', 'light'] as const
 
@@ -52,8 +54,16 @@ export const brandSchema = z.object({
     .object({
       style: z.enum(backgroundStyles).default('gradient'),
       image: imageSource.optional(),
+      gradient: z.enum(gradientTypes).default('linear'),
+      /** Direção do degradê em graus (linear, cônico e repetido). */
+      angle: z.number().int().min(0).max(359).default(135),
+      /**
+       * Cores do fundo: sólida usa a 1ª; degradê usa início e fim; malha usa até 4 pontos.
+       * Sem cores, o fundo usa as cores do tema.
+       */
+      colors: z.array(hexColor).min(1).max(4).optional(),
     })
-    .default({ style: 'gradient' }),
+    .default({ style: 'gradient', gradient: 'linear', angle: 135 }),
   login: z
     .object({
       layout: z.enum(loginLayouts).default('split-left'),
@@ -70,6 +80,7 @@ export const brandSchema = z.object({
 
 export type BrandConfig = z.infer<typeof brandSchema>
 export type BrandInput = z.input<typeof brandSchema>
+export type GradientType = (typeof gradientTypes)[number]
 export type LoginLayout = (typeof loginLayouts)[number]
 export type ThemeMode = (typeof themeModes)[number]
 export type BackgroundStyle = (typeof backgroundStyles)[number]

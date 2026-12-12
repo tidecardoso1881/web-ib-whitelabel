@@ -1,7 +1,7 @@
 import { useId, useState, type ChangeEvent, type ReactNode } from 'react'
 import { useBrand } from '@/theme/BrandContext'
 import {
-  backgroundStyles,
+  gradientTypes,
   brandFonts,
   imageSource,
   loginLayouts,
@@ -9,7 +9,8 @@ import {
 } from '@/theme/brand/schema'
 import { AA_TEXT, deriveTokens, wcagContrast } from '@/theme/brand/derive'
 import { isSafeSvgDataUrl } from './svgSafety'
-import { backgroundLabels, themeLabels, layoutLabels } from './labels'
+import { BackgroundEditor } from './BackgroundEditor'
+import { gradientLabels, themeLabels, layoutLabels } from './labels'
 
 const MAX_UPLOAD_BYTES = 1_000_000
 const ACCEPTED = ['image/png', 'image/jpeg', 'image/webp', 'image/svg+xml']
@@ -142,7 +143,6 @@ export function BrandPanel({ showIdentity = true, resetTo }: BrandPanelProps = {
     storageWarning,
   } = useBrand()
   const [message, setMessage] = useState<string | null>(null)
-  const darkTokens = deriveTokens(brand, 'dark')
   const lowContrast =
     wcagContrast(brand.colors.primary, deriveTokens(brand, theme)['bg-app']) < AA_TEXT
   const hasUploads = [
@@ -280,45 +280,32 @@ export function BrandPanel({ showIdentity = true, resetTo }: BrandPanelProps = {
             set((b) => ({ ...b, id: 'personalizada', colors: { ...b.colors, secondary: v } }))
           }
         />
-        <ColorField
-          label="Fundo (tema escuro), início"
-          value={brand.colors.base ?? darkTokens['bg-app']}
-          onChange={(v) =>
-            set((b) => ({ ...b, id: 'personalizada', colors: { ...b.colors, base: v } }))
-          }
-        />
-        <ColorField
-          label="Fundo (tema escuro), fim"
-          value={brand.colors.baseEnd ?? darkTokens['bg-app-end']}
-          onChange={(v) =>
-            set((b) => ({ ...b, id: 'personalizada', colors: { ...b.colors, baseEnd: v } }))
-          }
-        />
       </Group>
 
       <Group title="Fundo">
         <Choice
-          options={backgroundStyles}
-          labels={backgroundLabels}
-          value={brand.background.style}
+          options={['gradient', 'solid'] as const}
+          labels={{ gradient: 'Degradê', solid: 'Cor sólida' }}
+          value={brand.background.style === 'solid' ? 'solid' : 'gradient'}
           onChange={(style) =>
             set((b) => ({ ...b, id: 'personalizada', background: { ...b.background, style } }))
           }
         />
-        {brand.background.style === 'image' && (
-          <Field label="Imagem de fundo">
-            <input
-              type="file"
-              accept={ACCEPTED.join(',')}
-              className="text-detail text-content"
-              onChange={upload((b, src) => ({
+        {brand.background.style !== 'solid' && (
+          <Choice
+            options={gradientTypes}
+            labels={gradientLabels}
+            value={brand.background.gradient}
+            onChange={(gradient) =>
+              set((b) => ({
                 ...b,
                 id: 'personalizada',
-                background: { style: 'image', image: src },
-              }))}
-            />
-          </Field>
+                background: { ...b.background, style: 'gradient', gradient },
+              }))
+            }
+          />
         )}
+        <BackgroundEditor set={set} />
       </Group>
 
       <Group title="Fonte dos títulos">

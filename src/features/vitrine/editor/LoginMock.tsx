@@ -1,5 +1,6 @@
 import { Check, Delete, Globe, Mail, Phone } from 'lucide-react'
 import { BrandArt } from '@/components/brand/BrandArt'
+import { BrandBackdrop } from '@/components/brand/BrandBackdrop'
 import { BrandLogo } from '@/components/brand/BrandLogo'
 import { useBrand } from '@/theme/BrandContext'
 import type { LoginLayout } from '@/theme/brand/schema'
@@ -103,9 +104,23 @@ function ImagePanel({ side }: { side: 'left' | 'right' }) {
  * Prévia da tela de login no layout do Figma v5, menor que a tela de verdade.
  * Três visões: imagem à esquerda, à direita, ou de fundo com o formulário num cartão.
  */
-export function LoginMock({ layout }: { layout: LoginLayout }) {
+export function LoginMock({
+  layout,
+  onlyBackground = false,
+}: {
+  layout: LoginLayout
+  onlyBackground?: boolean
+}) {
   const frame =
-    'relative flex min-h-96 w-full overflow-hidden rounded-lg border border-line-subtle bg-app shadow-card'
+    'relative flex min-h-96 w-full overflow-hidden rounded-lg border border-line-subtle shadow-card'
+
+  if (onlyBackground) {
+    return (
+      <div role="img" aria-label="Fundo da tela de login" className={frame}>
+        <BrandBackdrop />
+      </div>
+    )
+  }
 
   if (layout === 'background-card') {
     return (
@@ -117,8 +132,11 @@ export function LoginMock({ layout }: { layout: LoginLayout }) {
             <BrandLogo surface="dark" className="h-8 max-w-36 object-contain" />
             <Contact />
           </div>
-          <div className="flex shrink-0 justify-center rounded-lg bg-app p-6 shadow-card">
-            <Form />
+          <div className="relative flex shrink-0 justify-center overflow-hidden rounded-lg p-6 shadow-card">
+            <BrandBackdrop />
+            <div className="relative">
+              <Form />
+            </div>
           </div>
         </div>
       </div>
@@ -126,8 +144,11 @@ export function LoginMock({ layout }: { layout: LoginLayout }) {
   }
 
   const form = (
-    <div className="flex flex-1 items-center justify-center p-6">
-      <Form />
+    <div className="relative flex flex-1 items-center justify-center p-6">
+      <BrandBackdrop />
+      <div className="relative flex w-full justify-center">
+        <Form />
+      </div>
     </div>
   )
   return (

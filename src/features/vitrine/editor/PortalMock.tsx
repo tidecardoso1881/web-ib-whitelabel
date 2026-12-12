@@ -2,6 +2,7 @@ import { ArrowDownLeft, ArrowUpRight, Bell, Copy, Eye, KeyRound, QrCode, Send } 
 import { useState, type ReactNode } from 'react'
 import { ShortcutTile } from '@/components/actions/ShortcutTile'
 import { BrandCard } from '@/components/brand/BrandCard'
+import { BrandBackdrop } from '@/components/brand/BrandBackdrop'
 import { BrandLogo } from '@/components/brand/BrandLogo'
 import { Accordion } from '@/components/controls/Accordion'
 import { Badge, type BadgeTone } from '@/components/feedback/Badge'
@@ -197,15 +198,23 @@ const CONTENT: Record<SectionId, () => ReactNode> = {
 }
 
 /** Prévia do portal com a marca, navegável entre Início, Pix, Cobrança, Extrato, Limites e FAQ. */
-export function PortalMock() {
+export function PortalMock({ onlyBackground = false }: { onlyBackground?: boolean }) {
   const [active, setActive] = useState<SectionId>('home')
   const section = SECTIONS.find((s) => s.id === active)!
   const Content = CONTENT[active]
+  if (onlyBackground) {
+    return (
+      <div className="relative min-h-96 overflow-hidden rounded-lg border border-line-subtle shadow-card">
+        <BrandBackdrop />
+      </div>
+    )
+  }
   return (
-    <div className="flex min-h-96 overflow-hidden rounded-lg border border-line-subtle bg-app text-content shadow-card">
+    <div className="relative flex min-h-96 overflow-hidden rounded-lg border border-line-subtle text-content shadow-card">
+      <BrandBackdrop />
       <nav
         aria-label="Menu da prévia"
-        className="flex flex-col items-center gap-1 bg-surface px-2 py-3"
+        className="relative flex flex-col items-center gap-1 bg-surface px-2 py-3"
       >
         {SECTIONS.map((s) => (
           <SideNavItem
@@ -217,7 +226,7 @@ export function PortalMock() {
           />
         ))}
       </nav>
-      <div className="flex min-w-0 flex-1 flex-col gap-4 p-4">
+      <div className="relative flex min-w-0 flex-1 flex-col gap-4 p-4">
         <div className="flex items-center justify-between gap-3 border-b border-line-subtle pb-3">
           <BrandLogo className="h-7 max-w-32 object-contain" />
           <div className="flex items-center gap-3 text-content-secondary">

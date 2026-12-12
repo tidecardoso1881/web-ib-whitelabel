@@ -12,6 +12,7 @@
 - `BrandPanel` com `showIdentity={false}` (sem marca pronta, nome e slogan) e `resetTo={neutralBrand}` no editor. A página `/tema` continua completa.
 - Nome e slogan: backlog (H1.7).
 - Painel na ordem Tema, Cores, Fundo, Fonte dos títulos, Login, Importar logo, Importar imagem; botão "Resetar" no topo volta ao neutro.
+- Fundo: Cor sólida (1 cor) ou Degradê (Linear, Radial, Cônico, Diamante, Malha, Repetido), sem Imagem. Régua com cor inicial e final, direção em graus (linear, cônico, repetido) e 4 pontos na malha. `background.gradient`, `background.angle` e `background.colors` no schema; CSS em `src/theme/brand/background.ts`. Botão "Ver só o fundo" nas prévias. Cores do fundo saíram do grupo Cores.
 - Página do editor com a classe `.ib-neutral` (cores fixas em `theme.css`); as prévias usam `.ib-brand`, que o `brandCss` preenche com as cores da marca. Tema só Escuro e Claro.
 
 ## H1.1 · Entender a vitrine

@@ -137,6 +137,28 @@ describe('E1 Monte seu banco', () => {
     ).toBeInTheDocument()
   })
 
+  it('fundo: sem imagem, cor sólida mostra uma cor e degradê mostra início, fim e direção', async () => {
+    renderWithBrand(<BrandEditor />)
+    expect(screen.queryByLabelText('Imagem')).not.toBeInTheDocument()
+    expect(screen.getByLabelText('Cor inicial')).toBeInTheDocument()
+    expect(screen.getByLabelText('Cor final')).toBeInTheDocument()
+    expect(screen.getByLabelText(/Direção/)).toBeInTheDocument()
+    await userEvent.click(screen.getByLabelText('Malha'))
+    expect(screen.getByLabelText('Ponto 4')).toBeInTheDocument()
+    await userEvent.click(screen.getByLabelText('Cor sólida'))
+    expect(screen.getByLabelText('Cor do fundo')).toBeInTheDocument()
+    expect(screen.queryByLabelText('Cor inicial')).not.toBeInTheDocument()
+  })
+
+  it('ver só o fundo esconde o conteúdo das prévias', async () => {
+    renderWithBrand(<BrandEditor />)
+    await userEvent.click(screen.getByRole('button', { name: 'Ver só o fundo' }))
+    expect(screen.queryByRole('button', { name: 'Pix' })).not.toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Fundo da tela de login' })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Mostrar o conteúdo' }))
+    expect(screen.getByRole('button', { name: 'Pix' })).toBeInTheDocument()
+  })
+
   it('editor sem violações de acessibilidade', async () => {
     const { container } = renderWithBrand(<BrandEditor />)
     expect(await axeViolations(container)).toEqual([])
