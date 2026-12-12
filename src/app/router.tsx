@@ -7,6 +7,7 @@ import { ForgotPassword } from '@/features/acesso/ForgotPassword'
 import { LoginScreen } from '@/features/acesso/LoginScreen'
 import { ComingSoonArea } from '@/features/portal/ComingSoonArea'
 import { HomePage } from '@/features/home/HomePage'
+import { TransactionDetail } from '@/features/comprovante/TransactionDetail'
 import { PortalLayout } from '@/features/portal/PortalLayout'
 import { RequireSession } from '@/features/acesso/RequireSession'
 import { LandingPage } from '@/features/vitrine/LandingPage'
@@ -39,6 +40,7 @@ export const router = createBrowserRouter([
         children: [
           { index: true, element: <HomePage /> },
           { path: 'em-breve/:area', element: <ComingSoonArea /> },
+          { path: 'comprovante/:id', element: <TransactionDetail /> },
           { path: '*', element: <ComingSoonArea /> },
         ],
       },

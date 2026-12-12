@@ -4,6 +4,18 @@ Mais recentes no topo. "Tide" = decidido pelo Tide; "proposta aceita" = recomend
 
 ## 12/12/2026
 
+### E4 Home e padrões do benchmark: finalizados (Tide: "o restante aprovado", "Aprovado comprovante")
+
+- Todos os itens validados na tela. O comprovante passou a abrir pelo nome de qualquer lançamento do Extrato.
+- Próximo: "Baixar comprovante" gera um PDF de verdade a partir de um modelo com o logo e as cores da marca (Tide: "seria melhor montar um template que gere um pdf e não um print da Tela"), reaproveitado nos comprovantes do Pix.
+
+### Padrões do benchmark aplicados no IB (Tide: "Aceito aplicar sua recomendação já")
+
+- As 6 melhorias prioritárias do estudo de um IB PJ de mercado entram no banco: tipografia mais leve (títulos 24px, texto 16px, menu 16px regular com o ativo só pelo fundo), cabeçalho padrão com trilha em todas as telas (Tide: "importante implementar a trilha"), ocultar valores em tudo com teste, faixa de atalhos por área, molde de lista PJ e comprovante em página.
+- Sem copiar marca, textos ou imagens do banco estudado. A ferramenta (Monte seu banco, catálogo) mantém os tamanhos de texto do Figma.
+- Risco aceito: a tipografia do banco se afasta um pouco do Figma.
+- Os outros padrões da seção "Componentes e padrões que valem aprender" (Tide gostou dela para a componentização) ficam no backlog, cada um ligado ao épico que vai usá-lo. Relatório: `entregas/padroes-benchmark.html`.
+
 ### E4: cards fiéis aos prints de 3 alturas (Tide)
 
 - Cada card tem as 3 alturas do Figma, com o conteúdo crescendo por altura. Cartão da empresa e Aprovações têm um tamanho só. Todos começam pequenos (Tide: "como padrão todos iniciam com visão de 1x3"); o Resetar volta a isso.

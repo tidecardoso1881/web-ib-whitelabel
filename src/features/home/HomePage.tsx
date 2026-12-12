@@ -18,6 +18,7 @@ import { LayoutDashboard, Plus, RotateCcw } from 'lucide-react'
 import { useState } from 'react'
 import { useBlocker } from 'react-router'
 import { Button } from '@/components/actions/Button'
+import { PageHeader } from '@/components/navigation/PageHeader'
 import { EmptyState } from '@/components/feedback/EmptyState'
 import { Skeleton, SkeletonGroup } from '@/components/feedback/Skeleton'
 import { useToast } from '@/components/feedback/toastContext'
@@ -83,42 +84,44 @@ export function HomePage() {
 
   return (
     <section className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-center gap-3">
-        <h1 className="mr-auto text-page-title text-content">
-          Olá, {demoUser.nome.split(' ')[0]}! Que bom ter você de volta.
-        </h1>
-        {editing ? (
+      <PageHeader
+        crumbs={[{ label: 'Início' }]}
+        title={`Olá, ${demoUser.nome.split(' ')[0]}! Que bom ter você de volta.`}
+        subtitle={
+          editing
+            ? 'Arraste pela alça para mover, use os 3 tracinhos para a altura e o lápis para a largura. O X tira o card; ele volta pela galeria.'
+            : 'O resumo da sua empresa. Organize os cards do seu jeito.'
+        }
+        actions={
           <>
-            <Button variant="secondary" size="sm" icon={Plus} onClick={() => setGallery(true)}>
-              Adicionar widget
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              icon={RotateCcw}
-              onClick={() => setConfirmReset(true)}
-            >
-              Resetar
-            </Button>
-            <Button variant="secondary" size="sm" onClick={home.cancel}>
-              Cancelar
-            </Button>
-            <Button size="sm" onClick={save}>
-              Salvar
-            </Button>
+            {editing ? (
+              <>
+                <Button variant="secondary" size="sm" icon={Plus} onClick={() => setGallery(true)}>
+                  Adicionar widget
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  icon={RotateCcw}
+                  onClick={() => setConfirmReset(true)}
+                >
+                  Resetar
+                </Button>
+                <Button variant="secondary" size="sm" onClick={home.cancel}>
+                  Cancelar
+                </Button>
+                <Button size="sm" onClick={save}>
+                  Salvar
+                </Button>
+              </>
+            ) : (
+              <Button variant="secondary" size="sm" icon={LayoutDashboard} onClick={home.start}>
+                Organizar tela
+              </Button>
+            )}
           </>
-        ) : (
-          <Button variant="secondary" size="sm" icon={LayoutDashboard} onClick={home.start}>
-            Organizar tela
-          </Button>
-        )}
-      </div>
-      {editing && (
-        <p className="text-detail text-content-secondary">
-          Arraste pela alça para mover, use os 3 tracinhos para a altura e o lápis para a largura. O
-          X tira o card; ele volta pela galeria.
-        </p>
-      )}
+        }
+      />
 
       {layout.items.length === 0 ? (
         <EmptyState title="Sua Home está vazia">

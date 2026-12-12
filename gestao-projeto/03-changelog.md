@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-12 · Padrões do benchmark no IB finalizado
+
+- Banco com tipografia mais leve, cabeçalho padrão com trilha em todas as telas, ocultar valores também nas notificações, faixa de atalhos com "Novidade" e "Organizar atalhos" em cada área e comprovante em página aberto pelo Extrato.
+- Catálogo: Cabeçalho de página e trilha, Faixa de atalhos da área e Molde de lista PJ; selo de status com ícone; ações da tabela fixas ao rolar de lado.
+- Padrões restantes do estudo registrados no backlog dos épicos. Relatório: `entregas/padroes-benchmark.html`.
+
 ## 2026-12-12 · Onda 1 · E4 Home e painel de widgets finalizado
 
 - Home do banco com 9 cards: Extrato, Pagar, cartão da marca, Cobrança, Multicontas, Limites, Transferir, Pix e Aprovações. Saldo igual ao do topo.
