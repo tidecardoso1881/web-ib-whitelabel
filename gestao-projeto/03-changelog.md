@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-12 · Onda 1 · E3 Estrutura do portal finalizado
+
+- Banco em `/banco` com menu lateral, topo (saldo, ocultar valores, dados da conta, busca, tema, sino, menu do usuário) e rodapé fino (avaliação com comentário opcional, Fale conosco, dúvidas num balão).
+- Áreas ainda não construídas mostram "Em breve nesta demonstração".
+- Menu por nível de zoom: completo, só ícones, gaveta pelo ☰; aviso de tela pequena a partir de 200%.
+- Componente "Valor em dinheiro" no catálogo; sanfona ganhou o tamanho compacto.
+- Aprovado pelo Tide. Relatório: `entregas/relatorio-onda-1-e03.html`.
+
 ## 2026-12-12 · Onda 1 · E2 Acesso finalizado
 
 - Aprovado na tela pelo Tide ("Testado e aprovado"). Próximo: E3 Estrutura do portal.

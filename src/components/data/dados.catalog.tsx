@@ -3,6 +3,7 @@ import type { CatalogEntry } from '@/features/catalog/types'
 import {
   CalendarDemo,
   CopyTableDemo,
+  MoneyDemo,
   ExpandableTableDemo,
   PaginationDemo,
   PeriodFilterDemo,
@@ -91,6 +92,19 @@ const entries: CatalogEntry[] = [
     render: () => (
       <Demo title="Filtrar por período">
         <PeriodFilterDemo />
+      </Demo>
+    ),
+  },
+  {
+    id: 'valor-em-dinheiro',
+    name: 'Valor em dinheiro',
+    group: 'dados',
+    order: 7,
+    description:
+      'Todo valor em reais do banco usa este componente. "Ocultar valores" (o olho do topo) troca todos por "R$ •••" de uma vez e fica guardado no navegador.',
+    render: () => (
+      <Demo title="Clique em Ocultar valores">
+        <MoneyDemo />
       </Demo>
     ),
   },

@@ -40,3 +40,14 @@
 - **Arquivos:** `src/app/ScreenSizeGuard.tsx` no `RootLayout`, valendo para todas as páginas.
 - **Comportamento:** `matchMedia('(min-width: 768px)')` com escuta de mudança; abaixo disso renderiza só o aviso (logo da marca, título, texto) no lugar da página, sem desmontar o estado guardado (marca e preferências ficam no navegador). Sem `matchMedia` (ambiente de teste), considera tela larga.
 - **Testes:** `screen-size.test.tsx` · `H3.6-a tela estreita mostra o aviso`, `H3.6-b alargar mostra a página`, axe no aviso.
+
+## Como ficou (12/12/2026)
+
+- Rotas: `/banco` (Início provisória até o E4), `/banco/em-breve/:area`. `PortalLayout` com `Topbar`, `SideNav`, `<Outlet />` e `Footer`.
+- `Money` e `hideValues` ficaram em `src/components/data/` (componente e preferência juntos, sem depender de `features`). Chave `ib:hide-values` no `localStorage`.
+- Topo: sem o nome do banco (regra: nome do banco nunca em texto). Dados da conta em linha a partir de `xl`; abaixo, no popover "Dados da conta". Último acesso fictício (um dia antes de entrar).
+- Menu: aberto a partir de 1024 px; no tablet só ícones, abrindo por cima com fundo escuro. `useMediaQuery` em `src/lib/`.
+- "Quero o meu banco" aponta para `/` até o E13 Contato.
+- Testes: `src/features/portal/portal.test.tsx` (6).
+- Ajustes do Tide (12/12): o portal usa o fundo escolhido no editor (`BrandBackdrop`, no tema escuro); rodapé numa faixa fina, com as dúvidas num balão; no editor, quem já entrou vê "Voltar ao meu banco" (direto a `/banco`) e "Ver o login".
+- Responsividade por zoom (12/12): menu completo ≥ 1150 px, ícones ≥ 820 px, gaveta pelo ☰ ≥ 720 px; abaixo de 720 px o aviso (antes 768 px). Ver `02-decisoes.md`.
