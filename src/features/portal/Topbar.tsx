@@ -24,9 +24,25 @@ import { demoUser, findAccount, type DemoAccount } from '@/demo/usuarios'
 import { useBrand } from '@/theme/BrandContext'
 
 const NOTIFICATIONS: NotificationItem[] = [
-  { id: 'n1', title: 'Pix recebido', message: 'Você recebeu R$ 1.250,00 de Comercial Sol Ltda.' },
+  {
+    id: 'n1',
+    title: 'Pix recebido',
+    message: (
+      <>
+        Você recebeu <Money value={1250} /> de Comercial Sol Ltda.
+      </>
+    ),
+  },
   { id: 'n2', title: 'Aprovação pendente', message: '2 pagamentos esperam a sua aprovação.' },
-  { id: 'n3', title: 'Boleto vence amanhã', message: 'Fornecedor Alfa, R$ 3.480,90.' },
+  {
+    id: 'n3',
+    title: 'Boleto vence amanhã',
+    message: (
+      <>
+        Fornecedor Alfa Ltda., <Money value={3480.9} />.
+      </>
+    ),
+  },
 ]
 
 const lastAccessFmt = new Intl.DateTimeFormat('pt-BR', {

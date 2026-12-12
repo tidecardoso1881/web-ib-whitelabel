@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-12 · Padrões do benchmark no IB finalizado
+
+- Banco com tipografia mais leve, cabeçalho padrão com trilha em todas as telas, ocultar valores também nas notificações, faixa de atalhos com "Novidade" e "Organizar atalhos" em cada área e comprovante em página aberto pelo Extrato.
+- Catálogo: Cabeçalho de página e trilha, Faixa de atalhos da área e Molde de lista PJ; selo de status com ícone; ações da tabela fixas ao rolar de lado.
+- Padrões restantes do estudo registrados no backlog dos épicos. Relatório: `entregas/padroes-benchmark.html`.
+
+## 2026-12-12 · Onda 1 · E4 Home e painel de widgets finalizado
+
+- Home do banco com 9 cards: Extrato, Pagar, cartão da marca, Cobrança, Multicontas, Limites, Transferir, Pix e Aprovações. Saldo igual ao do topo.
+- "Organizar tela": mover (mouse, toque e teclado), altura em 3 tamanhos, largura de 1 a 3 colunas, tirar e colocar pela galeria, Salvar, Cancelar e Resetar.
+- Arrumação guardada por marca e por usuário; pergunta antes de sair sem salvar.
+- Carregando e versões vazias por card. Relatório: `entregas/relatorio-onda-1-e04.html`.
+
 ## 2026-12-12 · Onda 2 · E6 Pix: base e tela inicial (para validar)
 
 - Tela inicial do Pix em `/banco/pix` (Figma "PIX - Painel"): atalhos, Enviar com busca de favorecido e 4 jeitos de enviar, Minhas chaves, Contatos recorrentes, Fluxo de caixa Pix (1D a 1A), Resumo das transações, Aprovações e Limites.

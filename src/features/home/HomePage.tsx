@@ -1,0 +1,275 @@
+import {
+  DndContext,
+  KeyboardSensor,
+  PointerSensor,
+  TouchSensor,
+  closestCenter,
+  useSensor,
+  useSensors,
+  type Announcements,
+  type DragEndEvent,
+} from '@dnd-kit/core'
+import {
+  SortableContext,
+  rectSortingStrategy,
+  sortableKeyboardCoordinates,
+} from '@dnd-kit/sortable'
+import { LayoutDashboard, Plus, RotateCcw } from 'lucide-react'
+import { useState } from 'react'
+import { useBlocker } from 'react-router'
+import { Button } from '@/components/actions/Button'
+import { PageHeader } from '@/components/navigation/PageHeader'
+import { EmptyState } from '@/components/feedback/EmptyState'
+import { Skeleton, SkeletonGroup } from '@/components/feedback/Skeleton'
+import { useToast } from '@/components/feedback/toastContext'
+import { ConfirmDialog } from '@/components/overlays/ConfirmDialog'
+import { Sheet } from '@/components/overlays/Sheet'
+import { useDadosConta } from '@/demo/conta'
+import { useSession } from '@/demo/session'
+import { demoUser } from '@/demo/usuarios'
+import { cn } from '@/lib/cn'
+import { useBrand } from '@/theme/BrandContext'
+import { brandKeyOf, layoutKey, move, WIDGET_IDS, type WidgetId } from './layout'
+import { useHomeLayout } from './useHomeLayout'
+import { WidgetCard } from './WidgetCard'
+import { WIDGETS } from './widgets/registry'
+
+const title = (id: string | number) => WIDGETS[id as WidgetId]?.title ?? String(id)
+
+/**
+ * Home (E4): painel de cards que cada usuário organiza. "Organizar tela" liga os controles
+ * de mover, tamanho, largura e tirar; Salvar guarda a arrumação por marca e por usuário.
+ */
+export function HomePage() {
+  const session = useSession()
+  const { brand } = useBrand()
+  const toast = useToast()
+  const dados = useDadosConta(session?.accountId)
+  const home = useHomeLayout(layoutKey(brandKeyOf(brand), session?.userId ?? 'anonimo'))
+  const { layout, editing } = home
+  const [gallery, setGallery] = useState(false)
+  const [confirmReset, setConfirmReset] = useState(false)
+  const blocker = useBlocker(home.dirty)
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 5 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  )
+  const ids = layout.items.map((i) => i.id)
+  const pos = (id: string | number) => `${ids.indexOf(id as WidgetId) + 1} de ${ids.length}`
+  const announcements: Announcements = {
+    onDragStart: ({ active }) => `Card ${title(active.id)} pego. Posição ${pos(active.id)}.`,
+    onDragOver: ({ active, over }) =>
+      over ? `Card ${title(active.id)} sobre a posição ${pos(over.id)}.` : undefined,
+    onDragEnd: ({ active, over }) =>
+      over
+        ? `Card ${title(active.id)} solto na posição ${pos(over.id)}.`
+        : `Card ${title(active.id)} solto.`,
+    onDragCancel: ({ active }) => `Mover cancelado. O card ${title(active.id)} voltou ao lugar.`,
+  }
+  const onDragEnd = ({ active, over }: DragEndEvent) => {
+    if (!over || active.id === over.id) return
+    home.update((l) => ({
+      ...l,
+      items: move(l.items, ids.indexOf(active.id as WidgetId), ids.indexOf(over.id as WidgetId)),
+    }))
+  }
+  const outside = WIDGET_IDS.filter((id) => !ids.includes(id))
+
+  const save = () => {
+    home.save()
+    toast({ title: 'Home salva' })
+  }
+
+  return (
+    <section className="flex flex-col gap-5">
+      <PageHeader
+        crumbs={[{ label: 'Início' }]}
+        title={`Olá, ${demoUser.nome.split(' ')[0]}! Que bom ter você de volta.`}
+        subtitle={
+          editing
+            ? 'Arraste pela alça para mover, use os 3 tracinhos para a altura e o lápis para a largura. O X tira o card; ele volta pela galeria.'
+            : 'O resumo da sua empresa. Organize os cards do seu jeito.'
+        }
+        actions={
+          <>
+            {editing ? (
+              <>
+                <Button variant="secondary" size="sm" icon={Plus} onClick={() => setGallery(true)}>
+                  Adicionar widget
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  icon={RotateCcw}
+                  onClick={() => setConfirmReset(true)}
+                >
+                  Resetar
+                </Button>
+                <Button variant="secondary" size="sm" onClick={home.cancel}>
+                  Cancelar
+                </Button>
+                <Button size="sm" onClick={save}>
+                  Salvar
+                </Button>
+              </>
+            ) : (
+              <Button variant="secondary" size="sm" icon={LayoutDashboard} onClick={home.start}>
+                Organizar tela
+              </Button>
+            )}
+          </>
+        }
+      />
+
+      {layout.items.length === 0 ? (
+        <EmptyState title="Sua Home está vazia">
+          {editing
+            ? 'Use "Adicionar widget" para colocar cards.'
+            : 'Clique em "Organizar tela" para colocar cards.'}
+        </EmptyState>
+      ) : (
+        <DndContext
+          sensors={sensors}
+          collisionDetection={closestCenter}
+          onDragEnd={onDragEnd}
+          accessibility={{
+            announcements,
+            screenReaderInstructions: {
+              draggable:
+                'Para mover o card, aperte Espaço. Use as setas para escolher o lugar e Espaço de novo para soltar, ou Esc para cancelar.',
+            },
+          }}
+        >
+          <SortableContext items={ids} strategy={rectSortingStrategy}>
+            <Grid loading={!dados} editing={editing}>
+              {layout.items.map((item) => {
+                const { Component } = WIDGETS[item.id]
+                return (
+                  <WidgetCard
+                    key={item.id}
+                    item={item}
+                    editing={editing}
+                    onChange={(next) =>
+                      home.update((l) => ({
+                        ...l,
+                        items: l.items.map((i) => (i.id === next.id ? next : i)),
+                      }))
+                    }
+                    onRemove={() =>
+                      home.update((l) => ({ ...l, items: l.items.filter((i) => i.id !== item.id) }))
+                    }
+                  >
+                    {dados ? (
+                      <Component dados={dados} h={item.h} w={item.w} />
+                    ) : (
+                      <div className="flex h-full flex-col gap-3">
+                        <Skeleton className="h-8 w-2/3" />
+                        <Skeleton className="min-h-8 flex-1" />
+                      </div>
+                    )}
+                  </WidgetCard>
+                )
+              })}
+            </Grid>
+          </SortableContext>
+        </DndContext>
+      )}
+
+      <Sheet
+        open={gallery}
+        onOpenChange={setGallery}
+        title="Adicionar widget"
+        size="sm"
+        description="Widgets que estão fora da sua Home"
+      >
+        {outside.length === 0 ? (
+          <EmptyState size="compact" title="Todos os widgets já estão na sua Home" />
+        ) : (
+          <ul className="flex flex-col gap-2">
+            {outside.map((id) => (
+              <li key={id}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    home.update((l) => ({ ...l, items: [...l.items, { id, w: 1, h: 1 }] }))
+                    setGallery(false)
+                  }}
+                  className="flex w-full items-center gap-3 rounded-md bg-surface p-3 text-left hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-line-focus"
+                >
+                  <span
+                    aria-hidden
+                    className="grid h-10 w-14 shrink-0 grid-rows-3 gap-1 rounded-sm bg-surface-raised p-1.5"
+                  >
+                    <span className="w-2/3 rounded-pill bg-brand-primary" />
+                    <span className="rounded-pill bg-content-secondary opacity-40" />
+                    <span className="w-1/2 rounded-pill bg-content-secondary opacity-40" />
+                  </span>
+                  <span className="flex-1 text-label text-content">{WIDGETS[id].title}</span>
+                  <Plus aria-hidden className="size-4 text-brand-primary" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Sheet>
+
+      <ConfirmDialog
+        open={confirmReset}
+        onOpenChange={setConfirmReset}
+        title="Voltar a Home para a arrumação original?"
+        confirmLabel="Sim, voltar ao original"
+        onConfirm={() => {
+          home.reset()
+          setConfirmReset(false)
+        }}
+      >
+        Os cards voltam para a ordem e o tamanho de fábrica. Nada é guardado até você clicar em
+        Salvar.
+      </ConfirmDialog>
+
+      <ConfirmDialog
+        open={blocker.state === 'blocked'}
+        onOpenChange={(open) => {
+          if (open || blocker.state !== 'blocked') return
+          home.cancel()
+          blocker.proceed()
+        }}
+        title="Salvar as mudanças da Home?"
+        confirmLabel="Salvar e sair"
+        cancelLabel="Sair sem salvar"
+        onConfirm={() => {
+          save()
+          blocker.proceed?.()
+        }}
+      >
+        Você mexeu na Home e ainda não salvou.
+      </ConfirmDialog>
+    </section>
+  )
+}
+
+function Grid({
+  loading,
+  editing,
+  children,
+}: {
+  loading: boolean
+  editing: boolean
+  children: React.ReactNode
+}) {
+  // Linhas de altura fixa (pequeno = 1, médio = 2, grande = 3). Organizando, abre espaço
+  // entre as colunas para os controles que ficam à direita de cada card.
+  const cls = cn(
+    'grid grid-flow-row-dense auto-rows-60 grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3',
+    editing && 'gap-x-12 pr-10',
+  )
+  return loading ? (
+    <SkeletonGroup label="Carregando a Home" className={cls}>
+      {children}
+    </SkeletonGroup>
+  ) : (
+    <div className={cls}>{children}</div>
+  )
+}

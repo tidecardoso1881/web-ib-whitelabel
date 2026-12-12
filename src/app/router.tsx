@@ -6,7 +6,8 @@ import { AccountPicker } from '@/features/acesso/AccountPicker'
 import { ForgotPassword } from '@/features/acesso/ForgotPassword'
 import { LoginScreen } from '@/features/acesso/LoginScreen'
 import { ComingSoonArea } from '@/features/portal/ComingSoonArea'
-import { HomeProvisoria } from '@/features/portal/HomeProvisoria'
+import { HomePage } from '@/features/home/HomePage'
+import { TransactionDetail } from '@/features/comprovante/TransactionDetail'
 import { PortalLayout } from '@/features/portal/PortalLayout'
 import { pixRoutes } from '@/features/pix/PixRoutes'
 import { RequireSession } from '@/features/acesso/RequireSession'
@@ -38,9 +39,10 @@ export const router = createBrowserRouter([
           </RequireSession>
         ),
         children: [
-          { index: true, element: <HomeProvisoria /> },
+          { index: true, element: <HomePage /> },
           { path: 'em-breve/:area', element: <ComingSoonArea /> },
           pixRoutes,
+          { path: 'comprovante/:id', element: <TransactionDetail /> },
           { path: '*', element: <ComingSoonArea /> },
         ],
       },
