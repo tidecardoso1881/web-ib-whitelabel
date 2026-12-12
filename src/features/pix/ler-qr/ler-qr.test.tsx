@@ -130,6 +130,18 @@ describe('E6 Pix · H6.10 leitura segura do payload', () => {
     expect(lerQrPix(dyn('javascript:alert(1)'))).toBeNull()
   })
 
+  it('H6.10-e lê os dois tipos que Cobrar gera: estático (txid ***) e dinâmico (txid COB...)', () => {
+    const { cobrancas } = readPix(atlas.id)!
+    const estatica = cobrancas.find((c) => c.txid === '***')!
+    const dinamica = cobrancas.find((c) => c.txid === 'COB1201')!
+    const qrE = lerQrPix(estatica.payload)!
+    expect(qrE).toMatchObject({ valor: null, txid: undefined, chaveTipo: 'cnpj' })
+    expect(cobrancaDoQr(qrE, cobrancas)).toBe(estatica)
+    const qrD = lerQrPix(dinamica.payload)!
+    expect(qrD).toMatchObject({ valor: 12_000, txid: 'COB1201', chaveTipo: 'cnpj' })
+    expect(cobrancaDoQr(qrD, cobrancas)).toBe(dinamica)
+  })
+
   it('entende o valor digitado no jeito brasileiro', () => {
     expect(parseValor('1.234,56')).toBe(1234.56)
     expect(parseValor('80,5')).toBe(80.5)
