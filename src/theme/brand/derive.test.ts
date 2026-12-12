@@ -73,6 +73,7 @@ describe('deriveTokens', () => {
   it('brandCss traz os dois temas e a fonte da marca', () => {
     const css = brandCss(presetBrands[0])
     expect(css).toContain(":root[data-theme='light']")
+    expect(css).toContain(":root[data-theme='light'] .ib-brand{")
     expect(css).toContain('--ib-brand-primary:#3cc8c1;')
     expect(css).toContain("--ib-font-brand:'Montserrat';")
   })

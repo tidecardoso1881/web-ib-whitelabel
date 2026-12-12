@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Onda 1 · E1 Monte seu banco</title>
+<style>
+:root{--ink:#1B1B2F;--muted:#5B6472;--line:#E3E8EC;--teal:#0F8385;--teal-d:#0A5457;--bg:#F7FAFA}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:linear-gradient(135deg,#0B1220,#0D3B40);color:#fff;padding:40px 48px}
+header img{height:52px} header h1{margin:18px 0 6px;font-size:30px} header p{margin:0;opacity:.85;max-width:920px}
+nav{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);padding:10px 48px;display:flex;gap:16px;flex-wrap:wrap;z-index:2}
+nav a{color:var(--teal-d);text-decoration:none;font-weight:600;font-size:14px}
+main{max-width:1180px;margin:0 auto;padding:24px 48px 80px}
+section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px 28px;margin:22px 0}
+h2{margin:0 0 6px;font-size:22px;color:var(--teal-d)} h3{margin:18px 0 6px;font-size:16px}
+.sub{color:var(--muted);margin:0 0 14px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0} th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#F1F6F6;font-weight:600}
+code{font:12.5px ui-monospace,Consolas,monospace;background:#F1F4F6;padding:1px 5px;border-radius:4px}
+pre{background:#0B1220;color:#D5F0EE;border-radius:10px;padding:12px 16px;font:13px/1.5 ui-monospace,Consolas,monospace;overflow:auto}
+.dec{background:#FFF8E6;border:1px solid #F3DFA8;border-radius:10px;padding:10px 14px;margin:10px 0}
+.tag{display:inline-block;border-radius:20px;padding:0 8px;font-size:12px;font-weight:600;background:#E3F4EE;color:#0A6B4F;margin-right:4px}
+.mock{border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:13px}
+.mock .bar{background:#0B1220;color:#cfe;padding:8px 12px;display:flex;gap:10px;align-items:center}
+.mock .bar span{background:#ffffff1a;border-radius:6px;padding:2px 8px}
+.mock .body{display:grid;grid-template-columns:180px 1fr}
+.mock aside{background:#F1F6F6;padding:10px 12px;line-height:1.9}
+.mock .cnt{padding:12px 14px}
+.mock .row{display:grid;grid-template-columns:1fr 220px;gap:12px}
+.mock .ref{border:1px dashed #b9c6cc;border-radius:8px;padding:8px;color:var(--muted);text-align:center}
+.btn{display:inline-block;border-radius:6px;padding:4px 12px;margin:3px;font-size:12px;border:1.5px solid #3CC8C1;color:#0A5457}
+.btn.solid{background:#3CC8C1;color:#0B1220}
+ol.check li{margin:10px 0}
+</style>
+</head>
+<body>
+<header>
+  <img src="../../design-system/brands/sinergia-soft/logo-negativo.svg" alt="Sinergia Soft">
+  <h1>Onda 1 · E1 Monte seu banco</h1>
+  <p>A primeira tela da vitrine e o editor da marca estão no ar no ambiente de desenvolvimento. Também entrou a regra de telas: computador e tablet; em tela menor aparece um aviso.</p>
+</header>
+<nav><a href="#feito">O que foi feito</a><a href="#aviso">Aviso de tela pequena</a><a href="#validar">Para validar</a><a href="#tecnico">Parte técnica</a></nav>
+<main>
+<section id="feito"><h2>O que foi feito</h2>
+<table><tr><th>História</th><th>Na tela</th></tr>
+<tr><td>H1.1 Entender a vitrine</td><td>Página inicial com a frase, os 3 passos (Monte, Navegue, Compartilhe), o login e o cartão de exemplo, e o botão "Monte seu banco".</td></tr>
+<tr><td>H1.2 Nome e logo</td><td>Nome e slogan mudam na hora na prévia do portal e do login. Logo PNG, JPG, WEBP ou SVG até 1 MB; SVG com código embutido é recusado com aviso.</td></tr>
+<tr><td>H1.3 Cores e fonte</td><td>Cor principal, secundária e fundo; aviso quando a cor tem pouco contraste (o tom dos textos é ajustado). Fonte dos títulos. "Voltar ao padrão".</td></tr>
+<tr><td>H1.4 Login e fundo</td><td>Os 3 layouts de login aparecem grandes na prévia; fundo em degradê, cor sólida ou imagem.</td></tr>
+<tr><td>H1.5 Compartilhar</td><td>"Compartilhar" copia o link; quem abre vê a mesma marca. Se houver imagem enviada, o aviso diz que ela não vai no link.</td></tr>
+<tr><td>H1.6 Seguir e voltar</td><td>"Ver meu banco" leva ao login (por enquanto uma tela provisória, o login é o E2). A marca fica salva ao fechar o navegador.</td></tr>
+</table></section>
+<section id="aviso"><h2>Aviso de tela pequena</h2>
+<p>Abaixo de 768 px (celular, janela estreita ou zoom alto) a página some e aparece, com o logo da marca:</p>
+<p class="dec"><b>Esta demonstração foi feita para computador e tablet</b><br>Abra este endereço numa tela maior. Se já estiver no computador, deixe a janela mais larga ou diminua o zoom do navegador (Ctrl e a tecla de menos).</p>
+<p class="sub">Escrevi "diminua o zoom" porque é isso que faz a página caber numa janela de computador. Se você quis dizer outra coisa com "aumente o zoom", me diga o texto e eu troco.</p></section>
+<section id="validar"><h2>Para validar</h2>
+<p class="sub">Endereço: http://localhost:5173 (com o projeto rodando no seu computador).</p>
+<ol class="check">
+<li><b>Página inicial (computador):</b> abra <code>/</code>. Deve aparecer a frase "Monte o internet banking da sua empresa em minutos", os 3 passos e o botão. <i>Recomendo ok.</i></li>
+<li><b>Editor:</b> clique em "Monte seu banco". Troque o nome: ele muda na hora na prévia do portal ("Bem-vindo ao ...") e do login. <i>Recomendo ok.</i></li>
+<li><b>Logo:</b> envie um logo seu em PNG; depois tente um arquivo grande (mais de 1 MB). O primeiro entra; o segundo mostra um aviso e o logo anterior continua. <i>Recomendo ok.</i></li>
+<li><b>Cores:</b> troque para o tema Claro e escolha um amarelo bem claro como cor principal. Aparece o aviso de pouco contraste e os textos continuam legíveis. <i>Recomendo ok.</i></li>
+<li><b>Login e fundo:</b> troque o layout do login e o fundo. A prévia do login muda na hora. <i>Recomendo ok.</i></li>
+<li><b>Compartilhar:</b> clique em "Compartilhar", abra o link numa aba anônima. A marca é a mesma. <i>Recomendo ok.</i></li>
+<li><b>Seguir e voltar:</b> "Ver meu banco" abre a tela provisória do login; "Voltar ao editor" traz tudo como você deixou. Feche o navegador e abra de novo: a marca continua. <i>Recomendo ok.</i></li>
+<li><b>Notebook 1366 e monitor 1920:</b> a página inicial cabe sem rolagem lateral, com o texto à esquerda e a prévia à direita. <i>Recomendo ok.</i></li>
+<li><b>Tablet em pé:</b> no editor, o painel fica em cima e a prévia embaixo, sem rolagem lateral. <i>Recomendo ok.</i></li>
+<li><b>Celular ou janela estreita:</b> aparece o aviso de tela pequena acima. Ao alargar a janela, a página volta na hora. Confira também o texto do aviso. <i>Recomendo ok.</i></li>
+</ol></section>
+<section id="tecnico"><h2>Parte técnica (não precisa validar)</h2>
+<p>126 testes automáticos passando (9 novos do E1 e 2 do aviso), sem violações de acessibilidade; a pipeline do GitHub roda tudo de novo. A marca agora é gravada na hora quando a aba fecha, e o link compartilhado funciona também a partir do editor.</p></section>
+</main>
+</body>
+</html>

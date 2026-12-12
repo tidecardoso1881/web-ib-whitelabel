@@ -20,6 +20,7 @@ Presente em todas as telas: topo com saldo e dados da conta, busca, tema, sino e
 | F3.4 | Tema claro e escuro                   | H3.4      |
 | F3.5 | Rodapé                                | H3.5      |
 | F3.6 | Quero o meu banco (atalho da vitrine) | ver E13   |
+| F3.7 | Aviso de tela pequena                 | H3.6      |
 
 ## Histórias
 
@@ -38,6 +39,8 @@ Presente em todas as telas: topo com saldo e dados da conta, busca, tema, sino e
 - **Dado** que estou no portal, **quando** abro o menu, **então** vejo os nomes das áreas; recolhido, vejo só os ícones com o nome ao passar o mouse.
 - **Dado** que estou numa área, **quando** olho o menu, **então** ela está destacada.
 - **Dado** que clico numa área ainda não construída, **quando** ela abre, **então** vejo "Em breve nesta demonstração" e um atalho para "Quero o meu banco", sem erro.
+
+- **Dado** que estou no tablet, **quando** abro o portal, **então** o menu lateral começa recolhido, só com ícones, e abre por cima da tela ao tocar no botão de menu.
 
 ### H3.3 Esconder todos os valores
 
@@ -59,3 +62,10 @@ Presente em todas as telas: topo com saldo e dados da conta, busca, tema, sino e
 
 - **Dado** que rolo até o fim de qualquer tela, **quando** vejo o rodapé, **então** ele tem o logo da marca, a pesquisa de satisfação, "Fale conosco" e "Ficou com alguma dúvida?".
 - **Dado** que respondo a pesquisa, **quando** escolho uma nota, **então** vejo "Obrigado pela sua opinião".
+
+### H3.6 Aviso de tela pequena
+
+**Como** visitante num celular ou numa janela estreita, **quero** saber por que o banco não aparece, **para** abrir no lugar certo.
+
+- **Dado** que a tela tem menos de 768 px de largura, **quando** abro qualquer página da vitrine, **então** vejo o logo da marca e o aviso "Esta demonstração foi feita para computador e tablet", com a orientação de abrir numa tela maior ou diminuir o zoom do navegador.
+- **Dado** que estou vendo o aviso, **quando** a janela fica mais larga (ou diminuo o zoom), **então** a página aparece na hora, sem recarregar e sem perder nada.

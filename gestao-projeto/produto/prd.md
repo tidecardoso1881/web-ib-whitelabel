@@ -97,13 +97,17 @@ As métricas dependem de uma ferramenta de análise de uso, decidida junto com a
 
 ## 9. Decisões em aberto
 
-| #   | Pergunta                                  | Quem decide | Bloqueia?            |
-| --- | ----------------------------------------- | ----------- | -------------------- |
-| D1  | Ordem das ondas                           | Tide        | Sim, antes da onda 1 |
-| D2  | Para onde vai o formulário de contato     | Tide        | Antes do E13         |
-| D3  | Onde a vitrine fica no ar                 | Tide        | No fim da onda 1     |
-| D4  | Logo do visitante no link compartilhado   | Tide        | Junto com a D3       |
-| D5  | Cards da Home podem alargar além do Figma | Tide        | Antes do E4          |
+| #   | Pergunta                                  | Quem decide | Bloqueia?                              |
+| --- | ----------------------------------------- | ----------- | -------------------------------------- |
+| D1  | Ordem das ondas                           | Tide        | **Decidida 11/12: onda 1 primeiro**    |
+| D2  | Para onde vai o formulário de contato     | Tide        | Antes do E13                           |
+| D3  | Onde a vitrine fica no ar                 | Tide        | No fim da onda 1                       |
+| D4  | Logo do visitante no link compartilhado   | Tide        | Junto com a D3                         |
+| D5  | Cards da Home podem alargar além do Figma | Tide        | **Decidida 11/12: sim, 1 a 3 colunas** |
+
+## Telas suportadas (regra do Tide, 11/12/2026)
+
+O portal funciona em **desktop** (1920, 1440 e 1366 px) e **tablet** (a partir de 768 px). Em tela menor que isso (celular, ou janela de computador estreita ou com zoom alto) o portal não aparece: aparece um aviso com a marca, pedindo uma tela maior ou ajuste do zoom. Cada checklist de validação confere desktop, tablet e o aviso.
 
 ## 10. Fases
 

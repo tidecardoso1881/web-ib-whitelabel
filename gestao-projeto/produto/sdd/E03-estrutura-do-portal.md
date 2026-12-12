@@ -34,3 +34,9 @@
 
 - **Arquivos:** `Footer.tsx`: logo da marca, pesquisa de 1 a 5 (`ToggleButton` em grupo), "Fale conosco" e "Ficou com alguma dúvida?" (`Accordion` do catálogo).
 - **Testes:** `H3.5-a conteúdo do rodapé`, `H3.5-b nota mostra agradecimento`, axe na página.
+
+## H3.6 · Aviso de tela pequena
+
+- **Arquivos:** `src/app/ScreenSizeGuard.tsx` no `RootLayout`, valendo para todas as páginas.
+- **Comportamento:** `matchMedia('(min-width: 768px)')` com escuta de mudança; abaixo disso renderiza só o aviso (logo da marca, título, texto) no lugar da página, sem desmontar o estado guardado (marca e preferências ficam no navegador). Sem `matchMedia` (ambiente de teste), considera tela larga.
+- **Testes:** `screen-size.test.tsx` · `H3.6-a tela estreita mostra o aviso`, `H3.6-b alargar mostra a página`, axe no aviso.

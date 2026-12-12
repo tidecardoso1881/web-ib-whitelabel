@@ -2,7 +2,27 @@
 
 Mais recentes no topo. "Tide" = decidido pelo Tide; "proposta aceita" = recomendação aprovada pelo Tide.
 
-## 11/12/2026
+## 12/12/2026
+
+### E1 Monte seu banco: parcialmente aprovado (Tide: "quero deixar essa parte parcialmente aprovada [...] Somente deixe registrado que não está 100% finalizado")
+
+- **Situação:** E1 aprovado em parte para seguir com a onda 1 e ganhar mais insumo. **Não está 100% finalizado.**
+- **Pendência:** os componentes da prévia do Portal (cartões, atalhos, gráfico, listas) ainda incomodam o Tide; voltam a ser revisados depois, com o que as próximas telas ensinarem.
+- **Ajustes de 12/12 já feitos:** sem nome do banco em texto (só o logo ou o lugar dele); logo normal, negativo e símbolo em 3 quadrados; imagem do login em retângulo; tudo em Roboto (escolha de fonte vai para H1.8); tipos de degradê em miniaturas, sem Repetido; degradês suaves (curva suave em Oklab, alças a 20% no mínimo) e "Tamanho do centro" em radial, cônico e diamante; botão inverter cores; "Sugerir cores" pelo logo; sugestões de fundo e de degradê da paleta da marca; alerta de fundo parecido com a marca; cor do texto em tons claros no tema escuro; botão Compartilhar para o fim da jornada (H1.9).
+- **Próximo:** E2 Acesso.
+
+### Onda 1 (Tide: "Sim para as 2", "Importante que a página seja responsiva", depois "desktop e tablet, celular não")
+
+- **D1:** a construção começa pela onda 1 (Monte seu banco, Acesso, Estrutura, Home, Contato).
+- **D5:** os cards da Home mudam de altura **e de largura** (1, 2 ou 3 colunas), além do que o Figma mostra.
+- **Telas suportadas:** desktop (1920/1440/1366) e tablet (768 px ou mais). Abaixo disso, inclusive celular, aparece um aviso com a marca pedindo tela maior ou menos zoom; não há layout de celular. (Tide corrigiu: "funcionar em desktop e tablet, celular não".)
+
+### Ajustes da tela "Monte seu banco" (Tide, 11/12/2026)
+
+- Página inicial: ilustração neutra (preto, cinza e branco) com "Logo do seu banco"; sem o bloco da marca no topo.
+- **Tema claro e login (regra do Tide, 12/12/2026):** no tema claro o fundo do IB é sempre branco e a cor secundária vai para os textos; a cor principal continua como destaque. O fundo escolhido (sólido ou degradê) vale só no tema escuro. A tela de login é sempre branca (classe `.ib-brand-light`): muda só a imagem e, no layout com cartão, a transparência do cartão.
+- **Ferramenta x internet banking (regra do Tide):** a ferramenta que customiza o banco (página inicial, editor e aviso de tela pequena) usa sempre as cores da Sinergia Soft, fixas (classe `.ib-tool`). O internet banking (prévias do Portal e do Login e o próprio banco) nasce em preto, cinza e branco e só muda com o que o visitante escolhe (classe `.ib-brand`, marca `neutralBrand`). Tema só Escuro e Claro.
+- Editor: sem lista de marcas prontas, sem nome e slogan (ficam para depois, H1.7) e começando em preto, cinza e branco.
 
 ### Git Flow e fase 3
 

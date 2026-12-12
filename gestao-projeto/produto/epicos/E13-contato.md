@@ -36,6 +36,8 @@ Não há tela no Figma. Usa os componentes do catálogo (campos, botões, aviso,
 - **Dado** que montei uma marca, **quando** o formulário abre, **então** ele mostra que o link do meu banco vai junto.
 - **Dado** que preciso consentir com o uso dos dados, **quando** envio, **então** a caixa "Aceito ser contatado" precisa estar marcada (LGPD).
 
+- **Dado** que estou no tablet, **quando** abro o formulário, **então** o teclado certo aparece em cada campo (e-mail, telefone) e o botão "Enviar" continua visível.
+
 ### H13.3 Saber que deu certo
 
 **Como** visitante, **quero** saber que o pedido chegou, **para** ficar tranquilo.

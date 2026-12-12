@@ -1,0 +1,237 @@
+// @vitest-environment jsdom
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { Route, Routes } from 'react-router'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { axeViolations, renderWithBrand } from '@/test/render'
+import { parseBrand } from '@/theme/brand/schema'
+import { isSafeSvgDataUrl } from '@/features/theme-lab/svgSafety'
+import { BrandEditor } from './editor/BrandEditor'
+import { LandingPage } from './LandingPage'
+
+function App() {
+  return (
+    <Routes>
+      <Route path="/" element={<LandingPage />} />
+      <Route path="/montar" element={<BrandEditor />} />
+      <Route path="/entrar" element={<p>Tela de login</p>} />
+    </Routes>
+  )
+}
+
+// O jsdom não tem Blob.stream, usado na compressão do link; a ida e volta do código é testada
+// em share.test.ts (ambiente node). Aqui o foco é a página aplicar a marca vinda do link.
+const linkBrand = vi.hoisted(() => ({ current: null as unknown }))
+vi.mock('@/theme/brand/share', async (orig) => ({
+  ...(await orig<typeof import('@/theme/brand/share')>()),
+  decodeBrand: async () => linkBrand.current,
+}))
+
+const svg = (body: string) =>
+  `data:image/svg+xml;base64,${btoa(`<svg xmlns="http://www.w3.org/2000/svg">${body}</svg>`)}`
+
+beforeEach(() => localStorage.clear())
+
+describe('E1 Monte seu banco', () => {
+  it('H1.1-a frase e botão, sem violações de acessibilidade', async () => {
+    const { container } = renderWithBrand(<App />)
+    expect(
+      screen.getByRole('heading', { level: 1, name: /monte o internet banking/i }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Monte seu banco' })).toHaveAttribute('href', '/montar')
+    expect(await axeViolations(container)).toEqual([])
+  })
+
+  it('H1.1-b o botão abre o editor em preto, cinza e branco, sem lista de marcas, nome ou slogan', async () => {
+    renderWithBrand(<App />)
+    await userEvent.click(screen.getByRole('link', { name: 'Monte seu banco' }))
+    expect(screen.getByRole('heading', { level: 1, name: 'Monte seu banco' })).toBeInTheDocument()
+    expect(screen.getByText('#B5B5B5')).toBeInTheDocument()
+    expect(screen.queryByLabelText('Marca pronta')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Nome')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Slogan')).not.toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Pré-visualização' })).toHaveTextContent(
+      'Logo do seu banco',
+    )
+    expect(screen.getByRole('region', { name: 'Pré-visualização' })).not.toHaveTextContent(
+      'Seu banco',
+    )
+  })
+
+  it('H1.2-e SVG com código embutido é recusado; imagem comum passa', () => {
+    expect(isSafeSvgDataUrl(svg('<circle r="4"/>'))).toBe(true)
+    expect(isSafeSvgDataUrl(svg('<script>alert(1)</script>'))).toBe(false)
+    expect(isSafeSvgDataUrl(svg('<rect onload="x()"/>'))).toBe(false)
+    expect(isSafeSvgDataUrl(svg('<image href="https://evil.example/x.png"/>'))).toBe(false)
+    expect(isSafeSvgDataUrl('data:image/png;base64,AAAA')).toBe(true)
+  })
+
+  it('inverter cores troca a cor inicial pela final', async () => {
+    renderWithBrand(<BrandEditor />)
+    const inicio = screen.getByLabelText('Cor inicial') as HTMLInputElement
+    const fim = screen.getByLabelText('Cor final') as HTMLInputElement
+    const [a, b] = [inicio.value, fim.value]
+    await userEvent.click(screen.getByRole('button', { name: 'Inverter cores' }))
+    expect((screen.getByLabelText('Cor inicial') as HTMLInputElement).value).toBe(b)
+    expect((screen.getByLabelText('Cor final') as HTMLInputElement).value).toBe(a)
+  })
+
+  it('fundo sólido igual à cor da marca: alerta e sugestões; cor do texto em tons claros', async () => {
+    renderWithBrand(<BrandEditor />)
+    await userEvent.click(screen.getByLabelText('Cor sólida'))
+    expect(screen.getByText('Sugestões que combinam com as suas cores')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Texto branco' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    await userEvent.click(screen.getByLabelText('Claro'))
+    expect(screen.queryByRole('group', { name: 'Cor do texto' })).not.toBeInTheDocument()
+    await userEvent.click(screen.getByLabelText('Escuro'))
+    fireEvent.input(screen.getByLabelText('Cor do fundo'), { target: { value: '#b5b5b5' } })
+    expect(await screen.findByRole('alert')).toHaveTextContent('muito parecido')
+    await userEvent.click(screen.getByRole('button', { name: 'Corrigir com uma cor que combine' }))
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('degradê: paleta de sugestões aplica na cor escolhida', async () => {
+    renderWithBrand(<BrandEditor />)
+    const final = screen.getByLabelText('Cor final') as HTMLInputElement
+    await userEvent.click(screen.getByRole('button', { name: 'Cor final', pressed: false }))
+    const chip = within(
+      screen.getByRole('group', { name: 'Aplicar a sugestão em' }).parentElement!,
+    ).getAllByRole('button', { name: /^Usar .* em cor final$/ })[0]
+    await userEvent.click(chip)
+    expect(final.value).not.toBe('')
+    expect((screen.getByLabelText('Cor final') as HTMLInputElement).value.toUpperCase()).toBe(
+      chip.getAttribute('title'),
+    )
+  })
+
+  it('sugerir cores sem logo avisa que falta o logo', async () => {
+    renderWithBrand(<BrandEditor />)
+    await userEvent.click(screen.getByRole('button', { name: 'Sugerir cores' }))
+    expect(await screen.findByText('Nenhum logo carregado')).toBeInTheDocument()
+  })
+
+  it('H1.3-d resetar volta ao preto, cinza e branco', async () => {
+    renderWithBrand(<BrandEditor />)
+    expect(screen.queryByText('Fonte dos títulos')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Compartilhar' })).not.toBeInTheDocument()
+    await userEvent.click(screen.getByLabelText('Diamante'))
+    expect(screen.getByLabelText('Diamante')).toBeChecked()
+    await userEvent.click(screen.getByRole('button', { name: 'Resetar' }))
+    expect(screen.getByLabelText('Linear')).toBeChecked()
+    expect(screen.getByText('#B5B5B5')).toBeInTheDocument()
+  })
+
+  it('H1.4-a o layout de login escolhido aparece na pré-visualização', async () => {
+    renderWithBrand(<BrandEditor />)
+    await userEvent.click(screen.getByRole('button', { name: 'Imagem à direita' }))
+    expect(screen.getByRole('button', { name: 'Imagem à direita' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+  })
+
+  it('H1.5-b o link compartilhado reabre a mesma marca', async () => {
+    const shared = parseBrand({
+      name: 'Banco do Link',
+      colors: { primary: '#C0392B' },
+      login: { layout: 'background-card' },
+    })!
+    linkBrand.current = shared
+    window.history.replaceState(null, '', '/montar#marca=codigo')
+    renderWithBrand(<BrandEditor />)
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Imagem de fundo e cartão' })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      ),
+    )
+    expect(window.location.hash).toBe('')
+    window.history.replaceState(null, '', '/')
+  })
+
+  it('H1.6-a "Ver meu banco" leva ao login e H1.6-c a marca fica salva', async () => {
+    renderWithBrand(<App />)
+    await userEvent.click(screen.getByRole('link', { name: 'Monte seu banco' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Imagem de fundo e cartão' }))
+    await userEvent.click(screen.getByRole('link', { name: /ver meu banco/i }))
+    expect(screen.getByText('Tela de login')).toBeInTheDocument()
+    await waitFor(() => expect(JSON.stringify(localStorage)).toContain('background-card'))
+  })
+
+  it('tema só Escuro e Claro; painel em cores fixas e só as prévias com a marca', () => {
+    const { container } = renderWithBrand(<BrandEditor />)
+    expect(screen.getByLabelText('Escuro')).toBeInTheDocument()
+    expect(screen.getByLabelText('Claro')).toBeInTheDocument()
+    expect(screen.queryByLabelText('Sistema')).not.toBeInTheDocument()
+    expect(container.firstElementChild).toHaveClass('ib-tool')
+    const preview = screen.getByRole('region', { name: 'Pré-visualização' })
+    expect(preview.querySelectorAll('.ib-brand')).toHaveLength(2)
+    expect(
+      screen.getByRole('complementary', { name: 'Personalizar marca' }).closest('.ib-brand'),
+    ).toBeNull()
+  })
+
+  it('prévia do portal navega pelo menu e o login troca de visão', async () => {
+    renderWithBrand(<BrandEditor />)
+    const preview = screen.getByRole('region', { name: 'Pré-visualização' })
+    for (const nome of ['Pix', 'Cobrança', 'Extrato', 'Limites', 'FAQ', 'Início']) {
+      await userEvent.click(within(preview).getByRole('button', { name: nome }))
+      expect(within(preview).getByRole('button', { name: nome })).toHaveAttribute(
+        'aria-current',
+        'page',
+      )
+    }
+    const card = within(preview).getByRole('button', { name: 'Imagem de fundo e cartão' })
+    await userEvent.click(card)
+    expect(card).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByLabelText(/Transparência do cartão/)).toBeInTheDocument()
+    expect(screen.queryByRole('group', { name: 'Login' })).not.toBeInTheDocument()
+    expect(
+      within(preview).getByRole('img', { name: 'Prévia da tela de login' }),
+    ).toBeInTheDocument()
+  })
+
+  it('fundo: sem imagem, cor sólida mostra uma cor e degradê mostra início, fim e direção', async () => {
+    renderWithBrand(<BrandEditor />)
+    expect(screen.queryByLabelText('Imagem')).not.toBeInTheDocument()
+    expect(screen.getByLabelText('Cor inicial')).toBeInTheDocument()
+    expect(screen.getByLabelText('Cor final')).toBeInTheDocument()
+    expect(screen.getByLabelText(/Direção/)).toBeInTheDocument()
+    expect(screen.queryByLabelText('Repetido')).not.toBeInTheDocument()
+    const inicio = screen.getByRole('slider', { name: 'Início da transição' })
+    inicio.focus()
+    await userEvent.keyboard('{Shift>}{ArrowRight}{/Shift}')
+    expect(inicio).toHaveAttribute('aria-valuenow', '10')
+    await userEvent.click(screen.getByLabelText('Malha'))
+    expect(screen.getByLabelText('Ponto 4')).toBeInTheDocument()
+    await userEvent.click(screen.getByLabelText('Cor sólida'))
+    expect(screen.getByLabelText('Cor do fundo')).toBeInTheDocument()
+    expect(screen.queryByLabelText('Cor inicial')).not.toBeInTheDocument()
+  })
+
+  it('ver só o fundo esconde o conteúdo das prévias', async () => {
+    renderWithBrand(<BrandEditor />)
+    await userEvent.click(screen.getByRole('button', { name: 'Ver só o fundo' }))
+    expect(screen.queryByRole('button', { name: 'Pix' })).not.toBeInTheDocument()
+    expect(screen.queryByText('Acesse sua conta')).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Mostrar o conteúdo' }))
+    expect(screen.getByRole('button', { name: 'Pix' })).toBeInTheDocument()
+  })
+
+  it('tema claro: fundo sempre branco, sem escolha de fundo; login sempre branco', async () => {
+    renderWithBrand(<BrandEditor />)
+    await userEvent.click(screen.getByLabelText('Claro'))
+    expect(screen.getByText(/No tema claro o fundo é sempre branco/)).toBeInTheDocument()
+    expect(screen.queryByLabelText('Cor inicial')).not.toBeInTheDocument()
+    const preview = screen.getByRole('region', { name: 'Pré-visualização' })
+    expect(preview.querySelector('.ib-brand-light')).not.toBeNull()
+  })
+
+  it('editor sem violações de acessibilidade', async () => {
+    const { container } = renderWithBrand(<BrandEditor />)
+    expect(await axeViolations(container)).toEqual([])
+  })
+})

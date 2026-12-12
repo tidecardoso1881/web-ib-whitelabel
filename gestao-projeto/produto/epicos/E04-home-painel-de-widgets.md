@@ -67,7 +67,7 @@ Widgets: Extrato, Pagar, Cobrança, Multicontas, Limites, Transferir, PIX, Aprov
 
 - **Dado** que estou organizando, **quando** escolho nos 3 tracinhos a altura pequena, média ou grande, **então** o card muda de altura e mostra mais ou menos conteúdo, como no Figma (pequena: resumo; média: com a lista do dia; grande: com a lista de dois dias).
 - **Dado** que um card cresce, **quando** ele precisa de espaço, **então** os cards de baixo descem sozinhos.
-- **Dado** que a decisão D5 for aprovada, **quando** arrasto a borda lateral de um card, **então** ele ocupa 1, 2 ou 3 colunas.
+- **Dado** que estou organizando, **quando** arrasto a borda lateral de um card (ou uso as setas do teclado nela), **então** ele ocupa 1, 2 ou 3 colunas (decisão D5, aprovada).
 - **Dado** que um card está no menor tamanho, **quando** tento diminuir mais, **então** nada acontece (há um limite por widget).
 
 ### H4.6 Tirar e colocar widgets
@@ -86,7 +86,7 @@ Widgets: Extrato, Pagar, Cobrança, Multicontas, Limites, Transferir, PIX, Aprov
 - **Dado** que organizei a Home, **quando** clico em "Salvar", **então** vejo "Home salva" e os controles somem.
 - **Dado** que salvei, **quando** saio e entro de novo, **então** a Home está como eu deixei.
 - **Dado** que mexi e clico em "Cancelar", **quando** o modo fecha, **então** tudo volta como estava antes de eu mexer.
-- **Dado** que clico em "Voltar ao padrão", **quando** confirmo, **então** a Home volta à arrumação original do Figma.
+- **Dado** que clico em "Resetar", **quando** confirmo, **então** a Home volta à arrumação original do Figma.
 - **Dado** que existem duas marcas ou dois usuários de demonstração, **quando** cada um organiza a sua Home, **então** um não vê a arrumação do outro.
 
 ### H4.8 Home em telas menores
