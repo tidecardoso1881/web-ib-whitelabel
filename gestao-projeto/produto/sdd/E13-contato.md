@@ -37,6 +37,16 @@ interface Lead {
 - **Comportamento:** sucesso → mensagem "Recebemos seu pedido" e próximo passo; falha → `Alert` de erro, dados mantidos, "Tentar de novo"; marca `ib:lead-enviado` para mostrar o estado "já enviado".
 - **Testes:** `H13.3-a sucesso`, `H13.3-b falha mantém os dados`, `H13.3-c já enviado`.
 
+## Construído (P14)
+
+- **Arquivos** (`src/features/contato/`): `ContatoLauncher.tsx` (botão + `Sheet`, refaz o link da marca a cada abertura com `createShareLink()` do `useBrand`, que usa `encodeBrand`), `ContactButton.tsx` (fixo, `z-30`, acima do rodapé), `ContactForm.tsx`, `ContatoConfirmacao.tsx`, `leadSchema.ts` (zod, limites, máscara de telefone), `leadSender.ts`.
+- **Envio:** `demoSender` espera de 600 a 900 ms, grava o pedido em `sessionStorage` na chave `ib:lead-enviado` e não envia nada para fora. O e-mail `falha@teste.com` simula a falha (H13.3-b). O serviço real (D2, `VITE_LEAD_ENDPOINT`) ainda não existe: basta outra implementação de `LeadSender`.
+- **Validação:** `leadSchema.parse` valida de novo antes de enviar, e o `Lead` enviado sai tipado do schema.
+- **Honeypot:** campo `site` fora da tela, fora do teclado e escondido do leitor de tela; preenchido, o formulário finge sucesso e não envia.
+- **Já enviado:** ao reabrir o botão com `ib:lead-enviado` na sessão, o painel diz "Seu pedido já foi enviado" e oferece "Enviar outra mensagem".
+- **Testes:** `contato.test.tsx` e `e2e/contato/h13-*.spec.ts`, um por critério.
+- **Encaixe:** montar `<ContatoLauncher />` no `PortalLayout` e no editor é do P00.
+
 ## Riscos
 
 - LGPD: o texto de consentimento e a política de privacidade precisam de revisão do Tide antes de publicar.

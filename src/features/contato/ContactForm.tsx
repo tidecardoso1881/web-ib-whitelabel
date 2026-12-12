@@ -3,7 +3,7 @@ import { Button } from '@/components/actions/Button'
 import { Checkbox } from '@/components/controls/Checkbox'
 import { Alert } from '@/components/feedback/Alert'
 import { TextField } from '@/components/fields/TextField'
-import { errosDoLead, limites, mascararTelefone, type CampoComErro, type Lead } from './leadSchema'
+import { errosDoLead, leadSchema, limites, mascararTelefone, type CampoComErro } from './leadSchema'
 import { demoSender, type LeadSender } from './leadSender'
 
 export const TEXTO_CONSENTIMENTO = 'Aceito ser contatado pela equipe sobre esta demonstração.'
@@ -68,7 +68,7 @@ export function ContactForm({
     setFalhou(false)
     setEnviando(true)
     try {
-      await sender.send({ ...entrada, consentimento: true } as Lead)
+      await sender.send(leadSchema.parse({ ...entrada, consentimento: true }))
       onEnviado()
     } catch {
       setFalhou(true)
