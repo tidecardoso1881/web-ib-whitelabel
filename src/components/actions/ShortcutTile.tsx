@@ -16,6 +16,11 @@ export interface ShortcutTileProps extends Omit<
   selected?: boolean
   /** square: 140 × 140 (atalhos da Home). wide: 180 × 125 (atalhos do Pix). */
   shape?: 'square' | 'wide'
+  /**
+   * Fundo do atalho. surface (padrão): sobre o fundo da tela. raised: dentro de um cartão,
+   * um tom acima e com borda, para não sumir no tema claro (cartão e atalho no mesmo cinza).
+   */
+  tone?: 'surface' | 'raised'
   /** Só para o catálogo: mostra o estado "passar o mouse" parado. */
   preview?: 'hover'
 }
@@ -26,6 +31,7 @@ export function ShortcutTile({
   children,
   selected,
   shape = 'square',
+  tone = 'surface',
   preview,
   className,
   type = 'button',
@@ -43,7 +49,9 @@ export function ShortcutTile({
           ? 'border-brand-primary bg-transparent text-brand-primary shadow-glow'
           : hot
             ? 'border-transparent bg-surface-raised text-brand-primary'
-            : 'border-transparent bg-surface text-content enabled:hover:bg-surface-raised enabled:hover:text-brand-primary',
+            : tone === 'raised'
+              ? 'border-line-subtle bg-surface-raised text-content enabled:hover:border-brand-primary enabled:hover:text-brand-primary'
+              : 'border-transparent bg-surface text-content enabled:hover:bg-surface-raised enabled:hover:text-brand-primary',
         className,
       )}
       {...rest}

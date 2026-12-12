@@ -60,11 +60,13 @@ test.describe('E2 Acesso', () => {
     await semRolagemLateral(page)
   })
 
-  test('H2.3-a/b/c lista as 3 contas, entra na escolhida e troca sem sair', async ({ page }) => {
+  test('H2.3-a/b/c lista as 3 contas, entra na escolhida e troca sem sair', async ({
+    page,
+    dispositivo,
+  }) => {
     await entrarPelaTela(page, 'nova-rota')
     // O topo mostra a conta escolhida (no tablet, dentro de "Dados da conta").
-    const dados = page.getByRole('button', { name: 'Dados da conta' })
-    if (await dados.isVisible()) await dados.click()
+    if (dispositivo === 'tablet') await page.getByRole('button', { name: 'Dados da conta' }).click()
     await expect(
       page.getByText('Nova Rota Logística S.A.', { exact: true }).filter({ visible: true }),
     ).toHaveCount(1)
