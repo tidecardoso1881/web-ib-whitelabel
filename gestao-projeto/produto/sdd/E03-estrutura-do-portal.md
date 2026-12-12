@@ -50,3 +50,4 @@
 - "Quero o meu banco" aponta para `/` até o E13 Contato.
 - Testes: `src/features/portal/portal.test.tsx` (6).
 - Ajustes do Tide (12/12): o portal usa o fundo escolhido no editor (`BrandBackdrop`, no tema escuro); rodapé numa faixa fina, com as dúvidas num balão; no editor, quem já entrou vê "Voltar ao meu banco" (direto a `/banco`) e "Ver o login".
+- Responsividade por zoom (12/12): menu completo ≥ 1150 px, ícones ≥ 820 px, gaveta pelo ☰ ≥ 720 px; abaixo de 720 px o aviso (antes 768 px). Ver `02-decisoes.md`.

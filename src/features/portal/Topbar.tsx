@@ -6,6 +6,7 @@ import {
   Eye,
   EyeOff,
   LogOut,
+  Menu,
   Moon,
   Palette,
   Sun,
@@ -59,7 +60,7 @@ function AccountData({ account, startedAt }: { account: DemoAccount; startedAt: 
  * Topo do portal (H3.1): saldo com o olho de ocultar valores, dados da conta, busca, tema,
  * sino e o menu do usuário. Em tela estreita os dados da conta ficam num menu.
  */
-export function Topbar() {
+export function Topbar({ onOpenMenu }: { onOpenMenu?: () => void }) {
   const navigate = useNavigate()
   const session = useSession()
   const account = findAccount(session?.accountId)
@@ -72,6 +73,15 @@ export function Topbar() {
 
   return (
     <header className="flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-line-subtle px-6 py-4">
+      {onOpenMenu && (
+        <IconButton
+          variant="plain"
+          icon={Menu}
+          label="Abrir menu"
+          labelSide="right"
+          onClick={onOpenMenu}
+        />
+      )}
       <div className="flex flex-col">
         <span className="text-caption text-content-secondary">Saldo disponível</span>
         <div className="flex items-center gap-2">

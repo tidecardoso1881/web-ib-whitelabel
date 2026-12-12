@@ -4,6 +4,13 @@ Mais recentes no topo. "Tide" = decidido pelo Tide; "proposta aceita" = recomend
 
 ## 12/12/2026
 
+### Responsividade do portal por zoom (Tide: "pode seguir")
+
+- O navegador não informa o zoom, só a largura útil; a regra usa larguras equivalentes a um notebook de 1440 px.
+- Até ~125% (1150 px ou mais): menu lateral completo. De 125% a ~175% (820 a 1150 px): menu só com ícones, abrindo por cima. De 175% a 200% (720 a 820 px): menu escondido atrás do botão ☰ do topo, abrindo como gaveta. Acima de 200% (menos de 720 px): aviso de tela pequena, que cabe inteiro na tela, sem rolagem.
+- Sem barra de menu embaixo: é padrão de celular, que a demonstração não atende, e não comporta 12 áreas.
+- **Ressalva aceita para a demonstração:** a norma de acessibilidade WCAG 1.4.10 (reflow) pede que o site funcione até 400% de zoom. Um banco de verdade precisaria funcionar além de 200%.
+
 ### E2 Acesso: finalizado (Tide: "Testado e aprovado")
 
 - Login nos 3 layouts, token, escolha da conta, esqueci a senha e sair aprovados na tela. Próximo: E3 Estrutura do portal.
