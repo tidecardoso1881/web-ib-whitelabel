@@ -78,3 +78,4 @@ Não há tela no Figma. A base é a página `/tema` da fase 2, que já troca mar
 ## Para depois (backlog)
 
 - **H1.7 Nome e slogan do banco:** o visitante digita o nome e o slogan do banco e eles aparecem no topo, no login e no cartão. Tirado da primeira versão a pedido do Tide em 11/12/2026 ("isso pode ficar para um segundo momento"). Até lá o nome é "Seu banco". A página de teste `/tema` continua com os campos.
+- **H1.8 Fonte dos títulos:** o visitante escolhe a fonte dos títulos entre uma lista curta testada. Tirado da primeira versão a pedido do Tide em 12/12/2026 ("é somente título e isso não muda muita coisa"). Até lá tudo fica em Roboto.

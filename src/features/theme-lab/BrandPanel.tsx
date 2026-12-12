@@ -173,6 +173,8 @@ interface BrandPanelProps {
    * desligado: o visitante monta a própria marca, e nome e slogan ficam para depois.
    */
   showIdentity?: boolean
+  /** Mostra a escolha da fonte dos títulos (no editor fica tudo em Roboto; escolha no backlog). */
+  showFont?: boolean
   /** Mostra o grupo Login (no editor, o layout é escolhido acima da prévia). */
   showLogin?: boolean
   /** Marca de "Voltar ao padrão". Sem ela, volta à marca padrão do site. */
@@ -183,6 +185,7 @@ interface BrandPanelProps {
 export function BrandPanel({
   showIdentity = true,
   showLogin = true,
+  showFont = true,
   resetTo,
 }: BrandPanelProps = {}) {
   const {
@@ -377,14 +380,16 @@ export function BrandPanel({
         )}
       </Group>
 
-      <Group title="Fonte dos títulos">
-        <Choice
-          options={brandFonts}
-          labels={{ Montserrat: 'Montserrat', Roboto: 'Roboto' }}
-          value={brand.fonts.brand}
-          onChange={(font) => set((b) => ({ ...b, id: 'personalizada', fonts: { brand: font } }))}
-        />
-      </Group>
+      {showFont && (
+        <Group title="Fonte dos títulos">
+          <Choice
+            options={brandFonts}
+            labels={{ Montserrat: 'Montserrat', Roboto: 'Roboto' }}
+            value={brand.fonts.brand}
+            onChange={(font) => set((b) => ({ ...b, id: 'personalizada', fonts: { brand: font } }))}
+          />
+        </Group>
+      )}
 
       {showLogin && (
         <Group title="Login">

@@ -48,7 +48,7 @@ export const neutralBrand: BrandConfig = brandSchema.parse({
   logo: {},
   background: { style: 'gradient' },
   login: { layout: 'split-left' },
-  fonts: { brand: 'Montserrat' },
+  fonts: { brand: 'Roboto' },
   defaultTheme: 'dark',
 })
 

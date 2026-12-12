@@ -68,10 +68,11 @@ describe('E1 Monte seu banco', () => {
 
   it('H1.3-d resetar volta ao preto, cinza e branco', async () => {
     renderWithBrand(<BrandEditor />)
-    await userEvent.click(screen.getByLabelText('Roboto'))
-    expect(screen.getByLabelText('Roboto')).toBeChecked()
+    expect(screen.queryByText('Fonte dos títulos')).not.toBeInTheDocument()
+    await userEvent.click(screen.getByLabelText('Diamante'))
+    expect(screen.getByLabelText('Diamante')).toBeChecked()
     await userEvent.click(screen.getByRole('button', { name: 'Resetar' }))
-    expect(screen.getByLabelText('Montserrat')).toBeChecked()
+    expect(screen.getByLabelText('Linear')).toBeChecked()
     expect(screen.getByText('#B5B5B5')).toBeInTheDocument()
   })
 

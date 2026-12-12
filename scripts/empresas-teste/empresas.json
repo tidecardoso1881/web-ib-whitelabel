@@ -8,7 +8,7 @@
     "base": "#0E0E12",
     "baseEnd": "#2A2418",
     "ink": "#1A1712",
-    "font": "Montserrat",
+    "font": "Roboto",
     "layout": "split-left",
     "theme": "dark",
     "shape": "diamond"
@@ -36,7 +36,7 @@
     "base": "#1A0B14",
     "baseEnd": "#3D0F2A",
     "ink": "#2A0C1E",
-    "font": "Montserrat",
+    "font": "Roboto",
     "layout": "background-card",
     "theme": "dark",
     "shape": "spark"

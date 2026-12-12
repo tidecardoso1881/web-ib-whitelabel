@@ -44,7 +44,12 @@ export function BrandEditor() {
       <div className="grid gap-6 px-5 pb-10 sm:px-8 lg:grid-cols-[22rem_1fr]">
         <h1 className="text-page-title text-content lg:col-span-2">Monte seu banco</h1>
         <div className="lg:sticky lg:top-6 lg:max-h-[calc(100dvh-3rem)] lg:overflow-y-auto">
-          <BrandPanel showIdentity={false} showLogin={false} resetTo={neutralBrand} />
+          <BrandPanel
+            showIdentity={false}
+            showLogin={false}
+            showFont={false}
+            resetTo={neutralBrand}
+          />
         </div>
         <main className="min-w-0">
           <EditorPreview />
