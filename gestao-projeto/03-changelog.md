@@ -8,6 +8,13 @@
 - O atalho "Pix automático" passa a mostrar "Em breve", porque é outro produto do Bacen; o Pix agendado abre pelo link do Resumo.
 - Épico E6 reorganizado nas 6 features do Tide, com critérios Dado/Quando/Então; contrato para os agentes em `produto/pix-contrato.md`.
 
+## 2026-12-12 · Onda 1 · E4 Home e painel de widgets finalizado
+
+- Home do banco com 9 cards: Extrato, Pagar, cartão da marca, Cobrança, Multicontas, Limites, Transferir, Pix e Aprovações. Saldo igual ao do topo.
+- "Organizar tela": mover (mouse, toque e teclado), altura em 3 tamanhos, largura de 1 a 3 colunas, tirar e colocar pela galeria, Salvar, Cancelar e Resetar.
+- Arrumação guardada por marca e por usuário; pergunta antes de sair sem salvar.
+- Carregando e versões vazias por card. Relatório: `entregas/relatorio-onda-1-e04.html`.
+
 ## 2026-12-12 · QA · Testes de navegador (E2E) no CI
 
 - Playwright testa o banco num navegador de verdade em 4 combinações: computador e tablet, temas Escuro e Claro.
