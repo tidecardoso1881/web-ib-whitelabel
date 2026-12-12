@@ -6,6 +6,7 @@ import {
   ChevronDown,
   Eye,
   EyeOff,
+  Lock,
   LogOut,
   Menu,
   Moon,
@@ -23,6 +24,7 @@ import { SearchField } from '@/components/fields/SearchField'
 import { ConfirmDialog } from '@/components/overlays/ConfirmDialog'
 import { menuItemClass, menuPanelClass, panelClass } from '@/components/overlays/overlayStyles'
 import { modoAdmin } from '@/config/recursos'
+import { useRotaLiberada } from '@/config/useRecurso'
 import { DESTINO_NOTIFICACAO, contaMenu, contaMenuLista } from '@/features/conta/rotas'
 import { demoUser, endSession, findAccount, servicos, type DemoAccount } from '@/servicos'
 import { useConsulta, useSession } from '@/servicos/react'
@@ -185,14 +187,13 @@ export function Topbar({ onOpenMenu }: { onOpenMenu?: () => void }) {
                 {nome}
               </DropdownMenu.Label>
               {contaMenuLista.map(({ label, path, Icon }) => (
-                <DropdownMenu.Item
+                <ItemDaConta
                   key={path}
-                  className={menuItemClass}
+                  label={label}
+                  path={path}
+                  Icon={Icon}
                   onSelect={() => navigate(path)}
-                >
-                  <Icon aria-hidden className="size-4" />
-                  {label}
-                </DropdownMenu.Item>
+                />
               ))}
               <DropdownMenu.Separator className="my-1 h-px bg-line-light" />
               {modoAdmin() && (
@@ -236,5 +237,32 @@ export function Topbar({ onOpenMenu }: { onOpenMenu?: () => void }) {
         }}
       />
     </header>
+  )
+}
+
+/** Item do menu da conta: mostra o cadeado quando o recurso da rota está bloqueado na demonstração. */
+function ItemDaConta({
+  label,
+  path,
+  Icon,
+  onSelect,
+}: {
+  label: string
+  path: string
+  Icon: (typeof contaMenuLista)[number]['Icon']
+  onSelect: () => void
+}) {
+  const liberado = useRotaLiberada(path)
+  return (
+    <DropdownMenu.Item className={menuItemClass} onSelect={onSelect}>
+      <Icon aria-hidden className="size-4" />
+      {label}
+      {!liberado && (
+        <>
+          <Lock aria-hidden className="ml-auto size-4 text-content-secondary" />
+          <span className="sr-only"> (bloqueado na demonstração)</span>
+        </>
+      )}
+    </DropdownMenu.Item>
   )
 }

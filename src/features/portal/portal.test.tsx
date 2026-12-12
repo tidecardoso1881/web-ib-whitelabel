@@ -3,6 +3,7 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { salvarBloqueados } from '@/config/recursosStore'
 import { axeViolations } from '@/test/render'
 import { BrandProvider } from '@/theme/BrandProvider'
 import { chooseAccount, startSession } from '@/servicos'
@@ -129,6 +130,19 @@ describe('E3 Estrutura do portal', () => {
     )
     expect(await screen.findByText('Tela de login')).toBeInTheDocument()
     expect(sessionStorage.getItem('ib:session')).toBeNull()
+  })
+
+  it('menu do usuário: item de recurso bloqueado mostra o cadeado', async () => {
+    salvarBloqueados(['conta.acessos'])
+    const user = userEvent.setup()
+    render(<App />)
+    await user.click(screen.getByRole('button', { name: `Menu de ${demoUser.nome}` }))
+    await screen.findByRole('menuitem', { name: 'Encerrar sessão' })
+    const acessos = screen
+      .getAllByRole('menuitem')
+      .find((item) => item.textContent?.startsWith('Gestão de acessos'))
+    expect(acessos).toHaveTextContent('Gestão de acessos (bloqueado na demonstração)')
+    expect(screen.getByRole('menuitem', { name: 'Meu perfil' })).not.toHaveTextContent('bloqueado')
   })
 
   it('Editar marca: quem já entrou volta direto ao banco, com o login a um clique', () => {

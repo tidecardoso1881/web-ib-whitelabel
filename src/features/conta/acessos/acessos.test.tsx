@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { chooseAccount, demoUser, startSession } from '@/servicos'
+import { setHideValues } from '@/components/data/hideValues'
 import { Toaster } from '@/components/feedback/Toaster'
 import { axeViolations } from '@/test/render'
 import { BrandProvider } from '@/theme/BrandProvider'
@@ -178,6 +179,18 @@ describe('H12.2 Gestão de acessos', () => {
     expect(linhas[0]).toHaveTextContent('Helena Barros')
     expect(linhas[0]).toHaveTextContent('Marina Duarte')
     expect(linhas.at(-1)).toHaveTextContent('Luciana Prado')
+  })
+
+  it('H12.2-e com "Ocultar valores", o histórico não mostra alçadas', async () => {
+    setHideValues(true)
+    const user = userEvent.setup()
+    render(<App />)
+    await tabela()
+    await user.click(screen.getByRole('tab', { name: 'Histórico' }))
+    const h = await screen.findByRole('table', { name: /Histórico de acessos/ })
+    expect(h).toHaveTextContent('Alterou a alçada para R$ •••')
+    expect(h).not.toHaveTextContent('25.000,00')
+    setHideValues(false)
   })
 
   it('H12.2-f não deixa o usuário logado bloquear a si mesmo', async () => {
