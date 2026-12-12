@@ -4,6 +4,15 @@ Mais recentes no topo. "Tide" = decidido pelo Tide; "proposta aceita" = recomend
 
 ## 12/12/2026
 
+### Novo modelo de trabalho até a demonstração de 14/12 (Tide: "Sim, pode começar")
+
+- **Papéis.** O Claude (Opus) é PO, arquiteto, QA e orquestrador: escreve critérios e cartões de tarefa, revisa (code review e security review), testa e faz o merge na `develop`. Não coda funcionalidade. O desenvolvimento é do Codex (dev sênior, raciocínio médio; alto na base e na Cobrança) e do Claude Code (dev júnior, Sonnet), cada um num terminal no computador do Tide, como líder que abre subagentes paralelos (1 a 6 por cartão, cada um numa subpasta).
+- **Pipeline local.** A comunicação é uma pasta de trabalho local, fora do Git, com Kanban, cartões e logs; cada dev roda um loop visível de 5 em 5 minutos e o Claude acompanha de 10 em 10. O Tide não acompanha a execução: vê o produto pronto e só é chamado para bloqueios.
+- **Merge só neste fim de semana.** O código entra na `develop` pelo porteiro técnico do Claude (pipeline verde, revisões, testes de navegador), sem esperar a tela. No domingo o Tide valida na tela; a `main` só recebe o que ele aprovar.
+- **Escopo.** Todo o código no sábado; domingo de refino; segunda a demonstração roda no computador do Tide. Plano: `entregas/plano-entrega-ib-completo.html`. Contrato da base: `produto/contrato-ib.md`.
+- **Publicação e BFF ficam para depois.** Nada é publicado agora (Vercel ou Cloudflare, e um BFF com APIs simuladas, numa fase seguinte).
+- **GitHub limpo e profissional** (Tide: "o GitHub tem que ter um trabalho muito bem estruturado"). O repositório pode ser baixado por quem for ver o produto, então nada do processo local entra nele: pasta de orquestração, cartões, logs, pastas de trabalho dos agentes, rascunhos, prints e resultados de teste. As regras de ignorar cobrem isso e o Claude confere em cada PR que só há código e documentação do produto.
+
 ### E6 Pix: finalizado (Tide: tela inicial, Receber, Enviar, Minhas chaves e Pix agendado "Aprovado"; Ler QR Code e área branca: "ok para as 2 perguntas")
 
 - PRs 24, 27, 31, 30, 29, 28 e 36 juntados no develop. H6.7 Extrato Pix e H6.8 Devolver Pix ficam para a próxima rodada.
