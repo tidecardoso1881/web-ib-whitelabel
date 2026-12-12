@@ -4,6 +4,12 @@ Mais recentes no topo. "Tide" = decidido pelo Tide; "proposta aceita" = recomend
 
 ## 12/12/2026
 
+### E4: grade da Home e dados fictícios (proposta)
+
+- 3 colunas a partir de 1280px de largura (notebook com o menu aberto), 2 a partir de 768px e 1 abaixo. A largura salva não muda em telas menores.
+- Dados de cada conta numa fonte só (`src/demo/conta.ts`), proporcionais ao saldo; a conta Ateliê Verde fica sem boletos nem aprovações para mostrar os cards vazios.
+- Arrastar com a biblioteca dnd-kit (mouse, toque e teclado, avisos em português).
+
 ### E3 Estrutura do portal: finalizado (Tide: "seguir para o próximo épico")
 
 - Aprovado depois dos ajustes: fundo da marca no banco, rodapé fino, balão de dúvidas compacto, avaliação com comentário opcional e Enviar, Editar marca voltando direto ao banco e menu por nível de zoom. Próximo: E4 Home e painel de widgets.

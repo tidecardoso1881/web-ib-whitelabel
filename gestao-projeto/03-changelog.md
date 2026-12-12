@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-12 · Onda 1 · E4 Home e painel de widgets (em validação)
+
+- Home do banco com 9 cards: Extrato, Pagar, cartão da marca, Cobrança, Multicontas, Limites, Transferir, Pix e Aprovações. Saldo igual ao do topo.
+- "Organizar tela": mover (mouse, toque e teclado), altura em 3 tamanhos, largura de 1 a 3 colunas, tirar e colocar pela galeria, Salvar, Cancelar e Resetar.
+- Arrumação guardada por marca e por usuário; pergunta antes de sair sem salvar.
+- Carregando e versões vazias por card. Relatório: `entregas/relatorio-onda-1-e04.html`.
+
 ## 2026-12-12 · Onda 1 · E3 Estrutura do portal finalizado
 
 - Banco em `/banco` com menu lateral, topo (saldo, ocultar valores, dados da conta, busca, tema, sino, menu do usuário) e rodapé fino (avaliação com comentário opcional, Fale conosco, dúvidas num balão).
