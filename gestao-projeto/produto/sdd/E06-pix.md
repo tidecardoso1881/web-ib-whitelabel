@@ -39,7 +39,19 @@ _(agente 4)_
 
 ### H6.6 · Minhas chaves
 
-_(agente 5)_
+_(agente 5 · `feature/pix-chaves`)_
+
+- **Arquivos:** `chaves/ChavesPage.tsx` (tela, lista e item), `chaves/NovaChaveModal.tsx` (cadastrar e trazer de outro banco, a mesma janela em dois modos), `chaves/regras.ts` (regras de tela), `chaves/chaves.test.tsx`.
+- **Dados:** `usePixConta()`; grava só pelas ações da base `addChave` (com `portabilidade: true` no pedido de portabilidade) e `removeChave`. A tela inicial lê o mesmo estado, então muda na hora (H6.1-h). Nenhum arquivo da base mudou, fora uma linha de `pix.test.tsx` (ver abaixo).
+- **Regras (`regras.ts`):** limite de 20 chaves por conta PJ (contando as em portabilidade); tipos cadastráveis CNPJ, e-mail, celular e aleatória (CPF não, a conta é da empresa); portabilidade só CNPJ, e-mail e celular (aleatória não tem portabilidade); CNPJ só o da empresa (vem preenchido); repetida compara o valor normalizado (`normalizeChave`); e-mail gravado em minúsculas; celular com máscara; aleatória gerada com `crypto.randomUUID()`.
+- **Fluxo:** janela valida → fecha → `usePixAuthorize` (senha e token) → grava → aviso (toast). Token recusado não grava.
+- **Excluir:** `ConfirmDialog` ("Sim, excluir" / "Não, voltar", foco começa em voltar). Na chave em portabilidade a ação vira "Cancelar portabilidade".
+- **Compartilhar:** `navigator.share` quando o navegador oferece; senão copia a mensagem "Chave Pix de <empresa> (<tipo>): <valor>" e avisa.
+- **Limite (H6.6-e):** os dois botões ficam `disabled` com `aria-describedby` apontando para a frase do limite, que fica visível.
+- **Sem chaves:** `EmptyState` "Você ainda não tem chave Pix" com "Cadastrar a primeira chave" (pedido do coordenador; não há Gherkin).
+- **Acessibilidade:** lista `ul` dentro da `section` "Chaves desta conta"; botões de ícone com nome completo ("Excluir chave Celular (11) 90000-0000"); balões à esquerda para não criar rolagem lateral no tablet.
+- **Testes:** unidade `chaves/chaves.test.tsx` (H6.6-a a e, vazio, token recusado, axe); E2E `e2e/pix/h6-6-minhas-chaves.spec.ts` (H6.6-a a e e acessibilidade, nas 4 combinações).
+- **Base:** `pix.test.tsx` (H6.1-b) esperava "Em breve" em Minhas chaves; a linha saiu porque a tela agora existe.
 
 ### H6.9 · Pix agendado
 

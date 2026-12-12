@@ -89,7 +89,6 @@ describe('E6 Pix · H6.1 Tela inicial', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Minhas chaves' }),
     ).toBeInTheDocument()
-    expect(screen.getByText('Em breve nesta demonstração')).toBeInTheDocument()
     await userEvent.click(screen.getByRole('link', { name: 'Pix' }))
     await userEvent.click(screen.getByRole('button', { name: 'Enviar com chave Pix' }))
     expect(
