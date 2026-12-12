@@ -35,11 +35,16 @@ export const VALOR_MAXIMO_QR = 9_999_999_999.99
 
 // Controle (C0, DEL, C1) e marcas invisíveis de direção do texto: tirar é o objetivo.
 // oxlint-disable-next-line no-control-regex
-const INVISIVEIS = /[\u0000-\u001F\u007F-\u009F​-‏‪-‮⁠-⁩﻿]/g
+const INVISIVEIS = /[\u0000-\u001F\u007F-\u009F­؜᠎​-‏‪-‮⁠-⁩﻿]/g
 
 /** Texto vindo do QR Code, pronto para mostrar: sem invisíveis, espaços simples, cortado. */
 export function textoSeguro(texto: string | undefined, max: number): string {
-  return (texto ?? '').replace(/\s+/g, ' ').replace(INVISIVEIS, '').trim().slice(0, max)
+  return (texto ?? '')
+    .replace(/[\t\n\v\f\r]/g, ' ')
+    .replace(INVISIVEIS, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, max)
 }
 
 /** Lê só os campos de primeiro nível (id, tamanho, valor) para conferir o formato do valor. */
@@ -107,14 +112,12 @@ export function lerQrPix(bruto: string | null | undefined): QrPix | null {
 }
 
 /**
- * H6.10-e: a cobrança da própria conta que gerou este QR Code (mesmo código, ou mesmo
- * identificador), para a tela avisar que os dados batem com ela.
+ * H6.10-e: a cobrança da própria conta que gerou este QR Code. Só vale o código idêntico:
+ * comparar só o identificador deixaria um QR de terceiro (com o mesmo txid) se passar
+ * por cobrança da conta e ganhar o aviso de confiança.
  */
 export function cobrancaDoQr(qr: QrPix, cobrancas: PixCobranca[]): PixCobranca | undefined {
-  return (
-    cobrancas.find((c) => c.payload === qr.payload) ??
-    (qr.txid ? cobrancas.find((c) => c.txid === qr.txid) : undefined)
-  )
+  return cobrancas.find((c) => c.payload === qr.payload)
 }
 
 /** Valor digitado ("1.234,56", "1234,5" ou "1234.56") em número; null se não for valor. */

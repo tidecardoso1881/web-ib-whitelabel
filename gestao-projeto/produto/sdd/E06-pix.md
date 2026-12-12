@@ -37,7 +37,7 @@ _(agente 3)_ · **Status:** entregue (aguardando validação do Tide)
 
 **Arquivos** (só `src/features/pix/ler-qr/`): `LerQrPage.tsx` (3 etapas: ler → conferir → comprovante), `lerPayload.ts` (validação segura do texto lido, valor digitado, cobrança da própria conta), `useCameraQr.ts` (câmera com `getUserMedia` + `jsqr` a cada 250 ms), `ler-qr.test.tsx`. E2E: `e2e/pix/h6-10-ler-qr.spec.ts`.
 
-**Dados.** `usePixConta()`; grava com `registrarEnvio` (o Pix aparece na tela inicial e desconta o limite PJ). Compara com `dados.cobrancas` para H6.10-e (mesmo código ou mesmo identificador).
+**Dados.** `usePixConta()`; grava com `registrarEnvio` (o Pix aparece na tela inicial e desconta o limite PJ). Compara com `dados.cobrancas` para H6.10-e (só o mesmo código: o identificador sozinho poderia ser copiado por um QR de terceiro).
 
 **Comportamento.**
 

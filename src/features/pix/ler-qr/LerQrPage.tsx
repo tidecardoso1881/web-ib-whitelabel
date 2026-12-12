@@ -32,11 +32,16 @@ type Etapa =
 export function LerQrPage() {
   const [etapa, setEtapa] = useState<Etapa>({ tipo: 'ler' })
   const titulo = useRef<HTMLDivElement>(null)
+  const primeira = useRef(true)
 
-  // Ao trocar de etapa, o foco vai para o começo do conteúdo novo (teclado e leitor de tela).
+  // Ao trocar de etapa (inclusive ao voltar para ler), o foco vai para o conteúdo novo.
   useEffect(() => {
-    if (etapa.tipo !== 'ler') titulo.current?.focus()
-  }, [etapa.tipo])
+    if (primeira.current) {
+      primeira.current = false
+      return
+    }
+    titulo.current?.focus()
+  }, [etapa])
 
   return (
     <div className="flex flex-col gap-6">
@@ -73,9 +78,11 @@ function Ler({ onLido }: { onLido: (qr: QrPix) => void }) {
   const [erroImagem, setErroImagem] = useState<string>()
   const [codigo, setCodigo] = useState('')
   const [erroCodigo, setErroCodigo] = useState<string>()
+  const [cameraSemPix, setCameraSemPix] = useState(false)
   const camera = useCameraQr((texto) => {
     const qr = lerQrPix(texto)
     if (qr) onLido(qr)
+    else setCameraSemPix(true)
     return !!qr
   })
   const vez = useRef(0)
@@ -86,7 +93,12 @@ function Ler({ onLido }: { onLido: (qr: QrPix) => void }) {
     if (!file) return
     const minhaVez = ++vez.current
     setLendo(true)
-    const texto = await readQrFromImage(file)
+    let texto: string | null = null
+    try {
+      texto = await readQrFromImage(file)
+    } catch {
+      texto = null
+    }
     if (minhaVez !== vez.current) return
     setLendo(false)
     const qr = lerQrPix(texto)
@@ -157,7 +169,9 @@ function Ler({ onLido }: { onLido: (qr: QrPix) => void }) {
               {camera.estado === 'lendo' && (
                 <p role="status" className="flex items-center gap-2 text-detail text-content">
                   <ScanLine aria-hidden className="size-4 text-brand-primary" />
-                  Procurando o QR Code…
+                  {cameraSemPix
+                    ? 'Este QR Code não é de Pix. Aponte para outro.'
+                    : 'Procurando o QR Code…'}
                 </p>
               )}
               <div>
@@ -166,7 +180,15 @@ function Ler({ onLido }: { onLido: (qr: QrPix) => void }) {
                     Fechar câmera
                   </Button>
                 ) : (
-                  <Button variant="secondary" size="sm" icon={Camera} onClick={camera.abrir}>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    icon={Camera}
+                    onClick={() => {
+                      setCameraSemPix(false)
+                      void camera.abrir()
+                    }}
+                  >
                     Abrir câmera
                   </Button>
                 )}

@@ -22,12 +22,18 @@ export function useCameraQr(onLer: (texto: string) => boolean) {
   const videoRef = useRef<HTMLVideoElement | null>(null)
   const streamRef = useRef<MediaStream | null>(null)
   const timerRef = useRef<number | null>(null)
+  /** Muda a cada parar(): um getUserMedia que volta depois disso é descartado. */
+  const vezRef = useRef(0)
+  const canvasRef = useRef<{ canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D } | null>(
+    null,
+  )
   const onLerRef = useRef(onLer)
   useEffect(() => {
     onLerRef.current = onLer
   }, [onLer])
 
   const parar = useCallback((proximo: CameraEstado = 'desligada') => {
+    vezRef.current += 1
     if (timerRef.current !== null) window.clearInterval(timerRef.current)
     timerRef.current = null
     streamRef.current?.getTracks().forEach((t) => t.stop())
@@ -42,11 +48,15 @@ export function useCameraQr(onLer: (texto: string) => boolean) {
     const escala = Math.min(1, LADO_MAX / Math.max(video.videoWidth, video.videoHeight))
     const w = Math.round(video.videoWidth * escala)
     const h = Math.round(video.videoHeight * escala)
-    const canvas = document.createElement('canvas')
-    canvas.width = w
-    canvas.height = h
-    const ctx = canvas.getContext('2d', { willReadFrequently: true })
-    if (!ctx) return
+    if (!canvasRef.current) {
+      const canvas = document.createElement('canvas')
+      const ctx = canvas.getContext('2d', { willReadFrequently: true })
+      if (!ctx) return
+      canvasRef.current = { canvas, ctx }
+    }
+    const { canvas, ctx } = canvasRef.current
+    if (canvas.width !== w) canvas.width = w
+    if (canvas.height !== h) canvas.height = h
     ctx.drawImage(video, 0, 0, w, h)
     const texto = jsQR(ctx.getImageData(0, 0, w, h).data, w, h)?.data
     if (texto && onLerRef.current(texto)) parar()
@@ -57,21 +67,29 @@ export function useCameraQr(onLer: (texto: string) => boolean) {
       setEstado('sem-camera')
       return
     }
+    const minhaVez = ++vezRef.current
     setEstado('abrindo')
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: 'environment' },
         audio: false,
       })
+      // Fechou a câmera ou saiu da tela enquanto o navegador pedia permissão.
+      if (minhaVez !== vezRef.current) {
+        stream.getTracks().forEach((t) => t.stop())
+        return
+      }
       streamRef.current = stream
       const video = videoRef.current
       if (video) {
         video.srcObject = stream
         await video.play().catch(() => undefined)
       }
+      if (minhaVez !== vezRef.current) return
       setEstado('lendo')
       timerRef.current = window.setInterval(ler, INTERVALO_MS)
     } catch (e) {
+      if (minhaVez !== vezRef.current) return
       const nome = e instanceof DOMException ? e.name : ''
       parar(nome === 'NotAllowedError' || nome === 'SecurityError' ? 'sem-permissao' : 'sem-camera')
     }
