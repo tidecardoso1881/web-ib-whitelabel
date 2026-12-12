@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Onda 2 · E6 Pix · Pagar com Pix (H6.2)</title>
+<style>
+:root{--ink:#1B1B2F;--muted:#5B6472;--line:#E3E8EC;--teal:#0F8385;--teal-d:#0A5457;--bg:#F7FAFA}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:linear-gradient(135deg,#0B1220,#0D3B40);color:#fff;padding:40px 48px}
+header img{height:52px} header h1{margin:18px 0 6px;font-size:30px} header p{margin:0;opacity:.85;max-width:920px}
+nav{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);padding:10px 48px;display:flex;gap:16px;flex-wrap:wrap;z-index:2}
+nav a{color:var(--teal-d);text-decoration:none;font-weight:600;font-size:14px}
+main{max-width:1180px;margin:0 auto;padding:24px 48px 80px}
+section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px 28px;margin:22px 0}
+h2{margin:0 0 6px;font-size:22px;color:var(--teal-d)} h3{margin:18px 0 6px;font-size:16px}
+.sub{color:var(--muted);margin:0 0 14px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0} th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#F1F6F6;font-weight:600}
+code{font:12.5px ui-monospace,Consolas,monospace;background:#F1F4F6;padding:1px 5px;border-radius:4px}
+pre{background:#0B1220;color:#D5F0EE;border-radius:10px;padding:12px 16px;font:13px/1.5 ui-monospace,Consolas,monospace;overflow:auto}
+.dec{background:#FFF8E6;border:1px solid #F3DFA8;border-radius:10px;padding:10px 14px;margin:10px 0}
+.tag{display:inline-block;border-radius:20px;padding:0 8px;font-size:12px;font-weight:600;background:#E3F4EE;color:#0A6B4F;margin-right:4px}
+.mock{border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:13px}
+.mock .bar{background:#0B1220;color:#cfe;padding:8px 12px;display:flex;gap:10px;align-items:center}
+.mock .bar span{background:#ffffff1a;border-radius:6px;padding:2px 8px}
+.mock .body{display:grid;grid-template-columns:180px 1fr}
+.mock aside{background:#F1F6F6;padding:10px 12px;line-height:1.9}
+.mock .cnt{padding:12px 14px}
+.mock .row{display:grid;grid-template-columns:1fr 220px;gap:12px}
+.mock .ref{border:1px dashed #b9c6cc;border-radius:8px;padding:8px;color:var(--muted);text-align:center}
+.btn{display:inline-block;border-radius:6px;padding:4px 12px;margin:3px;font-size:12px;border:1.5px solid #3CC8C1;color:#0A5457}
+.btn.solid{background:#3CC8C1;color:#0B1220}
+ol.check li{margin:10px 0}
+</style>
+</head>
+<body>
+<header>
+  <img src="../../design-system/brands/sinergia-soft/logo-negativo.svg" alt="Sinergia Soft">
+  <h1>Onda 2 · E6 Pix · Pagar com Pix (H6.2)</h1>
+  <p>Agente 2 do experimento com agentes em paralelo. Enviar um Pix por chave, por agência e conta ou colando o código, com revisão, senha, token e comprovante. Tudo com dados fictícios.</p>
+</header>
+<main>
+<section>
+  <h2>O que o Tide valida na tela</h2>
+  <p class="sub">Entre no banco com a conta Atlas, clique em <b>Pix</b> no menu e depois no atalho <b>Enviar Pix</b> (endereço <code>/banco/pix/pagar</code>). Na demonstração, a senha é qualquer combinação de 6 toques e o token é qualquer código, menos <code>000000</code>.</p>
+  <ol class="check">
+    <li><b>Abertura:</b> trilha "Início › Pix › Pagar com Pix", título e, à direita, "Pagar com QR Code" (leva a Ler QR Code) e "Limites disponíveis".</li>
+    <li><b>Chave Pix:</b> digite um e-mail (ex.: <code>financeiro@exemplo.com.br</code>), um CPF, um CNPJ, um celular ou uma chave aleatória. Embaixo do campo aparece o tipo reconhecido ("Chave do tipo E-mail") e o quadro "Quem recebe" com nome, CPF/CNPJ mascarado e instituição.</li>
+    <li><b>Chave errada:</b> digite algo como "abc" e clique fora: aparece "Chave Pix inválida".</li>
+    <li><b>Agência e conta:</b> clique no botão "Agência e conta" e em "Continuar" sem preencher: cada campo mostra o seu erro. Um CPF errado (ex.: 111.111.111-11) mostra "CPF ou CNPJ inválido."</li>
+    <li><b>Copia e cola:</b> em "Copia e cola", cole um código gerado em "Receber Pix" (quando a tela do agente 4 estiver pronta) ou qualquer código Pix fictício. Aparecem quem recebe, a cidade e o valor; se o código tem valor, ele não pode ser mudado. Um código quebrado mostra "Código Pix inválido".</li>
+    <li><b>Valor:</b> os números entram pelos centavos (digite 15000 para R$ 150,00). Valor zero, acima do saldo ou acima do limite Pix (R$ 28.171,00 na Atlas) é recusado com o motivo.</li>
+    <li><b>Confirmar:</b> "Continuar" abre "Confira o Pix". "Confirmar Pix" pede senha e token. Com token <code>000000</code> aparece o erro e dá para tentar de novo; com outro código aparece o comprovante com valor, para quem, chave, data e hora e identificador com botão de copiar.</li>
+    <li><b>Tela inicial:</b> volte ao Pix: no "Resumo das transações", o número de "Pix enviados" subiu 1.</li>
+    <li><b>Contato:</b> na tela inicial do Pix, clique em "Enviar Pix para…" num contato recorrente: a tela abre com a chave e o nome já preenchidos. Um contato sem chave (Novo Horizonte Transportes) abre em agência e conta, preenchido.</li>
+    <li><b>Agendar:</b> marque "Agendar para outra data" e escolha uma data a partir de amanhã (hoje é recusado). Confirme: o comprovante diz "Pix agendado" e o número de "Pix agendados" na tela inicial sobe 1.</li>
+    <li><b>Pix recorrente:</b> ao agendar, marque "Criar Pix recorrente", escolha "Toda semana" ou "Todo mês" e, se quiser, a data final ("Até"; antes do primeiro envio é recusada). O comprovante mostra primeiro envio, repetição e até quando; o agendamento aparece na tela Pix agendado.</li>
+    <li><b>Ocultar valores:</b> clique no olho ao lado do saldo: todos os valores da tela viram "R$ •••".</li>
+    <li><b>Tema e tablet:</b> repita uma vez no tema Claro e numa janela estreita (tablet): nada corta nem rola para o lado.</li>
+  </ol>
+</section>
+<section>
+  <h2>Decisões que você pode querer rever</h2>
+  <div class="dec"><b>Quem recebe é fictício.</b> Para chaves que não são de contatos, a tela inventa um nome (sempre o mesmo para a mesma chave), como se consultasse o Banco Central.</div>
+  <div class="dec"><b>Bancos inventados.</b> A lista de bancos usa códigos de 3 números com nomes fictícios (ex.: "341 - Banco Atlântico"), para não usar marca real.</div>
+  <div class="dec"><b>Limite só para "agora".</b> O agendado não é barrado pelo limite de hoje, porque o limite vale no dia em que o Pix sai. O saldo vale para os dois.</div>
+  <div class="dec"><b>"Favorecido (opcional)".</b> Como no protótipo, há uma busca de contato no topo que preenche os dados.</div>
+</section>
+<section>
+  <h2>Testes</h2>
+  <p>8 testes de navegador (um por critério H6.2-a a g e um de acessibilidade), passando nas 4 combinações: computador e tablet, Escuro e Claro (32 execuções). 8 testes de unidade. Detalhe técnico na seção H6.2 de <code>gestao-projeto/produto/sdd/E06-pix.md</code>.</p>
+</section>
+</main>
+</body>
+</html>
