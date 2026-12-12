@@ -88,8 +88,11 @@ function readFields(text: string): Map<string, string> | null {
   let i = 0
   while (i < text.length) {
     const id = text.slice(i, i + 2)
-    const len = Number(text.slice(i + 2, i + 4))
-    if (!/^\d{2}$/.test(id) || !Number.isInteger(len) || i + 4 + len > text.length) return null
+    const lenTxt = text.slice(i + 2, i + 4)
+    // Só dois dígitos: "-4", " 4" ou "4." fariam o laço não andar (aba travada).
+    if (!/^\d{2}$/.test(id) || !/^\d{2}$/.test(lenTxt)) return null
+    const len = Number(lenTxt)
+    if (i + 4 + len > text.length) return null
     out.set(id, text.slice(i + 4, i + 4 + len))
     i += 4 + len
   }
