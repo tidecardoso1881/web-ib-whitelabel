@@ -313,6 +313,19 @@ export function validarData(data: Date | undefined, hoje = new Date()) {
   return undefined
 }
 
+/** Data final da recorrência: opcional; quando existe, não pode vir antes do primeiro envio. */
+export function validarAte(ate: Date | undefined, inicio: Date | undefined) {
+  if (!ate) return undefined
+  if (inicio && ate < inicio) return 'A data final não pode ser antes do primeiro envio.'
+  return undefined
+}
+
+export const RECORRENCIA_LABEL = {
+  unica: 'Uma vez',
+  semanal: 'Toda semana',
+  mensal: 'Todo mês',
+} as const
+
 /** aaaa-mm-dd na data local (o formato do agendamento). */
 export const isoDate = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`

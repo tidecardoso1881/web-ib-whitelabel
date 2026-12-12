@@ -2,6 +2,7 @@ import { ArrowLeft, QrCode, Send } from 'lucide-react'
 import { useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { Button } from '@/components/actions/Button'
+import { Checkbox } from '@/components/controls/Checkbox'
 import { ChipGroup } from '@/components/controls/ChipGroup'
 import { RadioGroup } from '@/components/controls/RadioGroup'
 import { DateField } from '@/components/data/DateField'
@@ -16,6 +17,7 @@ import {
   registrarEnvio,
   type PixAgendamento,
   type PixContato,
+  type PixRecorrencia,
   type PixTransacao,
 } from '@/demo/pix'
 import { usePixAuthorize } from '../components/PixAuthorize'
@@ -31,6 +33,7 @@ import {
   BANCOS,
   contaVazia,
   dataCurta,
+  RECORRENCIA_LABEL,
   dataHora,
   destinatarioDaConta,
   destinatarioDoContato,
@@ -46,6 +49,7 @@ import {
   parseValor,
   TIPOS_CONTA,
   validarConta,
+  validarAte,
   validarData,
   validarValor,
   type ContaForm,
@@ -147,7 +151,15 @@ function PagarFluxo({
   const [mensagem, setMensagem] = useState('')
   const [quando, setQuando] = useState<Quando>('agora')
   const [data, setData] = useState<Date | undefined>()
-  const [erros, setErros] = useState<{ destino?: string; valor?: string; data?: string }>({})
+  const [recorrente, setRecorrente] = useState(false)
+  const [repetir, setRepetir] = useState<Exclude<PixRecorrencia, 'unica'>>('mensal')
+  const [ate, setAte] = useState<Date | undefined>()
+  const [erros, setErros] = useState<{
+    destino?: string
+    valor?: string
+    data?: string
+    ate?: string
+  }>({})
 
   const [etapa, setEtapa] = useState<'dados' | 'revisar' | 'feito'>('dados')
   const [revisao, setRevisao] = useState<{ destinatario: Destinatario; valor: number } | null>(null)
@@ -246,8 +258,9 @@ function PagarFluxo({
     const valor = valorFixo ?? parseValor(valorTexto)
     novos.valor = validarValor(valor, { saldo, limite, agora: quando === 'agora' })
     if (quando === 'agendar') novos.data = validarData(data)
+    if (quando === 'agendar' && recorrente) novos.ate = validarAte(ate, data)
     setErros(novos)
-    if (!destinatario || novos.destino || novos.valor || novos.data) return
+    if (!destinatario || novos.destino || novos.valor || novos.data || novos.ate) return
     setRevisao({ destinatario, valor })
     setEtapa('revisar')
   }
@@ -288,7 +301,8 @@ function PagarFluxo({
         documento: destinatario.documento || undefined,
         valor,
         data: isoDate(data),
-        recorrencia: 'unica',
+        recorrencia: recorrente ? repetir : 'unica',
+        ate: recorrente && ate ? isoDate(ate) : undefined,
         descricao,
       })
       setResultado({ tipo: 'agendado', agendamento, destinatario })
@@ -309,6 +323,9 @@ function PagarFluxo({
     setMensagem('')
     setQuando('agora')
     setData(undefined)
+    setRecorrente(false)
+    setRepetir('mensal')
+    setAte(undefined)
     setErros({})
     setRevisao(null)
     setResultado(null)
@@ -327,7 +344,17 @@ function PagarFluxo({
       if (t.descricao) linhas.push({ label: 'Mensagem', value: t.descricao })
     } else {
       const a = resultado.agendamento
-      linhas.push({ label: 'Data do envio', value: dataCurta(new Date(`${a.data}T12:00:00`)) })
+      linhas.push({
+        label: a.recorrencia === 'unica' ? 'Data do envio' : 'Primeiro envio',
+        value: dataCurta(new Date(`${a.data}T12:00:00`)),
+      })
+      if (a.recorrencia !== 'unica') {
+        linhas.push({ label: 'Repetição', value: RECORRENCIA_LABEL[a.recorrencia] })
+        linhas.push({
+          label: 'Até',
+          value: a.ate ? dataCurta(new Date(`${a.ate}T12:00:00`)) : 'Até eu cancelar',
+        })
+      }
       if (a.descricao) linhas.push({ label: 'Mensagem', value: a.descricao })
     }
     return (
@@ -366,6 +393,12 @@ function PagarFluxo({
       label: 'Quando',
       value: quando === 'agora' ? 'Agora' : data ? `Agendado para ${dataCurta(data)}` : '',
     })
+    if (quando === 'agendar' && recorrente) {
+      linhas.push({
+        label: 'Repetição',
+        value: `${RECORRENCIA_LABEL[repetir]}, ${ate ? `até ${dataCurta(ate)}` : 'até eu cancelar'}`,
+      })
+    }
     if (mensagem.trim()) linhas.push({ label: 'Mensagem', value: mensagem.trim() })
     return (
       <>
@@ -393,7 +426,11 @@ function PagarFluxo({
                 loading={auth.busy}
                 loadingText="Confirmando"
               >
-                {quando === 'agora' ? 'Confirmar Pix' : 'Confirmar agendamento'}
+                {quando === 'agora'
+                  ? 'Confirmar Pix'
+                  : recorrente
+                    ? 'Confirmar recorrência'
+                    : 'Confirmar agendamento'}
               </Button>
             </div>
           </PixCard>
@@ -587,6 +624,41 @@ function PagarFluxo({
                 }}
                 error={erros.data}
               />
+            )}
+            {quando === 'agendar' && (
+              <Checkbox
+                label="Criar Pix recorrente"
+                description="Repete o envio toda semana ou todo mês, a partir da data escolhida."
+                checked={recorrente}
+                onCheckedChange={(v) => {
+                  setRecorrente(v)
+                  setErros((x) => ({ ...x, ate: undefined }))
+                }}
+              />
+            )}
+            {quando === 'agendar' && recorrente && (
+              <div className="grid gap-4 md:grid-cols-2">
+                <Select
+                  label="Repetir"
+                  options={[
+                    { value: 'semanal', label: RECORRENCIA_LABEL.semanal },
+                    { value: 'mensal', label: RECORRENCIA_LABEL.mensal },
+                  ]}
+                  value={repetir}
+                  onValueChange={(v) => setRepetir(v as 'semanal' | 'mensal')}
+                />
+                <DateField
+                  label="Até (opcional)"
+                  hint="Vazio: repete até você cancelar"
+                  value={ate}
+                  min={data ?? amanha()}
+                  onChange={(d) => {
+                    setAte(d)
+                    setErros((x) => ({ ...x, ate: undefined }))
+                  }}
+                  error={erros.ate}
+                />
+              </div>
             )}
             <div className="flex flex-wrap gap-3">
               <Button type="submit">Continuar</Button>

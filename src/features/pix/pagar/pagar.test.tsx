@@ -19,6 +19,7 @@ import {
   maskValor,
   parseValor,
   validarConta,
+  validarAte,
   validarData,
   validarValor,
 } from './pagar'
@@ -120,6 +121,13 @@ describe('E6 Pix · H6.2 Pagar com Pix (regras)', () => {
     expect(validarValor(1500, { ...ctx, agora: true })).toMatch(/saldo/)
     expect(validarValor(600, { ...ctx, agora: true })).toMatch(/limite/)
     expect(validarValor(600, { ...ctx, agora: false })).toBeUndefined()
+  })
+
+  it('H6.2-g recorrência: data final opcional, não antes do primeiro envio', () => {
+    const inicio = new Date(2026, 11, 20)
+    expect(validarAte(undefined, inicio)).toBeUndefined()
+    expect(validarAte(new Date(2026, 11, 19), inicio)).toMatch(/antes do primeiro envio/)
+    expect(validarAte(new Date(2027, 5, 20), inicio)).toBeUndefined()
   })
 
   it('H6.2-g data de agendamento a partir de amanhã', () => {

@@ -43,6 +43,7 @@ Cada agente escreve aqui a spec da sua história, a partir do [modelo](_modelo.m
 - Copia e cola: `parseBrCode`; inválido mostra "Código Pix inválido". Com valor no código, o valor é fixo (não há campo); sem valor, a pessoa digita.
 - Valor: digitado pelos centavos. Recusa zero, acima do saldo e (só para "agora") acima do limite Pix PJ disponível. O agendado usa o limite do dia em que sair.
 - Data: "Agendar para outra data" pede data a partir de amanhã.
+- Recorrência (pedido do Tide em 12/12, protótipo "Criar PIX recorrente"): ao agendar, "Criar Pix recorrente" abre "Repetir" (toda semana ou todo mês) e "Até (opcional)", que não pode vir antes do primeiro envio. Grava com `agendarPix` (`recorrencia` semanal/mensal, `ate`), então aparece na tela Pix agendado. É Pix agendado recorrente, não Pix Automático do Banco Central. Sem critério Gherkin ainda: proposta de H6.2-h no PR.
 - Confirmação: `usePixAuthorize` (senha + token; `000000` é recusado e deixa tentar de novo).
 - Comprovante: `PixReceipt` com para quem, documento, chave ou banco/agência/conta, data e hora, mensagem e identificador com copiar. Agendado mostra a data e o link "Ver Pix agendados".
 - Todo valor usa `Money` ("Ocultar valores"). A mensagem do erro de valor não mostra quantias.
