@@ -161,3 +161,8 @@ vite.config.ts.timestamp-*
 
 # pastas de trabalho de agentes em paralelo (git worktree)
 .worktrees/
+
+# Resultados dos testes de navegador (Playwright)
+test-results/
+playwright-report/
+blob-report/
