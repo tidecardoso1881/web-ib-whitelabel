@@ -1,17 +1,24 @@
 # Changelog
 
-## 2026-12-12 · Padrões do benchmark no IB (em validação)
+## 2026-12-12 · Padrões do benchmark no IB finalizado
 
 - Banco com tipografia mais leve, cabeçalho padrão com trilha em todas as telas, ocultar valores também nas notificações, faixa de atalhos com "Novidade" e "Organizar atalhos" em cada área e comprovante em página aberto pelo Extrato.
 - Catálogo: Cabeçalho de página e trilha, Faixa de atalhos da área e Molde de lista PJ; selo de status com ícone; ações da tabela fixas ao rolar de lado.
 - Padrões restantes do estudo registrados no backlog dos épicos. Relatório: `entregas/padroes-benchmark.html`.
 
-## 2026-12-12 · Onda 1 · E4 Home e painel de widgets (em validação)
+## 2026-12-12 · Onda 1 · E4 Home e painel de widgets finalizado
 
 - Home do banco com 9 cards: Extrato, Pagar, cartão da marca, Cobrança, Multicontas, Limites, Transferir, Pix e Aprovações. Saldo igual ao do topo.
 - "Organizar tela": mover (mouse, toque e teclado), altura em 3 tamanhos, largura de 1 a 3 colunas, tirar e colocar pela galeria, Salvar, Cancelar e Resetar.
 - Arrumação guardada por marca e por usuário; pergunta antes de sair sem salvar.
 - Carregando e versões vazias por card. Relatório: `entregas/relatorio-onda-1-e04.html`.
+
+## 2026-12-12 · QA · Testes de navegador (E2E) no CI
+
+- Playwright testa o banco num navegador de verdade em 4 combinações: computador e tablet, temas Escuro e Claro.
+- Regressão dos épicos entregues: E2 Acesso, E3 Estrutura e a Home atual (58 testes), com checagem de acessibilidade nos dois temas.
+- Novo job no CI: "Testes de navegador (E2E)". Convenção dos testes por feature em `e2e/README.md`.
+- Achado de acessibilidade aberto: o botão do avatar mostra "MD" mas se chama "Menu de Marina Duarte" (WCAG 2.5.3).
 
 ## 2026-12-12 · Onda 1 · E3 Estrutura do portal finalizado
 
