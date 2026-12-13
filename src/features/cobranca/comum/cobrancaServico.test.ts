@@ -131,4 +131,26 @@ describe('Serviço de cobrança', () => {
     })
     expect(await servicos.lancamentos.saldo({ conta })).toEqual(antes)
   })
+  it('prorrogação pedida pela Gestão segue a mesma alçada: sem usuário é recusada, do operador vai para a fila', async () => {
+    const {
+      itens: [boleto],
+    } = await servicos.cobranca.listarBoletos({ conta, status: 'a-vencer', tamanho: 1 })
+    const acao = { tipo: 'prorrogar' as const, vencimento: '2027-01-15' }
+    await expect(
+      servicos.cobranca.acaoEmLote({ conta, ids: [boleto.id], acao }),
+    ).rejects.toMatchObject({ codigo: 'validacao' })
+    const resultado = await servicos.cobranca.acaoEmLote({
+      conta,
+      ids: [boleto.id],
+      acao,
+      instrucao: { usuario: 'usuario-luciana', solicitacaoId: 'teste-prorrogacao-gestao' },
+    })
+    expect(resultado).toMatchObject({
+      alterados: 0,
+      aprovacaoId: 'cobranca-instrucao-teste-prorrogacao-gestao',
+    })
+    expect(await servicos.cobranca.obterBoleto({ conta, id: boleto.id })).toMatchObject({
+      vencimento: boleto.vencimento,
+    })
+  })
 })

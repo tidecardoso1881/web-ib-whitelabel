@@ -7,7 +7,7 @@ import { ConfirmDialog } from '@/components/overlays/ConfirmDialog'
 import { dataIso, diaUtil } from '@/features/cobranca/comum/regrasBoleto'
 import { servicos } from '@/servicos'
 import type { AcaoBoleto, Boleto } from '@/servicos/contratos/cobranca'
-import { useMutacao } from '@/servicos/react'
+import { useMutacao, useSession } from '@/servicos/react'
 import {
   acoesGestao,
   baixarCsvBoletos,
@@ -51,6 +51,9 @@ export function ConfirmarAcaoBoleto({
   const [erro, setErro] = useState('')
   const ocultar = useHideValues()
   const mutacao = useMutacao(servicos.cobranca.acaoEmLote)
+  const usuario = useSession()?.userId ?? ''
+  // Um id por diálogo: repetir a confirmação não duplica o pedido na fila de aprovação.
+  const solicitacaoId = useRef(crypto.randomUUID())
   const quantidade = boletos.length
   const primeiroDiaValido = boletos.reduce((min, boleto) => {
     const seguinte = dataIso(addDays(parseISO(boleto.vencimento), 1))
@@ -82,7 +85,16 @@ export function ConfirmarAcaoBoleto({
             )
           : [ids]
       const respostas = []
-      for (const lote of lotes) respostas.push(await mutacao.executar({ conta, ids: lote, acao }))
+      const instrucao =
+        acao.tipo === 'prorrogar' ? { usuario, solicitacaoId: solicitacaoId.current } : undefined
+      for (const lote of lotes)
+        respostas.push(await mutacao.executar({ conta, ids: lote, acao, instrucao }))
+      const aprovacao = respostas.find((resposta) => resposta.aprovacaoId)
+      if (aprovacao) {
+        pedido.limparSelecao?.()
+        onConcluir('Prorrogação enviada para aprovação.')
+        return
+      }
       if (acao.tipo === 'exportar') {
         baixarCsvBoletos(
           respostas.flatMap((resposta) => resposta.boletos),

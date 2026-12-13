@@ -422,7 +422,7 @@ function alterarBoleto(boleto: Boleto, acao: AcaoBoleto, estado: Estado): Boleto
         validar('Selecione um boleto vencido que ainda não foi negativado.')
       return comEvento('Negativado', { status: 'negativado' })
     case 'abater': {
-      if (!vencido || boleto.valor - acao.valor < 1)
+      if (!vencido || Math.round(boleto.valor * 100) - Math.round(acao.valor * 100) < 100)
         validar('O abatimento deve deixar um saldo de pelo menos R$ 1,00 no boleto vencido.')
       const valor = Math.round((boleto.valor - acao.valor) * 100) / 100
       return comEvento('Abatimento concedido', {
@@ -541,6 +541,10 @@ async function executarAcao(entrada: AcaoEmLoteBoleto): Promise<ResultadoAcaoBol
     return { alterados: 1, boletos: selecionados }
   }
   const descricao = rotuloInstrucao[acao.tipo]
+  // Instruções (protesto, negativação, abatimento, prorrogação) sempre passam pela política
+  // de perfil e alçada, venha o pedido de Instruções ou da Gestão.
+  if (descricao && !instrucao)
+    throw new ErroServico('validacao', 'Informe quem está pedindo a instrução.')
   if (instrucao && descricao) {
     const usuarios = await acessosSimulado.listar({
       conta,
