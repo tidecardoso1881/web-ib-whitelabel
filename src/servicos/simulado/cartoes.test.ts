@@ -144,4 +144,20 @@ describe('serviço simulado de cartões', () => {
     })
     await expect(servico.listar({ conta: ' ' })).rejects.toMatchObject({ codigo: 'validacao' })
   })
+
+  it('H10.4 a segunda via revalida o limite total: se o limite antigo não cabe mais, recusa e o cartão continua cancelado', async () => {
+    // O cartão 2 (R$ 40.000,00) sai da soma ao ser cancelado; os outros ainda cabem em R$ 250.000,00.
+    await servico.cancelar({ conta, id: 'cartao-2', motivo: 'perda' })
+    // Outro cartão ocupa o espaço que sobrou: 160.000 + 25.000 + 20.000 + 30.000 + 15.000 = 250.000.
+    await servico.ajustarLimite({ conta, id: 'cartao-1', limite: 160_000 })
+    await expect(servico.pedirSegundaVia({ conta, id: 'cartao-2' })).rejects.toMatchObject({
+      codigo: 'limite',
+      mensagem: expect.stringContaining('Não dá para pedir a segunda via'),
+    })
+    expect((await servico.obter({ conta, id: 'cartao-2' })).situacao).toBe('cancelado')
+    // Liberando espaço, a segunda via passa e o limite antigo volta como estava.
+    await servico.ajustarLimite({ conta, id: 'cartao-1', limite: 100_000 })
+    const novo = await servico.pedirSegundaVia({ conta, id: 'cartao-2' })
+    expect(novo).toMatchObject({ situacao: 'a-caminho', limite: 40_000 })
+  })
 })

@@ -137,6 +137,23 @@ const mesAnterior = (agora: Date) => {
 
 const arredondar = (v: number) => Math.round(v * 100) / 100
 
+/**
+ * A soma dos limites dos cartões que não estão cancelados não passa do limite total da empresa.
+ * `prefixo` abre a mensagem com o contexto (ex.: a segunda via).
+ */
+function conferirSomaDosLimites(cartoes: CartaoSalvo[], id: string, limite: number, prefixo = '') {
+  const dosOutros = cartoes
+    .filter((c) => c.id !== id && c.situacao !== 'cancelado')
+    .reduce((soma, c) => soma + c.limite, 0)
+  if (dosOutros + limite > LIMITE_TOTAL) {
+    const cabe = Math.max(0, LIMITE_TOTAL - dosOutros)
+    throw new ErroServico(
+      'limite',
+      `${prefixo}A soma dos limites (${brl(dosOutros + limite)}) passa do limite total da empresa (${brl(LIMITE_TOTAL)}). Neste cartão cabem até ${brl(cabe)}.`,
+    )
+  }
+}
+
 export function criarCartoesSimulado(adaptador?: Armazenamento): CartoesServico {
   const armazenamento = () => adaptador ?? armazenamentoSimulado()
 
@@ -297,6 +314,13 @@ export function criarCartoesSimulado(adaptador?: Armazenamento): CartoesServico 
           if (cartao.situacao !== 'cancelado') {
             throw new ErroServico('validacao', 'A segunda via vale só para cartão cancelado.')
           }
+          // O limite de um cartão cancelado não conta na soma; ao voltar, ele precisa caber de novo.
+          conferirSomaDosLimites(
+            ler(conta),
+            id,
+            cartao.limite,
+            `Não dá para pedir a segunda via com o limite de ${brl(cartao.limite)}. `,
+          )
           const novoFinal = String((Number(cartao.final) * 7 + 1311) % 10_000).padStart(4, '0')
           return trocar(conta, id, (c) => ({
             ...c,
@@ -327,16 +351,7 @@ export function criarCartoesSimulado(adaptador?: Armazenamento): CartoesServico 
               `O limite não pode ficar abaixo do que o cartão já gastou no mês (${brl(gasto)}).`,
             )
           }
-          const dosOutros = cartoes
-            .filter((c) => c.id !== id && c.situacao !== 'cancelado')
-            .reduce((soma, c) => soma + c.limite, 0)
-          if (dosOutros + limite > LIMITE_TOTAL) {
-            const cabe = Math.max(0, LIMITE_TOTAL - dosOutros)
-            throw new ErroServico(
-              'limite',
-              `A soma dos limites (${brl(dosOutros + limite)}) passa do limite total da empresa (${brl(LIMITE_TOTAL)}). Neste cartão cabem até ${brl(cabe)}.`,
-            )
-          }
+          conferirSomaDosLimites(cartoes, id, limite)
           return trocar(conta, id, (c) => ({ ...c, limite: arredondar(limite) }))
         },
         adaptador,
