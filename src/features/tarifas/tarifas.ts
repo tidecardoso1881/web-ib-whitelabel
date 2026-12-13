@@ -19,16 +19,25 @@ export function textoGratuitas(gratuitas: number) {
   return gratuitas === 0 ? 'Não tem' : `${gratuitas} por mês`
 }
 
+const TAMANHO_DA_PAGINA = 100
+
 /** Débitos de tarifa efetivados do dia 1 do mês até hoje, com a soma dos valores. */
 export async function consultarCobradasNoMes(conta: string, hoje = new Date()) {
-  const pagina = await servicos.lancamentos.listar({
-    conta,
-    canal: 'Tarifa',
-    de: diaIso(startOfMonth(hoje)),
-    ate: diaIso(hoje),
-    tamanho: 100,
-  })
-  const itens: Lancamento[] = pagina.itens.filter((l) => l.status === 'efetivado' && l.valor < 0)
+  const todos: Lancamento[] = []
+  // Lê todas as páginas antes de filtrar e somar: uma só página deixaria tarifas de fora.
+  for (let numero = 1; ; numero++) {
+    const pagina = await servicos.lancamentos.listar({
+      conta,
+      canal: 'Tarifa',
+      de: diaIso(startOfMonth(hoje)),
+      ate: diaIso(hoje),
+      pagina: numero,
+      tamanho: TAMANHO_DA_PAGINA,
+    })
+    todos.push(...pagina.itens)
+    if (pagina.itens.length === 0 || todos.length >= pagina.total) break
+  }
+  const itens = todos.filter((l) => l.status === 'efetivado' && l.valor < 0)
   const total = itens.reduce((soma, l) => soma + Math.abs(l.valor), 0)
   return { itens, total }
 }

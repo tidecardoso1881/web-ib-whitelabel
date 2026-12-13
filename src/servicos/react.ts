@@ -14,6 +14,7 @@ import { assinarSessao, readSession } from '@/demo/session'
 import { assinar, type DominioServico } from './index'
 import { normalizarErroServico, type ErroServico } from './http'
 import { assinar as assinarSimulado } from './simulado/assinaturas'
+import { periodoConfiguradoDosLimites } from './simulado/limites'
 
 type ChaveConsulta = DominioServico | readonly [DominioServico, string] | null
 
@@ -125,17 +126,22 @@ export function usePixDadosLegado(conta: string | null | undefined) {
     () => lerLimites(conta)?.tipos.Pix.pj.disponivel,
     () => undefined,
   )
+  const periodo = useSyncExternalStore(
+    assinarLimites,
+    () => (conta ? periodoConfiguradoDosLimites(conta) : undefined),
+    () => undefined,
+  )
   const pendentes = useSyncExternalStore(
     assinarAprovacoes,
     () => lerAprovacoes(conta).filter((p) => p.status === 'pendente').length,
     () => 0,
   )
   return useMemo(() => {
-    if (!dados || !limites || disponivel === undefined) return null
+    if (!dados || !limites || disponivel === undefined || periodo === undefined) return null
     const { pj, pf } = limites.tipos.Pix
-    return comLimitesPix({ ...dados, aprovacoesPendentes: pendentes }, limites.periodo, {
+    return comLimitesPix({ ...dados, aprovacoesPendentes: pendentes }, periodo, {
       pj: { ...pj, disponivel },
       pf,
     })
-  }, [dados, limites, disponivel, pendentes])
+  }, [dados, limites, disponivel, periodo, pendentes])
 }

@@ -17,8 +17,8 @@ export interface WidgetDef {
   title: string
   /** Área do menu para onde a seta leva (ou o "Em breve" dela). Sem área, sem seta. */
   area?: string
-  /** Texto ao lado do título (Limites: "Período diurno | 6h às 18h59"). */
-  subtitle?: (h: Span) => string
+  /** Texto ao lado do título (Limites: "Período diurno · 6h às 20h59", com o horário configurado). */
+  subtitle?: (h: Span, dados?: WidgetProps['dados']) => string | undefined
   minH: Span
   maxH: Span
   maxW: Span
@@ -37,7 +37,11 @@ export const WIDGETS: Record<WidgetId, WidgetDef> = {
   limites: {
     title: 'Limites',
     area: 'limites',
-    subtitle: (h) => (h === 1 ? 'Disponíveis · 6h às 18h59' : 'Período diurno · 6h às 18h59'),
+    subtitle: (h, dados) =>
+      dados &&
+      (h === 1
+        ? `Disponíveis · ${dados.limites.periodo}`
+        : `Período diurno · ${dados.limites.periodo}`),
     ...all,
     Component: LimitesWidget,
   },

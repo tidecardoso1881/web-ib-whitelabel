@@ -86,6 +86,10 @@ const configuracaoDe = (conta: string): ConfiguracaoLimites => {
   }
 }
 
+/** Faixa diurna (ex.: "6h às 20h59") com o início do noturno que a pessoa configurou na tela de Limites. */
+export const periodoConfiguradoDosLimites = (conta: string) =>
+  faixas(lerEstado(conta).inicioNoturno).periodo
+
 export const limitesSimulado: LimitesServico = {
   listar: (entrada) =>
     executarSimulado(dominio, listarLimitesSchema, limitesSchema, entrada, ({ conta }) => {
