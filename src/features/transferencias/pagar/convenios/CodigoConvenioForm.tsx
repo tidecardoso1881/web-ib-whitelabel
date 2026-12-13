@@ -1,13 +1,13 @@
 import { ArrowRight } from 'lucide-react'
 import { useRef, useState, type FormEvent } from 'react'
 import { Button } from '@/components/actions/Button'
-import { Money } from '@/components/data/Money'
 import { Alert } from '@/components/feedback/Alert'
 import { TextField } from '@/components/fields/TextField'
 import { servicos } from '@/servicos'
 import type { DocumentoPagamento, EntradaPagamento } from '@/servicos/contratos/pagamentos'
 import { useConsulta, useMutacao } from '@/servicos/react'
 import { somenteDigitos } from '../comum/codigoPagamento'
+import { RotuloExemplo } from '../comum/RotuloExemplo'
 import { mascararConvenio, validarConvenio } from './codigos'
 
 interface CodigoConvenioFormProps {
@@ -115,17 +115,5 @@ export function CodigoConvenioForm({ conta, onRevisar }: CodigoConvenioFormProps
         </Button>
       </div>
     </form>
-  )
-}
-
-/** Mostra o valor do rótulo ("... · R$ 1.126,40") com `Money`, para "Ocultar valores" valer aqui. */
-function RotuloExemplo({ rotulo }: { rotulo: string }) {
-  const partes = /^(.*) · R\$ ([\d.]+,\d{2})$/.exec(rotulo)
-  if (!partes) return rotulo
-  const valor = Number(partes[2].replaceAll('.', '').replace(',', '.'))
-  return (
-    <>
-      {partes[1]} · <Money value={valor} />
-    </>
   )
 }

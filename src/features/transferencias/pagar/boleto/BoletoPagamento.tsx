@@ -8,6 +8,7 @@ import type { DocumentoPagamento } from '@/servicos/contratos/pagamentos'
 import { useConsulta, useMutacao, useSession } from '@/servicos/react'
 import { somenteDigitos } from '../comum/codigoPagamento'
 import { RevisarEPagar } from '../comum/RevisarEPagar'
+import { RotuloExemplo } from '../comum/RotuloExemplo'
 
 const LIMITE_DIGITOS = 48
 const mascarar = (texto: string) =>
@@ -126,7 +127,7 @@ export function BoletoPagamento() {
           {(exemplos.dados ?? []).map((exemplo) => (
             <li key={exemplo.codigo}>
               <Button type="button" variant="ghost" onClick={() => escolherExemplo(exemplo.codigo)}>
-                {exemplo.rotulo}
+                <RotuloExemplo rotulo={exemplo.rotulo} />
               </Button>
             </li>
           ))}

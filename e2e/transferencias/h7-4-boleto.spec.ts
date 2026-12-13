@@ -215,6 +215,15 @@ test.describe('H7.4 Pagar boleto', () => {
     await expect(revisao.getByText('R$ •••', { exact: true }).first()).toBeVisible()
   })
 
+  test('H7.4 Ocultar valores também vale para os boletos de exemplo', async ({ page }) => {
+    await abrir(page)
+    await page.getByRole('button', { name: 'Ocultar valores' }).click()
+    await page.getByRole('button', { name: 'Usar boleto de exemplo' }).click()
+    const exemplos = page.getByRole('list', { name: 'Boletos de exemplo' })
+    await expect(exemplos.getByText('R$ •••', { exact: true })).toHaveCount(3)
+    await expect(exemplos.getByText(/389,90/)).toHaveCount(0)
+  })
+
   test('H7.4 formulário e revisão não rolam para o lado e não têm violações de acessibilidade', async ({
     page,
   }) => {
