@@ -8,6 +8,7 @@ import { cn } from '@/lib/cn'
 import { areaPath, findArea } from '@/features/portal/areas'
 import type { Span, WidgetPlacement } from './layout'
 import { WIDGETS } from './widgets/registry'
+import type { WidgetProps } from './widgets/widgets'
 
 const SIZES = ['Pequeno', 'Médio', 'Grande'] as const
 
@@ -31,15 +32,18 @@ export function WidgetCard({
   editing,
   onChange,
   onRemove,
+  dados,
   children,
 }: {
   item: WidgetPlacement
   editing: boolean
   onChange: (next: WidgetPlacement) => void
   onRemove: () => void
+  dados?: WidgetProps['dados']
   children: ReactNode
 }) {
   const def = WIDGETS[item.id]
+  const subtitulo = def.subtitle?.(item.h, dados)
   const {
     attributes,
     listeners,
@@ -74,10 +78,8 @@ export function WidgetCard({
         <header className="flex items-center gap-3">
           <h2 id={`card-${item.id}`} className="flex min-w-0 flex-1 items-baseline gap-3">
             <span className="truncate text-subtitle text-brand-primary">{def.title}</span>
-            {def.subtitle && (
-              <span className="truncate text-caption text-content-secondary">
-                {def.subtitle(item.h)}
-              </span>
+            {subtitulo && (
+              <span className="truncate text-caption text-content-secondary">{subtitulo}</span>
             )}
           </h2>
           {!editing && area && (

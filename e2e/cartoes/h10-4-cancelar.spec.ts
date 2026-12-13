@@ -67,4 +67,35 @@ test.describe('H10.4 Cancelar cartão', () => {
     await expect(etapas.getByRole('listitem').first()).toContainText('etapa atual')
     await expect(page.getByRole('button', { name: 'Pedir segunda via' })).toHaveCount(0)
   })
+
+  test('H10.4-d a segunda via é recusada quando o limite antigo não cabe mais no total da empresa', async ({
+    page,
+  }) => {
+    // O cartão 2 (R$ 40.000,00) sai da soma ao ser cancelado.
+    await entrarDireto(page, '/banco/cartoes/cartao/cartao-2')
+    await cancelar(page, 'Perda')
+    // Outro cartão ocupa o espaço: Marina vai a R$ 160.000,00 (a soma dos demais fecha em R$ 250.000,00).
+    await page
+      .getByRole('navigation', { name: 'Você está em' })
+      .getByRole('link', { name: 'Cartões' })
+      .click()
+    await page
+      .getByRole('button', { name: 'Ajustar limite do cartão final 4821, Marina Duarte' })
+      .click()
+    const painel = page.getByRole('dialog', { name: 'Ajustar limite' })
+    await painel.getByRole('textbox', { name: 'Novo limite' }).fill('16000000')
+    await painel.getByRole('button', { name: 'Confirmar novo limite' }).click()
+    await senha(page)
+    await digitarToken(page, '123456')
+    await expect(page.getByText('Limite atualizado').first()).toBeVisible()
+
+    await page.goto('/banco/cartoes/cartao/cartao-2')
+    await page.getByRole('button', { name: 'Pedir segunda via' }).click()
+    await expect(page.getByText('Não foi possível concluir').first()).toBeVisible()
+    await expect(page.getByText(/Não dá para pedir a segunda via/).first()).toBeVisible()
+    await expect(
+      page.getByRole('region', { name: 'Resumo do cartão' }).getByText('Cancelado'),
+    ).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Pedir segunda via' })).toBeVisible()
+  })
 })

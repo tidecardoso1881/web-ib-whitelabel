@@ -4,11 +4,11 @@ import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, Outlet, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { Toaster } from '@/components/feedback/Toaster'
-import { chooseAccount, demoUser, startSession } from '@/servicos'
+import { chooseAccount, demoUser, servicos, startSession } from '@/servicos'
 import { axeViolations } from '@/test/render'
 import { BrandProvider } from '@/theme/BrandProvider'
 import { tarifasRoutes } from './TarifasRoutes'
-import { correspondeBusca, textoGratuitas } from './tarifas'
+import { consultarCobradasNoMes, correspondeBusca, textoGratuitas } from './tarifas'
 
 function App() {
   const router = createMemoryRouter(
@@ -109,5 +109,28 @@ describe('H12.8 Tarifas', () => {
       /Total cobrado no mês|Nenhuma tarifa cobrada neste mês/,
     )
     expect(await axeViolations(container)).toEqual([])
+  })
+
+  it('H12.8 soma as tarifas do mês de todas as páginas, não só das primeiras 100', async () => {
+    const hoje = new Date()
+    const dia = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}-01`
+    const antes = await consultarCobradasNoMes('atlas', hoje)
+    for (let i = 0; i < 120; i++) {
+      await servicos.lancamentos.registrar({
+        conta: 'atlas',
+        lancamento: {
+          id: `tarifa-teste-${i}`,
+          data: dia,
+          canal: 'Tarifa',
+          tipo: 'Tarifa',
+          contraparte: 'Tarifa de teste',
+          valor: -1,
+          status: 'efetivado',
+        },
+      })
+    }
+    const depois = await consultarCobradasNoMes('atlas', hoje)
+    expect(depois.itens).toHaveLength(antes.itens.length + 120)
+    expect(depois.total).toBeCloseTo(antes.total + 120, 2)
   })
 })

@@ -123,6 +123,24 @@ test.describe('H12.1 Limites', () => {
     await expect(horarios.getByText('21h às 5h59')).toBeVisible()
   })
 
+  test('H12.1-d2 o início do noturno novo aparece igual em Limites, Home e Pix', async ({
+    page,
+  }) => {
+    await entrarDireto(page, URL)
+    const horarios = page.getByRole('region', { name: 'Horários' })
+    await horarios.getByRole('radio', { name: '21h' }).click()
+    await expect(horarios.getByText('6h às 20h59')).toBeVisible()
+    await expect(horarios.getByText('21h às 5h59')).toBeVisible()
+
+    // Pix: o card de limites mostra a faixa diurna configurada.
+    await page.goto('/banco/pix')
+    await expect(page.getByText('Horário diurno | 6h às 20h59')).toBeVisible()
+
+    // Home: o subtítulo do card de Limites mostra o mesmo período.
+    await page.goto('/banco')
+    await expect(page.getByRole('region', { name: /^Limites/ })).toContainText('6h às 20h59')
+  })
+
   test('H12.1-e ocultar valores esconde todos os valores', async ({ page }) => {
     await entrarDireto(page, URL)
     await expect(tipo(page, 'Pix').getByText('R$ 50.000,00')).toBeVisible()
