@@ -110,4 +110,19 @@ test.describe('H12.10 Multicontas', () => {
     await expect(page.getByRole('heading', { name: 'Disponível na versão completa' })).toBeVisible()
     await expect(page.getByRole('table', { name: 'Contas do usuário' })).toHaveCount(0)
   })
+
+  test('H12.10-f o card Multicontas da Home mostra o mesmo saldo e a mesma quantidade de contas da tela', async ({
+    page,
+  }) => {
+    await entrarDireto(page, MULTICONTAS)
+    const resumo = page.getByRole('region', { name: 'Resumo das contas' })
+    await expect(resumo.getByText('3', { exact: true })).toBeVisible()
+    const saldoTela = (await resumo.getByText(/^R\$/).first().textContent())?.trim()
+
+    await page.goto('/banco')
+    const cartao = page.getByRole('region', { name: /^Multicontas/ })
+    await expect(cartao.getByText('Total de contas')).toBeVisible()
+    await expect(cartao.getByText('3', { exact: true })).toBeVisible()
+    await expect(cartao.getByText(saldoTela ?? '')).toBeVisible()
+  })
 })
