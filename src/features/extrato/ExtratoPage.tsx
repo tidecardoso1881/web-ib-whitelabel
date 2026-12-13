@@ -164,6 +164,7 @@ export function ExtratoPage() {
       crumbs={[{ label: 'Início', to: '/banco' }, { label: 'Extrato' }]}
       actions={
         <Button
+          data-tour="extrato-exportar"
           variant="secondary"
           icon={Download}
           disabled={!pedido}
@@ -175,6 +176,7 @@ export function ExtratoPage() {
     >
       <section
         aria-label="Saldo atual e período"
+        data-tour="extrato-saldo"
         className="flex flex-wrap items-center justify-between gap-4 rounded-lg bg-surface p-5 shadow-card"
       >
         <div className="flex flex-col gap-1">
@@ -199,36 +201,43 @@ export function ExtratoPage() {
         aria-label="Movimentações"
         className="flex min-w-0 flex-col gap-5 rounded-lg bg-surface p-5 shadow-card"
       >
-        <ListToolbar
-          onDownload={() => setExportarAberto(true)}
-          onReload={recarregar}
-          onFilter={() => setFiltroAberto(true)}
-          activeFilters={ativos}
-        >
-          <form
-            role="search"
-            className="flex flex-wrap items-end gap-3"
-            onSubmit={(e) => {
-              e.preventDefault()
-              const q = busca.digitada.trim()
-              setBusca({ ...busca, digitada: q })
-              aplicar({ ...filtros, q })
-            }}
+        <div data-tour="extrato-filtros">
+          <ListToolbar
+            onDownload={() => setExportarAberto(true)}
+            onReload={recarregar}
+            onFilter={() => setFiltroAberto(true)}
+            activeFilters={ativos}
           >
-            <TextField
-              name="q"
-              label="Buscar por nome ou descrição"
-              maxLength={500}
-              value={busca.digitada}
-              onChange={(e) => setBusca({ ...busca, digitada: e.target.value })}
-            />
-            <Button type="submit" variant="ghost" icon={Search}>
-              Buscar
-            </Button>
-          </form>
-        </ListToolbar>
+            <form
+              role="search"
+              className="flex flex-wrap items-end gap-3"
+              onSubmit={(e) => {
+                e.preventDefault()
+                const q = busca.digitada.trim()
+                setBusca({ ...busca, digitada: q })
+                aplicar({ ...filtros, q })
+              }}
+            >
+              <TextField
+                name="q"
+                label="Buscar por nome ou descrição"
+                maxLength={500}
+                value={busca.digitada}
+                onChange={(e) => setBusca({ ...busca, digitada: e.target.value })}
+              />
+              <Button type="submit" variant="ghost" icon={Search}>
+                Buscar
+              </Button>
+            </form>
+          </ListToolbar>
+        </div>
 
-        <div role="group" aria-label="Visualização do extrato" className="flex flex-wrap gap-2">
+        <div
+          role="group"
+          aria-label="Visualização do extrato"
+          data-tour="extrato-visualizacao"
+          className="flex flex-wrap gap-2"
+        >
           <Button
             size="sm"
             variant="secondary"
@@ -247,20 +256,22 @@ export function ExtratoPage() {
           </Button>
         </div>
 
-        <Tabs
-          label="Tipo de movimentação"
-          value={filtros.tipo}
-          items={tiposExtrato.map(({ value, label }, i) => ({
-            value,
-            label,
-            count: contagens.dados?.[i],
-            content: value === filtros.tipo ? conteudo : null,
-          }))}
-          onValueChange={(value) => {
-            const tipo = tiposExtrato.find((item) => item.value === value)?.value
-            if (tipo) aplicar({ ...filtros, tipo })
-          }}
-        />
+        <div data-tour="extrato-lista">
+          <Tabs
+            label="Tipo de movimentação"
+            value={filtros.tipo}
+            items={tiposExtrato.map(({ value, label }, i) => ({
+              value,
+              label,
+              count: contagens.dados?.[i],
+              content: value === filtros.tipo ? conteudo : null,
+            }))}
+            onValueChange={(value) => {
+              const tipo = tiposExtrato.find((item) => item.value === value)?.value
+              if (tipo) aplicar({ ...filtros, tipo })
+            }}
+          />
+        </div>
       </section>
 
       <ExtratoFiltros

@@ -1,0 +1,60 @@
+/* Popover do driver.js com os tokens do tema (Escuro e Claro). Nenhuma cor ou medida fixa. */
+.driver-popover {
+  background: var(--ib-bg-light);
+  color: var(--ib-content-on-light);
+  border-radius: 0.75rem;
+  padding: 1.25rem;
+  max-width: 24rem;
+  font-family: var(--ib-font-brand), system-ui, sans-serif;
+}
+.driver-popover-title {
+  color: var(--ib-content-on-light);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+.driver-popover-description {
+  color: var(--ib-content-on-light-secondary);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+.driver-popover-progress-text {
+  color: var(--ib-content-on-light-secondary);
+  font-size: 0.8125rem;
+}
+.driver-popover-footer-btns .driver-popover-prev-btn,
+.driver-popover-footer-btns .driver-popover-next-btn {
+  border: 1px solid var(--ib-brand-action);
+  border-radius: 0.5rem;
+  padding: 0.375rem 0.875rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-shadow: none;
+}
+.driver-popover-footer-btns .driver-popover-prev-btn {
+  background: var(--ib-bg-light);
+  color: var(--ib-brand-action);
+}
+.driver-popover-footer-btns .driver-popover-next-btn {
+  background: var(--ib-brand-action);
+  color: var(--ib-content-on-action);
+}
+.driver-popover-footer-btns button:focus-visible,
+.driver-popover-close-btn:focus-visible {
+  outline: 2px solid var(--ib-line-focus);
+  outline-offset: 2px;
+}
+.driver-popover-close-btn {
+  color: var(--ib-content-on-light-secondary);
+}
+.driver-popover-arrow-side-top.driver-popover-arrow {
+  border-top-color: var(--ib-bg-light);
+}
+.driver-popover-arrow-side-bottom.driver-popover-arrow {
+  border-bottom-color: var(--ib-bg-light);
+}
+.driver-popover-arrow-side-left.driver-popover-arrow {
+  border-left-color: var(--ib-bg-light);
+}
+.driver-popover-arrow-side-right.driver-popover-arrow {
+  border-right-color: var(--ib-bg-light);
+}

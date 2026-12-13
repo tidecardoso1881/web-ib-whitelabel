@@ -30,6 +30,7 @@ import { useRotaLiberada } from '@/config/useRecurso'
 import { DESTINO_NOTIFICACAO, contaMenu, contaMenuLista } from '@/features/conta/rotas'
 import { demoUser, endSession, findAccount, servicos, type DemoAccount } from '@/servicos'
 import { useConsulta, useSession } from '@/servicos/react'
+import { TourMenu } from '@/features/tours/TourMenu'
 import { useBrand } from '@/theme/BrandContext'
 
 const lastAccessFmt = new Intl.DateTimeFormat('pt-BR', {
@@ -161,6 +162,7 @@ export function Topbar({ onOpenMenu }: { onOpenMenu?: () => void }) {
           label={dark ? 'Usar tema claro' : 'Usar tema escuro'}
           onClick={() => setThemePreference(dark ? 'light' : 'dark')}
         />
+        <TourMenu />
         <NotificationBell
           max={5}
           items={(naoLidas.dados?.itens ?? []).map((n) => ({

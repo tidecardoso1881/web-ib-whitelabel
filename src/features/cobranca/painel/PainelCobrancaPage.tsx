@@ -90,6 +90,7 @@ function Carteira({ resumo, tituloId }: CarteiraProps) {
       <div className="grid min-w-0 gap-4 xl:grid-cols-2">
         <section
           aria-labelledby={proximosId}
+          data-tour="cobranca-vencimentos"
           className="min-w-0 rounded-lg bg-surface p-4 shadow-card"
         >
           <h2 id={proximosId} className="text-title text-content">
@@ -121,6 +122,7 @@ function Carteira({ resumo, tituloId }: CarteiraProps) {
         </section>
         <section
           aria-labelledby={atrasosId}
+          data-tour="cobranca-atrasos"
           className="min-w-0 rounded-lg bg-surface p-4 shadow-card"
         >
           <h2 id={atrasosId} className="text-title text-content">
@@ -204,7 +206,11 @@ export function PainelCobrancaPage() {
         <span>Em construção nesta rodada</span> &middot; Emissão por planilha, Pagadores, Link de
         pagamento e DDA.
       </p>
-      <section aria-labelledby={tituloResumo} className="flex min-w-0 flex-col gap-4">
+      <section
+        aria-labelledby={tituloResumo}
+        data-tour="cobranca-resumo"
+        className="flex min-w-0 flex-col gap-4"
+      >
         <header className="flex flex-wrap items-end justify-between gap-4">
           <h2 id={tituloResumo} className="text-title text-content">
             Resumo da carteira
