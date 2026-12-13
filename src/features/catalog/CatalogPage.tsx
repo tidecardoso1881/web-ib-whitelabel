@@ -1,27 +1,16 @@
 import { useEffect, useState } from 'react'
-import { Link, useLocation } from 'react-router'
+import { useLocation } from 'react-router'
 import { AppBackground } from '@/components/brand/AppBackground'
-import { BrandLogo } from '@/components/brand/BrandLogo'
 import { cn } from '@/lib/cn'
-import { useBrand } from '@/theme/BrandContext'
-import type { ThemePreference } from '@/theme/brand/storage'
+import { SinergiaNavigation } from '@/theme/SinergiaNavigation'
+import { SinergiaScope } from '@/theme/SinergiaScope'
+import { SinergiaThemeControl } from '@/theme/SinergiaThemeControl'
 import { FigmaRef } from './FigmaRef'
 import { catalogEntries } from './registry'
 import { catalogGroups, type CatalogEntry } from './types'
 
-const themeOptions: { value: ThemePreference; label: string }[] = [
-  { value: 'dark', label: 'Escuro' },
-  { value: 'light', label: 'Claro' },
-  { value: 'system', label: 'Sistema' },
-]
-
-const controlClass =
-  'h-control-sm rounded-md border border-line-subtle bg-surface px-3 text-detail text-content'
-
 /** Catálogo da Fase 3: cada componente com variantes, estados e a referência do Figma. */
 export function CatalogPage({ entries = catalogEntries }: { entries?: CatalogEntry[] }) {
-  const { brand, presets, setBrand, updateBrand, theme, themePreference, setThemePreference } =
-    useBrand()
   const [showFigma, setShowFigma] = useState(import.meta.env.DEV)
   const { hash } = useLocation()
 
@@ -34,74 +23,15 @@ export function CatalogPage({ entries = catalogEntries }: { entries?: CatalogEnt
     }
   }, [hash])
 
-  const activeTheme = themePreference ?? theme
-
   return (
-    <div className="min-h-dvh font-base text-content">
+    <SinergiaScope className="min-h-dvh">
       <AppBackground />
 
       <header className="sticky top-0 z-10 flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-line-subtle bg-app/90 px-6 py-3 backdrop-blur">
-        <div className="flex items-center gap-3">
-          <BrandLogo variant="symbol" className="size-9" />
-          <span className="text-subtitle text-content">Componentes</span>
-        </div>
+        <img src="/brands/sinergia-soft/symbol.svg" alt="Sinergia Soft" className="size-9" />
 
         <div className="flex flex-wrap items-center gap-4">
-          <label className="flex items-center gap-2 text-detail text-content-secondary">
-            Marca
-            <select
-              className={controlClass}
-              value={presets.some((p) => p.id === brand.id) ? brand.id : ''}
-              onChange={(e) => {
-                const preset = presets.find((p) => p.id === e.target.value)
-                if (preset) setBrand(preset)
-              }}
-            >
-              {!presets.some((p) => p.id === brand.id) && (
-                <option value="">{brand.name} (personalizada)</option>
-              )}
-              {presets.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label className="flex items-center gap-2 text-detail text-content-secondary">
-            Cor principal
-            <input
-              type="color"
-              className="h-control-sm w-10 cursor-pointer rounded-md border border-line-subtle bg-surface"
-              value={brand.colors.primary.toLowerCase()}
-              onChange={(e) =>
-                updateBrand((b) => ({
-                  ...b,
-                  id: 'personalizada',
-                  colors: { ...b.colors, primary: e.target.value.toUpperCase() },
-                }))
-              }
-            />
-          </label>
-
-          <div role="group" aria-label="Tema" className="flex gap-1">
-            {themeOptions.map((o) => (
-              <button
-                key={o.value}
-                type="button"
-                aria-pressed={activeTheme === o.value}
-                onClick={() => setThemePreference(o.value)}
-                className={cn(
-                  'h-control-sm rounded-md px-3 text-detail',
-                  activeTheme === o.value
-                    ? 'bg-brand-fill text-on-brand'
-                    : 'border border-line-subtle text-content-secondary hover:text-content',
-                )}
-              >
-                {o.label}
-              </button>
-            ))}
-          </div>
+          <SinergiaThemeControl />
 
           {import.meta.env.DEV && (
             <label className="flex items-center gap-2 text-detail text-content-secondary">
@@ -116,17 +46,10 @@ export function CatalogPage({ entries = catalogEntries }: { entries?: CatalogEnt
           )}
         </div>
 
-        <nav aria-label="Outras páginas" className="ml-auto flex gap-4 text-detail">
-          <Link to="/tema" className="text-brand-primary underline">
-            Tokens e marca
-          </Link>
-          <Link to="/" className="text-brand-primary underline">
-            Início
-          </Link>
-        </nav>
+        <SinergiaNavigation />
       </header>
 
-      <div className="mx-auto grid max-w-[90rem] gap-10 px-6 py-10 lg:grid-cols-[13rem_1fr]">
+      <div className="mx-auto grid max-w-[90rem] gap-10 px-6 py-10 lg:grid-cols-[13rem_minmax(0,1fr)]">
         <nav
           aria-label="Componentes"
           className="lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:self-start lg:overflow-y-auto"
@@ -173,12 +96,11 @@ export function CatalogPage({ entries = catalogEntries }: { entries?: CatalogEnt
         <main className="flex min-w-0 flex-col gap-14">
           <div className="flex flex-col gap-2">
             <p className="text-caption tracking-widest text-brand-primary uppercase">
-              Design system · {brand.name}
+              Design system · Sinergia Soft
             </p>
             <h1 className="text-page-title text-content">Biblioteca de componentes</h1>
             <p className="max-w-2xl text-body text-content-secondary">
-              Cada componente com suas variações e estados, nas cores da marca escolhida. Troque a
-              marca, a cor ou o tema no topo e veja tudo mudar na hora.
+              Variantes e estados dos componentes da Sinergia Soft nos temas escuro e claro.
             </p>
           </div>
 
@@ -204,12 +126,12 @@ export function CatalogPage({ entries = catalogEntries }: { entries?: CatalogEnt
           })}
         </main>
       </div>
-    </div>
+    </SinergiaScope>
   )
 }
 
 function EntrySection({ entry, showFigma }: { entry: CatalogEntry; showFigma: boolean }) {
-  const withFigma = showFigma && import.meta.env.DEV && (entry.figma?.length ?? 0) > 0
+  const refs = showFigma && import.meta.env.DEV ? (entry.figma ?? []) : []
   return (
     <article
       id={entry.id}
@@ -236,9 +158,9 @@ function EntrySection({ entry, showFigma }: { entry: CatalogEntry; showFigma: bo
             </ul>
           )}
         </div>
-        {withFigma && (
+        {refs.length > 0 && (
           <aside aria-label={`Referência do Figma: ${entry.name}`} className="flex flex-wrap gap-3">
-            {entry.figma!.map((id) => (
+            {refs.map((id) => (
               <FigmaRef key={id} id={id} />
             ))}
           </aside>

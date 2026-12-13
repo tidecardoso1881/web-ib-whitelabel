@@ -37,7 +37,7 @@ test.describe('H6.7 Extrato Pix', () => {
     await expect(page.getByText('Pix recebido', { exact: true })).toHaveCount(0)
     await aba(page, 'Agendados').click()
     const painel = page.getByRole('tabpanel', { name: /Agendados/ })
-    await expect(painel.getByText('Clínica Vida Plena')).toBeVisible()
+    await expect(painel.getByText('Clínica Vida Plena').first()).toBeVisible()
     await expect(painel.getByText('Recorrente').first()).toBeVisible()
     await expect(painel.getByText('Pix recebido', { exact: true })).toHaveCount(0)
   })
@@ -82,7 +82,10 @@ test.describe('H6.7 Extrato Pix', () => {
     await entrarDireto(page, EXTRATO)
     await aba(page, 'Agendados').click()
     await expect(
-      page.getByRole('tabpanel', { name: /Agendados/ }).getByText('Clínica Vida Plena'),
+      page
+        .getByRole('tabpanel', { name: /Agendados/ })
+        .getByText('Clínica Vida Plena')
+        .first(),
     ).toBeVisible()
 
     await page.goto('/banco/pix/agendado')
@@ -99,5 +102,30 @@ test.describe('H6.7 Extrato Pix', () => {
     await page.goto(EXTRATO)
     await aba(page, 'Agendados').click()
     await expect(page.getByText('Clínica Vida Plena')).toHaveCount(0)
+  })
+
+  test('H6.7-g com o recurso bloqueado, "Devolver" aparece com cadeado e aviso para o leitor de tela', async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem(
+        'ib:recursos-config',
+        JSON.stringify({ versao: 1, bloqueados: ['pix.devolver'] }),
+      )
+    })
+    await entrarDireto(page, EXTRATO)
+    await expect(
+      page
+        .getByRole('link', { name: /^Devolver Pix recebido.*\(bloqueado na demonstração\)$/ })
+        .first(),
+    ).toBeVisible()
+    await expect(page.getByRole('link', { name: /^Devolver Pix recebido[^(]*$/ })).toHaveCount(0)
+  })
+
+  test('H6.7-h um Pix semanal aparece uma vez por envio futuro em Agendados', async ({ page }) => {
+    await entrarDireto(page, EXTRATO)
+    await aba(page, 'Agendados').click()
+    const painel = page.getByRole('tabpanel', { name: /Agendados/ })
+    await expect(painel.getByText('Larissa Almeida Oliveira')).toHaveCount(3)
   })
 })

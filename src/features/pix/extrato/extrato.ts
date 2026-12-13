@@ -1,6 +1,7 @@
 import { format } from 'date-fns'
 import type { Period } from '@/components/data/dates'
 import { valorDisponivelDevolucao, type PixDados } from '@/demo/pix'
+import { ativos, enviosDe } from '../agendado/agenda'
 import { CHAVE_LABEL } from '../lib/chave'
 
 /**
@@ -29,6 +30,9 @@ export interface PixLinha {
   /** Texto para a busca (nome, chave, descrição e identificador, em minúsculas e sem acento). */
   busca: string
 }
+
+/** Quantos envios futuros de cada agendamento aparecem (o primeiro e os dois seguintes). */
+const ENVIOS_POR_AGENDAMENTO = 3
 
 export const TIPO_LABEL: Record<PixLinhaTipo, string> = {
   recebido: 'Pix recebido',
@@ -76,12 +80,13 @@ export function linhasDoExtrato(accountId: string, dados: PixDados): PixLinha[] 
       ),
     }
   })
-  const agendadas = dados.agendamentos
-    .filter((a) => a.status === 'ativo')
-    .map<PixLinha>((a) => ({
-      id: a.id,
+  // Cada envio futuro é uma linha: a recorrência anda até o próximo envio (`ativos`) e lista os
+  // próximos, sem passar da data final (`enviosDe`).
+  const agendadas = ativos(dados).flatMap((a) =>
+    enviosDe(a, { n: ENVIOS_POR_AGENDAMENTO }).map<PixLinha>((diaDoEnvio) => ({
+      id: `${a.id}:${diaDoEnvio}`,
       tipo: 'agendado',
-      dia: a.data,
+      dia: diaDoEnvio,
       nome: a.contatoNome,
       descricao: a.descricao,
       valor: -a.valor,
@@ -93,7 +98,8 @@ export function linhasDoExtrato(accountId: string, dados: PixDados): PixLinha[] 
           .filter(Boolean)
           .join(' '),
       ),
-    }))
+    })),
+  )
   return [...realizadas, ...agendadas]
 }
 

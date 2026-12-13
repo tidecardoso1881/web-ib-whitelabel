@@ -1,6 +1,13 @@
 import { format, isToday, isYesterday } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
-import { ArrowDownLeft, ArrowUpRight, CalendarClock, Undo2, type LucideIcon } from 'lucide-react'
+import {
+  ArrowDownLeft,
+  ArrowUpRight,
+  CalendarClock,
+  Lock,
+  Undo2,
+  type LucideIcon,
+} from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { Button } from '@/components/actions/Button'
@@ -14,6 +21,7 @@ import { EmptyState } from '@/components/feedback/EmptyState'
 import { Badge } from '@/components/feedback/Badge'
 import { useToast } from '@/components/feedback/toastContext'
 import { SearchField } from '@/components/fields/SearchField'
+import { useRotaLiberada } from '@/config/useRecurso'
 import { cn } from '@/lib/cn'
 import { PixPageHeader } from '../components/PixPageHeader'
 import { PIX_FEATURES, devolverPixPath } from '../routes'
@@ -244,15 +252,23 @@ function LinhaDoPix({ linha: l }: { linha: PixLinha }) {
       ) : (
         <div className="flex min-w-0 flex-1 items-center gap-3 px-2 py-1">{conteudo}</div>
       )}
-      {l.tipo === 'recebido' && l.devolvivel > 0 && (
-        <Link
-          to={devolverPixPath(l.id)}
-          aria-label={`Devolver ${resumo}`}
-          className="shrink-0 rounded-md px-3 py-1.5 text-label text-brand-primary hover:underline focus-visible:outline-2 focus-visible:outline-line-focus"
-        >
-          Devolver
-        </Link>
-      )}
+      {l.tipo === 'recebido' && l.devolvivel > 0 && <Devolver id={l.id} resumo={resumo} />}
     </li>
+  )
+}
+
+/** "Devolver" de um Pix recebido: com o recurso bloqueado na demonstração, leva um cadeado. */
+function Devolver({ id, resumo }: { id: string; resumo: string }) {
+  const caminho = devolverPixPath(id)
+  const liberado = useRotaLiberada(caminho)
+  return (
+    <Link
+      to={caminho}
+      aria-label={`Devolver ${resumo}${liberado ? '' : ' (bloqueado na demonstração)'}`}
+      className="inline-flex shrink-0 items-center gap-1.5 rounded-md px-3 py-1.5 text-label text-brand-primary hover:underline focus-visible:outline-2 focus-visible:outline-line-focus"
+    >
+      Devolver
+      {!liberado && <Lock aria-hidden className="size-4 text-content-secondary" />}
+    </Link>
   )
 }

@@ -1,11 +1,16 @@
 import type { RouteObject } from 'react-router'
-import { AreaEmConstrucao } from '@/components/layout/AreaLayout'
+import { CartaoPage } from './cartao/CartaoPage'
+import { CartoesPage } from './empresa/CartoesPage'
 
-export function CartoesPage() {
-  return <AreaEmConstrucao titulo="Cartões" />
-}
-
+/**
+ * Rotas de /banco/cartoes (P09): a visão master e o cartão (/banco/cartoes/cartao/:id). O bloqueio
+ * da demonstração vem do `RecursoPorRota` do router: `cartoes` (visão da empresa) e
+ * `cartoes.cartao` (detalhe e gestão), que podem ser bloqueados em separado.
+ */
 export const cartoesRoutes: RouteObject = {
   path: 'cartoes',
-  element: <CartoesPage />,
+  children: [
+    { index: true, element: <CartoesPage /> },
+    { path: 'cartao/:id', element: <CartaoPage /> },
+  ],
 }

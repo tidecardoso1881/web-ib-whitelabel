@@ -111,6 +111,18 @@ describe('RecursoPorRota', () => {
     expect(await axeViolations(container)).toEqual([])
   })
 
+  it('P09: o detalhe do cartão bloqueia sozinho, sem bloquear a visão da empresa', () => {
+    salvarBloqueados(['cartoes.cartao'])
+    const lista = tela('/banco/cartoes')
+    expect(screen.getByText('Página de verdade')).toBeInTheDocument()
+    expect(screen.queryByText('Disponível na versão completa')).not.toBeInTheDocument()
+    lista.unmount()
+    tela('/banco/cartoes/cartao/cartao-1')
+    expect(
+      screen.getByRole('heading', { name: 'Disponível na versão completa' }),
+    ).toBeInTheDocument()
+  })
+
   it('P00b-d: "Quero o meu banco" pede a abertura do contato', async () => {
     salvarBloqueados(['aprovacoes'])
     const abrir = vi.fn()
