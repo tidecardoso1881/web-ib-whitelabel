@@ -198,6 +198,41 @@ test.describe('H8.2 Emitir boleto', () => {
     await expect(page.getByRole('heading', { name: 'Comprovante de emissão' })).toBeFocused()
   })
 
+  test('H8.2-f pagador novo com documento já salvo mantém no boleto os dados confirmados e não duplica o cadastro', async ({
+    page,
+  }) => {
+    // 1ª emissão: salva o pagador com o e-mail e o endereço de preencherNovo.
+    await abrirEmissao(page)
+    await preencherNovo(page, '123.456.789-09')
+    await continuar(page)
+    await preencherCobranca(page)
+    await continuar(page)
+    await continuar(page)
+    await digitarSenha(page)
+    await expect(page.getByText(/Boleto emitido com sucesso/)).toBeVisible()
+
+    // 2ª emissão: mesmo documento, outro e-mail e outro endereço.
+    await page.getByRole('button', { name: 'Emitir outro' }).click()
+    await preencherNovo(page, '123.456.789-09')
+    await page.getByRole('textbox', { name: 'E-mail' }).fill('outro@example.test')
+    await page.getByRole('textbox', { name: 'Endereço' }).fill('Avenida Nova, 200')
+    await continuar(page)
+    await preencherCobranca(page)
+    await continuar(page)
+    await continuar(page)
+    await expect(page.getByText('outro@example.test', { exact: true })).toBeVisible()
+    await expect(page.getByText(/Avenida Nova, 200/)).toBeVisible()
+    await digitarSenha(page)
+    await expect(page.getByText(/Boleto emitido com sucesso/)).toBeVisible()
+
+    // O cadastro continua com um pagador só para esse documento.
+    await page.getByRole('button', { name: 'Emitir outro' }).click()
+    await page.getByRole('radio', { name: 'Pagador cadastrado' }).click()
+    const busca = page.getByRole('combobox', { name: 'Buscar pagador' })
+    await busca.fill(pagadorNovo)
+    await expect(page.getByRole('option', { name: new RegExp(pagadorNovo) })).toHaveCount(1)
+  })
+
   test('H8.2-e comprovante permite copiar, baixar e enviar e aparece nas duas telas', async ({
     page,
     context,
@@ -224,14 +259,10 @@ test.describe('H8.2 Emitir boleto', () => {
     await verificarAcessibilidade(page)
     await page.getByRole('button', { name: 'Emitir outro' }).click()
     const busca = page.getByRole('combobox', { name: 'Buscar pagador' })
-    // "Emitir outro" recarrega a lista de pagadores; a busca é refeita até a lista nova chegar.
-    await expect(async () => {
-      await busca.fill('')
-      await busca.fill(pagadorNovo)
-      await expect(page.getByRole('option', { name: new RegExp(pagadorNovo) })).toBeVisible({
-        timeout: 1_000,
-      })
-    }).toPass()
+    // A busca digitada logo depois de "Emitir outro" não se perde quando a lista de pagadores é atualizada.
+    await busca.fill(pagadorNovo)
+    await expect(page.getByRole('option', { name: new RegExp(pagadorNovo) })).toBeVisible()
+    await expect(busca).toHaveValue(pagadorNovo)
     await page.goto('/banco/cobranca/gestao')
     const tabela = page.getByRole('table', { name: 'Boletos da conta' })
     await expect(tabela.getByRole('row', { name: new RegExp(pagadorNovo) })).toContainText(
