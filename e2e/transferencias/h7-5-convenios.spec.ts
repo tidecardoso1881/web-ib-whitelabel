@@ -329,4 +329,33 @@ test.describe('H7.5 Pagar contas e tributos', () => {
     await page.mouse.move(0, 0)
     expect(await violacoesDeAcessibilidade(page, ignorar)).toEqual([])
   })
+
+  test('P04b-a a entrada de Pagar vai para a primeira aba liberada', async ({ page }) => {
+    await page.addInitScript(() =>
+      localStorage.setItem('ib:recursos-config', '{"versao":1,"bloqueados":["pagar.boleto"]}'),
+    )
+    await entrarDireto(page, '/banco/transferencias/pagar')
+    await expect(page).toHaveURL(/\/banco\/transferencias\/pagar\/convenios$/)
+    await expect(page.getByRole('textbox', { name: campo })).toBeVisible()
+    await expect(page.getByText('Disponível na versão completa')).toHaveCount(0)
+    await expect(page.getByRole('tab', { name: 'Contas e tributos' })).toBeVisible()
+    await expect(page.getByRole('tab', { name: 'Boleto' })).toHaveCount(0)
+  })
+
+  test('P04b-a com o boleto liberado a entrada continua indo para o boleto', async ({ page }) => {
+    await entrarDireto(page, '/banco/transferencias/pagar')
+    await expect(page).toHaveURL(/\/banco\/transferencias\/pagar\/boleto$/)
+    await expect(page.getByRole('tab', { name: 'Boleto' })).toBeVisible()
+  })
+
+  test('P04b-a com as duas abas bloqueadas, mostra a tela bloqueada', async ({ page }) => {
+    await page.addInitScript(() =>
+      localStorage.setItem(
+        'ib:recursos-config',
+        '{"versao":1,"bloqueados":["pagar.boleto","pagar.convenios"]}',
+      ),
+    )
+    await entrarDireto(page, '/banco/transferencias/pagar')
+    await expect(page.getByText('Disponível na versão completa')).toBeVisible()
+  })
 })

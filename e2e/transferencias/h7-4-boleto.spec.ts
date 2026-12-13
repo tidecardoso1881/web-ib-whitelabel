@@ -1,5 +1,8 @@
 import type { Page } from '@playwright/test'
-import { gerarLinhaBoleto } from '../../src/features/transferencias/pagar/comum/codigoPagamento'
+import {
+  gerarCodigoConvenio,
+  gerarLinhaBoleto,
+} from '../../src/features/transferencias/pagar/comum/codigoPagamento'
 import {
   digitarToken,
   entrarDireto,
@@ -235,5 +238,38 @@ test.describe('H7.4 Pagar boleto', () => {
     await expect(page.getByRole('region', { name: 'Revisão do pagamento' })).toBeVisible()
     await semRolagemLateral(page)
     expect(await violacoesDeAcessibilidade(page, ['label-content-name-mismatch'])).toEqual([])
+  })
+
+  test('P04b-b código de convênio na aba Boleto mostra o erro com o link e não vai para a revisão', async ({
+    page,
+  }) => {
+    await abrir(page)
+    const entrada = page.getByRole('textbox', { name: campo })
+    await entrada.fill(gerarCodigoConvenio(3, '2026-12-30', 312.4, '556677'))
+    await page.getByRole('button', { name: 'Continuar', exact: true }).click()
+    await expect(entrada).toHaveAttribute('aria-invalid', 'true')
+    await expect(entrada).toHaveAccessibleDescription(
+      /Este código é de conta ou tributo: use a aba Contas e tributos/,
+    )
+    await expect(page.getByRole('region', { name: 'Revisão do pagamento' })).toHaveCount(0)
+    await page.getByRole('link', { name: /Ir para Contas e tributos/ }).click()
+    await expect(page).toHaveURL(/\/banco\/transferencias\/pagar\/convenios$/)
+    await expect(page.getByRole('textbox', { name: 'Código de barras do convênio' })).toBeVisible()
+  })
+
+  test('P04b-b com Contas e tributos bloqueado, o erro continua e o link não aparece', async ({
+    page,
+  }) => {
+    await page.addInitScript(() =>
+      localStorage.setItem('ib:recursos-config', '{"versao":1,"bloqueados":["pagar.convenios"]}'),
+    )
+    await abrir(page)
+    const entrada = page.getByRole('textbox', { name: campo })
+    await entrada.fill(gerarCodigoConvenio(3, '2026-12-30', 312.4, '556677'))
+    await page.getByRole('button', { name: 'Continuar', exact: true }).click()
+    await expect(entrada).toHaveAttribute('aria-invalid', 'true')
+    await expect(page.getByRole('region', { name: 'Revisão do pagamento' })).toHaveCount(0)
+    await expect(page.getByRole('link', { name: /Ir para Contas e tributos/ })).toHaveCount(0)
+    await expect(page.getByRole('tab', { name: 'Contas e tributos' })).toHaveCount(0)
   })
 })
