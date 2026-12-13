@@ -7,6 +7,7 @@ import {
   textoSchema,
 } from './comum'
 import { lancamentoSchema } from './lancamentos'
+import { LIMITE_LINHAS_LOTE, linhaLoteSchema, tipoLinhaLoteSchema } from './lotes'
 
 export const tipoPendenciaSchema = z.enum([
   'TED',
@@ -21,6 +22,14 @@ export const tipoPendenciaSchema = z.enum([
 
 const statusPendenciaSchema = z.enum(['pendente', 'aprovada', 'reprovada'])
 const dataHoraSchema = z.iso.datetime({ offset: true })
+const novoLancamentoSchema = lancamentoSchema.omit({ id: true, status: true })
+const itemLoteSchema = novoLancamentoSchema.extend({
+  numero: linhaLoteSchema.shape.numero,
+  documento: linhaLoteSchema.shape.documento,
+  canal: tipoLinhaLoteSchema,
+  data: linhaLoteSchema.shape.data,
+  valor: z.number().min(-99_999_999.99).max(-0.01).multipleOf(0.01),
+})
 
 export const pendenciaSchema = z.object({
   id: identificadorSchema,
@@ -33,7 +42,8 @@ export const pendenciaSchema = z.object({
   decididaPor: textoSchema.optional(),
   decididaEm: dataHoraSchema.optional(),
   motivo: textoSchema.optional(),
-  lancamento: lancamentoSchema.omit({ id: true, status: true }),
+  lancamento: novoLancamentoSchema,
+  itens: z.array(itemLoteSchema).min(1).max(LIMITE_LINHAS_LOTE).optional(),
   destinoContaId: identificadorSchema.optional(),
   agendada: z.boolean().optional(),
   devolucaoPix: z.object({ recebimentoId: identificadorSchema, motivo: textoSchema }).optional(),
@@ -58,11 +68,20 @@ export const enfileirarAprovacaoSchema = contaSchema.extend({
       descricao: true,
       valor: true,
       lancamento: true,
+      itens: true,
       destinoContaId: true,
       agendada: true,
       devolucaoPix: true,
     })
-    .partial({ id: true }),
+    .partial({ id: true })
+    .refine(
+      ({ tipo, itens, valor }) =>
+        !itens ||
+        (tipo === 'Lote' &&
+          Math.round(valor * 100) ===
+            itens.reduce((total, item) => total - Math.round(item.valor * 100), 0)),
+      { path: ['itens'], message: 'Confira os itens e o valor total do lote.' },
+    ),
 })
 
 export const aprovarEmLoteSchema = contaSchema.extend({
@@ -78,6 +97,7 @@ export const decisoesAprovacoesSchema = z.array(pendenciaSchema)
 export type TipoPendencia = z.infer<typeof tipoPendenciaSchema>
 export type Pendencia = z.infer<typeof pendenciaSchema>
 export type NovaPendencia = z.infer<typeof enfileirarAprovacaoSchema>['pendencia']
+export type ItemLoteAprovacao = z.infer<typeof itemLoteSchema>
 
 export const idLancamentoAprovacao = (id: string) => `aprovacao-${id}`
 

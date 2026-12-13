@@ -1,11 +1,12 @@
 import {
   idLancamentoAprovacao,
+  type ItemLoteAprovacao,
   type NovaPendencia,
   type Pendencia,
 } from '@/servicos/contratos/aprovacoes'
 import { ErroServico } from '@/servicos/http'
-import type { CanalLancamento } from './lancamentos'
-import { registrarLancamento } from './lancamentosRegistros'
+import { saldoAtual, type CanalLancamento } from './lancamentos'
+import { registrarLancamento, registros } from './lancamentosRegistros'
 import { criarLojaConta, type ContaId } from './lojaConta'
 import { lerPixSalvo, registrarDevolucao, valorDisponivelDevolucao } from './pix'
 import { demoUser, findAccount, type DemoAccount } from './usuarios'
@@ -68,6 +69,56 @@ export function enfileirar(
 
 const diaBancario = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Sao_Paulo' })
 const dia = (data: string) => (data.length === 10 ? data : diaBancario.format(new Date(data)))
+const idItemLote = (id: string, posicao: number) => `${idLancamentoAprovacao(id)}-${posicao + 1}`
+
+function validarSaldoDosLotes(conta: string, pendencias: Pendencia[]) {
+  const lotes = pendencias.filter((p) => p.itens)
+  if (!lotes.length) return
+
+  const registrados = new Set(registros.ler(conta)?.map(({ id }) => id))
+  let centavos = 0
+  for (const { id, itens } of lotes) {
+    itens?.forEach((item, posicao) => {
+      if (!registrados.has(idItemLote(id, posicao))) centavos -= Math.round(item.valor * 100)
+    })
+  }
+
+  if (centavos > 0 && centavos > Math.round(saldoAtual(conta) * 100)) {
+    throw new ErroServico(
+      'limite',
+      'Saldo insuficiente para aprovar o total dos lotes selecionados.',
+    )
+  }
+}
+
+function efetivarItensLote(
+  conta: string,
+  pedido: string,
+  itens: ItemLoteAprovacao[],
+  decididaEm: string,
+) {
+  const atuais = registros.ler(conta) ?? []
+  const registrados = new Set(atuais.map(({ id }) => id))
+  const dataDecisao = dia(decididaEm)
+  const novos = itens.flatMap(({ data, canal, tipo, contraparte, valor, origem }, posicao) => {
+    const id = idItemLote(pedido, posicao)
+    if (registrados.has(id)) return []
+    const futuro = data > dataDecisao
+    return [
+      {
+        id,
+        canal,
+        tipo,
+        contraparte,
+        valor,
+        data: futuro ? data : decididaEm,
+        origem: origem ?? { modulo: 'aprovacoes', id: pedido },
+        status: futuro ? ('futuro' as const) : ('efetivado' as const),
+      },
+    ]
+  })
+  if (novos.length) registros.gravar(conta, [...novos, ...atuais])
+}
 
 function erroDevolucao() {
   return new ErroServico(
@@ -77,6 +128,7 @@ function erroDevolucao() {
 }
 
 function validarAprovacoes(conta: string, pendencias: Pendencia[]) {
+  validarSaldoDosLotes(conta, pendencias)
   const devolucoesPorRecebimento = new Map<string, number>()
   for (const p of pendencias) {
     if (p.destinoContaId && (p.destinoContaId === conta || !findAccount(p.destinoContaId))) {
@@ -104,6 +156,11 @@ function validarAprovacoes(conta: string, pendencias: Pendencia[]) {
 function efetivar(conta: string, p: Pendencia, decididaEm: string) {
   // O contrato publica a entrada de crédito quando conclui as assinaturas.
   if (p.tipo === 'Crédito' && p.lancamento.origem?.modulo === 'credito') return
+
+  if (p.itens) {
+    efetivarItensLote(conta, p.id, p.itens, decididaEm)
+    return
+  }
 
   const id = idLancamentoAprovacao(p.id)
   if (p.devolucaoPix) {

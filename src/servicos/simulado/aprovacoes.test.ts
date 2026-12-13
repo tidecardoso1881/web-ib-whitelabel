@@ -8,9 +8,11 @@ import {
   pendenciaSchema,
   type Pendencia,
 } from '../contratos/aprovacoes'
+import type { LinhaLote } from '../contratos/lotes'
 import { ErroServico } from '../http'
 import { aprovacoesSimulado } from './aprovacoes'
 import { lancamentosSimulado } from './lancamentos'
+import { lotesSimulado } from './lotes'
 import { pixSimulado } from './pix'
 import { transferenciasSimulado } from './transferencias'
 
@@ -27,6 +29,19 @@ const pedido = {
     valor: -715.55,
   },
 } satisfies Pick<Pendencia, 'tipo' | 'descricao' | 'valor' | 'lancamento'>
+
+const linhaPlanilha = {
+  numero: 1,
+  nome: 'Papelaria Vale da Lua',
+  documento: '11.222.333/0001-81',
+  banco: '001',
+  agencia: '0002',
+  conta: '35310-3',
+  tipo: 'TED',
+  valor: 100.15,
+  data: '2026-12-13',
+  descricao: 'Pagamento de material',
+} satisfies LinhaLote
 
 describe('serviço simulado de aprovações', () => {
   it('lista pendências, registra aprovações no razão e guarda o motivo da reprovação', async () => {
@@ -105,6 +120,122 @@ describe('serviço simulado de aprovações', () => {
       lancamentosSimulado.obter({ conta, id: idLancamentoAprovacao(id) }),
     ).rejects.toMatchObject({ codigo: 'nao-encontrado' })
     expect(saldoAtual(conta)).toBe(saldoAntes)
+  })
+
+  it('H7.7-d aprova uma pendência de planilha e registra cada linha uma só vez', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    const instante = new Date('2026-12-13T23:55:00-03:00')
+    vi.setSystemTime(instante)
+    try {
+      const saldoAntes = saldoAtual(conta)
+      const pedidoLote = {
+        conta,
+        solicitacaoId: 'planilha-p05',
+        nomeArquivo: 'fornecedores.csv',
+        linhas: [
+          linhaPlanilha,
+          { ...linhaPlanilha, numero: 3, tipo: 'Pix', valor: 72.2, data: '2026-12-14' } as const,
+        ],
+      }
+      const [lote, repetido] = await Promise.all([
+        lotesSimulado.enviar(pedidoLote),
+        lotesSimulado.enviar(pedidoLote),
+      ])
+      expect(repetido).toEqual(lote)
+      expect(lote).toMatchObject({ situacao: 'aguardando-aprovacao', valorTotal: 172.35 })
+      const pendencias = await aprovacoesSimulado.listar({
+        conta,
+        status: 'pendente',
+        tipo: 'Lote',
+      })
+      expect(pendencias.itens.filter(({ id }) => id === lote.id)).toEqual([
+        expect.objectContaining({
+          itens: [
+            expect.objectContaining({
+              numero: 1,
+              documento: linhaPlanilha.documento,
+              canal: 'TED',
+            }),
+            expect.objectContaining({ numero: 3, canal: 'Pix', valor: -72.2 }),
+          ],
+        }),
+      ])
+      expect(saldoAtual(conta)).toBe(saldoAntes)
+
+      const aprovar = { conta, ids: [lote.id] }
+      await expect(aprovacoesSimulado.aprovarEmLote(aprovar)).resolves.toHaveLength(1)
+      await expect(aprovacoesSimulado.aprovarEmLote(aprovar)).resolves.toEqual([])
+      const prefixo = idLancamentoAprovacao(lote.id)
+      expect(lerLancamentos(conta).filter((item) => item.origem?.id === lote.id)).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            id: `${prefixo}-1`,
+            status: 'efetivado',
+            data: instante.toISOString(),
+            valor: -100.15,
+          }),
+          expect.objectContaining({
+            id: `${prefixo}-2`,
+            status: 'futuro',
+            data: '2026-12-14',
+            valor: -72.2,
+          }),
+        ]),
+      )
+      expect(saldoAtual(conta)).toBeCloseTo(saldoAntes - 100.15, 2)
+      await expect(lotesSimulado.listar({ conta })).resolves.toContainEqual(
+        expect.objectContaining({
+          id: lote.id,
+          situacao: 'processado',
+          linhas: [
+            expect.objectContaining({ numero: 1, situacao: 'efetivado' }),
+            expect.objectContaining({ numero: 3, situacao: 'agendado' }),
+          ],
+        }),
+      )
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('H7.7-d verifica o saldo pelo total selecionado e permite reprovar sem débito', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-12-13T15:00:00-03:00'))
+    try {
+      const pequena = 'atelie-verde'
+      const saldoAntes = saldoAtual(pequena)
+      const enviar = (solicitacaoId: string, data: string) =>
+        lotesSimulado.enviar({
+          conta: pequena,
+          solicitacaoId,
+          nomeArquivo: 'folha.csv',
+          linhas: [{ ...linhaPlanilha, data, valor: 10_000 }],
+        })
+      const primeiro = await enviar('folha-hoje', '2026-12-13')
+      const segundo = await enviar('folha-futura', '2026-12-14')
+      const ids = [primeiro.id, segundo.id]
+      await expect(aprovacoesSimulado.aprovarEmLote({ conta: pequena, ids })).rejects.toMatchObject(
+        { codigo: 'limite' },
+      )
+      expect(lerLancamentos(pequena).filter((item) => item.origem?.modulo === 'lotes')).toEqual([])
+      expect(saldoAtual(pequena)).toBe(saldoAntes)
+      await expect(
+        aprovacoesSimulado.listar({ conta: pequena, status: 'pendente', tipo: 'Lote' }),
+      ).resolves.toMatchObject({ total: 2 })
+
+      const motivo = 'Data do pagamento mudou.'
+      await aprovacoesSimulado.reprovar({ conta: pequena, ids: [segundo.id], motivo })
+      await expect(lotesSimulado.listar({ conta: pequena })).resolves.toContainEqual(
+        expect.objectContaining({
+          id: segundo.id,
+          situacao: 'reprovado',
+          motivoReprovacao: motivo,
+        }),
+      )
+      expect(saldoAtual(pequena)).toBe(saldoAntes)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it.each([
