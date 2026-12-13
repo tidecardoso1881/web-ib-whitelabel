@@ -1,10 +1,11 @@
-import { Navigate, type RouteObject } from 'react-router'
+import type { RouteObject } from 'react-router'
 import { AreaEmConstrucao } from '@/components/layout/AreaLayout'
 import { transferenciasArea } from './comum/rotas'
 import { FavorecidosPage } from './favorecidos/FavorecidosPage'
 import { PainelPage } from './painel/PainelPage'
 import { BoletoPagamento } from './pagar/boleto/BoletoPagamento'
 import { ContasTributosPagamento } from './pagar/convenios/ContasTributosPagamento'
+import { PagarEntrada } from './pagar/PagarEntrada'
 import { PagarPage } from './pagar/PagarPage'
 import { TedPage } from './ted/TedPage'
 import { TefPage } from './tef/TefPage'
@@ -24,11 +25,16 @@ export const transferenciasRoutes: RouteObject = {
     { path: 'favorecidos', element: <FavorecidosPage /> },
     {
       path: 'pagar',
-      element: <PagarPage />,
       children: [
-        { index: true, element: <Navigate to="boleto" replace /> },
-        { path: 'boleto', element: <BoletoPagamento /> },
-        { path: 'convenios', element: <ContasTributosPagamento /> },
+        // A entrada fica fora da página das abas: com a aba Boleto bloqueada, nenhuma aba desenha o Outlet.
+        { index: true, element: <PagarEntrada /> },
+        {
+          element: <PagarPage />,
+          children: [
+            { path: 'boleto', element: <BoletoPagamento /> },
+            { path: 'convenios', element: <ContasTributosPagamento /> },
+          ],
+        },
       ],
     },
     {
