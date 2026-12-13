@@ -123,6 +123,19 @@ describe('E4 Home e painel de widgets', () => {
     await waitFor(() => expect(totais()).not.toEqual(antes))
   })
 
+  it('H12.10 o card Multicontas mostra o saldo e a quantidade de contas do serviço', async () => {
+    await ready()
+    const consolidado = await servicos.multicontas.consolidado({ usuario: demoUser.id })
+    const cartao = card('Multicontas')
+    const texto = (rotulo: string) =>
+      within(cartao).getByText(rotulo).closest('div')?.querySelector('dd')?.textContent ?? ''
+    const moeda = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
+    const limpo = (s: string) => s.replace(/\s/g, ' ')
+    expect(texto('Total de contas')).toBe(String(consolidado.quantidadeContas))
+    expect(consolidado.quantidadeContas).toBe(3)
+    expect(limpo(texto('Saldo total'))).toBe(limpo(moeda.format(consolidado.saldoTotal)))
+  })
+
   it('H4.2 banner do cartão usa o cartão da marca', async () => {
     await ready()
     const banner = card('Cartão da empresa')
