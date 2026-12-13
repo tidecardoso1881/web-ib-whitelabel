@@ -71,6 +71,29 @@ Os critérios de aceite (Dado / Quando / Então) e a spec técnica (SDD) de cada
 - **d.** "Limpar" (com confirmação) tira as selecionadas; lista vazia mostra o estado vazio.
 - **e.** Notificação com destino leva à tela certa.
 
+## Critérios de aceite de Limites, Tarifas e Ajuda (P11)
+
+### H12.1 Limites
+
+- **a.** Ao abrir Limites, vejo por tipo (Pix, TED, TEF, Pagamentos, Saque e Compras) o total, o usado e o disponível, separados por diurno e noturno, com barra de uso; trilha "Início › Limites". Os valores batem com o card Limites da Home.
+- **b.** "Ajustar" pede o novo valor (até o máximo do pacote, mostrado na tela) e a confirmação com token; o novo limite aparece na hora e no card da Home.
+- **c.** Um pedido acima do máximo mostra "Pedido de aumento enviado para análise" e o limite não muda; o tipo fica com o selo "Em análise".
+- **d.** Em Horários, vejo as faixas diurno e noturno e posso mudar o início do noturno (19h, 20h, 21h ou 22h).
+- **e.** "Ocultar valores" esconde todos os valores.
+
+### H12.8 Tarifas
+
+- **a.** Ao abrir Tarifas, vejo o pacote atual (nome, mensalidade, o que inclui) e a tabela de tarifas avulsas (TED, boleto emitido, boleto pago, Pix PJ, saque e segunda via de cartão) com valor e quantidade gratuita.
+- **b.** A busca da tabela filtra pelo nome do serviço.
+- **c.** O bloco "Cobradas neste mês" mostra as tarifas debitadas no mês (do razão, canal Tarifa) com o total.
+
+### H12.9 Ajuda
+
+- **a.** Ao abrir Ajuda, vejo a busca em destaque e as categorias (Pix, Transferências, Cobrança, Cartões, Crédito, Acesso e segurança), cada uma com 4 perguntas em sanfona.
+- **b.** Digitar na busca mostra só as perguntas que contêm o termo, com ele destacado; sem resultado, aparece o estado vazio com "Falar com o atendimento".
+- **c.** Numa resposta aberta, "Ajudou" ou "Não ajudou" mostra "Obrigado pela avaliação" e a escolha fica marcada, inclusive depois de recarregar.
+- **d.** O bloco de atendimento mostra telefones e horário fictícios e o botão de chat "Em breve".
+
 ## Critérios de aceite de Multicontas (P12)
 
 ### H12.10 Multicontas

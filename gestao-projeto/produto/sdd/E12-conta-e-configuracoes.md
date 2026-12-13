@@ -49,6 +49,39 @@ Itens, em ordem: Meu perfil, Dados cadastrais, Segurança, Gestão de acessos, (
 - A edição de usuários não pede token (só a criação); se o Tide quiser, é uma linha.
 - A troca de senha não confere a senha atual, só o formato; a conferência de verdade é do BFF.
 
+## P11 · Limites (H12.1), Tarifas (H12.8) e Ajuda (H12.9)
+
+- **Pastas:** `src/features/limites/`, `src/features/tarifas/` e `src/features/ajuda/`; as rotas ficam em `*Routes.tsx` e o bloqueio da demonstração vem do `RecursoPorRota` (ids `limites`, `tarifas` e `ajuda`, que já existiam).
+- **Telas só usam serviços:** `servicos.limites`, `servicos.tarifas`, `servicos.ajuda` e `servicos.lancamentos`, com `useConsulta`, `useMutacao` e `ConsultaEstado`; nenhuma importa `@/demo`.
+
+### Limites (serviço `limites`, operações novas)
+
+| Método                 | Rota REST                                             | Regra                                                                                                                   |
+| ---------------------- | ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `configuracao`         | `GET /contas/{conta}/limites/configuracao`            | início do noturno, máximo do pacote por tipo e pessoa (o dobro do limite de abertura) e pedidos em análise              |
+| `definirInicioNoturno` | `PUT /contas/{conta}/limites/horarios/noturno`        | 19h, 20h, 21h ou 22h; `listar` passa a devolver `periodo` e `horarios` com a faixa nova, então o card da Home acompanha |
+| `solicitarAumento`     | `POST /contas/{conta}/limites/{tipo}/pedidos?pessoa=` | até o máximo, aplica na hora; acima, guarda um pedido "em análise" (um por tipo e pessoa) e o limite não muda           |
+
+Os valores de `listar` são do período diurno (os mesmos do card da Home). O noturno não tem dado próprio: a tela mostra 20% do total diurno, com usado zero. O estado novo fica em `ib:limites-config:<conta>` (v1); os valores continuam em `ib:limites:<conta>`.
+
+### Tarifas (serviço `tarifas`, novo)
+
+| Método  | Rota REST                     | Regra                                                                                           |
+| ------- | ----------------------------- | ----------------------------------------------------------------------------------------------- |
+| `obter` | `GET /contas/{conta}/tarifas` | pacote (nome, mensalidade, o que inclui) e seis tarifas avulsas com valor e quantidade gratuita |
+
+As tarifas já cobradas no mês saem do razão (`servicos.lancamentos.listar` com `canal: 'Tarifa'`), não de um dado novo.
+
+### Ajuda (serviço `ajuda`, novo)
+
+| Método       | Rota REST                                       | Regra                                                                                  |
+| ------------ | ----------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `central`    | `GET /ajuda`                                    | 6 categorias com 4 perguntas cada e os dados de atendimento (telefones e horário)      |
+| `avaliacoes` | `GET /usuarios/{usuario}/ajuda/avaliacoes`      | voto de cada pergunta já avaliada                                                      |
+| `avaliar`    | `PUT /usuarios/{usuario}/ajuda/avaliacoes/{id}` | "ajudou" ou "não ajudou"; trocar o voto vale; pergunta inexistente dá `nao-encontrado` |
+
+As avaliações ficam em `ib:ajuda:<usuario>` (v1).
+
 ## P12 · Multicontas (H12.10)
 
 - **Pasta:** `src/features/multicontas/` (`MulticontasPage.tsx`, rota em `MulticontasRoutes.tsx`). O bloqueio da demonstração vem do `RecursoPorRota` (id `multicontas`, que já existia).
