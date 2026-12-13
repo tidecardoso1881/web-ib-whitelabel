@@ -9,6 +9,7 @@ import { TextField } from '@/components/fields/TextField'
 import { Modal } from '@/components/overlays/Modal'
 import { PasswordDialog } from '@/components/security/PasswordDialog'
 import { TokenDialog } from '@/components/security/TokenDialog'
+import { EXTRATO_PATH } from '@/features/extrato/ExtratoRoutes'
 import { PIX_TOKEN_RECUSADO } from '@/features/pix/components/PixAuthorize'
 import { servicos } from '@/servicos'
 import {
@@ -35,6 +36,11 @@ interface Decisao {
   limparSelecao?: () => void
 }
 
+interface AvisoDecisao {
+  titulo: string
+  link?: { destino: string; rotulo: string }
+}
+
 export function ListaPendencias({
   conta,
   pendencias,
@@ -45,7 +51,7 @@ export function ListaPendencias({
   const [decisao, setDecisao] = useState<Decisao | null>(null)
   const [motivo, setMotivo] = useState('')
   const [validarMotivo, setValidarMotivo] = useState(false)
-  const [aviso, setAviso] = useState<{ titulo: string; comprovanteId?: string } | null>(null)
+  const [aviso, setAviso] = useState<AvisoDecisao | null>(null)
   const [erro, setErro] = useState<string | null>(null)
   const formulario = useRef<HTMLFormElement>(null)
   const gravando = useRef(false)
@@ -92,6 +98,15 @@ export function ListaPendencias({
       const quantidade = decididas.length
       const [primeira] = decididas
       const estado = aprovando ? 'aprovada' : 'reprovada'
+      let link: AvisoDecisao['link']
+      if (aprovando && quantidade === 1 && primeira) {
+        link = primeira.itens
+          ? { destino: EXTRATO_PATH, rotulo: 'Ver lançamentos no Extrato' }
+          : {
+              destino: `/banco/comprovante/${encodeURIComponent(idLancamentoAprovacao(primeira.id))}`,
+              rotulo: 'Ver comprovante',
+            }
+      }
       setAviso({
         titulo:
           quantidade === 0
@@ -99,10 +114,7 @@ export function ListaPendencias({
             : quantidade === 1
               ? `Pendência ${estado}`
               : `${quantidade} pendências ${estado}s`,
-        comprovanteId:
-          aprovando && quantidade === 1 && primeira
-            ? idLancamentoAprovacao(primeira.id)
-            : undefined,
+        link,
       })
       decisao.limparSelecao?.()
       setDecisao(null)
@@ -119,12 +131,12 @@ export function ListaPendencias({
     <div className="flex min-w-0 flex-col gap-4">
       {aviso && (
         <Alert tone="sucesso" title={aviso.titulo} onClose={() => setAviso(null)}>
-          {aviso.comprovanteId && (
+          {aviso.link && (
             <Link
-              to={`/banco/comprovante/${encodeURIComponent(aviso.comprovanteId)}`}
+              to={aviso.link.destino}
               className="text-brand-primary underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-line-focus"
             >
-              Ver comprovante
+              {aviso.link.rotulo}
             </Link>
           )}
         </Alert>
