@@ -34,6 +34,9 @@ export const pendenciaSchema = z.object({
   decididaEm: dataHoraSchema.optional(),
   motivo: textoSchema.optional(),
   lancamento: lancamentoSchema.omit({ id: true, status: true }),
+  destinoContaId: identificadorSchema.optional(),
+  agendada: z.boolean().optional(),
+  devolucaoPix: z.object({ recebimentoId: identificadorSchema, motivo: textoSchema }).optional(),
 })
 
 export const listarAprovacoesSchema = contaSchema.extend({
@@ -49,7 +52,16 @@ export const paginaAprovacoesSchema = paginaSchema(pendenciaSchema).extend({
 
 export const enfileirarAprovacaoSchema = contaSchema.extend({
   pendencia: pendenciaSchema
-    .pick({ id: true, tipo: true, descricao: true, valor: true, lancamento: true })
+    .pick({
+      id: true,
+      tipo: true,
+      descricao: true,
+      valor: true,
+      lancamento: true,
+      destinoContaId: true,
+      agendada: true,
+      devolucaoPix: true,
+    })
     .partial({ id: true }),
 })
 
@@ -57,11 +69,17 @@ export const aprovarEmLoteSchema = contaSchema.extend({
   ids: z.array(identificadorSchema).min(1).max(100),
 })
 
-export const reprovarAprovacoesSchema = aprovarEmLoteSchema.extend({ motivo: textoSchema })
+export const motivoReprovacaoSchema = z.string().trim().min(1).max(140)
+export const reprovarAprovacoesSchema = aprovarEmLoteSchema.extend({
+  motivo: motivoReprovacaoSchema,
+})
 export const decisoesAprovacoesSchema = z.array(pendenciaSchema)
 
 export type TipoPendencia = z.infer<typeof tipoPendenciaSchema>
 export type Pendencia = z.infer<typeof pendenciaSchema>
+export type NovaPendencia = z.infer<typeof enfileirarAprovacaoSchema>['pendencia']
+
+export const idLancamentoAprovacao = (id: string) => `aprovacao-${id}`
 
 export interface AprovacoesServico {
   /** GET /contas/{conta}/aprovacoes?tipo=&status=&pagina=&tamanho= */

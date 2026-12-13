@@ -1,32 +1,16 @@
-import type { CanalLancamento, Lancamento } from './lancamentos'
+import {
+  idLancamentoAprovacao,
+  type NovaPendencia,
+  type Pendencia,
+} from '@/servicos/contratos/aprovacoes'
+import { ErroServico } from '@/servicos/http'
+import type { CanalLancamento } from './lancamentos'
 import { registrarLancamento } from './lancamentosRegistros'
 import { criarLojaConta, type ContaId } from './lojaConta'
-import { demoUser, type DemoAccount } from './usuarios'
+import { lerPixSalvo, registrarDevolucao, valorDisponivelDevolucao } from './pix'
+import { demoUser, findAccount, type DemoAccount } from './usuarios'
 
-export interface Pendencia {
-  id: string
-  tipo:
-    | 'TED'
-    | 'TEF'
-    | 'Boleto'
-    | 'Pix'
-    | 'Lote'
-    | 'Instrução de cobrança'
-    | 'Troca de cedente'
-    | 'Crédito'
-  descricao: string
-  valor: number
-  criadaEm: string
-  criadaPor: string
-  status: 'pendente' | 'aprovada' | 'reprovada'
-  decididaPor?: string
-  decididaEm?: string
-  motivo?: string
-  lancamento: Omit<Lancamento, 'id' | 'status'>
-}
-
-export type NovaPendencia = Pick<Pendencia, 'tipo' | 'descricao' | 'valor' | 'lancamento'> &
-  Partial<Pick<Pendencia, 'id' | 'criadaEm' | 'criadaPor'>>
+export type { Pendencia } from '@/servicos/contratos/aprovacoes'
 
 const exemplos: [Pendencia['tipo'], string, CanalLancamento, string, number][] = [
   ['TED', 'Compra de matéria-prima', 'TED', 'Fiação Estrela do Campo', -54_600],
@@ -63,7 +47,10 @@ const VAZIO: Pendencia[] = []
 
 export const lerAprovacoes = (conta: ContaId) => loja.ler(conta) ?? VAZIO
 
-export function enfileirar(conta: string, dados: NovaPendencia): Pendencia {
+export function enfileirar(
+  conta: string,
+  dados: NovaPendencia & Partial<Pick<Pendencia, 'criadaEm' | 'criadaPor'>>,
+): Pendencia {
   const atuais = loja.ler(conta)
   if (!atuais) throw new Error('Conta da demonstração não encontrada.')
   const anterior = atuais.find((p) => p.id === dados.id)
@@ -79,6 +66,73 @@ export function enfileirar(conta: string, dados: NovaPendencia): Pendencia {
   return pendencia
 }
 
+const diaBancario = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Sao_Paulo' })
+const dia = (data: string) => (data.length === 10 ? data : diaBancario.format(new Date(data)))
+
+function erroDevolucao() {
+  return new ErroServico(
+    'limite',
+    'O valor disponível para devolução mudou. Confira o recebimento no Extrato Pix.',
+  )
+}
+
+function validarAprovacoes(conta: string, pendencias: Pendencia[]) {
+  const devolucoesPorRecebimento = new Map<string, number>()
+  for (const p of pendencias) {
+    if (p.destinoContaId && (p.destinoContaId === conta || !findAccount(p.destinoContaId))) {
+      throw new ErroServico('validacao', 'A conta de destino da transferência não está disponível.')
+    }
+    if (p.tipo === 'Pix' && p.lancamento.tipo === 'Pix devolvido' && !p.devolucaoPix) {
+      throw new ErroServico('validacao', 'Solicite novamente a devolução pelo Extrato Pix.')
+    }
+    if (!p.devolucaoPix) continue
+    const { recebimentoId } = p.devolucaoPix
+    const jaRegistrada = lerPixSalvo(conta)?.transacoes.some(
+      (transacao) =>
+        transacao.id === idLancamentoAprovacao(p.id) && transacao.devolucaoDe === recebimentoId,
+    )
+    if (jaRegistrada) continue
+    const centavos = Math.round(p.valor * 100)
+    const total = (devolucoesPorRecebimento.get(recebimentoId) ?? 0) + centavos
+    if (centavos <= 0 || total > Math.round(valorDisponivelDevolucao(conta, recebimentoId) * 100)) {
+      throw erroDevolucao()
+    }
+    devolucoesPorRecebimento.set(recebimentoId, total)
+  }
+}
+
+function efetivar(conta: string, p: Pendencia, decididaEm: string) {
+  const id = idLancamentoAprovacao(p.id)
+  if (p.devolucaoPix) {
+    const { recebimentoId, motivo } = p.devolucaoPix
+    // O lançamento e o saldo são projeções da própria devolução Pix, com o mesmo ID.
+    if (!registrarDevolucao(conta, recebimentoId, p.valor, motivo, id)) throw erroDevolucao()
+    return
+  }
+
+  const agendada =
+    p.agendada ??
+    (p.tipo === 'TED' &&
+      p.lancamento.origem?.modulo === 'transferencias' &&
+      dia(p.lancamento.data) > dia(p.criadaEm))
+  const futura = agendada && dia(p.lancamento.data) > dia(decididaEm)
+  const lancamento = registrarLancamento(conta, {
+    ...p.lancamento,
+    id,
+    data: futura ? p.lancamento.data : decididaEm,
+    origem: p.lancamento.origem ?? { modulo: 'aprovacoes', id: p.id },
+    status: futura ? 'futuro' : 'efetivado',
+  })
+  const origem = findAccount(conta)
+  if (p.destinoContaId && origem) {
+    registrarLancamento(p.destinoContaId, {
+      ...lancamento,
+      contraparte: origem.razaoSocial,
+      valor: p.valor,
+    })
+  }
+}
+
 function decidir(
   conta: string,
   ids: readonly string[],
@@ -88,23 +142,22 @@ function decidir(
   const selecionadas = new Set(ids)
   const decididaEm = new Date().toISOString()
   const atuais = lerAprovacoes(conta)
-  const decididas: Pendencia[] = []
-  const proximas = atuais.map((p) => {
-    if (p.status !== 'pendente' || !selecionadas.has(p.id)) return p
-    if (status === 'aprovada') {
-      registrarLancamento(conta, {
-        ...p.lancamento,
-        id: `aprovacao-${p.id}`,
-        data: decididaEm,
-        origem: p.lancamento.origem ?? { modulo: 'aprovacoes', id: p.id },
-        status: 'efetivado',
-      })
-    }
-    const decidida = { ...p, status, decididaEm, decididaPor: demoUser.nome, motivo }
-    decididas.push(decidida)
-    return decidida
-  })
-  if (decididas.length) loja.gravar(conta, proximas)
+  const pendentes = atuais.filter((p) => p.status === 'pendente' && selecionadas.has(p.id))
+  if (status === 'aprovada') {
+    validarAprovacoes(conta, pendentes)
+    pendentes.forEach((p) => efetivar(conta, p, decididaEm))
+  }
+  const decididas = pendentes.map((p) => ({
+    ...p,
+    status,
+    decididaEm,
+    decididaPor: demoUser.nome,
+    motivo,
+  }))
+  if (decididas.length) {
+    const idsDecididos = new Set(decididas.map((p) => p.id))
+    loja.gravar(conta, [...decididas, ...atuais.filter((p) => !idsDecididos.has(p.id))])
+  }
   return decididas
 }
 

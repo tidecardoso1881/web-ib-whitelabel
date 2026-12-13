@@ -564,8 +564,11 @@ export function registrarDevolucao(
   transacaoId: string,
   valor: number,
   motivo: string,
+  id?: string,
 ): PixTransacao | null {
   const dados = readPix(accountId)
+  const anterior = id && dados?.transacoes.find((t) => t.id === id)
+  if (anterior) return anterior.devolucaoDe === transacaoId ? anterior : null
   const recebido = dados && pixRecebido(accountId, transacaoId, dados)
   const centavos = Math.round(valor * 100)
   const descricao = motivo.trim()
@@ -576,7 +579,7 @@ export function registrarDevolucao(
 
   const agora = new Date()
   const devolucao: PixTransacao = {
-    id: pixId('t'),
+    id: id ?? pixId('t'),
     direcao: 'enviado',
     tipo: 'devolucao',
     devolucaoDe: recebido.id,

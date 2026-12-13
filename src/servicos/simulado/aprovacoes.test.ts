@@ -1,6 +1,9 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import { lerLancamentos, saldoAtual } from '@/demo/lancamentos'
+import { lerPixSalvo } from '@/demo/pix'
 import {
   decisoesAprovacoesSchema,
+  idLancamentoAprovacao,
   paginaAprovacoesSchema,
   pendenciaSchema,
   type Pendencia,
@@ -8,6 +11,8 @@ import {
 import { ErroServico } from '../http'
 import { aprovacoesSimulado } from './aprovacoes'
 import { lancamentosSimulado } from './lancamentos'
+import { pixSimulado } from './pix'
+import { transferenciasSimulado } from './transferencias'
 
 const conta = 'atlas'
 const pedido = {
@@ -80,9 +85,147 @@ describe('serviço simulado de aprovações', () => {
     ],
     ['aprovarEmLote', () => aprovacoesSimulado.aprovarEmLote({ conta, ids: [] })],
     ['reprovar', () => aprovacoesSimulado.reprovar({ conta, ids: ['pendencia-1'], motivo: ' ' })],
+    [
+      'reprovar',
+      () => aprovacoesSimulado.reprovar({ conta, ids: ['pendencia-1'], motivo: 'a'.repeat(141) }),
+    ],
   ] as const)('%s rejeita entradas inválidas', async (_metodo, executar) => {
     const resposta = executar()
     await expect(resposta).rejects.toBeInstanceOf(ErroServico)
     await expect(resposta).rejects.toMatchObject({ codigo: 'validacao' })
+  })
+
+  it('credita a TEF do grupo no destino e debita a origem uma única vez', async () => {
+    const destinoContaId = 'nova-rota'
+    const origemAntes = saldoAtual(conta)
+    const destinoAntes = saldoAtual(destinoContaId)
+    const { destino, contaId } = await transferenciasSimulado.consultarTitular({
+      conta,
+      agencia: '0001',
+      numero: '23456-7',
+    })
+    const id = 'tef-grupo-p06'
+    const valor = 50_001
+    await expect(
+      transferenciasSimulado.confirmar({
+        id,
+        conta,
+        destino,
+        destinoContaId: contaId,
+        canal: 'TEF',
+        valor,
+        finalidade: 'Transferência entre contas',
+        data: new Date().toISOString(),
+        agendada: false,
+      }),
+    ).resolves.toEqual({ tipo: 'aprovacao', id })
+    await expect(
+      aprovacoesSimulado.listar({ conta, status: 'pendente', tipo: 'TEF' }),
+    ).resolves.toMatchObject({
+      itens: expect.arrayContaining([expect.objectContaining({ id, destinoContaId })]),
+    })
+    expect(saldoAtual(conta)).toBe(origemAntes)
+    expect(saldoAtual(destinoContaId)).toBe(destinoAntes)
+
+    const concorre = await Promise.all([
+      aprovacoesSimulado.aprovarEmLote({ conta, ids: [id] }),
+      aprovacoesSimulado.aprovarEmLote({ conta, ids: [id, id] }),
+    ])
+    expect(concorre.flat()).toHaveLength(1)
+    const lancamento = idLancamentoAprovacao(id)
+    for (const [idConta, montante] of [
+      [conta, -valor],
+      [destinoContaId, valor],
+    ] as const) {
+      expect(lerLancamentos(idConta).filter((item) => item.id === lancamento)).toEqual([
+        expect.objectContaining({ status: 'efetivado', canal: 'TEF', valor: montante }),
+      ])
+    }
+    expect(saldoAtual(conta)).toBeCloseTo(origemAntes - valor, 2)
+    expect(saldoAtual(destinoContaId)).toBeCloseTo(destinoAntes + valor, 2)
+  })
+
+  it('mantém a data original de uma TED aprovada antes do agendamento', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-12-11T15:00:00-03:00'))
+    try {
+      const saldo = saldoAtual(conta)
+      const id = 'ted-agendada-p06'
+      const data = '2026-12-14'
+      await expect(
+        transferenciasSimulado.confirmar({
+          conta,
+          id,
+          data,
+          canal: 'TED',
+          valor: 50_001,
+          finalidade: 'Pagamento agendado',
+          agendada: true,
+          destino: {
+            banco: '001',
+            agencia: '0002',
+            conta: '35310-3',
+            nome: 'Papelaria Vale da Lua',
+            documento: '11.222.333/0001-81',
+            tipoConta: 'corrente',
+          },
+        }),
+      ).resolves.toEqual({ tipo: 'aprovacao', id })
+      const [aprovada] = await aprovacoesSimulado.aprovarEmLote({ conta, ids: [id] })
+      expect(aprovada).toMatchObject({ agendada: true, lancamento: { data } })
+      await expect(
+        lancamentosSimulado.obter({ conta, id: idLancamentoAprovacao(id) }),
+      ).resolves.toMatchObject({
+        data,
+        status: 'futuro',
+        valor: -50_001,
+      })
+      expect(saldoAtual(conta)).toBe(saldo)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('registra a devolução no Extrato Pix e deduz o disponível e o saldo uma vez', async () => {
+    const recebimentoId = 'm2'
+    const valor = 1_200
+    const motivo = 'Pagamento em duplicidade.'
+    const saldo = saldoAtual(conta)
+    const { disponivel } = await pixSimulado.disponivelParaDevolucao({
+      conta,
+      transacaoId: recebimentoId,
+    })
+    const pendencia = await aprovacoesSimulado.enfileirar({
+      conta,
+      pendencia: {
+        ...pedido,
+        tipo: 'Pix',
+        valor,
+        devolucaoPix: { recebimentoId, motivo },
+        lancamento: { ...pedido.lancamento, tipo: 'Pix devolvido', canal: 'Pix', valor: -valor },
+      },
+    })
+    const ids = [pendencia.id]
+    expect(pendencia.devolucaoPix).toEqual({ recebimentoId, motivo })
+    await aprovacoesSimulado.aprovarEmLote({ conta, ids })
+    await expect(aprovacoesSimulado.aprovarEmLote({ conta, ids })).resolves.toEqual([])
+    const id = idLancamentoAprovacao(pendencia.id)
+    expect(lerPixSalvo(conta)?.transacoes.filter((item) => item.id === id)).toEqual([
+      expect.objectContaining({
+        tipo: 'devolucao',
+        devolucaoDe: recebimentoId,
+        valor,
+        descricao: motivo,
+      }),
+    ])
+    expect(lerLancamentos(conta).filter((item) => item.id === id)).toEqual([
+      expect.objectContaining({ canal: 'Pix', tipo: 'Devolução Pix', valor: -valor }),
+    ])
+    await expect(
+      pixSimulado.disponivelParaDevolucao({ conta, transacaoId: recebimentoId }),
+    ).resolves.toEqual({
+      disponivel: disponivel - valor,
+    })
+    expect(saldoAtual(conta)).toBeCloseTo(saldo - valor, 2)
   })
 })

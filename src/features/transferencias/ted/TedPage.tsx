@@ -145,6 +145,7 @@ function TedFluxo({ origem, inicial, favorecidoNaoEncontrado, favorecidos }: Ted
   const [erros, setErros] = useState<ErrosTed>({})
   const [tentativas, setTentativas] = useState(0)
   const [revisao, setRevisao] = useState<RevisaoTed>()
+  const [avisoAdiamento, setAvisoAdiamento] = useState(false)
   const [resultado, setResultado] = useState<ResultadoTransferencia>()
   const [salvo, setSalvo] = useState(false)
   const [relogio, setRelogio] = useState(() => new Date())
@@ -199,6 +200,7 @@ function TedFluxo({ origem, inicial, favorecidoNaoEncontrado, favorecidos }: Ted
     }
 
     const programada = agendar ? data : horario.adiada ? horario.primeiraData : undefined
+    setAvisoAdiamento(false)
     setRevisao({
       id: crypto.randomUUID(),
       destino: novoDestino.dados,
@@ -212,17 +214,33 @@ function TedFluxo({ origem, inicial, favorecidoNaoEncontrado, favorecidos }: Ted
 
   const confirmar = async () => {
     if (!revisao) return
+    const manterRevisao = () => {
+      const horario = horarioTed(new Date())
+      if (revisao.agendada || !horario.adiada) return true
+      setRevisao({
+        ...revisao,
+        agendada: true,
+        data: diaIsoTed(horario.primeiraData),
+        dataExibida: formatDate(horario.primeiraData),
+      })
+      setAvisoAdiamento(true)
+      return false
+    }
+    if (!manterRevisao()) return
     const { id, destino, valor, data, finalidade, agendada } = revisao
-    const feito = await confirmacao.confirmar({
-      id,
-      destino,
-      valor,
-      data,
-      finalidade,
-      agendada,
-      conta: origem.id,
-      canal: 'TED',
-    })
+    const feito = await confirmacao.confirmar(
+      {
+        id,
+        destino,
+        valor,
+        data,
+        finalidade,
+        agendada,
+        conta: origem.id,
+        canal: 'TED',
+      },
+      manterRevisao,
+    )
     if (feito) setResultado(feito)
   }
 
@@ -282,6 +300,11 @@ function TedFluxo({ origem, inicial, favorecidoNaoEncontrado, favorecidos }: Ted
         tituloRef={tituloEtapa}
       >
         <ResumoTed origem={origem} revisao={revisao} />
+        {avisoAdiamento && (
+          <Alert tone="atencao" title="A TED passou para o próximo dia útil">
+            Confira a nova data e confirme de novo.
+          </Alert>
+        )}
         {confirmacao.erro && (
           <Alert tone="erro" title="Não foi possível concluir a TED">
             {confirmacao.erro.mensagem}

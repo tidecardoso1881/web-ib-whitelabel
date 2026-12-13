@@ -25,7 +25,7 @@ export function useConfirmarTransferencia() {
     resposta(autorizada)
   }
 
-  async function confirmar(entrada: EntradaTransferencia) {
+  async function confirmar(entrada: EntradaTransferencia, revisarAntesDeEnviar?: () => boolean) {
     if (emCurso.current) return
     emCurso.current = true
     try {
@@ -36,7 +36,7 @@ export function useConfirmarTransferencia() {
         setErroToken(undefined)
         setAberto(true)
       })
-      if (autorizada) return await mutacao.executar(entrada)
+      if (autorizada && (revisarAntesDeEnviar?.() ?? true)) return await mutacao.executar(entrada)
     } catch {
       // A tela mostra o erro retornado pela mutação.
     } finally {
