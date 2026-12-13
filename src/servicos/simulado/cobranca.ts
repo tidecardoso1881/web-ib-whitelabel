@@ -239,11 +239,15 @@ function emitir({ conta, solicitacaoId, pagador, boletos }: EmitirBoletos) {
       : estado.pagadores.find(
           (p) => onlyDigits(p.documento) === onlyDigits(pagador.dados.documento),
         )
+  // Documento já salvo com outros dados: o boleto leva os dados que a pessoa confirmou na tela e
+  // o cadastro antigo não muda (nada é trocado em silêncio). Os dados novos não viram cadastro.
   const pagadorBoleto =
-    existente ??
-    (pagador.tipo === 'novo'
-      ? { ...pagador.dados, id: `pagador-${crypto.randomUUID()}`, grupo: 'Sem grupo' }
-      : validar('Pagador não encontrado.'))
+    existente && pagador.tipo === 'novo'
+      ? { ...pagador.dados, id: existente.id, grupo: existente.grupo }
+      : (existente ??
+        (pagador.tipo === 'novo'
+          ? { ...pagador.dados, id: `pagador-${crypto.randomUUID()}`, grupo: 'Sem grupo' }
+          : validar('Pagador não encontrado.')))
   if (!existente && pagador.tipo === 'novo' && pagador.salvar) estado.pagadores.push(pagadorBoleto)
   const emitidos = boletos.map(({ cedenteId, ...dados }, indice): Boleto => {
     const cedente = buscarCedente(cedenteId)

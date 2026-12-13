@@ -76,18 +76,28 @@ function useDadosHome(conta: string | null | undefined) {
     () => servicos.limites.listar({ conta: conta ?? '' }),
     [conta],
   )
-  const falha = [extrato, aprovacoes, limites].find((consulta) => consulta.erro)
+  const usuario = useSession()?.userId ?? ''
+  // O card Multicontas mostra os mesmos totais da tela Multicontas (mesmo serviço).
+  const multicontas = useConsulta(
+    usuario ? ['multicontas', usuario] : null,
+    () => servicos.multicontas.consolidado({ usuario }),
+    [usuario],
+  )
+  const falha = [extrato, aprovacoes, limites, multicontas].find((consulta) => consulta.erro)
   const estado = {
     erro: falha?.erro ?? null,
     recarregar: () => {
       extrato.recarregar()
       aprovacoes.recarregar()
       limites.recarregar()
+      multicontas.recarregar()
     },
     carregando:
-      !falha && !!conta && (extrato.carregando || aprovacoes.carregando || limites.carregando),
+      !falha &&
+      !!conta &&
+      (extrato.carregando || aprovacoes.carregando || limites.carregando || multicontas.carregando),
   }
-  if (!contaAtual || !extrato.dados || !aprovacoes.dados || !limites.dados)
+  if (!contaAtual || !extrato.dados || !aprovacoes.dados || !limites.dados || !multicontas.dados)
     return { ...estado, dados: null }
 
   const movimentos = extrato.dados.semana.itens.flatMap((l): Movimento[] => {
@@ -131,6 +141,13 @@ function useDadosHome(conta: string | null | undefined) {
       movimentosFuturos: futuros.itens,
       aprovacoes: grupos.filter((g) => g.pendentes > 0),
       limites: limites.dados,
+      multicontas: {
+        ...dadosDaConta(contaAtual).multicontas,
+        saldoTotal: multicontas.dados.saldoTotal,
+        contas: multicontas.dados.quantidadeContas,
+        agendadas: multicontas.dados.quantidadeAgendada,
+        valorAgendado: multicontas.dados.totalAgendado,
+      },
     },
   }
 }

@@ -68,6 +68,51 @@ describe('Serviço de cobrança', () => {
     expect(Number(proximo.nossoNumero)).toBe(Number(boleto.nossoNumero) + 1)
   })
 
+  it('pagador novo com documento já salvo e outros dados: o boleto leva os dados confirmados e o cadastro não muda', async () => {
+    const emitir = (solicitacaoId: string, email: string, endereco: string, salvar: boolean) =>
+      servicos.cobranca.emitir({
+        conta,
+        solicitacaoId,
+        pagador: {
+          tipo: 'novo',
+          salvar,
+          dados: {
+            nome: 'Estúdio Monte de Algodão',
+            documento: '123.456.789-09',
+            email,
+            endereco,
+            cep: '00000-009',
+          },
+        },
+        boletos: [
+          {
+            cedenteId: '1',
+            tipo: 'simples',
+            valor: 90,
+            vencimento: '2026-12-11',
+            descricao: 'Serviço',
+            encargos: encargosPadrao,
+          },
+        ],
+      })
+    await emitir('dup-1', 'antigo@example.test', 'Rua Antiga, 1', true)
+    const [cadastrado] = (await servicos.cobranca.listarPagadores({ conta })).filter(
+      (p) => p.documento === '123.456.789-09',
+    )
+    const [boleto] = await emitir('dup-2', 'novo@example.test', 'Avenida Nova, 200', true)
+
+    expect(boleto.pagador).toMatchObject({
+      id: cadastrado.id,
+      email: 'novo@example.test',
+      endereco: 'Avenida Nova, 200',
+    })
+    const depois = (await servicos.cobranca.listarPagadores({ conta })).filter(
+      (p) => p.documento === '123.456.789-09',
+    )
+    expect(depois).toEqual([cadastrado])
+    expect(depois[0]).toMatchObject({ email: 'antigo@example.test', endereco: 'Rua Antiga, 1' })
+  })
+
   it('preserva o boleto durante uma falha do razão e credita a conta uma vez na nova tentativa', async () => {
     const {
       itens: [boleto],

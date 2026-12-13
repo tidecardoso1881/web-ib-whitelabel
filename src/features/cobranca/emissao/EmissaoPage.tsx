@@ -50,6 +50,11 @@ const inicialEncargos: CamposEncargos = {
   desconto: percentual.format(encargosPadrao.desconto),
 }
 
+interface DadosEmissao {
+  pagadores: Pagador[]
+  cedentes: Cedente[]
+}
+
 export function EmissaoPage() {
   const conta = useSession()?.accountId ?? ''
   const consulta = useConsulta(
@@ -64,6 +69,14 @@ export function EmissaoPage() {
     [conta],
   )
 
+  // A tela fica montada enquanto a consulta se atualiza (por exemplo, depois de "Emitir outro"):
+  // o que foi digitado não se perde. Os últimos dados valem só para a mesma conta.
+  const [ultimos, setUltimos] = useState<{ conta: string; dados: DadosEmissao }>()
+  if (consulta.dados && ultimos?.dados !== consulta.dados) {
+    setUltimos({ conta, dados: consulta.dados })
+  }
+  const dados = consulta.dados ?? (ultimos?.conta === conta ? ultimos.dados : undefined)
+
   return (
     <AreaLayout
       title="Emitir boleto"
@@ -75,10 +88,11 @@ export function EmissaoPage() {
     >
       <ConsultaEstado
         {...consulta}
-        vazio={!conta || consulta.dados?.cedentes.length === 0}
+        carregando={consulta.carregando && !dados}
+        vazio={!conta || dados?.cedentes.length === 0}
         tituloVazio="Nenhum cedente disponível"
       >
-        {consulta.dados && <FormularioEmissao key={conta} conta={conta} {...consulta.dados} />}
+        {dados && <FormularioEmissao key={conta} conta={conta} {...dados} />}
       </ConsultaEstado>
     </AreaLayout>
   )
