@@ -1,6 +1,7 @@
 import { addDays, formatISO, parseISO } from 'date-fns'
 import { z } from 'zod'
 import { enfileirar, lerAprovacoes } from '@/demo/aprovacoes'
+import { saldoAtual } from '@/demo/lancamentos'
 import { registrarLancamento, registros } from '@/demo/lancamentosRegistros'
 import { cabeNoLimite, excedeAlcada } from '@/demo/limites'
 import { criarLojaConta } from '@/demo/lojaConta'
@@ -67,8 +68,17 @@ function pagarBoletos({ conta, ids }: z.infer<typeof pagarDdaSchema>) {
   const abertos = selecionados.filter(
     ({ situacao }) => situacao !== 'pago' && situacao !== 'em-aprovacao',
   )
+  if (abertos.length === 0) return selecionados
+
   const total = abertos.reduce((soma, { valor }) => soma + Math.round(valor * 100), 0) / 100
   const enviarParaAprovacao = excedeAlcada(total) || !cabeNoLimite(conta, 'Boleto', total)
+  if (!enviarParaAprovacao && saldoAtual(conta) < total) {
+    const totalEmReais = total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+    throw new ErroServico(
+      'limite',
+      `Saldo insuficiente: o total é ${totalEmReais} e o saldo da conta não cobre.`,
+    )
+  }
   const data = new Date().toISOString()
 
   for (const boleto of abertos) {

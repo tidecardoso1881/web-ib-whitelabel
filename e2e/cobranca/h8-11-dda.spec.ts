@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises'
+import { findAccount } from '../../src/demo/usuarios'
 import {
   digitarToken,
   entrarDireto,
@@ -121,6 +122,61 @@ test.describe('H8.11 DDA', () => {
     }
     await expect(tabela.getByRole('row', { name: new RegExp(equipamentos) })).toContainText(
       'A vencer',
+    )
+  })
+
+  test('P08b-a recusa o lote inteiro quando o saldo não cobre o total', async ({ page }) => {
+    const conta = findAccount('atlas')
+    if (!conta) throw new Error('A conta Atlas não foi encontrada.')
+    // R$ 3.000,00 cobre cada boleto sozinho, mas não cobre a soma de R$ 3.990,50.
+    const razaoAntes = {
+      v: 1,
+      data: [
+        {
+          id: 'debito-anterior',
+          data: '2026-12-14',
+          canal: 'TED',
+          tipo: 'Transferência enviada',
+          contraparte: 'Estúdio Pedra de Luz',
+          valor: 3000 - conta.saldo,
+          status: 'efetivado',
+        },
+      ],
+    }
+    const chaveRazao = `ib:lancamentos:${conta.id}`
+    await page.evaluate(({ chave, dados }) => localStorage.setItem(chave, JSON.stringify(dados)), {
+      chave: chaveRazao,
+      dados: razaoAntes,
+    })
+
+    const tabela = page.getByRole('table', { name: 'Boletos do DDA' })
+    await page.getByRole('button', { name: 'Pagar em lote', exact: true }).click()
+    for (const nome of [oficina, tecidos]) {
+      await tabela.getByRole('checkbox', { name: `Selecionar boleto de ${nome}` }).check()
+    }
+    const pagar = page.getByRole('button', { name: 'Pagar selecionados', exact: true })
+    await pagar.click()
+    const token = await digitarToken(page, '123456')
+    await expect(token.getByRole('alert')).toHaveText(
+      'Saldo insuficiente: o total é R$ 3.990,50 e o saldo da conta não cobre.',
+    )
+    await token.getByRole('button', { name: 'Cancelar' }).click()
+    await expect(pagar).toBeFocused()
+
+    await page.getByRole('button', { name: 'Ocultar valores', exact: true }).click()
+    await pagar.click()
+    await digitarToken(page, '123456')
+    await expect(token.getByRole('alert')).toHaveText(
+      'Saldo insuficiente: o saldo da conta não cobre o pagamento.',
+    )
+    await token.getByRole('button', { name: 'Cancelar' }).click()
+
+    for (const nome of [oficina, tecidos]) {
+      const linha = tabela.getByRole('row', { name: new RegExp(nome) })
+      await expect(linha.getByRole('cell', { name: 'A vencer', exact: true })).toBeVisible()
+    }
+    expect(await page.evaluate((chave) => localStorage.getItem(chave), chaveRazao)).toBe(
+      JSON.stringify(razaoAntes),
     )
   })
 
