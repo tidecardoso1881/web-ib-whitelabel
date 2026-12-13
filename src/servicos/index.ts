@@ -17,6 +17,7 @@ import { multicontasSimulado } from './simulado/multicontas'
 import { notificacoesSimulado } from './simulado/notificacoes'
 import { pixSimulado } from './simulado/pix'
 import { tarifasSimulado } from './simulado/tarifas'
+import { pagamentosSimulado } from './simulado/pagamentos'
 import { transferenciasSimulado } from './simulado/transferencias'
 import { usuarioSimulado } from './simulado/usuario'
 
@@ -37,6 +38,7 @@ export const servicos = {
   notificacoes: escolherImplementacao(notificacoesSimulado),
   pix: escolherImplementacao(pixSimulado),
   tarifas: escolherImplementacao(tarifasSimulado),
+  pagamentos: escolherImplementacao(pagamentosSimulado),
   transferencias: escolherImplementacao(transferenciasSimulado),
   usuario: escolherImplementacao(usuarioSimulado),
 }

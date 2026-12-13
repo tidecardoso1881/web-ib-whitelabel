@@ -3,6 +3,7 @@ const assinaturas = new Map<string, Set<() => void>>()
 const dependentes: Record<string, string[]> = {
   pix: ['lancamentos', 'limites', 'contas', 'multicontas'],
   lancamentos: ['limites', 'contas', 'multicontas'],
+  pagamentos: ['lancamentos', 'limites', 'contas', 'multicontas', 'aprovacoes'],
 }
 
 export function notificarMudanca(dominio?: string) {
