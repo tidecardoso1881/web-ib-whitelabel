@@ -29,8 +29,8 @@
   font-size: var(--text-caption);
   line-height: var(--text-caption--line-height);
 }
-.driver-popover-footer-btns .driver-popover-prev-btn,
-.driver-popover-footer-btns .driver-popover-next-btn {
+.driver-popover-navigation-btns .driver-popover-prev-btn,
+.driver-popover-navigation-btns .driver-popover-next-btn {
   border-width: thin;
   border-style: solid;
   border-color: var(--ib-brand-action);
@@ -41,15 +41,15 @@
   font-weight: var(--text-label--font-weight);
   text-shadow: none;
 }
-.driver-popover-footer-btns .driver-popover-prev-btn {
+.driver-popover-navigation-btns .driver-popover-prev-btn {
   background: var(--ib-bg-light);
   color: var(--ib-brand-action);
 }
-.driver-popover-footer-btns .driver-popover-next-btn {
+.driver-popover-navigation-btns .driver-popover-next-btn {
   background: var(--ib-brand-action);
   color: var(--ib-content-on-action);
 }
-.driver-popover-footer-btns button:focus-visible,
+.driver-popover-navigation-btns button:focus-visible,
 .driver-popover-close-btn:focus-visible {
   outline-width: medium;
   outline-style: solid;

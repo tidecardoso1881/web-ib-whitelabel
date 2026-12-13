@@ -139,6 +139,8 @@ test.describe('P16 Tours guiados', () => {
     expect(await violacoesDeAcessibilidade(page, ['label-content-name-mismatch'])).toEqual([])
     await lista.getByRole('button', { name: /^Pix/ }).click()
     await expect(popover(page)).toBeVisible()
+    // O balão entra com fade: o contraste só vale depois que a animação termina.
+    await expect(popover(page)).toHaveCSS('opacity', '1')
     await semRolagemLateral(page)
     expect(await violacoesDeAcessibilidade(page, ['label-content-name-mismatch'])).toEqual([])
   })
@@ -178,5 +180,28 @@ test.describe('P16 Tours guiados', () => {
     expect(estilo.raio).toBe('10px')
     expect(estilo.sombra).not.toBe('none')
     expect(estilo.tituloTamanho).toBe('18px')
+  })
+
+  test('P16b os botões do balão usam as cores de ação do tema', async ({ page }) => {
+    await iniciar(page, 'Pix')
+    const cores = await popover(page).evaluate((el) => {
+      const proximo = el.querySelector('.driver-popover-next-btn') as HTMLElement
+      const ref = document.createElement('span')
+      ref.style.background = 'var(--ib-brand-action)'
+      ref.style.color = 'var(--ib-content-on-action)'
+      el.append(ref)
+      const esperado = getComputedStyle(ref)
+      const atual = getComputedStyle(proximo)
+      const r = {
+        fundo: atual.backgroundColor,
+        fundoTema: esperado.backgroundColor,
+        texto: atual.color,
+        textoTema: esperado.color,
+      }
+      ref.remove()
+      return r
+    })
+    expect(cores.fundo).toBe(cores.fundoTema)
+    expect(cores.texto).toBe(cores.textoTema)
   })
 })
