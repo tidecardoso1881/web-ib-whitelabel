@@ -142,4 +142,41 @@ test.describe('P16 Tours guiados', () => {
     await semRolagemLateral(page)
     expect(await violacoesDeAcessibilidade(page, ['label-content-name-mismatch'])).toEqual([])
   })
+
+  test('P16b fechar o tour com Esc durante a troca de tela não o reabre', async ({ page }) => {
+    await iniciar(page, 'Pix')
+    const { passos } = tourDe('pix')
+    // Avança até o último passo antes de uma troca de rota e aperta Esc logo depois do "Avançar".
+    const proximaTroca = passos.findIndex((passo, i) => i > 0 && passo.rota !== passos[i - 1].rota)
+    expect(proximaTroca).toBeGreaterThan(0)
+    for (let i = 0; i < proximaTroca - 1; i++) await avancar(page).click()
+    await expect(popover(page).getByText(`${proximaTroca} de ${passos.length}`)).toBeVisible()
+    await avancar(page).click()
+    await page.keyboard.press('Escape')
+    await expect(popover(page)).toHaveCount(0)
+    await page.waitForTimeout(7_000)
+    await expect(popover(page)).toHaveCount(0)
+    await expect(page.locator('.driver-overlay')).toHaveCount(0)
+  })
+
+  test('P16b o balão usa os tokens do tema: espaço interno, raio e tamanho do texto vêm das variáveis', async ({
+    page,
+  }) => {
+    await iniciar(page, 'Pix')
+    const estilo = await popover(page).evaluate((el) => {
+      const css = getComputedStyle(el)
+      const titulo = getComputedStyle(el.querySelector('.driver-popover-title') as Element)
+      return {
+        padding: css.paddingLeft,
+        raio: css.borderTopLeftRadius,
+        sombra: css.boxShadow,
+        tituloTamanho: titulo.fontSize,
+      }
+    })
+    // --spacing x 5, --radius-lg e --text-subtitle do tema.
+    expect(estilo.padding).toBe('20px')
+    expect(estilo.raio).toBe('10px')
+    expect(estilo.sombra).not.toBe('none')
+    expect(estilo.tituloTamanho).toBe('18px')
+  })
 })

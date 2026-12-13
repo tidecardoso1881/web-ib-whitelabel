@@ -2,7 +2,7 @@ import type { RoteiroTour } from './tipos'
 
 /**
  * Roteiros dos tours guiados. Os textos contam a história da Marina Duarte com os dados da
- * demonstração (conta Atlas Comércio de Alimentos). Cada `alvo` é um `data-tour` que existe
+ * demonstração, sem números nem nomes de uma conta só. Cada `alvo` é um `data-tour` que existe
  * em um único elemento da tela do passo, logo que ela abre.
  */
 export const ROTEIROS: readonly RoteiroTour[] = [
@@ -17,7 +17,7 @@ export const ROTEIROS: readonly RoteiroTour[] = [
         alvo: 'pix-atalhos',
         titulo: 'O Pix começa aqui',
         texto:
-          'Marina Duarte cuida do financeiro da Atlas Comércio de Alimentos. Nesta faixa ficam os atalhos que ela mais usa: receber, enviar e ver as chaves.',
+          'Marina Duarte cuida do financeiro da empresa. Nesta faixa ficam os atalhos que ela mais usa: receber, enviar e ver as chaves.',
         lado: 'bottom',
       },
       {
@@ -65,7 +65,7 @@ export const ROTEIROS: readonly RoteiroTour[] = [
         alvo: 'pix-cobrar-ultimos',
         titulo: 'QR Codes já criados',
         texto:
-          'Aqui ficam os últimos QR Codes da conta. O “Pedido 1201”, de R$ 12.000,00, ainda está aberto e esperando o pagamento do cliente.',
+          'Aqui ficam os últimos QR Codes da conta. Os que ainda estão abertos esperam o pagamento do cliente.',
         lado: 'top',
       },
       {
@@ -73,7 +73,7 @@ export const ROTEIROS: readonly RoteiroTour[] = [
         alvo: 'comprovante-dados',
         titulo: 'O comprovante',
         texto:
-          'Depois de pagar, Marina guarda o comprovante. Este mostra o Pix de R$ 7.800,00 enviado por QR Code para Carla Mendes, com o código para conferir.',
+          'Depois de pagar, Marina guarda o comprovante. Este é o comprovante de um Pix que a Marina enviou por QR Code, com o código para conferir.',
         lado: 'top',
       },
     ],
@@ -121,7 +121,7 @@ export const ROTEIROS: readonly RoteiroTour[] = [
         alvo: 'cobranca-emissao-form',
         titulo: 'Escolher o pagador',
         texto:
-          'Na primeira etapa ela escolhe um pagador já cadastrado, como o Armazém Lago de Cedro, ou cadastra um novo. Depois segue para o valor e o vencimento.',
+          'Na primeira etapa ela escolhe um pagador já cadastrado ou cadastra um novo. Depois segue para o valor e o vencimento.',
         lado: 'top',
       },
       {
@@ -153,7 +153,7 @@ export const ROTEIROS: readonly RoteiroTour[] = [
         alvo: 'extrato-saldo',
         titulo: 'Saldo e período',
         texto:
-          'No fim do mês, Marina confere o extrato da Atlas. No alto estão o saldo atual da conta e o período que está sendo mostrado.',
+          'No fim do mês, Marina confere o extrato da empresa. No alto estão o saldo atual da conta e o período que está sendo mostrado.',
         lado: 'bottom',
       },
       {
@@ -185,7 +185,7 @@ export const ROTEIROS: readonly RoteiroTour[] = [
         alvo: 'extrato-comprovante-dados',
         titulo: 'O detalhe de um lançamento',
         texto:
-          'Este é o Pix de R$ 8.400,00 enviado a João Ribeiro. O detalhe mostra o canal, a data, para quem foi e o código de autenticação.',
+          'Este é o detalhe de um Pix que a Marina enviou. Ele mostra o canal, a data, para quem foi e o código de autenticação.',
         lado: 'top',
       },
       {

@@ -29,15 +29,20 @@ interface OpcoesTour {
  * navega, espera o elemento (`data-tour`) aparecer e só então mostra o passo. "Fechar" e Esc saem
  * a qualquer momento.
  */
-export function executarTour(roteiro: RoteiroTour, opcoes: OpcoesTour): Driver {
+export function executarTour(roteiro: RoteiroTour, opcoes: OpcoesTour): { destroy: () => void } {
   const { passos } = roteiro
   let instancia: Driver
+  // Sinal de cancelamento: a espera por uma tela nova não pode reabrir um tour já fechado.
+  let encerrado = false
+  let transicao = 0
 
   async function irPara(indice: number) {
+    const minha = ++transicao
     const passo = passos[indice]
     if (opcoes.rotaAtual() !== passo.rota) opcoes.navegar(passo.rota)
     const seletor = seletorDe(passo)
     if (seletor) await esperarElemento(seletor)
+    if (encerrado || minha !== transicao) return
     instancia.drive(indice)
   }
 
@@ -73,9 +78,20 @@ export function executarTour(roteiro: RoteiroTour, opcoes: OpcoesTour): Driver {
       const atual = instancia.getActiveIndex() ?? 0
       if (atual > 0) void irPara(atual - 1)
     },
-    onDestroyed: () => opcoes.aoEncerrar(),
+    onDestroyed: () => {
+      encerrado = true
+      opcoes.aoEncerrar()
+    },
   })
 
   void irPara(0)
-  return instancia
+  return {
+    destroy: () => {
+      // Cancela também uma transição ainda esperando a tela nova, antes de o driver abrir o passo.
+      const jaEncerrado = encerrado
+      encerrado = true
+      if (instancia.isActive()) instancia.destroy()
+      else if (!jaEncerrado) opcoes.aoEncerrar()
+    },
+  }
 }
