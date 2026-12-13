@@ -80,7 +80,8 @@ describe('página /componentes', { timeout: 30_000 }, () => {
     expect(screen.queryByRole('img', { name: /Referência do Figma/ })).not.toBeInTheDocument()
   })
 
-  it('não tem problemas de acessibilidade detectáveis', async () => {
+  // axe na página inteira do catálogo passa de 30 s em máquina carregada.
+  it('não tem problemas de acessibilidade detectáveis', { timeout: 90_000 }, async () => {
     const { container } = renderWithBrand(<CatalogPage />)
     expect(await axeViolations(container)).toEqual([])
   })

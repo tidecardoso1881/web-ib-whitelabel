@@ -47,6 +47,13 @@ Use `servicos.<dominio>` e os hooks de `src/servicos/react.ts`. Passe a conta se
 | `limites`      | `listar`                  | `GET /contas/{conta}/limites`                                                    |
 | `limites`      | `ajustar`                 | `PATCH /contas/{conta}/limites/{tipo}?pessoa=`                                   |
 | `limites`      | `verificar`               | `GET /contas/{conta}/limites/{tipo}/verificacao?pessoa=&valor=`                  |
+| `limites`      | `configuracao`            | `GET /contas/{conta}/limites/configuracao`                                       |
+| `limites`      | `definirInicioNoturno`    | `PUT /contas/{conta}/limites/horarios/noturno`                                   |
+| `limites`      | `solicitarAumento`        | `POST /contas/{conta}/limites/{tipo}/pedidos?pessoa=`                            |
+| `tarifas`      | `obter`                   | `GET /contas/{conta}/tarifas`                                                    |
+| `ajuda`        | `central`                 | `GET /ajuda`                                                                     |
+| `ajuda`        | `avaliacoes`              | `GET /usuarios/{usuario}/ajuda/avaliacoes`                                       |
+| `ajuda`        | `avaliar`                 | `PUT /usuarios/{usuario}/ajuda/avaliacoes/{pergunta}`                            |
 | `favorecidos`  | `listar`                  | `GET /contas/{conta}/favorecidos?pagina=&tamanho=`                               |
 | `favorecidos`  | `salvar`                  | `POST /contas/{conta}/favorecidos` ou `PUT /contas/{conta}/favorecidos/{id}`     |
 | `favorecidos`  | `remover`                 | `DELETE /contas/{conta}/favorecidos/{id}`                                        |

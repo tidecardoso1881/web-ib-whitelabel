@@ -2,6 +2,7 @@ import './web'
 import { escolherImplementacao, modoServicos } from './http'
 import { assinar as assinarSimulado } from './simulado/assinaturas'
 import { acessosSimulado } from './simulado/acessos'
+import { ajudaSimulado } from './simulado/ajuda'
 import { aprovacoesSimulado } from './simulado/aprovacoes'
 import { cartoesSimulado } from './simulado/cartoes'
 import { contasSimulado } from './simulado/contas'
@@ -10,11 +11,13 @@ import { lancamentosSimulado } from './simulado/lancamentos'
 import { limitesSimulado } from './simulado/limites'
 import { notificacoesSimulado } from './simulado/notificacoes'
 import { pixSimulado } from './simulado/pix'
+import { tarifasSimulado } from './simulado/tarifas'
 import { transferenciasSimulado } from './simulado/transferencias'
 import { usuarioSimulado } from './simulado/usuario'
 
 export const servicos = {
   acessos: escolherImplementacao(acessosSimulado),
+  ajuda: escolherImplementacao(ajudaSimulado),
   aprovacoes: escolherImplementacao(aprovacoesSimulado),
   cartoes: escolherImplementacao(cartoesSimulado),
   contas: escolherImplementacao(contasSimulado),
@@ -23,6 +26,7 @@ export const servicos = {
   limites: escolherImplementacao(limitesSimulado),
   notificacoes: escolherImplementacao(notificacoesSimulado),
   pix: escolherImplementacao(pixSimulado),
+  tarifas: escolherImplementacao(tarifasSimulado),
   transferencias: escolherImplementacao(transferenciasSimulado),
   usuario: escolherImplementacao(usuarioSimulado),
 }
