@@ -17,7 +17,7 @@ export function AnteciparParcelasModal({
 }: AnteciparParcelasModalProps) {
   const { parcelas, taxaMensal } = contrato.simulacao
   const restantes = parcelas.slice(contrato.parcelasPagas)
-  const { total, valorPresente, desconto } = anteciparParcelas(restantes, taxaMensal)
+  const { total, valorPresente, desconto } = anteciparParcelas(restantes, taxaMensal, new Date())
   const valores = [
     { rotulo: 'Total das parcelas restantes', valor: total },
     { rotulo: 'Desconto estimado', valor: desconto },

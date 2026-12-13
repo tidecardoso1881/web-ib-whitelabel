@@ -1,4 +1,11 @@
-import { addMonths, format } from 'date-fns'
+import {
+  addMonths,
+  differenceInCalendarDays,
+  differenceInMonths,
+  format,
+  parseISO,
+  startOfDay,
+} from 'date-fns'
 import type { CarenciaCredito, ParcelaCredito } from '@/servicos/contratos/credito'
 
 interface ParametrosCredito {
@@ -11,11 +18,31 @@ interface ParametrosCredito {
 
 const arredondar = (valor: number) => Math.round(valor * 100) / 100
 
-export function anteciparParcelas(parcelas: readonly ParcelaCredito[], taxaMensal: number) {
+/** Meses de `inicio` até `fim`: os inteiros mais a fração do resto em meses de 30 dias. Nunca negativo. */
+function mesesEntre(inicio: Date, fim: Date) {
+  const de = startOfDay(inicio)
+  const ate = startOfDay(fim)
+  const inteiros = Math.max(0, differenceInMonths(ate, de))
+  const resto = Math.max(0, differenceInCalendarDays(ate, addMonths(de, inteiros)))
+  return inteiros + resto / 30
+}
+
+/**
+ * Valor presente das parcelas na data da antecipação: cada parcela é descontada pelos meses que
+ * faltam até o seu vencimento (com carência, a primeira não está a um mês). Parcela vencida não leva desconto.
+ */
+export function anteciparParcelas(
+  parcelas: readonly ParcelaCredito[],
+  taxaMensal: number,
+  dataAntecipacao: Date = new Date(),
+) {
   const total = arredondar(parcelas.reduce((soma, parcela) => soma + parcela.valor, 0))
   const valorPresente = arredondar(
     parcelas.reduce(
-      (soma, parcela, indice) => soma + parcela.valor / (1 + taxaMensal) ** (indice + 1),
+      (soma, parcela) =>
+        soma +
+        parcela.valor /
+          (1 + taxaMensal) ** mesesEntre(dataAntecipacao, parseISO(parcela.vencimento)),
       0,
     ),
   )
