@@ -77,6 +77,36 @@ describe('serviço simulado de aprovações', () => {
     ).rejects.toMatchObject({ codigo: 'nao-encontrado' })
   })
 
+  it('aprova a contratação de crédito e deixa a liberação a cargo do contrato', async () => {
+    const saldoAntes = saldoAtual(conta)
+    const id = 'credito-p10d'
+    await aprovacoesSimulado.enfileirar({
+      conta,
+      pendencia: {
+        id,
+        tipo: 'Crédito',
+        descricao: 'Contratação de Capital de giro',
+        valor: 55_000,
+        lancamento: {
+          data: new Date().toISOString(),
+          canal: 'Crédito',
+          tipo: 'Liberação de crédito · Capital de giro',
+          contraparte: 'Crédito empresarial',
+          valor: 54_791,
+          origem: { modulo: 'credito', id },
+        },
+      },
+    })
+
+    await expect(aprovacoesSimulado.aprovarEmLote({ conta, ids: [id] })).resolves.toEqual([
+      expect.objectContaining({ id, status: 'aprovada' }),
+    ])
+    await expect(
+      lancamentosSimulado.obter({ conta, id: idLancamentoAprovacao(id) }),
+    ).rejects.toMatchObject({ codigo: 'nao-encontrado' })
+    expect(saldoAtual(conta)).toBe(saldoAntes)
+  })
+
   it.each([
     ['listar', () => aprovacoesSimulado.listar({ conta, tamanho: 0 })],
     [

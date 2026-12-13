@@ -4,6 +4,7 @@ import { lerAprovacoes } from '@/demo/aprovacoes'
 import { excedeAlcada } from '@/demo/limites'
 import { demoUser } from '@/demo/usuarios'
 import { calcularCredito, valorLiquidoAntecipacao } from '@/features/credito/comum/calculoCredito'
+import { idLancamentoAprovacao } from '../contratos/aprovacoes'
 import {
   assinarCreditoSchema,
   contratarCreditoSchema,
@@ -239,7 +240,13 @@ function lancamentoCredito(contrato: ContratoCredito) {
 
 async function publicar(conta: string, estado: Estado, contrato: ContratoCredito) {
   if (estado.publicados.includes(contrato.id)) return contrato
-  const lancamentoId = contrato.lancamentoId ?? `entrada-${contrato.id}`
+  const aprovadoNaFila = lerAprovacoes(conta).some(
+    ({ id, status }) => id === contrato.id && status === 'aprovada',
+  )
+  // Aprovações usa o ID da pendência para localizar o comprovante no razão.
+  const lancamentoId =
+    contrato.lancamentoId ??
+    (aprovadoNaFila ? idLancamentoAprovacao(contrato.id) : `entrada-${contrato.id}`)
   if (!contrato.lancamentoId) {
     await lancamentosSimulado.registrar({
       conta,
@@ -292,10 +299,7 @@ async function sincronizar(conta: string, estado: Estado) {
         lerAprovacoes(conta).find(({ id }) => id === atual.id) ?? (await enfileirar(conta, atual))
       if (decisao.status === 'reprovada') contrato = { ...atual, status: 'reprovado' }
       if (decisao.status === 'aprovada') {
-        contrato = {
-          ...liberar(atual, new Date(decisao.decididaEm ?? atual.criadoEm)),
-          lancamentoId: `aprovacao-${atual.id}`,
-        }
+        contrato = iniciarAssinaturas(atual, new Date(decisao.decididaEm ?? atual.criadoEm))
       }
     }
     if (contrato.status === 'ativo') contrato = await publicar(conta, estado, contrato)
@@ -341,6 +345,20 @@ function liberar(contrato: ContratoCredito, data: Date): ContratoCredito {
     simulacao: { ...simulacao, ...recalculo },
     proximaParcela: recalculo.parcelas[0],
   }
+}
+
+function iniciarAssinaturas(contrato: ContratoCredito, data: Date): ContratoCredito {
+  const assinantes =
+    contrato.assinantes.length === 1
+      ? contrato.assinantes.map((item) => ({
+          ...item,
+          assinouEm: item.assinouEm ?? data.toISOString(),
+        }))
+      : contrato.assinantes
+  const atualizado = { ...contrato, assinantes }
+  return assinantes.every((item) => item.assinouEm)
+    ? liberar(atualizado, data)
+    : { ...atualizado, status: 'aguardando-assinaturas' }
 }
 
 export const creditoSimulado: CreditoServico = {
@@ -425,16 +443,7 @@ export const creditoSimulado: CreditoServico = {
             valorLiquido: valorLiquidoAntecipacao(simulacao.valor, simulacao.iof),
             recebiveis: ids,
           }
-          const final =
-            !aprovacao && assinantes.length === 1
-              ? liberar(
-                  {
-                    ...novo,
-                    assinantes: assinantes.map((item) => ({ ...item, assinouEm: novo.criadoEm })),
-                  },
-                  data,
-                )
-              : novo
+          const final = aprovacao ? novo : iniciarAssinaturas(novo, data)
           estado.contratos.unshift(final)
           gravar(conta, estado)
           return final

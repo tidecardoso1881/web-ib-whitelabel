@@ -102,6 +102,9 @@ function validarAprovacoes(conta: string, pendencias: Pendencia[]) {
 }
 
 function efetivar(conta: string, p: Pendencia, decididaEm: string) {
+  // O contrato publica a entrada de crédito quando conclui as assinaturas.
+  if (p.tipo === 'Crédito' && p.lancamento.origem?.modulo === 'credito') return
+
   const id = idLancamentoAprovacao(p.id)
   if (p.devolucaoPix) {
     const { recebimentoId, motivo } = p.devolucaoPix
