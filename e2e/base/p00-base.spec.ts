@@ -202,6 +202,9 @@ test('P00-a menu abre as onze áreas com a trilha e a rota da área', async ({ p
     } else if (rota === 'limites' || rota === 'tarifas' || rota === 'ajuda') {
       // Limites, Tarifas e Ajuda (P11) já têm tela de verdade: o título e a trilha bastam aqui.
       await expect(page.getByText('Em construção nesta rodada')).toHaveCount(0)
+    } else if (rota === 'multicontas') {
+      // Multicontas (P12) já tem tela de verdade: o resumo das contas.
+      await expect(page.getByRole('region', { name: 'Resumo das contas' })).toBeVisible()
     } else if (rota !== 'pix') {
       await expect(page.getByText('Em construção nesta rodada')).toBeVisible()
     }

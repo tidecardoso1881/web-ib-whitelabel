@@ -93,3 +93,13 @@ Os critérios de aceite (Dado / Quando / Então) e a spec técnica (SDD) de cada
 - **b.** Digitar na busca mostra só as perguntas que contêm o termo, com ele destacado; sem resultado, aparece o estado vazio com "Falar com o atendimento".
 - **c.** Numa resposta aberta, "Ajudou" ou "Não ajudou" mostra "Obrigado pela avaliação" e a escolha fica marcada, inclusive depois de recarregar.
 - **d.** O bloco de atendimento mostra telefones e horário fictícios e o botão de chat "Em breve".
+
+## Critérios de aceite de Multicontas (P12)
+
+### H12.10 Multicontas
+
+- **a.** Ao abrir Multicontas, vejo o saldo total somado, a quantidade de contas e o total agendado, e uma linha por conta (empresa, CNPJ mascarado, agência e conta, saldo, entradas e saídas do dia e agendado).
+- **b.** A seção "Próximos 7 dias" mostra entradas e saídas previstas por dia, somando todas as contas, em barras simples.
+- **c.** "Acessar esta conta" troca a sessão para aquela conta e leva à Home dela; o topo mostra a empresa nova.
+- **d.** A conta atual vem marcada como "Conta atual" e sem o botão de acessar.
+- **e.** "Ocultar valores" esconde todos os valores.

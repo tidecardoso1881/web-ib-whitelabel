@@ -14,7 +14,7 @@ import {
 import { ErroServico } from '../http'
 import { executarSimulado, exigirConta, paginar } from './comum'
 
-function diaLocal(data: string) {
+export function diaLocal(data: string) {
   if (data.length === 10) return data
   const instante = new Date(data)
   return [

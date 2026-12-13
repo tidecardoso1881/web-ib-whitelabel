@@ -10,6 +10,7 @@ import { contasSimulado } from './simulado/contas'
 import { favorecidosSimulado } from './simulado/favorecidos'
 import { lancamentosSimulado } from './simulado/lancamentos'
 import { limitesSimulado } from './simulado/limites'
+import { multicontasSimulado } from './simulado/multicontas'
 import { notificacoesSimulado } from './simulado/notificacoes'
 import { pixSimulado } from './simulado/pix'
 import { tarifasSimulado } from './simulado/tarifas'
@@ -26,6 +27,7 @@ export const servicos = {
   favorecidos: escolherImplementacao(favorecidosSimulado),
   lancamentos: escolherImplementacao(lancamentosSimulado),
   limites: escolherImplementacao(limitesSimulado),
+  multicontas: escolherImplementacao(multicontasSimulado),
   notificacoes: escolherImplementacao(notificacoesSimulado),
   pix: escolherImplementacao(pixSimulado),
   tarifas: escolherImplementacao(tarifasSimulado),
