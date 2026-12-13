@@ -259,14 +259,10 @@ test.describe('H8.2 Emitir boleto', () => {
     await verificarAcessibilidade(page)
     await page.getByRole('button', { name: 'Emitir outro' }).click()
     const busca = page.getByRole('combobox', { name: 'Buscar pagador' })
-    // "Emitir outro" recarrega a lista de pagadores; a busca é refeita até a lista nova chegar.
-    await expect(async () => {
-      await busca.fill('')
-      await busca.fill(pagadorNovo)
-      await expect(page.getByRole('option', { name: new RegExp(pagadorNovo) })).toBeVisible({
-        timeout: 1_000,
-      })
-    }).toPass()
+    // A busca digitada logo depois de "Emitir outro" não se perde quando a lista de pagadores é atualizada.
+    await busca.fill(pagadorNovo)
+    await expect(page.getByRole('option', { name: new RegExp(pagadorNovo) })).toBeVisible()
+    await expect(busca).toHaveValue(pagadorNovo)
     await page.goto('/banco/cobranca/gestao')
     const tabela = page.getByRole('table', { name: 'Boletos da conta' })
     await expect(tabela.getByRole('row', { name: new RegExp(pagadorNovo) })).toContainText(
