@@ -92,15 +92,14 @@ export function AjudaPage() {
   const buscando = termo.trim() !== ''
 
   // Ao buscar, as respostas que combinam abrem sozinhas para o termo aparecer marcado.
+  // Calculado na renderização (e não na digitação) para valer também quando a busca é
+  // digitada antes de a central terminar de carregar.
   const mudarTermo = (novo: string) => {
     setTermo(novo)
-    const achadas = filtrar(todas, novo)
-    setAbertas(
-      novo.trim()
-        ? Object.fromEntries(achadas.map((c) => [c.id, c.perguntas.map((p) => p.id)]))
-        : {},
-    )
+    setAbertas({})
   }
+  const abertasDa = (c: (typeof categorias)[number]) =>
+    abertas[c.id] ?? (buscando ? c.perguntas.map((p) => p.id) : [])
 
   const votar = async (pergunta: PerguntaAjuda, voto: VotoAjuda) => {
     try {
@@ -180,7 +179,7 @@ export function AjudaPage() {
                   </h2>
                   <Accordion
                     type="multiple"
-                    value={abertas[c.id] ?? []}
+                    value={abertasDa(c)}
                     onValueChange={(v) => setAbertas((a) => ({ ...a, [c.id]: v }))}
                     sections={c.perguntas.map((p) => ({
                       value: p.id,
