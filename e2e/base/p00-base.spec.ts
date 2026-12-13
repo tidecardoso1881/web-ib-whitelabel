@@ -199,6 +199,9 @@ test('P00-a menu abre as onze áreas com a trilha e a rota da área', async ({ p
       await expect(page.getByRole('region', { name: 'Todos os cartões' })).toBeVisible()
     } else if (rota === 'transferencias') {
       await expect(page.getByRole('region', { name: 'Resumo da semana' })).toBeVisible()
+    } else if (rota === 'multicontas') {
+      // Multicontas (P12) já tem tela de verdade: o resumo das contas.
+      await expect(page.getByRole('region', { name: 'Resumo das contas' })).toBeVisible()
     } else if (rota !== 'pix') {
       await expect(page.getByText('Em construção nesta rodada')).toBeVisible()
     }

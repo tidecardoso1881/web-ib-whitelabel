@@ -1,10 +1,9 @@
 import type { RouteObject } from 'react-router'
-import { AreaEmConstrucao } from '@/components/layout/AreaLayout'
+import { MulticontasPage } from './MulticontasPage'
 
-export function MulticontasPage() {
-  return <AreaEmConstrucao titulo="Multicontas" />
-}
+export { MulticontasPage }
 
+/** Rota de /banco/multicontas (P12). O bloqueio da demonstração vem do `RecursoPorRota` do router. */
 export const multicontasRoutes: RouteObject = {
   path: 'multicontas',
   element: <MulticontasPage />,

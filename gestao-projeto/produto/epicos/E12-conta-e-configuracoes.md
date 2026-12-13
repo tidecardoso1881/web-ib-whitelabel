@@ -70,3 +70,13 @@ Os critérios de aceite (Dado / Quando / Então) e a spec técnica (SDD) de cada
 - **c.** Marcar uma, ou "Selecionar tudo" e "Marcar como lidas", diminui o contador do sino na hora.
 - **d.** "Limpar" (com confirmação) tira as selecionadas; lista vazia mostra o estado vazio.
 - **e.** Notificação com destino leva à tela certa.
+
+## Critérios de aceite de Multicontas (P12)
+
+### H12.10 Multicontas
+
+- **a.** Ao abrir Multicontas, vejo o saldo total somado, a quantidade de contas e o total agendado, e uma linha por conta (empresa, CNPJ mascarado, agência e conta, saldo, entradas e saídas do dia e agendado).
+- **b.** A seção "Próximos 7 dias" mostra entradas e saídas previstas por dia, somando todas as contas, em barras simples.
+- **c.** "Acessar esta conta" troca a sessão para aquela conta e leva à Home dela; o topo mostra a empresa nova.
+- **d.** A conta atual vem marcada como "Conta atual" e sem o botão de acessar.
+- **e.** "Ocultar valores" esconde todos os valores.

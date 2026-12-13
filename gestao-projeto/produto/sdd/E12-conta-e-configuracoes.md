@@ -48,3 +48,13 @@ Itens, em ordem: Meu perfil, Dados cadastrais, Segurança, Gestão de acessos, (
 
 - A edição de usuários não pede token (só a criação); se o Tide quiser, é uma linha.
 - A troca de senha não confere a senha atual, só o formato; a conferência de verdade é do BFF.
+
+## P12 · Multicontas (H12.10)
+
+- **Pasta:** `src/features/multicontas/` (`MulticontasPage.tsx`, rota em `MulticontasRoutes.tsx`). O bloqueio da demonstração vem do `RecursoPorRota` (id `multicontas`, que já existia).
+- **Serviço novo `multicontas`** (`src/servicos/contratos/multicontas.ts`, simulado em `src/servicos/simulado/multicontas.ts`, registrado com uma linha em `src/servicos/index.ts`). Rota REST: `GET /usuarios/{usuario}/multicontas`. Não grava nada: calcula a partir do razão e dos dados das contas do usuário.
+- **Consolidado:** saldo total e total agendado são somas das contas; por conta, as entradas e saídas do dia saem dos lançamentos efetivados de hoje e o agendado, dos lançamentos futuros. O CNPJ chega mascarado do serviço (`11.***.***/****-81`).
+- **Próximos 7 dias** (de amanhã em diante, todas as contas somadas): as saídas vêm dos lançamentos futuros (Pix agendados) e dos boletos a vencer (DDA); as entradas, das cobranças a vencer em 7 dias, que a demonstração espalha pelos dias com pesos fixos (1, 2, 3, 2, 1, 2, 1). É regra de demonstração, não previsão real. As barras são `span` com largura em porcentagem do maior valor da semana, sem biblioteca de gráfico.
+- **Trocar de conta:** "Acessar esta conta" chama `servicos.contas.trocar` (a mesma ação do seletor de conta) e leva a `/banco`.
+- **Atualização:** o serviço entra na lista de dependentes de `pix` e `lancamentos` em `assinaturas.ts`, então a tela se refaz quando um Pix ou lançamento muda.
+- **Home:** o card Multicontas da Home usa números fixos próprios (saldo total e 12 contas) que não vêm das 3 contas do usuário demo; a tela de Multicontas soma as contas reais. Os dois não batem de propósito nesta entrega (a Home não foi alterada).

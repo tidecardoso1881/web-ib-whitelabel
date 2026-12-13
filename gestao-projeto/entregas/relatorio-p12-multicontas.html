@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P12 · Multicontas</title>
+<style>
+:root{--ink:#1B1B2F;--muted:#5B6472;--line:#E3E8EC;--teal-d:#0A5457;--bg:#F7FAFA}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#0D3B40;color:#fff;padding:36px 48px}
+header h1{margin:0 0 6px;font-size:28px} header p{margin:0;opacity:.85;max-width:900px}
+main{max-width:1000px;margin:0 auto;padding:24px 48px 80px}
+section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px 28px;margin:20px 0}
+h2{margin:0 0 8px;font-size:20px;color:var(--teal-d)}
+code{font:13px ui-monospace,Consolas,monospace;background:#F1F4F6;padding:1px 5px;border-radius:4px}
+ol li,ul li{margin:6px 0}
+table{width:100%;border-collapse:collapse;font-size:14px} th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top} th{background:#F1F6F6}
+</style>
+</head>
+<body>
+<header>
+  <h1>P12 · Multicontas</h1>
+  <p>O item Multicontas do menu agora mostra o consolidado das empresas do usuário e deixa trocar de conta. Tudo com dados fictícios.</p>
+</header>
+<main>
+  <section>
+    <h2>O que o Tide confere na tela</h2>
+    <ol>
+      <li>No topo, três indicadores: saldo total (a soma das contas), quantidade de contas e total agendado, com quantas operações estão agendadas.</li>
+      <li>Em "Suas contas", uma linha por conta: empresa e CNPJ com o miolo escondido, agência e conta, saldo, entradas do dia, saídas do dia e o valor agendado (com a quantidade de operações).</li>
+      <li>A conta em que você está aparece com o selo "Conta atual" e sem botão. As outras têm o botão "Acessar esta conta".</li>
+      <li>Clique em "Acessar esta conta" numa empresa: a sessão troca e você vai para a Home dela; o topo mostra a empresa nova. Volte a Multicontas: agora a "Conta atual" é a nova.</li>
+      <li>Em "Próximos 7 dias", sete linhas (de amanhã em diante), cada uma com a barra de Entradas e a de Saídas e o valor, somando todas as contas.</li>
+      <li>Ligue "Ocultar valores" no topo: nenhum valor aparece, nem nas barras.</li>
+      <li>Se o serviço falhar, aparece "Não foi possível carregar os dados" com "Tentar de novo".</li>
+      <li>Em "Recursos da demonstração" (modo administrador), bloqueie Multicontas: o menu ganha cadeado e a tela mostra "Disponível na versão completa".</li>
+    </ol>
+    <p>Confira nos temas Escuro e Claro, no computador e no tablet.</p>
+  </section>
+
+  <section>
+    <h2>Testes</h2>
+    <table>
+      <tr><th>Critério</th><th>Onde</th></tr>
+      <tr><td>H12.10-a a e (mais erro do serviço, bloqueio, acessibilidade)</td><td><code>e2e/multicontas/h12-10-multicontas.spec.ts</code></td></tr>
+      <tr><td>Tela</td><td><code>src/features/multicontas/multicontas.test.tsx</code></td></tr>
+      <tr><td>Serviço</td><td><code>src/servicos/simulado/multicontas.test.ts</code></td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>Fora desta entrega e para decidir</h2>
+    <ul>
+      <li><strong>O card Multicontas da Home não bate com esta tela.</strong> O card usa números fixos próprios (saldo total e 12 contas); a tela soma as 3 contas do usuário demo. Não alterei a Home. Se o Tide quiser que os dois batam, o card passa a ler este serviço.</li>
+      <li>A previsão dos próximos 7 dias é regra de demonstração: as saídas vêm dos Pix agendados e dos boletos a vencer; as entradas, das cobranças a vencer em 7 dias, espalhadas pelos dias com pesos fixos.</li>
+      <li>Sem gráfico de biblioteca: as barras são simples, em HTML.</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>

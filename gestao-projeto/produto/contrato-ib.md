@@ -66,6 +66,7 @@ Use `servicos.<dominio>` e os hooks de `src/servicos/react.ts`. Passe a conta se
 | `contas`       | `obter`                   | `GET /contas/{conta}`                                                            |
 | `contas`       | `trocar`                  | `PUT /sessao/conta`                                                              |
 | `contas`       | `saldo`                   | `GET /contas/{conta}/saldo`                                                      |
+| `multicontas`  | `consolidado`             | `GET /usuarios/{usuario}/multicontas`                                            |
 | `usuario`      | `perfil`                  | `GET /usuarios/{usuario}/perfil`                                                 |
 | `usuario`      | `dadosCadastrais`         | `GET /usuarios/{usuario}/dados-cadastrais?conta=`                                |
 | `usuario`      | `seguranca`               | `GET /usuarios/{usuario}/seguranca`                                              |
