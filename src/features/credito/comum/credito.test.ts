@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { idLancamentoAprovacao } from '@/servicos/contratos/aprovacoes'
 import { configurarArmazenamentoSimulado } from '@/servicos/http'
 import { aprovacoesSimulado } from '@/servicos/simulado/aprovacoes'
@@ -25,6 +25,7 @@ async function movimentos(conta: string, contratoId: string) {
 }
 
 beforeEach(() => dados.clear())
+afterEach(() => vi.useRealTimers())
 
 describe('Liberação do crédito simulado', () => {
   it('confirma uma vez, com uma entrada e as parcelas futuras para o assinante único', async () => {
@@ -47,9 +48,11 @@ describe('Liberação do crédito simulado', () => {
   })
 
   it('assina e libera na data da aprovação quando há um único representante', async () => {
+    const saldoAntes = await lancamentosSimulado.saldo({ conta: atelie })
     const simulacao = await capitalDeGiro(atelie, 52_000)
     const contrato = await creditoSimulado.contratar({ conta: atelie, simulacaoId: simulacao.id })
     expect(contrato.status).toBe('aguardando-aprovacao')
+    expect(await movimentos(atelie, contrato.id)).toEqual([])
     const [pendencia] = await aprovacoesSimulado.aprovarEmLote({
       conta: atelie,
       ids: [contrato.id],
@@ -64,28 +67,49 @@ describe('Liberação do crédito simulado', () => {
       lancamentoId: idLancamentoAprovacao(contrato.id),
       assinantes: [{ titular: true, assinouEm: pendencia?.decididaEm }],
     })
-    expect(await movimentos(atelie, contrato.id)).toHaveLength(7)
+    await expect(
+      aprovacoesSimulado.aprovarEmLote({ conta: atelie, ids: [contrato.id] }),
+    ).resolves.toEqual([])
+    const itens = await movimentos(atelie, contrato.id)
+    expect(itens.filter(({ status }) => status === 'efetivado')).toEqual([
+      expect.objectContaining({
+        id: ativo.lancamentoId,
+        data: pendencia?.decididaEm,
+        valor: contrato.valorLiquido,
+      }),
+    ])
+    expect(itens.filter(({ status }) => status === 'futuro')).toHaveLength(6)
+    expect((await lancamentosSimulado.saldo({ conta: atelie })).saldo).toBeCloseTo(
+      saldoAntes.saldo + contrato.valorLiquido,
+      2,
+    )
   })
 
-  it('reserva o limite e exige as duas assinaturas em ordem após a aprovação', async () => {
-    const antes = await creditoSimulado.listarOfertas({ conta: atlas })
-    const simulacao = await capitalDeGiro(atlas, 55_000)
-    const contrato = await creditoSimulado.contratar({ conta: atlas, simulacaoId: simulacao.id })
+  it.each([atlas, 'nova-rota'])('libera em %s só depois da última assinatura', async (conta) => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-12-09T13:00:00Z'))
+    const saldoAntes = await lancamentosSimulado.saldo({ conta })
+    const antes = await creditoSimulado.listarOfertas({ conta })
+    const simulacao = await capitalDeGiro(conta, 55_000)
+    const contrato = await creditoSimulado.contratar({ conta, simulacaoId: simulacao.id })
     expect(contrato.status).toBe('aguardando-aprovacao')
-    expect(
-      (await creditoSimulado.listarOfertas({ conta: atlas })).limiteTotalDisponivel,
-    ).toBeCloseTo(antes.limiteTotalDisponivel - 55_000)
-    expect(await movimentos(atlas, contrato.id)).toEqual([])
-    const [pendencia] = await aprovacoesSimulado.aprovarEmLote({ conta: atlas, ids: [contrato.id] })
+    expect((await creditoSimulado.listarOfertas({ conta })).limiteTotalDisponivel).toBeCloseTo(
+      antes.limiteTotalDisponivel - 55_000,
+    )
+    expect(await movimentos(conta, contrato.id)).toEqual([])
+    const [pendencia] = await aprovacoesSimulado.aprovarEmLote({ conta, ids: [contrato.id] })
     expect(pendencia).toMatchObject({ tipo: 'Crédito', status: 'aprovada' })
 
-    const pedido = { conta: atlas, contratoId: contrato.id }
+    const pedido = { conta, contratoId: contrato.id }
     const outro = { ...pedido, simular: true }
     const lancamentoId = idLancamentoAprovacao(contrato.id)
     const aguardando = await creditoSimulado.obterContrato(pedido)
     expect(aguardando.status).toBe('aguardando-assinaturas')
     expect(aguardando.liberadoEm).toBeUndefined()
+    expect(aguardando.lancamentoId).toBeUndefined()
     expect(aguardando.assinantes).toEqual(contrato.assinantes)
+    expect(await movimentos(conta, contrato.id)).toEqual([])
+    expect(await lancamentosSimulado.saldo({ conta })).toEqual(saldoAntes)
     await expect(creditoSimulado.assinar(outro)).rejects.toMatchObject({ codigo: 'validacao' })
 
     const primeira = await creditoSimulado.assinar(pedido)
@@ -94,22 +118,31 @@ describe('Liberação do crédito simulado', () => {
       expect.any(String),
       undefined,
     ])
-    expect(await movimentos(atlas, contrato.id)).toEqual([
-      expect.objectContaining({ id: lancamentoId, status: 'efetivado' }),
-    ])
+    expect(await movimentos(conta, contrato.id)).toEqual([])
+    expect(await lancamentosSimulado.saldo({ conta })).toEqual(saldoAntes)
 
+    const dataLiberacao = '2026-12-10T15:30:00.000Z'
+    vi.setSystemTime(new Date(dataLiberacao))
     const ativo = await creditoSimulado.assinar(outro)
-    expect(ativo).toMatchObject({ status: 'ativo', lancamentoId })
+    expect(ativo).toMatchObject({ status: 'ativo', lancamentoId, liberadoEm: dataLiberacao })
     expect(ativo.assinantes.map(({ assinouEm }) => assinouEm)).toEqual([
       primeira.assinantes[0]?.assinouEm,
       ativo.liberadoEm,
     ])
-    expect(ativo.liberadoEm).toEqual(expect.any(String))
-    const itens = await movimentos(atlas, contrato.id)
+    await expect(creditoSimulado.assinar(outro)).resolves.toEqual(ativo)
+    const itens = await movimentos(conta, contrato.id)
     expect(itens.filter(({ status }) => status === 'efetivado')).toEqual([
-      expect.objectContaining({ id: lancamentoId }),
+      expect.objectContaining({
+        id: lancamentoId,
+        data: dataLiberacao,
+        valor: contrato.valorLiquido,
+      }),
     ])
     expect(itens.filter(({ status }) => status === 'futuro')).toHaveLength(6)
+    expect((await lancamentosSimulado.saldo({ conta })).saldo).toBeCloseTo(
+      saldoAntes.saldo + contrato.valorLiquido,
+      2,
+    )
   })
 
   it('mantém a ordem dos representantes e retenta a publicação sem criar outra entrada', async () => {

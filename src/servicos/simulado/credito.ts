@@ -240,7 +240,13 @@ function lancamentoCredito(contrato: ContratoCredito) {
 
 async function publicar(conta: string, estado: Estado, contrato: ContratoCredito) {
   if (estado.publicados.includes(contrato.id)) return contrato
-  const lancamentoId = contrato.lancamentoId ?? `entrada-${contrato.id}`
+  const aprovadoNaFila = lerAprovacoes(conta).some(
+    ({ id, status }) => id === contrato.id && status === 'aprovada',
+  )
+  // Aprovações usa o ID da pendência para localizar o comprovante no razão.
+  const lancamentoId =
+    contrato.lancamentoId ??
+    (aprovadoNaFila ? idLancamentoAprovacao(contrato.id) : `entrada-${contrato.id}`)
   if (!contrato.lancamentoId) {
     await lancamentosSimulado.registrar({
       conta,
@@ -293,10 +299,7 @@ async function sincronizar(conta: string, estado: Estado) {
         lerAprovacoes(conta).find(({ id }) => id === atual.id) ?? (await enfileirar(conta, atual))
       if (decisao.status === 'reprovada') contrato = { ...atual, status: 'reprovado' }
       if (decisao.status === 'aprovada') {
-        contrato = iniciarAssinaturas(
-          { ...atual, lancamentoId: idLancamentoAprovacao(atual.id) },
-          new Date(decisao.decididaEm ?? atual.criadoEm),
-        )
+        contrato = iniciarAssinaturas(atual, new Date(decisao.decididaEm ?? atual.criadoEm))
       }
     }
     if (contrato.status === 'ativo') contrato = await publicar(conta, estado, contrato)

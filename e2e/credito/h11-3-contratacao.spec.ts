@@ -16,8 +16,8 @@ async function abrirContratacao(page: Page, produto: string, valor: string, cont
   await expect(page.getByRole('heading', { name: 'Contratação de crédito' })).toBeVisible()
 }
 
-async function confirmarSenha(page: Page) {
-  const senha = page.getByRole('dialog', { name: 'Confirmar contratação de crédito' })
+async function confirmarSenha(page: Page, titulo = 'Confirmar contratação de crédito') {
+  const senha = page.getByRole('dialog', { name: titulo })
   const tecla = senha.getByRole('button', { name: /^\d ou \d$/ }).first()
   await tecla.focus()
   for (let i = 0; i < 6; i++) await page.keyboard.press('Enter')
@@ -29,6 +29,21 @@ async function contratar(page: Page) {
   await page.getByRole('button', { name: 'Confirmar contratação', exact: true }).click()
   await confirmarSenha(page)
 }
+
+async function aprovarCapitalDeGiro(page: Page) {
+  await page.getByRole('link', { name: 'Ver aprovações' }).click()
+  await page.getByRole('button', { name: 'Detalhes de Contratação de Capital de giro' }).click()
+  await page
+    .getByRole('dialog', { name: 'Detalhes da pendência' })
+    .getByRole('button', { name: 'Aprovar', exact: true })
+    .click()
+  await digitarToken(page, '123456')
+  await expect(page.getByRole('status').filter({ hasText: 'Pendência aprovada' })).toBeVisible()
+}
+
+const saldoEmReais = /^R\$\s?[\d.,]+$/
+const formatoSaldo = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
+const lerSaldo = (texto: string) => Number(texto.replace(/[^\d,]/g, '').replace(',', '.'))
 
 test.describe('H11.3 Contratação de crédito', () => {
   test('H11.3-a apresenta o resumo, exige o termo e permite cancelar ou confirmar com senha', async ({
@@ -130,19 +145,25 @@ test.describe('H11.3 Contratação de crédito', () => {
     expect(Number((await limite.innerText()).replace(/\D/g, ''))).toBe(limiteAntes - 6_000_000)
   })
 
-  test('H11.3-c/H11.4-a contrato aprovado na fila passa a aguardar assinaturas', async ({
+  test('P10d-a/b mantém saldo e extrato até a última assinatura do contrato aprovado', async ({
     page,
   }) => {
+    test.setTimeout(60_000)
     await abrirContratacao(page, 'capital-de-giro', '60000')
+    const saldo = page.getByRole('banner').getByText(saldoEmReais)
+    await expect(saldo).toBeVisible()
+    const saldoAntes = await saldo.innerText()
     await contratar(page)
-    await page.getByRole('link', { name: 'Ver aprovações' }).click()
-    await page.getByRole('button', { name: 'Detalhes de Contratação de Capital de giro' }).click()
-    await page
-      .getByRole('dialog', { name: 'Detalhes da pendência' })
-      .getByRole('button', { name: 'Aprovar', exact: true })
-      .click()
-    await digitarToken(page, '123456')
-    await expect(page.getByRole('status').filter({ hasText: 'Pendência aprovada' })).toBeVisible()
+    await aprovarCapitalDeGiro(page)
+    await expect(saldo).toHaveText(saldoAntes)
+
+    await page.goto('/banco/extrato')
+    const movimentos = page.getByRole('region', { name: 'Movimentações' })
+    const entrada = movimentos.getByRole('row', { name: /Liberação de crédito.*Capital de giro/ })
+    await expect(
+      movimentos.getByRole('table', { name: /^Movimentações de / }).first(),
+    ).toBeVisible()
+    await expect(entrada).toHaveCount(0)
 
     await page.goto('/banco/credito/contratos')
     const contrato = page
@@ -150,6 +171,39 @@ test.describe('H11.3 Contratação de crédito', () => {
       .getByRole('row', { name: /Capital de giro/ })
       .filter({ hasText: /R\$\s*60\.000,00/ })
     await expect(contrato.getByText('Aguardando assinaturas', { exact: true })).toBeVisible()
+    await contrato.getByRole('link', { name: 'Ver contrato de Capital de giro' }).click()
+    await page.getByRole('link', { name: 'Ver assinaturas' }).click()
+    const ordem = page.getByRole('region', { name: 'Ordem de assinatura' })
+    await ordem.getByRole('button', { name: 'Assinar', exact: true }).click()
+    await confirmarSenha(page, 'Confirmar assinatura de crédito')
+    const simular = ordem.getByRole('button', { name: 'Simular assinatura' })
+    await expect(simular).toBeEnabled()
+    await expect(saldo).toHaveText(saldoAntes)
+    await simular.click()
+    await expect(page.getByRole('status').filter({ hasText: 'Crédito liberado' })).toBeVisible()
+    await expect(saldo).toHaveText(formatoSaldo.format(lerSaldo(saldoAntes) + 59_772))
+
+    await page.goto('/banco/extrato')
+    await expect(entrada).toHaveCount(1)
+    await expect(entrada.getByRole('cell', { name: /R\$\s*59\.772,00/ })).toBeVisible()
+  })
+
+  test('P10d-c libera na aprovação quando o contrato tem um único representante', async ({
+    page,
+  }) => {
+    await abrirContratacao(page, 'capital-de-giro', '52000', 'atelie-verde')
+    const saldo = page.getByRole('banner').getByText(saldoEmReais)
+    await expect(saldo).toBeVisible()
+    const saldoAntes = await saldo.innerText()
+    await contratar(page)
+    await aprovarCapitalDeGiro(page)
+    await expect(saldo).toHaveText(formatoSaldo.format(lerSaldo(saldoAntes) + 51_802.4))
+
+    await page.getByRole('link', { name: 'Ver comprovante', exact: true }).click()
+    await expect(page.getByRole('heading', { name: 'Comprovante' })).toBeVisible()
+    await expect(
+      page.getByText('Liberação de crédito · Capital de giro', { exact: true }),
+    ).toBeVisible()
   })
 
   test('H11.3-d exige recebíveis suficientes e exibe o valor líquido da antecipação', async ({
