@@ -194,6 +194,8 @@ test('P00-a menu abre as onze áreas com a trilha e a rota da área', async ({ p
     await expect(trilha.locator('[aria-current=page]')).toHaveText(titulo)
     if (rota === 'extrato') {
       await expect(page.getByRole('region', { name: 'Saldo atual e período' })).toBeVisible()
+    } else if (rota === 'credito') {
+      await expect(page.getByRole('region', { name: 'Resumo de crédito' })).toBeVisible()
     } else if (rota === 'cartoes') {
       // Cartões (P09) já tem tela de verdade: a lista de todos os cartões.
       await expect(page.getByRole('region', { name: 'Todos os cartões' })).toBeVisible()
