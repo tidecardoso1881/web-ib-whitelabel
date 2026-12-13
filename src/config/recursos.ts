@@ -26,6 +26,9 @@ export type RecursoId =
   | 'pagar'
   | 'transferencias.planilha'
   | 'cobranca'
+  | 'cobranca.emissao'
+  | 'cobranca.gestao'
+  | 'cobranca.instrucoes'
   | 'aprovacoes'
   | 'cartoes'
   | 'credito'
@@ -99,6 +102,24 @@ export const RECURSOS: readonly Recurso[] = [
     pai: 'transferencias',
   },
   { id: 'cobranca', nome: 'Cobrança', rota: '/banco/cobranca' },
+  {
+    id: 'cobranca.emissao',
+    nome: 'Emitir boleto',
+    rota: '/banco/cobranca/emissao',
+    pai: 'cobranca',
+  },
+  {
+    id: 'cobranca.gestao',
+    nome: 'Gestão de boletos',
+    rota: '/banco/cobranca/gestao',
+    pai: 'cobranca',
+  },
+  {
+    id: 'cobranca.instrucoes',
+    nome: 'Instruções de cobrança',
+    rota: '/banco/cobranca/instrucoes',
+    pai: 'cobranca',
+  },
   { id: 'aprovacoes', nome: 'Aprovações', rota: '/banco/aprovacoes' },
   { id: 'cartoes', nome: 'Cartões', rota: '/banco/cartoes' },
   { id: 'credito', nome: 'Crédito', rota: '/banco/credito' },
