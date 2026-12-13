@@ -39,9 +39,30 @@ export const novoPagadorSchema = z.object({
   cep: z.string().regex(/^\d{5}-?\d{3}$/, 'Informe um CEP de 8 números.'),
   endereco: z.string().trim().min(3).max(180),
 })
+
+const telefonePagadorSchema = z
+  .string()
+  .trim()
+  .max(20)
+  .regex(/^(?:\(\d{2}\)|\d{2})\s?\d{4,5}-?\d{4}$/, 'Informe o telefone com DDD.')
+export const dadosCadastroPagadorSchema = novoPagadorSchema.extend({
+  telefone: telefonePagadorSchema,
+})
+export const nomeGrupoPagadoresSchema = z.string().trim().min(1, 'Informe o nome do grupo.').max(60)
 export const pagadorSchema = novoPagadorSchema.extend({
   id: identificadorSchema,
   grupo: textoSchema,
+  telefone: telefonePagadorSchema.optional(),
+})
+
+export const salvarPagadorSchema = contaSchema.extend({
+  id: identificadorSchema.optional(),
+  dados: dadosCadastroPagadorSchema,
+})
+export const criarGrupoPagadoresSchema = contaSchema.extend({ nome: nomeGrupoPagadoresSchema })
+export const adicionarPagadoresAoGrupoSchema = contaSchema.extend({
+  grupo: nomeGrupoPagadoresSchema,
+  ids: z.array(identificadorSchema).min(1).max(100),
 })
 const eventoBoletoSchema = z.object({ descricao: textoSchema, data: z.iso.datetime() })
 
@@ -209,4 +230,14 @@ export interface CobrancaServico {
   listarCedentes(entrada: z.infer<typeof contaSchema>): Promise<Cedente[]>
   /** GET /contas/{conta}/cobranca/pagadores */
   listarPagadores(entrada: z.infer<typeof contaSchema>): Promise<Pagador[]>
+  /** POST /contas/{conta}/cobranca/pagadores ou PUT /contas/{conta}/cobranca/pagadores/{id} */
+  salvarPagador(entrada: z.infer<typeof salvarPagadorSchema>): Promise<Pagador>
+  /** GET /contas/{conta}/cobranca/grupos-de-pagadores */
+  listarGruposPagadores(entrada: z.infer<typeof contaSchema>): Promise<string[]>
+  /** POST /contas/{conta}/cobranca/grupos-de-pagadores */
+  criarGrupoPagadores(entrada: z.infer<typeof criarGrupoPagadoresSchema>): Promise<string>
+  /** PUT /contas/{conta}/cobranca/grupos-de-pagadores/{grupo}/pagadores */
+  adicionarPagadoresAoGrupo(
+    entrada: z.infer<typeof adicionarPagadoresAoGrupoSchema>,
+  ): Promise<Pagador[]>
 }
