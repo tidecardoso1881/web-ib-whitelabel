@@ -55,7 +55,8 @@ jobs:
     # e confere os critérios das histórias. Convenção dos testes em e2e/README.md.
     name: Testes de navegador (E2E)
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # A suíte passou de 900 casos nos 4 projetos: 20 min já não bastam.
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
 
