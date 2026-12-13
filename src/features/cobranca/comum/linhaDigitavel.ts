@@ -1,6 +1,6 @@
 import { differenceInCalendarDays, parseISO } from 'date-fns'
 
-function modulo10(campo: string) {
+export function modulo10(campo: string) {
   const soma = [...campo].reverse().reduce((total, digito, i) => {
     const produto = Number(digito) * (i % 2 === 0 ? 2 : 1)
     return total + (produto > 9 ? produto - 9 : produto)
@@ -8,7 +8,7 @@ function modulo10(campo: string) {
   return (10 - (soma % 10)) % 10
 }
 
-function modulo11(campo: string) {
+export function modulo11(campo: string) {
   const soma = [...campo]
     .reverse()
     .reduce((total, digito, i) => total + Number(digito) * (2 + (i % 8)), 0)

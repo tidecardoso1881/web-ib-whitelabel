@@ -40,9 +40,43 @@ favorecido no endereço. A tela de origem consulta o cadastro da conta para pree
 Favorecidos do banco da demonstração abrem TEF. Os demais abrem TED. A conclusão da TED permite
 guardar o destino no mesmo cadastro.
 
+## H7.4 · Pagar boleto
+
+`/banco/transferencias/pagar` tem duas abas, cada uma com a sua rota e o seu recurso bloqueável:
+`/pagar/boleto` (`pagar.boleto`) e `/pagar/convenios` (`pagar.convenios`); o índice leva ao boleto.
+A linha digitável tem 47 dígitos e é lida pelo serviço `pagamentos` (`consultarCodigo`): três campos
+com dígito verificador módulo 10, dígito geral módulo 11 e, no fim, o fator de vencimento e o valor.
+A tela só formata e mostra o erro do serviço ao sair do campo ("Confira a linha digitável: o dígito
+verificador não confere"). Os códigos são fictícios: o fator de vencimento conta os dias a partir de
+22/02/2025 e o beneficiário vem de uma lista de empresas inventadas. Boleto vencido soma multa de 2%
+e juros de 1% ao mês, pro rata por dia, e só pode ser pago hoje.
+
+Os três boletos de exemplo ("Usar boleto de exemplo") são gerados na hora a partir da data de hoje
+(a vencer em 12 dias, a vencer em 4 dias e vencido há 6 dias).
+
+### Pagamento e razão
+
+O componente `RevisarEPagar` (em `pagar/comum/`) é comum às duas abas: mostra o resumo, deixa
+escolher entre pagar hoje e agendar até o vencimento (amanhã em diante), pede o token e mostra o
+resultado. Pagar hoje lança um débito efetivado no canal Boleto (ou Convênio), conferindo antes o
+saldo ("Saldo insuficiente"). O agendamento vira um lançamento futuro. Acima de R$ 50 mil ou do limite
+de Pagamentos, a operação vira uma pendência do tipo Boleto em Aprovações e só lança quando aprovada.
+O identificador da revisão acompanha a gravação, como na TED, e repetir a confirmação não duplica.
+
+## H7.5 · Contas e tributos
+
+A aba `/pagar/convenios` aceita o código de convênio de 48 dígitos (começa com 8): quatro blocos de
+12 números, cada um com dígito módulo 10, que trazem o segmento (Prefeitura, Água, Energia, Telefonia
+ou DAS, todos inventados), o valor e o vencimento. O pagamento segue o mesmo fluxo do boleto. Sem
+código de barras, o formulário de DARF pede a receita, o período de apuração, o CNPJ e o valor
+principal; o serviço calcula o vencimento (dia 20 do mês seguinte), a multa e os juros
+(`calcularDarf`). Ficam de fora o DARF com código de barras real, a leitura por câmera e o pagamento
+em lote.
+
 ## Serviços e testes
 
 O pacote usa os serviços de contas, limites, razão, aprovações e favorecidos. O domínio
-`transferencias` resolve titulares do mesmo banco e coordena a confirmação. O dinheiro e as
+`transferencias` resolve titulares do mesmo banco e coordena a confirmação. O domínio `pagamentos` lê
+os códigos de boleto e de convênio, calcula o DARF e confirma o pagamento. O dinheiro e as
 pendências ficam nos seus armazenamentos de origem. Os testes do pacote ficam em
 `e2e/transferencias/`, nos projetos de computador e tablet com os temas Escuro e Claro.

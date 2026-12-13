@@ -74,6 +74,10 @@ Use `servicos.<dominio>` e os hooks de `src/servicos/react.ts`. Passe a conta se
 | `contas`       | `trocar`                  | `PUT /sessao/conta`                                                              |
 | `contas`       | `saldo`                   | `GET /contas/{conta}/saldo`                                                      |
 | `multicontas`  | `consolidado`             | `GET /usuarios/{usuario}/multicontas`                                            |
+| `pagamentos`   | `consultarCodigo`         | `GET /contas/{conta}/pagamentos/codigo?codigo=`                                  |
+| `pagamentos`   | `exemplos`                | `GET /contas/{conta}/pagamentos/exemplos?tipo=`                                  |
+| `pagamentos`   | `calcularDarf`            | `POST /contas/{conta}/pagamentos/darf/calculo`                                   |
+| `pagamentos`   | `confirmar`               | `POST /contas/{conta}/pagamentos`                                                |
 | `usuario`      | `perfil`                  | `GET /usuarios/{usuario}/perfil`                                                 |
 | `usuario`      | `dadosCadastrais`         | `GET /usuarios/{usuario}/dados-cadastrais?conta=`                                |
 | `usuario`      | `seguranca`               | `GET /usuarios/{usuario}/seguranca`                                              |
@@ -141,6 +145,7 @@ Registro em `src/config/recursos.ts`. Um id por área e por tela com rota própr
 | `pix.pagar`, `pix.cobrar`, `pix.ler-qr`, `pix.chaves`, `pix.agendado`, `pix.extrato`, `pix.devolver`                     | `/banco/pix/<feature>`                                                 | `pix`            |
 | `transferencias`                                                                                                         | `/banco/transferencias`                                                |                  |
 | `transferencias.ted`, `transferencias.tef`, `transferencias.favorecidos`, `pagar`, `transferencias.planilha`             | `/banco/transferencias/ted`, `tef`, `favorecidos`, `pagar`, `planilha` | `transferencias` |
+| `pagar.boleto`, `pagar.convenios`                                                                                        | `/banco/transferencias/pagar/boleto`, `convenios`                      | `pagar`          |
 
 A área do usuário registra `conta.perfil`, `conta.dados`, `conta.seguranca`, `conta.acessos` e `conta.notificacoes` (pai `conta`, rotas em `/banco/conta/...`).
 

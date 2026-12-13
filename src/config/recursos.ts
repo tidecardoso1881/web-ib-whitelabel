@@ -24,6 +24,8 @@ export type RecursoId =
   | 'transferencias.tef'
   | 'transferencias.favorecidos'
   | 'pagar'
+  | 'pagar.boleto'
+  | 'pagar.convenios'
   | 'transferencias.planilha'
   | 'cobranca'
   | 'cobranca.emissao'
@@ -98,6 +100,18 @@ export const RECURSOS: readonly Recurso[] = [
     nome: 'Pagar boleto',
     rota: '/banco/transferencias/pagar',
     pai: 'transferencias',
+  },
+  {
+    id: 'pagar.boleto',
+    nome: 'Pagar boleto pela linha digitavel',
+    rota: '/banco/transferencias/pagar/boleto',
+    pai: 'pagar',
+  },
+  {
+    id: 'pagar.convenios',
+    nome: 'Pagar contas e tributos',
+    rota: '/banco/transferencias/pagar/convenios',
+    pai: 'pagar',
   },
   {
     id: 'transferencias.planilha',
