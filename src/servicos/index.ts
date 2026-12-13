@@ -5,6 +5,7 @@ import { acessosSimulado } from './simulado/acessos'
 import { ajudaSimulado } from './simulado/ajuda'
 import { aprovacoesSimulado } from './simulado/aprovacoes'
 import { cartoesSimulado } from './simulado/cartoes'
+import { cobrancaSimulado } from './simulado/cobranca'
 import { contasSimulado } from './simulado/contas'
 import { favorecidosSimulado } from './simulado/favorecidos'
 import { lancamentosSimulado } from './simulado/lancamentos'
@@ -20,6 +21,7 @@ export const servicos = {
   ajuda: escolherImplementacao(ajudaSimulado),
   aprovacoes: escolherImplementacao(aprovacoesSimulado),
   cartoes: escolherImplementacao(cartoesSimulado),
+  cobranca: escolherImplementacao(cobrancaSimulado),
   contas: escolherImplementacao(contasSimulado),
   favorecidos: escolherImplementacao(favorecidosSimulado),
   lancamentos: escolherImplementacao(lancamentosSimulado),
@@ -38,7 +40,7 @@ export function assinar(dominio: DominioServico, callback: () => void) {
   return assinarSimulado(dominio, callback)
 }
 
-export { ErroServico } from './http'
+export { ErroServico, modoServicos } from './http'
 export type { Lancamento } from './contratos/lancamentos'
 export { chooseAccount, endSession, startSession } from '@/demo/session'
 export { demoUser, findAccount, type DemoAccount } from '@/demo/usuarios'
