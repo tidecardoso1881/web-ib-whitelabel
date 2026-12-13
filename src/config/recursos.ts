@@ -31,6 +31,9 @@ export type RecursoId =
   | 'cobranca.emissao'
   | 'cobranca.gestao'
   | 'cobranca.instrucoes'
+  | 'cobranca.dda'
+  | 'cobranca.pagadores'
+  | 'cobranca.link'
   | 'aprovacoes'
   | 'cartoes'
   | 'cartoes.cartao'
@@ -136,6 +139,19 @@ export const RECURSOS: readonly Recurso[] = [
     id: 'cobranca.instrucoes',
     nome: 'Instruções de cobrança',
     rota: '/banco/cobranca/instrucoes',
+    pai: 'cobranca',
+  },
+  { id: 'cobranca.dda', nome: 'DDA', rota: '/banco/cobranca/dda', pai: 'cobranca' },
+  {
+    id: 'cobranca.pagadores',
+    nome: 'Pagadores',
+    rota: '/banco/cobranca/pagadores',
+    pai: 'cobranca',
+  },
+  {
+    id: 'cobranca.link',
+    nome: 'Link de pagamento',
+    rota: '/banco/cobranca/link-de-pagamento',
     pai: 'cobranca',
   },
   { id: 'aprovacoes', nome: 'Aprovações', rota: '/banco/aprovacoes' },

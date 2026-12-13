@@ -9,10 +9,14 @@ import {
   vencimentosMensais,
 } from '@/features/cobranca/comum/regrasBoleto'
 import {
+  adicionarPagadoresAoGrupoSchema,
   boletoSchema,
   cedenteSchema,
+  criarGrupoPagadoresSchema,
   encargosPadrao,
+  nomeGrupoPagadoresSchema,
   pagadorSchema,
+  salvarPagadorSchema,
   schemasCobranca,
   type AcaoBoleto,
   type AcaoEmLoteBoleto,
@@ -46,6 +50,7 @@ const estadoSchema = z.object({
   v: z.literal(1),
   boletos: z.array(boletoSchema),
   pagadores: z.array(pagadorSchema),
+  gruposPagadores: z.array(nomeGrupoPagadoresSchema).default([]),
   sequencias: z.record(z.string(), z.number().int().nonnegative()).default({}),
   instrucoes: z.array(instrucaoPendenteSchema).default([]),
   liquidacoes: z.record(z.string(), boletoSchema).default({}),
@@ -158,6 +163,7 @@ function serie(conta: string): Estado {
     v: 1,
     boletos,
     pagadores: [...pagadores],
+    gruposPagadores: [],
     sequencias: {},
     instrucoes: [],
     liquidacoes: {},
@@ -187,6 +193,73 @@ function lerJson(texto: string): unknown {
 function gravar(conta: string, estado: Estado) {
   armazenamentoSimulado().set(chave(conta), JSON.stringify(estado))
   notificarMudanca(dominio)
+}
+
+const semGrupo = 'Sem grupo'
+
+function gruposPagadores(estado: Estado) {
+  const grupos = new Set(estado.gruposPagadores)
+  for (const pagador of estado.pagadores) {
+    if (pagador.grupo !== semGrupo) grupos.add(pagador.grupo)
+  }
+  return [...grupos].sort((a, b) => a.localeCompare(b, 'pt-BR'))
+}
+
+function salvarPagador({ conta, id, dados }: z.infer<typeof salvarPagadorSchema>) {
+  const estado = ler(conta)
+  const existente = id && estado.pagadores.find((pagador) => pagador.id === id)
+  if (id && !existente) throw new ErroServico('nao-encontrado', 'Pagador não encontrado.')
+
+  const documento = onlyDigits(dados.documento)
+  if (
+    estado.pagadores.some(
+      (pagador) => pagador.id !== id && onlyDigits(pagador.documento) === documento,
+    )
+  ) {
+    validar('Já existe um pagador com este CPF ou CNPJ.')
+  }
+  const pagador = existente
+    ? { ...existente, ...dados }
+    : { ...dados, id: `pagador-${crypto.randomUUID()}`, grupo: semGrupo }
+  estado.pagadores = existente
+    ? estado.pagadores.map((atual) => (atual.id === id ? pagador : atual))
+    : [...estado.pagadores, pagador]
+  gravar(conta, estado)
+  return pagador
+}
+
+function criarGrupoPagadores({ conta, nome }: z.infer<typeof criarGrupoPagadoresSchema>) {
+  const estado = ler(conta)
+  const grupos = gruposPagadores(estado)
+  const corresponde = (grupo: string) =>
+    grupo.localeCompare(nome, 'pt-BR', { sensitivity: 'base' }) === 0
+  if (corresponde(semGrupo)) validar('Escolha outro nome para o grupo.')
+  if (grupos.some(corresponde)) validar('Já existe um grupo com esse nome.')
+
+  estado.gruposPagadores = [...grupos, nome]
+  gravar(conta, estado)
+  return nome
+}
+
+function adicionarPagadoresAoGrupo({
+  conta,
+  grupo,
+  ids,
+}: z.infer<typeof adicionarPagadoresAoGrupoSchema>) {
+  const estado = ler(conta)
+  const grupos = gruposPagadores(estado)
+  if (!grupos.includes(grupo)) throw new ErroServico('nao-encontrado', 'Grupo não encontrado.')
+  const selecao = new Set(ids)
+  if (estado.pagadores.filter(({ id }) => selecao.has(id)).length !== selecao.size) {
+    throw new ErroServico('nao-encontrado', 'Um pagador selecionado não está mais disponível.')
+  }
+
+  estado.gruposPagadores = grupos
+  estado.pagadores = estado.pagadores.map((pagador) =>
+    selecao.has(pagador.id) ? { ...pagador, grupo } : pagador,
+  )
+  gravar(conta, estado)
+  return estado.pagadores.filter(({ id }) => selecao.has(id))
 }
 
 function buscarCedente(id: string) {
@@ -246,7 +319,7 @@ function emitir({ conta, solicitacaoId, pagador, boletos }: EmitirBoletos) {
       ? { ...pagador.dados, id: existente.id, grupo: existente.grupo }
       : (existente ??
         (pagador.tipo === 'novo'
-          ? { ...pagador.dados, id: `pagador-${crypto.randomUUID()}`, grupo: 'Sem grupo' }
+          ? { ...pagador.dados, id: `pagador-${crypto.randomUUID()}`, grupo: semGrupo }
           : validar('Pagador não encontrado.')))
   if (!existente && pagador.tipo === 'novo' && pagador.salvar) estado.pagadores.push(pagadorBoleto)
   const emitidos = boletos.map(({ cedenteId, ...dados }, indice): Boleto => {
@@ -665,4 +738,18 @@ export const cobrancaSimulado: CobrancaServico = {
     }),
   listarPagadores: (entrada) =>
     executar(entrada, contaSchema, z.array(pagadorSchema), ({ conta }) => ler(conta).pagadores),
+  salvarPagador: (entrada) => executar(entrada, salvarPagadorSchema, pagadorSchema, salvarPagador),
+  listarGruposPagadores: (entrada) =>
+    executar(entrada, contaSchema, z.array(nomeGrupoPagadoresSchema), ({ conta }) =>
+      gruposPagadores(ler(conta)),
+    ),
+  criarGrupoPagadores: (entrada) =>
+    executar(entrada, criarGrupoPagadoresSchema, nomeGrupoPagadoresSchema, criarGrupoPagadores),
+  adicionarPagadoresAoGrupo: (entrada) =>
+    executar(
+      entrada,
+      adicionarPagadoresAoGrupoSchema,
+      z.array(pagadorSchema),
+      adicionarPagadoresAoGrupo,
+    ),
 }

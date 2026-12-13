@@ -8,9 +8,11 @@ import { cartoesSimulado } from './simulado/cartoes'
 import { cobrancaSimulado } from './simulado/cobranca'
 import { contasSimulado } from './simulado/contas'
 import { creditoSimulado } from './simulado/credito'
+import { ddaSimulado } from './simulado/dda'
 import { favorecidosSimulado } from './simulado/favorecidos'
 import { lancamentosSimulado } from './simulado/lancamentos'
 import { limitesSimulado } from './simulado/limites'
+import { linksPagamentoSimulado } from './simulado/linksPagamento'
 import { multicontasSimulado } from './simulado/multicontas'
 import { notificacoesSimulado } from './simulado/notificacoes'
 import { pixSimulado } from './simulado/pix'
@@ -27,9 +29,11 @@ export const servicos = {
   cobranca: escolherImplementacao(cobrancaSimulado),
   contas: escolherImplementacao(contasSimulado),
   credito: escolherImplementacao(creditoSimulado),
+  dda: escolherImplementacao(ddaSimulado),
   favorecidos: escolherImplementacao(favorecidosSimulado),
   lancamentos: escolherImplementacao(lancamentosSimulado),
   limites: escolherImplementacao(limitesSimulado),
+  linksPagamento: escolherImplementacao(linksPagamentoSimulado),
   multicontas: escolherImplementacao(multicontasSimulado),
   notificacoes: escolherImplementacao(notificacoesSimulado),
   pix: escolherImplementacao(pixSimulado),
