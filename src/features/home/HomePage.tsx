@@ -253,6 +253,7 @@ export function HomePage() {
                     key={item.id}
                     item={item}
                     editing={editing}
+                    dados={dados ?? undefined}
                     onChange={(next) =>
                       home.update((l) => ({
                         ...l,
