@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-13 · Pacotes finais do IB completo (em validação)
+
+- Pagar boleto e contas e tributos (P04): leitura da linha digitável, boletos de exemplo, pagar hoje ou agendar. Pagar abre na primeira aba liberada, e a aba Boleto recusa código de conta ou tributo (P04b).
+- Transferir por planilha (P05): CSV de até 500 linhas, revisão com correção de linhas, um lote único na fila de Aprovações e um lançamento por linha depois de aprovado.
+- Cobrança extra (P08): DDA, pagadores e grupos, link de pagamento. O DDA recusa pagamento acima do saldo (P08b).
+- Tours guiados (P16): botão Demonstração com tours de Pix, Cobrança e Extrato (Driver.js, licença MIT). Os botões do balão usam as cores do tema.
+- Varredura da demonstração (P17): teste de navegador que abre todas as áreas do menu, todos os atalhos e o menu do usuário, sem erro de tela nem de console.
+- Testes: com a cota do CI do GitHub esgotada, a bateria completa (1608 testes nos 4 modos) passou a rodar localmente antes de cada merge.
+
 ## 2026-12-12 · P15 · Design system Sinergia
 
 - Componentes e Tokens e marca exibem a identidade Sinergia Soft nos temas Escuro e Claro. O menu do avatar oferece atalhos para as duas páginas no modo administrador.
