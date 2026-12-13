@@ -202,7 +202,7 @@ function PrevisaoSemana({ dias }: { dias: DiaPrevisto[] }) {
       </div>
       <ul className="flex flex-col gap-3">
         {dias.map((d) => (
-          <li key={d.data} className="grid gap-2 sm:grid-cols-[6rem_1fr]">
+          <li key={d.data} className="grid gap-2 sm:grid-cols-[--spacing(24)_1fr]">
             <span className="text-detail font-bold text-content capitalize">
               {rotuloDoDia(d.data)}
             </span>
@@ -229,7 +229,7 @@ function Barra({
   entrada?: boolean
 }) {
   return (
-    <div className="grid grid-cols-[4.5rem_1fr_auto] items-center gap-3 text-caption">
+    <div className="grid grid-cols-[--spacing(18)_1fr_auto] items-center gap-3 text-caption">
       <span className="text-content-secondary">{rotulo}</span>
       <span aria-hidden className="h-2 rounded-full bg-surface-raised">
         <span

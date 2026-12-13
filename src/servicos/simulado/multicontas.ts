@@ -11,6 +11,7 @@ import {
 import { usuarioSchema } from '../contratos/usuario'
 import { executarSimulado } from './comum'
 import { exigirUsuario } from './usuario'
+import { diaLocal } from './lancamentos'
 
 const dominio = 'multicontas'
 
@@ -29,7 +30,7 @@ const mascararCnpj = (cnpj: string) =>
 function linhaDaConta(conta: DemoAccount, hoje: string): ContaConsolidada {
   const lancamentos = lerLancamentos(conta.id)
   const efetivadosHoje = lancamentos.filter(
-    (l) => l.status === 'efetivado' && dia(new Date(l.data)) === hoje,
+    (l) => l.status === 'efetivado' && diaLocal(l.data) === hoje,
   )
   const futuros = lancamentos.filter((l) => l.status === 'futuro')
   return {
