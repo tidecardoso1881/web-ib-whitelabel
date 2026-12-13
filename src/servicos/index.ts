@@ -4,6 +4,7 @@ import { assinar as assinarSimulado } from './simulado/assinaturas'
 import { acessosSimulado } from './simulado/acessos'
 import { ajudaSimulado } from './simulado/ajuda'
 import { aprovacoesSimulado } from './simulado/aprovacoes'
+import { cartoesSimulado } from './simulado/cartoes'
 import { contasSimulado } from './simulado/contas'
 import { favorecidosSimulado } from './simulado/favorecidos'
 import { lancamentosSimulado } from './simulado/lancamentos'
@@ -18,6 +19,7 @@ export const servicos = {
   acessos: escolherImplementacao(acessosSimulado),
   ajuda: escolherImplementacao(ajudaSimulado),
   aprovacoes: escolherImplementacao(aprovacoesSimulado),
+  cartoes: escolherImplementacao(cartoesSimulado),
   contas: escolherImplementacao(contasSimulado),
   favorecidos: escolherImplementacao(favorecidosSimulado),
   lancamentos: escolherImplementacao(lancamentosSimulado),

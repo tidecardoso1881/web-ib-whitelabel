@@ -90,6 +90,13 @@ Use `servicos.<dominio>` e os hooks de `src/servicos/react.ts`. Passe a conta se
 | `acessos`      | `bloquear`                | `POST /contas/{conta}/usuarios/{id}/bloqueio`                                    |
 | `acessos`      | `perfis`                  | `GET /contas/{conta}/perfis`                                                     |
 | `acessos`      | `historico`               | `GET /contas/{conta}/acessos/historico`                                          |
+| `cartoes`      | `listar`                  | `GET /contas/{conta}/cartoes?busca=&situacao=`                                   |
+| `cartoes`      | `obter`                   | `GET /contas/{conta}/cartoes/{id}`                                               |
+| `cartoes`      | `compras`                 | `GET /contas/{conta}/cartoes/{id}/compras?periodo=&categoria=`                   |
+| `cartoes`      | `bloquear`                | `POST /contas/{conta}/cartoes/{id}/bloqueio`                                     |
+| `cartoes`      | `cancelar`                | `POST /contas/{conta}/cartoes/{id}/cancelamento`                                 |
+| `cartoes`      | `pedirSegundaVia`         | `POST /contas/{conta}/cartoes/{id}/segunda-via`                                  |
+| `cartoes`      | `ajustarLimite`           | `PATCH /contas/{conta}/cartoes/{id}/limite`                                      |
 | `notificacoes` | `listar`                  | `GET /usuarios/{usuario}/notificacoes?pagina=&tamanho=&tipo=&naoLidas=`          |
 | `notificacoes` | `marcarLidas`             | `PATCH /usuarios/{usuario}/notificacoes`                                         |
 | `notificacoes` | `limpar`                  | `DELETE /usuarios/{usuario}/notificacoes`                                        |
