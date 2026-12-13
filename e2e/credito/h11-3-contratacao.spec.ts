@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test'
 import {
+  digitarToken,
   entrarDireto,
   expect,
   semRolagemLateral,
@@ -127,6 +128,28 @@ test.describe('H11.3 Contratação de crédito', () => {
     await page.goto('/banco/credito')
     await expect(limite).toHaveText(/R\$\s*[\d.]+,\d{2}/)
     expect(Number((await limite.innerText()).replace(/\D/g, ''))).toBe(limiteAntes - 6_000_000)
+  })
+
+  test('H11.3-c/H11.4-a contrato aprovado na fila passa a aguardar assinaturas', async ({
+    page,
+  }) => {
+    await abrirContratacao(page, 'capital-de-giro', '60000')
+    await contratar(page)
+    await page.getByRole('link', { name: 'Ver aprovações' }).click()
+    await page.getByRole('button', { name: 'Detalhes de Contratação de Capital de giro' }).click()
+    await page
+      .getByRole('dialog', { name: 'Detalhes da pendência' })
+      .getByRole('button', { name: 'Aprovar', exact: true })
+      .click()
+    await digitarToken(page, '123456')
+    await expect(page.getByRole('status').filter({ hasText: 'Pendência aprovada' })).toBeVisible()
+
+    await page.goto('/banco/credito/contratos')
+    const contrato = page
+      .getByRole('table', { name: 'Contratos ativos' })
+      .getByRole('row', { name: /Capital de giro/ })
+      .filter({ hasText: /R\$\s*60\.000,00/ })
+    await expect(contrato.getByText('Aguardando assinaturas', { exact: true })).toBeVisible()
   })
 
   test('H11.3-d exige recebíveis suficientes e exibe o valor líquido da antecipação', async ({
