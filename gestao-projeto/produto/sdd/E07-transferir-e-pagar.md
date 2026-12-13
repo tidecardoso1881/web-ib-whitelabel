@@ -40,9 +40,17 @@ favorecido no endereço. A tela de origem consulta o cadastro da conta para pree
 Favorecidos do banco da demonstração abrem TEF. Os demais abrem TED. A conclusão da TED permite
 guardar o destino no mesmo cadastro.
 
+## H7.7 · Transferir por planilha
+
+`/banco/transferencias/planilha` aceita CSV com até 500 linhas, BOM UTF-8, campos entre aspas e separador vírgula ou ponto e vírgula. A tela oferece um modelo e um exemplo com 12 linhas, duas com erro. O valor admite centavos com vírgula. Em um CSV separado por vírgulas, valores com vírgula ficam entre aspas. O Pix pode usar a chave ou dados bancários. A data aceita os formatos brasileiro e ISO.
+
+A revisão exibe as contagens e o total das linhas válidas. O usuário pode corrigir uma linha ou remover as inválidas e enviar o lote após confirmar com token. A conta ativa recebe uma pendência de tipo Lote com os itens. O detalhe mostra os documentos mascarados e todos os valores usam a preferência Ocultar valores.
+
+O serviço `lotes` usa uma solicitação idempotente e projeta o histórico a partir da fila de Aprovações. A aprovação verifica o saldo pelo total dos lotes selecionados e grava uma saída por linha no razão, com identificador estável. A data futura permanece como lançamento futuro. A reprovação registra o motivo e mantém o saldo. O CSV de retorno inclui a situação por linha.
+
 ## Serviços e testes
 
 O pacote usa os serviços de contas, limites, razão, aprovações e favorecidos. O domínio
 `transferencias` resolve titulares do mesmo banco e coordena a confirmação. O dinheiro e as
 pendências ficam nos seus armazenamentos de origem. Os testes do pacote ficam em
-`e2e/transferencias/`, nos projetos de computador e tablet com os temas Escuro e Claro.
+`e2e/transferencias/` e `e2e/aprovacoes/`, nos projetos de computador e tablet com os temas Escuro e Claro.
