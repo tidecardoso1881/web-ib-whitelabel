@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P11 · Limites, Tarifas e Ajuda</title>
+<style>
+:root{--ink:#1B1B2F;--muted:#5B6472;--line:#E3E8EC;--teal-d:#0A5457;--bg:#F7FAFA}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#0D3B40;color:#fff;padding:36px 48px}
+header h1{margin:0 0 6px;font-size:28px} header p{margin:0;opacity:.85;max-width:900px}
+main{max-width:1000px;margin:0 auto;padding:24px 48px 80px}
+section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px 28px;margin:20px 0}
+h2{margin:0 0 8px;font-size:20px;color:var(--teal-d)} h3{margin:16px 0 4px;font-size:16px}
+code{font:13px ui-monospace,Consolas,monospace;background:#F1F4F6;padding:1px 5px;border-radius:4px}
+ol li,ul li{margin:6px 0}
+table{width:100%;border-collapse:collapse;font-size:14px} th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top} th{background:#F1F6F6}
+</style>
+</head>
+<body>
+<header>
+  <h1>P11 · Limites, Tarifas e Ajuda</h1>
+  <p>Três itens do menu que estavam em construção ganharam tela: Limites (com horários e pedido de aumento), Tarifas (pacote e tarifas avulsas) e Ajuda (busca, perguntas e avaliação). Tudo com dados fictícios.</p>
+</header>
+<main>
+  <section>
+    <h2>O que o Tide confere na tela</h2>
+    <h3>Limites (menu Limites)</h3>
+    <ol>
+      <li>Por tipo (Pix, TED, TEF, Pagamentos, Saque e Compras), um cartão com Diurno e Noturno: total, usado, disponível e uma barra de uso com o "% usado" em texto.</li>
+      <li>"Pessoa jurídica" e "Pessoa física" alternam a visão (uma pessoa por vez). Os valores do diurno são os mesmos do card Limites da Home.</li>
+      <li>O noturno mostra 20% do total diurno, ainda sem uso (regra de demonstração).</li>
+      <li>"Ajustar" abre um painel com o limite atual e o máximo do pacote. Informe um valor até o máximo, confirme com senha e token: o novo limite aparece na hora e na Home (o disponível sobe junto).</li>
+      <li>Informe um valor acima do máximo: aparece "Pedido de aumento enviado para análise", o limite não muda e o tipo ganha o selo "Em análise" com o valor pedido.</li>
+      <li>Em Horários, escolha 19h, 20h, 21h ou 22h para o início do noturno: o aviso confirma e as faixas (e o card da Home) mudam na hora.</li>
+      <li>Ligue "Ocultar valores": nenhum valor aparece.</li>
+    </ol>
+    <h3>Tarifas (menu Tarifas)</h3>
+    <ol start="8">
+      <li>"Pacote atual": nome, mensalidade e o que está incluso.</li>
+      <li>"Tarifas avulsas": TED, boleto emitido, boleto pago, Pix pessoa jurídica, saque e segunda via de cartão, com o valor por uso e as gratuitas por mês ("Não tem" ou "N por mês").</li>
+      <li>A busca filtra pelo nome do serviço (sem se importar com acento ou maiúscula); sem resultado, "Limpar busca" desfaz.</li>
+      <li>"Cobradas neste mês": as tarifas debitadas na conta no mês (do extrato) com o total. Sem nenhuma, a tela diz "Nenhuma tarifa cobrada neste mês".</li>
+    </ol>
+    <h3>Ajuda (menu Ajuda)</h3>
+    <ol start="12">
+      <li>A busca fica em destaque no topo; abaixo, seis categorias (Pix, Transferências, Cobrança, Cartões, Crédito e Acesso e segurança), cada uma com 4 perguntas em sanfona.</li>
+      <li>Digite um termo, por exemplo "token": só as perguntas que contêm o termo aparecem, as respostas abrem e o termo fica marcado. Um termo que não existe mostra o estado vazio com "Falar com o atendimento".</li>
+      <li>Abra uma resposta e clique em "Ajudou" ou "Não ajudou": aparece "Obrigado pela avaliação" e a escolha fica marcada, mesmo depois de recarregar a página.</li>
+      <li>No fim da página, o atendimento mostra os telefones e o horário (fictícios) e o chat "Em breve".</li>
+    </ol>
+    <h3>Erro e demonstração comercial</h3>
+    <ol start="16">
+      <li>Se o serviço falhar, cada tela mostra o aviso "Não foi possível carregar os dados" com "Tentar de novo".</li>
+      <li>Em "Recursos da demonstração" (modo administrador), bloqueie Limites, Tarifas ou Ajuda: o menu ganha cadeado e a tela mostra "Disponível na versão completa".</li>
+    </ol>
+    <p>Confira nos temas Escuro e Claro, no computador e no tablet.</p>
+  </section>
+
+  <section>
+    <h2>Testes</h2>
+    <table>
+      <tr><th>Critério</th><th>Onde</th></tr>
+      <tr><td>H12.1 Limites</td><td><code>e2e/limites/h12-1-limites.spec.ts</code></td></tr>
+      <tr><td>H12.8 Tarifas</td><td><code>e2e/tarifas/h12-8-tarifas.spec.ts</code></td></tr>
+      <tr><td>H12.9 Ajuda</td><td><code>e2e/ajuda/h12-9-ajuda.spec.ts</code></td></tr>
+      <tr><td>Serviços</td><td><code>src/servicos/simulado/limites.config.test.ts</code>, <code>ajuda.test.ts</code> (inclui tarifas)</td></tr>
+      <tr><td>Telas</td><td><code>src/features/limites</code>, <code>tarifas</code> e <code>ajuda</code> (arquivos <code>*.test.tsx</code>)</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>Fora desta entrega e para decidir</h2>
+    <ul>
+      <li>O limite noturno não tem dado próprio: é 20% do diurno, sem uso. O máximo do pacote é o dobro do limite de abertura de cada tipo.</li>
+      <li>Trocar o início do noturno não pede token; ajustar o limite pede.</li>
+      <li>Em Ajuda, o termo buscado só é marcado nas respostas (o título da sanfona aceita só texto simples); por isso as respostas abrem sozinhas durante a busca.</li>
+      <li>O chat de atendimento é só o aviso "Em breve", sem botão.</li>
+      <li>O pedido de aumento fica "em análise" sem prazo nem retorno (é só a demonstração).</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>

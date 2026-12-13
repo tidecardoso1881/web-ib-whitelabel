@@ -196,6 +196,9 @@ test('P00-a menu abre as onze áreas com a trilha e a rota da área', async ({ p
       await expect(page.getByRole('region', { name: 'Saldo atual e período' })).toBeVisible()
     } else if (rota === 'transferencias') {
       await expect(page.getByRole('region', { name: 'Resumo da semana' })).toBeVisible()
+    } else if (rota === 'limites' || rota === 'tarifas' || rota === 'ajuda') {
+      // Limites, Tarifas e Ajuda (P11) já têm tela de verdade: o título e a trilha bastam aqui.
+      await expect(page.getByText('Em construção nesta rodada')).toHaveCount(0)
     } else if (rota !== 'pix') {
       await expect(page.getByText('Em construção nesta rodada')).toBeVisible()
     }
