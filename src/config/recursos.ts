@@ -33,6 +33,9 @@ export type RecursoId =
   | 'cartoes'
   | 'cartoes.cartao'
   | 'credito'
+  | 'credito.simulacao'
+  | 'credito.contratacao'
+  | 'credito.contratos'
   | 'limites'
   | 'tarifas'
   | 'ajuda'
@@ -130,6 +133,24 @@ export const RECURSOS: readonly Recurso[] = [
     pai: 'cartoes',
   },
   { id: 'credito', nome: 'Crédito', rota: '/banco/credito' },
+  {
+    id: 'credito.simulacao',
+    nome: 'Simulação de crédito',
+    rota: '/banco/credito/simulacao',
+    pai: 'credito',
+  },
+  {
+    id: 'credito.contratacao',
+    nome: 'Contratação de crédito',
+    rota: '/banco/credito/contratacao',
+    pai: 'credito',
+  },
+  {
+    id: 'credito.contratos',
+    nome: 'Contratos de crédito',
+    rota: '/banco/credito/contratos',
+    pai: 'credito',
+  },
   { id: 'limites', nome: 'Limites', rota: '/banco/limites' },
   { id: 'tarifas', nome: 'Tarifas', rota: '/banco/tarifas' },
   { id: 'ajuda', nome: 'Ajuda', rota: '/banco/ajuda' },

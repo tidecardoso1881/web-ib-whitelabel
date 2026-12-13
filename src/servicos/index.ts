@@ -7,6 +7,7 @@ import { aprovacoesSimulado } from './simulado/aprovacoes'
 import { cartoesSimulado } from './simulado/cartoes'
 import { cobrancaSimulado } from './simulado/cobranca'
 import { contasSimulado } from './simulado/contas'
+import { creditoSimulado } from './simulado/credito'
 import { favorecidosSimulado } from './simulado/favorecidos'
 import { lancamentosSimulado } from './simulado/lancamentos'
 import { limitesSimulado } from './simulado/limites'
@@ -24,6 +25,7 @@ export const servicos = {
   cartoes: escolherImplementacao(cartoesSimulado),
   cobranca: escolherImplementacao(cobrancaSimulado),
   contas: escolherImplementacao(contasSimulado),
+  credito: escolherImplementacao(creditoSimulado),
   favorecidos: escolherImplementacao(favorecidosSimulado),
   lancamentos: escolherImplementacao(lancamentosSimulado),
   limites: escolherImplementacao(limitesSimulado),
