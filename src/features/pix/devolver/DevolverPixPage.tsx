@@ -180,6 +180,7 @@ export function DevolverPixPage() {
             tipo: 'Pix',
             descricao: `Devolução de Pix para ${recebido!.contraparte}`,
             valor: quanto,
+            devolucaoPix: { recebimentoId: recebido!.id, motivo: motivoFinal },
             lancamento: {
               data: new Date().toISOString(),
               canal: 'Pix',

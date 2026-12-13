@@ -116,7 +116,15 @@ export const transferenciasSimulado: TransferenciasServico = {
           origem: { modulo: dominio, id },
         }
         if (!limite.permitido || valor > alcada) {
-          enfileirar(conta, { id, tipo: canal, descricao: finalidade, valor, lancamento })
+          enfileirar(conta, {
+            id,
+            tipo: canal,
+            descricao: finalidade,
+            valor,
+            lancamento,
+            destinoContaId,
+            agendada,
+          })
           return resultadoTransferenciaSchema.parse({ tipo: 'aprovacao', id })
         }
         const status = agendada ? 'futuro' : 'efetivado'
