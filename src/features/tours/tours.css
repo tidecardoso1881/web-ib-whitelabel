@@ -1,0 +1,73 @@
+/*
+ * Balão do driver.js só com os tokens do tema (Escuro e Claro): cores `--ib-*`, raios `--radius-*`,
+ * tipografia `--text-*`, espaços em múltiplos de `--spacing`, largura `--container-*` e sombra `--shadow-*`.
+ * Nenhuma medida (px ou rem) escrita à mão.
+ */
+.driver-popover {
+  background: var(--ib-bg-light);
+  color: var(--ib-content-on-light);
+  border-radius: var(--radius-lg);
+  padding: calc(var(--spacing) * 5);
+  max-width: var(--container-dialog-sm);
+  box-shadow: var(--shadow-md);
+  font-family: var(--font-brand);
+}
+.driver-popover-title {
+  color: var(--ib-content-on-light);
+  font-size: var(--text-subtitle);
+  line-height: var(--text-subtitle--line-height);
+  font-weight: var(--text-label--font-weight);
+}
+.driver-popover-description {
+  color: var(--ib-content-on-light-secondary);
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  font-weight: var(--text-body--font-weight);
+}
+.driver-popover-progress-text {
+  color: var(--ib-content-on-light-secondary);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+}
+.driver-popover-footer-btns .driver-popover-prev-btn,
+.driver-popover-footer-btns .driver-popover-next-btn {
+  border-width: thin;
+  border-style: solid;
+  border-color: var(--ib-brand-action);
+  border-radius: var(--radius-md);
+  padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 3.5);
+  font-size: var(--text-button);
+  line-height: var(--text-button--line-height);
+  font-weight: var(--text-label--font-weight);
+  text-shadow: none;
+}
+.driver-popover-footer-btns .driver-popover-prev-btn {
+  background: var(--ib-bg-light);
+  color: var(--ib-brand-action);
+}
+.driver-popover-footer-btns .driver-popover-next-btn {
+  background: var(--ib-brand-action);
+  color: var(--ib-content-on-action);
+}
+.driver-popover-footer-btns button:focus-visible,
+.driver-popover-close-btn:focus-visible {
+  outline-width: medium;
+  outline-style: solid;
+  outline-color: var(--ib-line-focus);
+  outline-offset: calc(var(--spacing) * 0.5);
+}
+.driver-popover-close-btn {
+  color: var(--ib-content-on-light-secondary);
+}
+.driver-popover-arrow-side-top.driver-popover-arrow {
+  border-top-color: var(--ib-bg-light);
+}
+.driver-popover-arrow-side-bottom.driver-popover-arrow {
+  border-bottom-color: var(--ib-bg-light);
+}
+.driver-popover-arrow-side-left.driver-popover-arrow {
+  border-left-color: var(--ib-bg-light);
+}
+.driver-popover-arrow-side-right.driver-popover-arrow {
+  border-right-color: var(--ib-bg-light);
+}

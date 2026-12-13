@@ -97,6 +97,7 @@ export function ExtratoComprovantePage({ extratoPath }: ExtratoComprovantePagePr
               Compartilhar
             </Button>
             <Button
+              data-tour="extrato-comprovante-baixar"
               icon={Download}
               loading={gerandoPdf}
               loadingText="Gerando PDF"
@@ -117,7 +118,10 @@ export function ExtratoComprovantePage({ extratoPath }: ExtratoComprovantePagePr
         mensagemVazia="Volte ao Extrato e escolha uma movimentação."
       >
         {dados && (
-          <article className="flex max-w-3xl flex-col gap-6 rounded-lg bg-surface p-6 shadow-card">
+          <article
+            data-tour="extrato-comprovante-dados"
+            className="flex max-w-3xl flex-col gap-6 rounded-lg bg-surface p-6 shadow-card"
+          >
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="text-label text-content">Conta da demonstração</p>
               <Badge tone={efetivado ? 'sucesso' : 'neutro'}>{dados.status}</Badge>

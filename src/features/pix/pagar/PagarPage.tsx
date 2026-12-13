@@ -453,217 +453,221 @@ function PagarFluxo({
       />
       <div className="grid gap-6 xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
         <form noValidate onSubmit={continuar} className="flex min-w-0 flex-col gap-6">
-          <PixCard title="Para quem">
-            <Combobox
-              label="Favorecido (opcional)"
-              hint="Busque um contato para preencher os dados"
-              placeholder="Buscar pelo nome"
-              emptyText="Nenhum favorecido encontrado"
-              options={opcoesContato}
-              value={contatoId}
-              onValueChange={escolherContato}
-            />
-            <ChipGroup
-              label="Como enviar"
-              options={MODOS}
-              value={modo}
-              onValueChange={(v) => {
-                setModo(v as PagarModo)
-                setErros({})
-              }}
-            />
-
-            {modo === 'chave' && (
-              <TextField
-                label="Chave Pix"
-                autoComplete="off"
-                spellCheck={false}
-                value={chave}
-                onChange={(e) => {
-                  setChave(e.target.value)
-                  setErros((x) => ({ ...x, destino: undefined }))
-                }}
-                onBlur={() => setChaveTocada(true)}
-                error={chaveErro}
-                hint={
-                  destChave?.destino.via === 'chave'
-                    ? `Chave do tipo ${CHAVE_LABEL[destChave.destino.chave.tipo]}`
-                    : 'CPF, CNPJ, e-mail, celular ou chave aleatória'
-                }
+          <div data-tour="pix-pagar-destino">
+            <PixCard title="Para quem">
+              <Combobox
+                label="Favorecido (opcional)"
+                hint="Busque um contato para preencher os dados"
+                placeholder="Buscar pelo nome"
+                emptyText="Nenhum favorecido encontrado"
+                options={opcoesContato}
+                value={contatoId}
+                onValueChange={escolherContato}
               />
-            )}
+              <ChipGroup
+                label="Como enviar"
+                options={MODOS}
+                value={modo}
+                onValueChange={(v) => {
+                  setModo(v as PagarModo)
+                  setErros({})
+                }}
+              />
 
-            {modo === 'agencia' && (
-              <div className="grid gap-4 md:grid-cols-2">
-                <Select
-                  label="Banco"
-                  placeholder="Escolha o banco"
-                  options={BANCOS}
-                  value={conta.banco}
-                  onValueChange={(v) => setCampo('banco', v)}
-                  error={contaErros.banco}
-                />
-                <Select
-                  label="Tipo de conta"
-                  options={TIPOS_CONTA}
-                  value={conta.tipoConta}
-                  onValueChange={(v) => setCampo('tipoConta', v as TipoConta)}
-                  error={contaErros.tipoConta}
-                />
+              {modo === 'chave' && (
                 <TextField
-                  label="Agência"
-                  inputMode="numeric"
-                  placeholder="0000"
-                  value={conta.agencia}
-                  onChange={(e) => setCampo('agencia', maskAgencia(e.target.value))}
-                  error={contaErros.agencia}
-                />
-                <TextField
-                  label="Conta com dígito"
-                  inputMode="numeric"
-                  placeholder="00000-0"
-                  value={conta.conta}
-                  onChange={(e) => setCampo('conta', maskConta(e.target.value))}
-                  error={contaErros.conta}
-                />
-                <TextField
-                  label="Nome ou razão social"
+                  label="Chave Pix"
                   autoComplete="off"
-                  value={conta.nome}
-                  onChange={(e) => setCampo('nome', e.target.value.slice(0, 120))}
-                  error={contaErros.nome}
+                  spellCheck={false}
+                  value={chave}
+                  onChange={(e) => {
+                    setChave(e.target.value)
+                    setErros((x) => ({ ...x, destino: undefined }))
+                  }}
+                  onBlur={() => setChaveTocada(true)}
+                  error={chaveErro}
+                  hint={
+                    destChave?.destino.via === 'chave'
+                      ? `Chave do tipo ${CHAVE_LABEL[destChave.destino.chave.tipo]}`
+                      : 'CPF, CNPJ, e-mail, celular ou chave aleatória'
+                  }
                 />
+              )}
+
+              {modo === 'agencia' && (
+                <div className="grid gap-4 md:grid-cols-2">
+                  <Select
+                    label="Banco"
+                    placeholder="Escolha o banco"
+                    options={BANCOS}
+                    value={conta.banco}
+                    onValueChange={(v) => setCampo('banco', v)}
+                    error={contaErros.banco}
+                  />
+                  <Select
+                    label="Tipo de conta"
+                    options={TIPOS_CONTA}
+                    value={conta.tipoConta}
+                    onValueChange={(v) => setCampo('tipoConta', v as TipoConta)}
+                    error={contaErros.tipoConta}
+                  />
+                  <TextField
+                    label="Agência"
+                    inputMode="numeric"
+                    placeholder="0000"
+                    value={conta.agencia}
+                    onChange={(e) => setCampo('agencia', maskAgencia(e.target.value))}
+                    error={contaErros.agencia}
+                  />
+                  <TextField
+                    label="Conta com dígito"
+                    inputMode="numeric"
+                    placeholder="00000-0"
+                    value={conta.conta}
+                    onChange={(e) => setCampo('conta', maskConta(e.target.value))}
+                    error={contaErros.conta}
+                  />
+                  <TextField
+                    label="Nome ou razão social"
+                    autoComplete="off"
+                    value={conta.nome}
+                    onChange={(e) => setCampo('nome', e.target.value.slice(0, 120))}
+                    error={contaErros.nome}
+                  />
+                  <TextField
+                    label="CPF ou CNPJ"
+                    inputMode="numeric"
+                    autoComplete="off"
+                    value={conta.documento}
+                    onChange={(e) => setCampo('documento', maskDocumento(e.target.value))}
+                    error={contaErros.documento}
+                  />
+                </div>
+              )}
+
+              {modo === 'copia-e-cola' && (
                 <TextField
-                  label="CPF ou CNPJ"
-                  inputMode="numeric"
+                  label="Código Pix copia e cola"
                   autoComplete="off"
-                  value={conta.documento}
-                  onChange={(e) => setCampo('documento', maskDocumento(e.target.value))}
-                  error={contaErros.documento}
+                  spellCheck={false}
+                  maxLength={512}
+                  value={codigo}
+                  onChange={(e) => {
+                    setCodigo(e.target.value)
+                    setErros((x) => ({ ...x, destino: undefined }))
+                  }}
+                  error={codigoErro}
+                  hint="Cole aqui o código que você recebeu"
                 />
-              </div>
-            )}
+              )}
 
-            {modo === 'copia-e-cola' && (
+              {modo === 'chave' && destChave && <QuemRecebe destinatario={destChave} />}
+              {modo === 'copia-e-cola' && destCodigo && <QuemRecebe destinatario={destCodigo} />}
+            </PixCard>
+          </div>
+
+          <div data-tour="pix-pagar-valor">
+            <PixCard title="Valor e data">
+              {valorFixo != null ? (
+                <div className="flex flex-col gap-1">
+                  <span className="text-detail text-content-secondary">Valor a pagar</span>
+                  <Money value={valorFixo} className="text-title font-bold text-content" />
+                  <span className="text-caption text-content-secondary">
+                    O valor vem do código e não pode ser mudado.
+                  </span>
+                </div>
+              ) : (
+                <TextField
+                  label="Valor"
+                  prefix="R$"
+                  inputMode="numeric"
+                  placeholder="0,00"
+                  value={valorTexto}
+                  onChange={(e) => {
+                    setValorTexto(maskValor(e.target.value))
+                    setErros((x) => ({ ...x, valor: undefined }))
+                  }}
+                  error={erros.valor}
+                />
+              )}
+              {valorFixo != null && erros.valor && (
+                <p role="alert" className="text-detail text-danger">
+                  {erros.valor}
+                </p>
+              )}
               <TextField
-                label="Código Pix copia e cola"
+                label="Mensagem (opcional)"
                 autoComplete="off"
-                spellCheck={false}
-                maxLength={512}
-                value={codigo}
-                onChange={(e) => {
-                  setCodigo(e.target.value)
-                  setErros((x) => ({ ...x, destino: undefined }))
-                }}
-                error={codigoErro}
-                hint="Cole aqui o código que você recebeu"
+                maxLength={MENSAGEM_MAX}
+                value={mensagem}
+                onChange={(e) => setMensagem(e.target.value)}
+                hint={`${mensagem.length} de ${MENSAGEM_MAX} caracteres`}
               />
-            )}
-
-            {modo === 'chave' && destChave && <QuemRecebe destinatario={destChave} />}
-            {modo === 'copia-e-cola' && destCodigo && <QuemRecebe destinatario={destCodigo} />}
-          </PixCard>
-
-          <PixCard title="Valor e data">
-            {valorFixo != null ? (
-              <div className="flex flex-col gap-1">
-                <span className="text-detail text-content-secondary">Valor a pagar</span>
-                <Money value={valorFixo} className="text-title font-bold text-content" />
-                <span className="text-caption text-content-secondary">
-                  O valor vem do código e não pode ser mudado.
-                </span>
-              </div>
-            ) : (
-              <TextField
-                label="Valor"
-                prefix="R$"
-                inputMode="numeric"
-                placeholder="0,00"
-                value={valorTexto}
-                onChange={(e) => {
-                  setValorTexto(maskValor(e.target.value))
-                  setErros((x) => ({ ...x, valor: undefined }))
-                }}
-                error={erros.valor}
-              />
-            )}
-            {valorFixo != null && erros.valor && (
-              <p role="alert" className="text-detail text-danger">
-                {erros.valor}
-              </p>
-            )}
-            <TextField
-              label="Mensagem (opcional)"
-              autoComplete="off"
-              maxLength={MENSAGEM_MAX}
-              value={mensagem}
-              onChange={(e) => setMensagem(e.target.value)}
-              hint={`${mensagem.length} de ${MENSAGEM_MAX} caracteres`}
-            />
-            <RadioGroup
-              label="Quando enviar"
-              orientation="horizontal"
-              options={[
-                { value: 'agora', label: 'Agora' },
-                { value: 'agendar', label: 'Agendar para outra data' },
-              ]}
-              value={quando}
-              onValueChange={(v) => {
-                setQuando(v as Quando)
-                setErros((x) => ({ ...x, data: undefined, valor: undefined }))
-              }}
-            />
-            {quando === 'agendar' && (
-              <DateField
-                label="Data do envio"
-                value={data}
-                min={amanha()}
-                onChange={(d) => {
-                  setData(d)
-                  setErros((x) => ({ ...x, data: undefined }))
-                }}
-                error={erros.data}
-              />
-            )}
-            {quando === 'agendar' && (
-              <Checkbox
-                label="Criar Pix recorrente"
-                description="Repete o envio toda semana ou todo mês, a partir da data escolhida."
-                checked={recorrente}
-                onCheckedChange={(v) => {
-                  setRecorrente(v)
-                  setErros((x) => ({ ...x, ate: undefined }))
+              <RadioGroup
+                label="Quando enviar"
+                orientation="horizontal"
+                options={[
+                  { value: 'agora', label: 'Agora' },
+                  { value: 'agendar', label: 'Agendar para outra data' },
+                ]}
+                value={quando}
+                onValueChange={(v) => {
+                  setQuando(v as Quando)
+                  setErros((x) => ({ ...x, data: undefined, valor: undefined }))
                 }}
               />
-            )}
-            {quando === 'agendar' && recorrente && (
-              <div className="grid gap-4 md:grid-cols-2">
-                <Select
-                  label="Repetir"
-                  options={[
-                    { value: 'semanal', label: RECORRENCIA_LABEL.semanal },
-                    { value: 'mensal', label: RECORRENCIA_LABEL.mensal },
-                  ]}
-                  value={repetir}
-                  onValueChange={(v) => setRepetir(v as 'semanal' | 'mensal')}
-                />
+              {quando === 'agendar' && (
                 <DateField
-                  label="Até (opcional)"
-                  hint="Vazio: repete até você cancelar"
-                  value={ate}
-                  min={data ?? amanha()}
+                  label="Data do envio"
+                  value={data}
+                  min={amanha()}
                   onChange={(d) => {
-                    setAte(d)
+                    setData(d)
+                    setErros((x) => ({ ...x, data: undefined }))
+                  }}
+                  error={erros.data}
+                />
+              )}
+              {quando === 'agendar' && (
+                <Checkbox
+                  label="Criar Pix recorrente"
+                  description="Repete o envio toda semana ou todo mês, a partir da data escolhida."
+                  checked={recorrente}
+                  onCheckedChange={(v) => {
+                    setRecorrente(v)
                     setErros((x) => ({ ...x, ate: undefined }))
                   }}
-                  error={erros.ate}
                 />
+              )}
+              {quando === 'agendar' && recorrente && (
+                <div className="grid gap-4 md:grid-cols-2">
+                  <Select
+                    label="Repetir"
+                    options={[
+                      { value: 'semanal', label: RECORRENCIA_LABEL.semanal },
+                      { value: 'mensal', label: RECORRENCIA_LABEL.mensal },
+                    ]}
+                    value={repetir}
+                    onValueChange={(v) => setRepetir(v as 'semanal' | 'mensal')}
+                  />
+                  <DateField
+                    label="Até (opcional)"
+                    hint="Vazio: repete até você cancelar"
+                    value={ate}
+                    min={data ?? amanha()}
+                    onChange={(d) => {
+                      setAte(d)
+                      setErros((x) => ({ ...x, ate: undefined }))
+                    }}
+                    error={erros.ate}
+                  />
+                </div>
+              )}
+              <div className="flex flex-wrap gap-3">
+                <Button type="submit">Continuar</Button>
               </div>
-            )}
-            <div className="flex flex-wrap gap-3">
-              <Button type="submit">Continuar</Button>
-            </div>
-          </PixCard>
+            </PixCard>
+          </div>
         </form>
 
         <div className="flex min-w-0 flex-col gap-6">

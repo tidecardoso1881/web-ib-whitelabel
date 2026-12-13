@@ -51,6 +51,10 @@ export type RecursoId =
   | 'conta.seguranca'
   | 'conta.acessos'
   | 'conta.notificacoes'
+  | 'tours'
+  | 'tours.pix'
+  | 'tours.cobranca'
+  | 'tours.extrato'
 
 export interface Recurso {
   id: RecursoId
@@ -196,6 +200,10 @@ export const RECURSOS: readonly Recurso[] = [
     rota: '/banco/conta/notificacoes',
     pai: 'conta',
   },
+  { id: 'tours', nome: 'Demonstração guiada', rota: '/banco/tours' },
+  { id: 'tours.pix', nome: 'Tour do Pix', rota: '/banco/tours/pix', pai: 'tours' },
+  { id: 'tours.cobranca', nome: 'Tour da Cobrança', rota: '/banco/tours/cobranca', pai: 'tours' },
+  { id: 'tours.extrato', nome: 'Tour do Extrato', rota: '/banco/tours/extrato', pai: 'tours' },
 ]
 
 export const RECURSO_IDS = RECURSOS.map((r) => r.id) as readonly RecursoId[]

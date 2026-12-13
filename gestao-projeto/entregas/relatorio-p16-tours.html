@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P16 · Tours guiados de demonstração</title>
+<style>
+:root{--ink:#1B1B2F;--muted:#5B6472;--line:#E3E8EC;--teal-d:#0A5457;--bg:#F7FAFA}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#0D3B40;color:#fff;padding:36px 48px}
+header h1{margin:0 0 6px;font-size:28px} header p{margin:0;opacity:.85;max-width:900px}
+main{max-width:1000px;margin:0 auto;padding:24px 48px 80px}
+section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px 28px;margin:20px 0}
+h2{margin:0 0 8px;font-size:20px;color:var(--teal-d)}
+code{font:13px ui-monospace,Consolas,monospace;background:#F1F4F6;padding:1px 5px;border-radius:4px}
+ol li,ul li{margin:6px 0}
+table{width:100%;border-collapse:collapse;font-size:14px} th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top} th{background:#F1F4F6}
+</style>
+</head>
+<body>
+<header>
+  <h1>P16 · Tours guiados de demonstração</h1>
+  <p>No cabeçalho do portal, ao lado do sino, o botão "Demonstração" abre a lista de três tours que contam a história da Marina Duarte, passo a passo, com os dados da demonstração.</p>
+</header>
+<main>
+  <section>
+    <h2>O que o Tide confere na tela</h2>
+    <ol>
+      <li>No topo de qualquer tela do portal, ao lado do sino, há o botão <strong>Demonstração</strong>. Clique: abre uma lista com <strong>Pix</strong>, <strong>Cobrança</strong> e <strong>Extrato</strong>, cada um com uma frase sobre a história.</li>
+      <li>Escolha um tour: ele leva para a tela certa e mostra o passo 1 num balão, com o elemento destacado e o resto da tela escurecido. O balão traz o título, o texto, "1 de N", "Voltar" e "Avançar".</li>
+      <li>"Avançar" muda de tela sozinho quando o passo pede (por exemplo, do Pix inicial para Pagar, depois Cobrar e o comprovante). "Voltar" volta ao passo anterior, na tela dele.</li>
+      <li>O último passo traz "Concluir". "Fechar" (o x) e a tecla Esc saem do tour a qualquer momento, e o foco volta ao botão Demonstração.</li>
+      <li>Pelo teclado: Tab chega ao botão, Enter abre a lista, Enter escolhe o tour, Esc fecha.</li>
+      <li>Confira o balão nos temas Escuro e Claro, no computador e no tablet: as cores vêm do tema e o balão não corta nem cria rolagem lateral.</li>
+      <li>Em "Recursos da demonstração" (modo administrador) há o recurso "Demonstração guiada" e um filho por tour. Bloqueie "Tour da Cobrança": ele some da lista. Bloqueie "Demonstração guiada": o botão some do cabeçalho.</li>
+    </ol>
+  </section>
+  <section>
+    <h2>Os três roteiros</h2>
+    <table>
+      <tr><th>Tour</th><th>Passos</th><th>História</th></tr>
+      <tr><td>Pix</td><td>8</td><td>Tela inicial (atalhos, enviar, resumo), Pagar (para quem, valor e data), Cobrar (gerar QR Code, últimos QR Codes) e o comprovante de um Pix de R$ 7.800,00 para Carla Mendes.</td></tr>
+      <tr><td>Cobrança</td><td>7</td><td>Painel (resumo da carteira, próximos vencimentos, maiores atrasos), emitir um boleto (etapas e formulário) e acompanhar na gestão (abas, tabela, busca e filtros).</td></tr>
+      <tr><td>Extrato</td><td>7</td><td>Saldo e período, filtros, lista ou consolidado, a lista de lançamentos, o detalhe de um Pix de R$ 8.400,00 para João Ribeiro, "Baixar PDF" e a exportação.</td></tr>
+    </table>
+  </section>
+  <section>
+    <h2>Como foi feito</h2>
+    <ul>
+      <li><strong>Biblioteca:</strong> driver.js 1.14.0 (licença MIT, sem dependências). Shepherd.js e Intro.js não foram usados (licença AGPL).</li>
+      <li><strong>Base em <code>src/features/tours/</code>:</strong> <code>roteiros.ts</code> (os textos), <code>executarTour.ts</code> (navega entre as rotas, espera o elemento aparecer por até 6 s e só então mostra o passo), <code>TourMenu.tsx</code> (o botão e a lista), <code>tours.css</code> (o balão com os tokens do tema, sem cor fixa) e <code>tipos.ts</code>.</li>
+      <li><strong>Recursos:</strong> <code>tours</code> e os filhos <code>tours.pix</code>, <code>tours.cobranca</code> e <code>tours.extrato</code> em <code>src/config/recursos.ts</code>. Recurso bloqueado: o tour não aparece na lista.</li>
+      <li><strong>Atributos <code>data-tour</code></strong> nas telas de Pix, Cobrança, Extrato e Comprovante. Só o atributo, sem mudar lógica. Onde o componente não repassa atributos (cartões do Pix, barra de busca, abas e etapas), o alvo ganhou uma <code>div</code> em volta, sem classes novas.</li>
+      <li>O Prettier reindentou alguns arquivos de tela (Pix Pagar, Extrato e Gestão de cobrança): o diff parece grande, mas a mudança real é só o atributo e as <code>div</code>.</li>
+    </ul>
+  </section>
+  <section>
+    <h2>Testes</h2>
+    <table>
+      <tr><th>O que</th><th>Onde</th></tr>
+      <tr><td>P16-a lista com os 3 tours e começo no passo 1, na tela certa</td><td><code>e2e/tours/p16-tours.spec.ts</code></td></tr>
+      <tr><td>P16-b avançar e voltar; cada tour percorrido passo a passo, conferindo a rota, o elemento destacado e que ele está na tela, até concluir</td><td>idem (3 tours + avançar/voltar)</td></tr>
+      <tr><td>P16-c recurso bloqueado some da lista; todos bloqueados escondem o botão</td><td>idem</td></tr>
+      <tr><td>P16-d teclado: Esc fecha e o foco volta ao botão; botão Fechar; acessibilidade e rolagem lateral</td><td>idem</td></tr>
+      <tr><td>Nada quebrou</td><td>e2e de pix, cobranca e extrato nos 4 projetos</td></tr>
+    </table>
+  </section>
+  <section>
+    <h2>Para decidir ou saber</h2>
+    <ul>
+      <li>O tour só navega e destaca; não clica nem preenche nada pela pessoa.</li>
+      <li>Os comprovantes dos tours usam ids de lançamentos fixos da conta Atlas (<code>m3</code> e <code>m8</code>); se a carga inicial dessa conta mudar, os dois passos precisam de novo id.</li>
+      <li>O passo do filtro do Extrato destaca a barra inteira (busca, Filtrar, Recarregar e Configurações), porque o botão Filtrar não aceita atributos.</li>
+      <li>O botão Demonstração aparece em todas as telas do portal logado, inclusive nas áreas ainda não desenhadas.</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>
