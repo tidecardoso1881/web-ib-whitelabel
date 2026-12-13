@@ -1,16 +1,20 @@
 import { ArrowRight, ScanBarcode } from 'lucide-react'
 import { useRef, useState, type FormEvent } from 'react'
+import { Link } from 'react-router'
 import { Button } from '@/components/actions/Button'
 import { TextField } from '@/components/fields/TextField'
+import { useRecurso } from '@/config/useRecurso'
 import { formatarLinhaDigitavel } from '@/features/cobranca/comum/linhaDigitavel'
 import { servicos } from '@/servicos'
 import type { DocumentoPagamento } from '@/servicos/contratos/pagamentos'
 import { useConsulta, useMutacao, useSession } from '@/servicos/react'
+import { transferenciasPath } from '../../comum/rotas'
 import { somenteDigitos } from '../comum/codigoPagamento'
 import { RevisarEPagar } from '../comum/RevisarEPagar'
 import { RotuloExemplo } from '../comum/RotuloExemplo'
 
 const LIMITE_DIGITOS = 48
+const ERRO_CONVENIO = 'Este código é de conta ou tributo: use a aba Contas e tributos'
 const mascarar = (texto: string) =>
   formatarLinhaDigitavel(somenteDigitos(texto).slice(0, LIMITE_DIGITOS))
 
@@ -19,6 +23,8 @@ export function BoletoPagamento() {
   const conta = useSession()?.accountId
   const [texto, setTexto] = useState('')
   const [erro, setErro] = useState<string>()
+  const [ehConvenio, setEhConvenio] = useState(false)
+  const conveniosLiberados = useRecurso('pagar.convenios').liberado
   const [documento, setDocumento] = useState<DocumentoPagamento>()
   const [exemplosAbertos, setExemplosAbertos] = useState(false)
   const [voltou, setVoltou] = useState(false)
@@ -42,10 +48,18 @@ export function BoletoPagamento() {
     try {
       const lido = await consulta.executar({ conta, codigo })
       if (atual !== sequencia.current) return
+      // Conta e tributo têm a sua aba (e o seu recurso): aqui só boleto.
+      if (lido.tipo !== 'boleto') {
+        setEhConvenio(true)
+        setErro(ERRO_CONVENIO)
+        return
+      }
+      setEhConvenio(false)
       setErro(undefined)
       setDocumento(lido)
     } catch (causa) {
       if (atual !== sequencia.current) return
+      setEhConvenio(false)
       setErro(causa instanceof Error ? causa.message : 'Confira a linha digitável do boleto.')
     }
   }
@@ -105,9 +119,18 @@ export function BoletoPagamento() {
           sequencia.current += 1
           setTexto(mascarar(e.target.value))
           setErro(undefined)
+          setEhConvenio(false)
         }}
         onBlur={aoSair}
       />
+      {ehConvenio && conveniosLiberados && (
+        <Link
+          to={`${transferenciasPath}/pagar/convenios`}
+          className="inline-flex w-fit items-center gap-2 rounded-sm text-label text-brand-primary underline focus-visible:outline-2 focus-visible:outline-line-focus"
+        >
+          Ir para Contas e tributos <ArrowRight aria-hidden className="size-4" />
+        </Link>
+      )}
       <div className="flex flex-wrap gap-3">
         <Button type="submit" iconEnd={ArrowRight} loading={consulta.executando}>
           Continuar

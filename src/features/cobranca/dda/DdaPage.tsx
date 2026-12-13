@@ -17,7 +17,7 @@ import { dataBoleto } from '@/features/cobranca/comum/regrasBoleto'
 import { cobrancaPath } from '@/features/cobranca/comum/rotasCobranca'
 import { PIX_TOKEN_RECUSADO } from '@/features/pix/components/PixAuthorize'
 import { comprovanteTransferenciaPath } from '@/features/transferencias/comum/rotas'
-import { assinar, servicos } from '@/servicos'
+import { assinar, ErroServico, servicos } from '@/servicos'
 import type { BoletoDda } from '@/servicos/contratos/dda'
 import { useConsulta, useMutacao, useSession } from '@/servicos/react'
 import { baixarTabelaDda } from './baixarTabelaDda'
@@ -146,7 +146,11 @@ function DdaDaConta({ conta }: { conta: string }) {
       setResultado(boletos)
       recarregar()
     } catch (causa) {
-      setErroPagamento(causa instanceof Error ? causa.message : 'Tente de novo.')
+      if (valoresOcultos && causa instanceof ErroServico && causa.codigo === 'limite') {
+        setErroPagamento('Saldo insuficiente: o saldo da conta não cobre o pagamento.')
+      } else {
+        setErroPagamento(causa instanceof Error ? causa.message : 'Tente de novo.')
+      }
     } finally {
       emPagamento.current = false
     }

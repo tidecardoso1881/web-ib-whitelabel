@@ -268,8 +268,11 @@ function FormularioEmissao({ conta, pagadores, cedentes }: FormularioEmissaoProp
     <ComprovanteEmissao conta={conta} boletos={emitidos} onNovo={reiniciar} tituloRef={tituloRef} />
   ) : (
     <div className="grid w-full max-w-3xl gap-5">
-      <StepperEmissao etapa={etapa} />
+      <div data-tour="cobranca-emissao-etapas">
+        <StepperEmissao etapa={etapa} />
+      </div>
       <form
+        data-tour="cobranca-emissao-form"
         ref={formRef}
         onSubmit={enviar}
         noValidate

@@ -94,6 +94,7 @@ export function TransactionDetail() {
         subtitle="Os dados da transação, prontos para conferir com quem recebeu ou pagou."
         actions={
           <Button
+            data-tour="comprovante-baixar"
             icon={Download}
             loading={busy}
             loadingText="Gerando PDF"
@@ -126,7 +127,10 @@ export function TransactionDetail() {
           </Button>
         }
       />
-      <article className="flex max-w-3xl flex-col gap-6 rounded-lg bg-surface p-6 shadow-card">
+      <article
+        data-tour="comprovante-dados"
+        className="flex max-w-3xl flex-col gap-6 rounded-lg bg-surface p-6 shadow-card"
+      >
         <header className="flex flex-wrap items-center justify-between gap-3">
           <div className="text-detail text-content-secondary">
             <p className="text-label text-content">{account.razaoSocial}</p>

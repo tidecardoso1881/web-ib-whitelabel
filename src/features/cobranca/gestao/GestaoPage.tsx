@@ -218,24 +218,29 @@ function GestaoDaConta({ conta }: { conta: string }) {
   return (
     <>
       {resultado && !resultado.id && <Alert tone="sucesso" title={resultado.mensagem} />}
-      <div className="flex min-w-0 flex-col gap-5 rounded-lg bg-surface p-4 shadow-card lg:p-6">
-        <ListToolbar
-          activeFilters={de || ate ? 1 : 0}
-          onDownload={() => abrirAcao({ tipo: 'exportar', boletos: visiveis })}
-          onReload={consulta.recarregar}
-          onFilter={() => {
-            setRascunho(periodo)
-            setFiltrando(true)
-          }}
-        >
-          <SearchField
-            label="Buscar boletos"
-            placeholder="Nosso número ou pagador"
-            value={busca}
-            onValueChange={setBusca}
-            maxLength={100}
-          />
-        </ListToolbar>
+      <div
+        data-tour="cobranca-gestao-lista"
+        className="flex min-w-0 flex-col gap-5 rounded-lg bg-surface p-4 shadow-card lg:p-6"
+      >
+        <div data-tour="cobranca-gestao-filtros">
+          <ListToolbar
+            activeFilters={de || ate ? 1 : 0}
+            onDownload={() => abrirAcao({ tipo: 'exportar', boletos: visiveis })}
+            onReload={consulta.recarregar}
+            onFilter={() => {
+              setRascunho(periodo)
+              setFiltrando(true)
+            }}
+          >
+            <SearchField
+              label="Buscar boletos"
+              placeholder="Nosso número ou pagador"
+              value={busca}
+              onValueChange={setBusca}
+              maxLength={100}
+            />
+          </ListToolbar>
+        </div>
         {(de || ate) && (
           <p className="text-detail text-content-secondary">
             Vencimento {de && `de ${dataBoleto(de)}`}
