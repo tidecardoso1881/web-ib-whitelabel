@@ -51,11 +51,32 @@ describe('Cálculo Price de crédito', () => {
       taxaMensal: 0.01,
       data,
     })
-    expect(anteciparParcelas(parcelas, 0.01)).toEqual({
+    expect(anteciparParcelas(parcelas, 0.01, data)).toEqual({
       total: 10661.86,
       valorPresente: 10000.01,
       desconto: 661.85,
     })
     expect(formatarTaxa(0.0169, 'a.m.')).toBe('1,69% a.m.')
+  })
+
+  it('antecipar logo após liberar com carência não passa do valor contratado (desconta pelo vencimento)', () => {
+    const taxaMensal = 0.0169
+    for (const carencia of [30, 60] as const) {
+      const { parcelas } = calcularCredito({ valor: 10_000, prazo: 6, carencia, taxaMensal, data })
+      const { valorPresente, total } = anteciparParcelas(parcelas, taxaMensal, data)
+      // O valor presente na data da liberação volta ao principal (a diferença é só de centavos).
+      expect(Math.abs(valorPresente - 10_000)).toBeLessThan(1)
+      expect(valorPresente).toBeLessThan(total)
+    }
+  })
+
+  it('antecipar mais tarde desconta menos, e parcela vencida não leva desconto', () => {
+    const taxaMensal = 0.01
+    const { parcelas } = calcularCredito({ valor: 10_000, prazo: 6, carencia: 0, taxaMensal, data })
+    const cedo = anteciparParcelas(parcelas, taxaMensal, data)
+    const tarde = anteciparParcelas(parcelas, taxaMensal, new Date(2026, 3, 15, 12))
+    expect(tarde.desconto).toBeLessThan(cedo.desconto)
+    const depoisDeTudo = anteciparParcelas(parcelas, taxaMensal, new Date(2027, 5, 1, 12))
+    expect(depoisDeTudo.desconto).toBe(0)
   })
 })

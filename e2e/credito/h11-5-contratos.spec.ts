@@ -54,6 +54,15 @@ test.describe('H11.5 Contratos ativos e liquidados', () => {
     })
     expect(desconto).toBeGreaterThan(0)
     expect(comDesconto).toBe(total - desconto)
+    // Quitar hoje (parcelas descontadas pelo vencimento) não custa mais que o saldo devedor.
+    await simulacao.getByRole('button', { name: 'Voltar ao contrato' }).click()
+    const saldoTexto = await resumo
+      .locator('div', { has: page.getByText('Saldo devedor', { exact: true }) })
+      .locator('dd')
+      .first()
+      .textContent()
+    expect(comDesconto).toBeLessThanOrEqual(Number((saldoTexto ?? '').replace(/[^\d]/g, '')))
+    await antecipar.click()
     expect(await violacoesDeAcessibilidade(page)).toEqual([])
     await page.keyboard.press('Escape')
     await expect(antecipar).toBeFocused()
