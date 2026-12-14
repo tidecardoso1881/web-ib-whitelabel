@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-14 · Arquitetura do monorepo documentada
+
+- README da raiz reescrito: estrutura `apps/` e `packages/`, o que cada projeto faz e em que passo está, como rodar, regras de fronteira e fluxo de branches (main, develop, feature).
+- Novo [arquitetura.md](arquitetura.md) com os diagramas (quem usa o quê, caminho dos dados), a ordem da migração e as decisões.
+
 ## 2026-12-14 · Release: IB completo aprovado
 
 - O Tide aprovou na tela todas as telas de P03 a P16 (e as correções b, c e d). Tudo foi para a main (PR 76).
