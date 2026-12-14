@@ -78,9 +78,11 @@ web_modules/
 .next
 out
 
+# Build dos apps
+dist/
+
 # Nuxt.js build / generate output
 .nuxt
-dist
 .output
 
 # NitroJS

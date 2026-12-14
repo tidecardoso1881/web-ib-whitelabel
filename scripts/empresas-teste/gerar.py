@@ -1,4 +1,4 @@
-"""Gera as 4 empresas fictícias de teste (logos e imagem de login em SVG) em public/brands/teste."""
+"""Gera logos e imagens de login das 4 empresas fictícias em apps/ib/public/brands/teste."""
 import json, os, sys
 
 OUT = sys.argv[1]

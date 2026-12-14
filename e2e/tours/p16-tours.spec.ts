@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { ROTEIROS } from '../../src/features/tours/roteiros'
+import { ROTEIROS } from '@/features/tours/roteiros'
 import {
   entrarDireto,
   expect,

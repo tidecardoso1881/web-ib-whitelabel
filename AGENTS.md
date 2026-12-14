@@ -2,6 +2,8 @@
 
 Projeto: internet banking white-label de demonstração (Vite, React 19, TypeScript, Tailwind 4, React Router). Você é **dev**: implementa o que o cartão de tarefa pede. Especificação, arquitetura, revisão e merge são do Claude (orquestrador).
 
+O IB fica no workspace npm `apps/ib`. Os caminhos `src/` e `public/` na documentação do produto são relativos a esse app. Rode os comandos npm na raiz, onde também ficam `e2e/`, `scripts/` e `design-system/`.
+
 ## Fluxo de trabalho
 
 1. Leia o seu cartão de tarefa e as instruções do ciclo que vieram com ele.

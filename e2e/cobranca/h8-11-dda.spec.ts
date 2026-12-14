@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises'
-import { findAccount } from '../../src/demo/usuarios'
+import { findAccount } from '@/demo/usuarios'
 import {
   digitarToken,
   entrarDireto,

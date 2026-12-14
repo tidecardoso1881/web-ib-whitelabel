@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import type { Pendencia } from '../../src/servicos/contratos/aprovacoes'
+import type { Pendencia } from '@/servicos/contratos/aprovacoes'
 import { digitarToken, entrarDireto, expect, semRolagemLateral, test } from '../support/fixtures'
 
 const pagina = '/banco/aprovacoes'
