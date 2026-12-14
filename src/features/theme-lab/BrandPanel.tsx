@@ -323,6 +323,83 @@ export function BrandPanel({
         />
       </Group>
 
+      <Group title="Importar logo">
+        <div className="grid grid-cols-3 gap-2">
+          <UploadTile
+            label="Normal"
+            hint="fundo claro"
+            src={brand.logo.default}
+            surface="light"
+            onChange={upload((b, src) => ({
+              ...b,
+              id: 'personalizada',
+              logo: { ...b.logo, default: src },
+            }))}
+          />
+          <UploadTile
+            label="Negativo"
+            hint="fundo escuro"
+            src={brand.logo.negative}
+            surface="dark"
+            onChange={upload((b, src) => ({
+              ...b,
+              id: 'personalizada',
+              logo: { ...b.logo, negative: src },
+            }))}
+          />
+          <UploadTile
+            label="Símbolo"
+            hint="menu e aba"
+            src={brand.logo.symbol}
+            surface="light"
+            onChange={upload((b, src) => ({
+              ...b,
+              id: 'personalizada',
+              logo: { ...b.logo, symbol: src },
+            }))}
+          />
+        </div>
+        {(brand.logo.default || brand.logo.negative || brand.logo.symbol) && (
+          <button
+            type="button"
+            className={buttonClass}
+            onClick={() => set((b) => ({ ...b, id: 'personalizada', logo: {} }))}
+          >
+            Remover os logos
+          </button>
+        )}
+      </Group>
+
+      <Group title="Importar imagem">
+        <UploadTile
+          label="Imagem do login"
+          hint="opcional"
+          src={brand.login.image}
+          surface="light"
+          wide
+          onChange={upload((b, src) => ({
+            ...b,
+            id: 'personalizada',
+            login: { ...b.login, image: src },
+          }))}
+        />
+        {brand.login.image && (
+          <button
+            type="button"
+            className={buttonClass}
+            onClick={() =>
+              set((b) => ({
+                ...b,
+                id: 'personalizada',
+                login: { layout: b.login.layout, cardOpacity: b.login.cardOpacity },
+              }))
+            }
+          >
+            Remover a imagem
+          </button>
+        )}
+      </Group>
+
       <Group title="Cores">
         <ColorSuggestions set={set} />
         <ColorField
@@ -428,83 +505,6 @@ export function BrandPanel({
           )}
         </Group>
       )}
-
-      <Group title="Importar logo">
-        <div className="grid grid-cols-3 gap-2">
-          <UploadTile
-            label="Normal"
-            hint="fundo claro"
-            src={brand.logo.default}
-            surface="light"
-            onChange={upload((b, src) => ({
-              ...b,
-              id: 'personalizada',
-              logo: { ...b.logo, default: src },
-            }))}
-          />
-          <UploadTile
-            label="Negativo"
-            hint="fundo escuro"
-            src={brand.logo.negative}
-            surface="dark"
-            onChange={upload((b, src) => ({
-              ...b,
-              id: 'personalizada',
-              logo: { ...b.logo, negative: src },
-            }))}
-          />
-          <UploadTile
-            label="Símbolo"
-            hint="menu e aba"
-            src={brand.logo.symbol}
-            surface="light"
-            onChange={upload((b, src) => ({
-              ...b,
-              id: 'personalizada',
-              logo: { ...b.logo, symbol: src },
-            }))}
-          />
-        </div>
-        {(brand.logo.default || brand.logo.negative || brand.logo.symbol) && (
-          <button
-            type="button"
-            className={buttonClass}
-            onClick={() => set((b) => ({ ...b, id: 'personalizada', logo: {} }))}
-          >
-            Remover os logos
-          </button>
-        )}
-      </Group>
-
-      <Group title="Importar imagem">
-        <UploadTile
-          label="Imagem do login"
-          hint="opcional"
-          src={brand.login.image}
-          surface="light"
-          wide
-          onChange={upload((b, src) => ({
-            ...b,
-            id: 'personalizada',
-            login: { ...b.login, image: src },
-          }))}
-        />
-        {brand.login.image && (
-          <button
-            type="button"
-            className={buttonClass}
-            onClick={() =>
-              set((b) => ({
-                ...b,
-                id: 'personalizada',
-                login: { layout: b.login.layout, cardOpacity: b.login.cardOpacity },
-              }))
-            }
-          >
-            Remover a imagem
-          </button>
-        )}
-      </Group>
 
       {showShare && (
         <div className="flex flex-wrap gap-2 border-t border-line-subtle pt-4">
