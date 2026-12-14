@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Button } from '@/components/actions/Button'
 import { DataTable } from '@/components/data/DataTable'
@@ -9,6 +9,7 @@ import { TextField } from '@/components/fields/TextField'
 import { Modal } from '@/components/overlays/Modal'
 import { PasswordDialog } from '@/components/security/PasswordDialog'
 import { TokenDialog } from '@/components/security/TokenDialog'
+import { assinaturasPath } from '@/features/credito/comum/routes'
 import { EXTRATO_PATH } from '@/features/extrato/ExtratoRoutes'
 import { PIX_TOKEN_RECUSADO } from '@/features/pix/components/PixAuthorize'
 import { servicos } from '@/servicos'
@@ -27,6 +28,7 @@ interface ListaPendenciasProps {
   pendencias: Pendencia[]
   permitirLote?: boolean
   tituloVazio?: string
+  acaoVazia?: ReactNode
 }
 
 interface Decisao {
@@ -46,6 +48,7 @@ export function ListaPendencias({
   pendencias,
   permitirLote,
   tituloVazio = 'Nada esperando a sua aprovação',
+  acaoVazia,
 }: ListaPendenciasProps) {
   const [detalhe, setDetalhe] = useState<Pendencia | null>(null)
   const [decisao, setDecisao] = useState<Decisao | null>(null)
@@ -100,12 +103,16 @@ export function ListaPendencias({
       const estado = aprovando ? 'aprovada' : 'reprovada'
       let link: AvisoDecisao['link']
       if (aprovando && quantidade === 1 && primeira) {
-        link = primeira.itens
-          ? { destino: EXTRATO_PATH, rotulo: 'Ver lançamentos no Extrato' }
-          : {
-              destino: `/banco/comprovante/${encodeURIComponent(idLancamentoAprovacao(primeira.id))}`,
-              rotulo: 'Ver comprovante',
-            }
+        if (primeira.tipo === 'Crédito' && primeira.exemplo) {
+          link = { destino: assinaturasPath(primeira.id), rotulo: 'Ver assinaturas' }
+        } else if (primeira.itens) {
+          link = { destino: EXTRATO_PATH, rotulo: 'Ver lançamentos no Extrato' }
+        } else {
+          link = {
+            destino: `/banco/comprovante/${encodeURIComponent(idLancamentoAprovacao(primeira.id))}`,
+            rotulo: 'Ver comprovante',
+          }
+        }
       }
       setAviso({
         titulo:
@@ -192,7 +199,11 @@ export function ListaPendencias({
           />
         </div>
       ) : (
-        <EmptyState title={tituloVazio} className="rounded-lg bg-surface shadow-card" />
+        <EmptyState
+          title={tituloVazio}
+          action={acaoVazia}
+          className="rounded-lg bg-surface shadow-card"
+        />
       )}
       {detalhe && (
         <DetalhePendencia

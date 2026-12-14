@@ -193,6 +193,44 @@ describe('H6.7 Extrato Pix', () => {
     expect(devolver).toBeTruthy()
   })
 
+  it('P02c-a toda linha realizada tem o ícone de comprovante e, no recebido, ele vem antes de "Devolver"', async () => {
+    render(<App start="/banco/pix/extrato" />)
+    await screen.findByRole('heading', { level: 1, name: 'Extrato Pix' })
+    const links = screen.getAllByRole('link', { name: /^Ver comprovante: / })
+    expect(links.length).toBeGreaterThan(0)
+    for (const link of links) {
+      expect(link.querySelector('svg')).not.toBeNull()
+      expect(link.textContent).toBe('')
+    }
+    const r = recebido()
+    const comprovante = links.find(
+      (a) => a.getAttribute('href') === `/banco/comprovante/${encodeURIComponent(r.id)}`,
+    )!
+    const devolver = screen
+      .getAllByRole('link', { name: /^Devolver Pix recebido/ })
+      .find((a) => a.getAttribute('href') === `/banco/pix/devolver/${encodeURIComponent(r.id)}`)!
+    expect(comprovante.compareDocumentPosition(devolver) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    )
+    // Uma linha tem um só link de comprovante (a linha em si deixou de ser link).
+    expect(
+      comprovante.closest('li')?.querySelectorAll('a[href^="/banco/comprovante/"]'),
+    ).toHaveLength(1)
+  })
+
+  it('P02c-b linha agendada não tem ícone de comprovante', async () => {
+    const user = userEvent.setup()
+    agendar('Café do Vale')
+    render(<App start="/banco/pix/extrato" />)
+    await screen.findByRole('heading', { level: 1, name: 'Extrato Pix' })
+    await user.click(screen.getByRole('tab', { name: /^Agendados/ }))
+    expect((await screen.findAllByText('Café do Vale')).length).toBeGreaterThan(0)
+    expect(screen.queryAllByRole('link', { name: /^Ver comprovante: Pix agendado/ })).toHaveLength(
+      0,
+    )
+    expect(screen.queryAllByRole('link', { name: /^Ver comprovante: / })).toHaveLength(0)
+  })
+
   it('H6.7-e com "Ocultar valores" nenhum valor aparece', async () => {
     setHideValues(true)
     render(<App start="/banco/pix/extrato" />)
