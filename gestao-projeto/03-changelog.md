@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-14 · Release: IB completo aprovado
+
+- O Tide aprovou na tela todas as telas de P03 a P16 (e as correções b, c e d). Tudo foi para a main (PR 76).
+- Retornos para a próxima rodada: ícone de comprovante nos pagamentos do Extrato Pix (P02c) e forma de simular as aprovações (P06b).
+
 ## 2026-12-13 · Pacotes finais do IB completo (em validação)
 
 - Pagar boleto e contas e tributos (P04): leitura da linha digitável, boletos de exemplo, pagar hoje ou agendar. Pagar abre na primeira aba liberada, e a aba Boleto recusa código de conta ou tributo (P04b).
