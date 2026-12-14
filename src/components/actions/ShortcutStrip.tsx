@@ -24,6 +24,7 @@ import { Checkbox } from '@/components/controls/Checkbox'
 import { Sheet } from '@/components/overlays/Sheet'
 import { useRotaLiberada } from '@/config/useRecurso'
 import { cn } from '@/lib/cn'
+import { isPortalPreview } from '@/lib/portalPreview'
 import { IconButton } from './IconButton'
 import { ShortcutTile, ShortcutTileDaRota } from './ShortcutTile'
 import {
@@ -165,6 +166,7 @@ export function ShortcutStrip({
             icon={Settings2}
             shape="wide"
             className="h-26 w-36"
+            disabled={isPortalPreview}
             onClick={() => {
               setDraft(estado)
               setAnuncio('')
@@ -259,6 +261,7 @@ function NomeDoAtalho({ atalho }: { atalho: Shortcut }) {
 }
 
 function lerEstado(chave: string, padrao: string[]): EstadoAtalhos {
+  if (isPortalPreview) return estadoPadrao(padrao)
   try {
     return lerAtalhos(localStorage.getItem(chave), padrao)
   } catch {

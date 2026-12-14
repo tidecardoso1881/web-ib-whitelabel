@@ -3,7 +3,8 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Route, Routes } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { axeViolations, renderWithBrand } from '@/test/render'
+import axe from 'axe-core'
+import { renderWithBrand } from '@/test/render'
 import { parseBrand } from '@/theme/brand/schema'
 import { isSafeSvgDataUrl } from '@/features/theme-lab/svgSafety'
 import { BrandEditor } from './editor/BrandEditor'
@@ -115,12 +116,14 @@ describe('E1 Monte seu banco', () => {
 
   it('H1.3-d resetar volta ao preto, cinza e branco', async () => {
     renderWithBrand(<BrandEditor />)
-    expect(screen.queryByText('Fonte dos títulos')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Compartilhar' })).not.toBeInTheDocument()
     await userEvent.click(screen.getByLabelText('Diamante'))
+    await userEvent.click(screen.getByLabelText('Montserrat'))
     expect(screen.getByLabelText('Diamante')).toBeChecked()
+    expect(screen.getByLabelText('Montserrat')).toBeChecked()
     await userEvent.click(screen.getByRole('button', { name: 'Resetar' }))
     expect(screen.getByLabelText('Linear')).toBeChecked()
+    expect(screen.getByLabelText('Roboto')).toBeChecked()
     expect(screen.getByText('#B5B5B5')).toBeInTheDocument()
   })
 
@@ -174,16 +177,10 @@ describe('E1 Monte seu banco', () => {
     ).toBeNull()
   })
 
-  it('prévia do portal navega pelo menu e o login troca de visão', async () => {
+  it('abre o portal em um frame e troca a visão do login', async () => {
     renderWithBrand(<BrandEditor />)
     const preview = screen.getByRole('region', { name: 'Pré-visualização' })
-    for (const nome of ['Pix', 'Cobrança', 'Extrato', 'Limites', 'FAQ', 'Início']) {
-      await userEvent.click(within(preview).getByRole('button', { name: nome }))
-      expect(within(preview).getByRole('button', { name: nome })).toHaveAttribute(
-        'aria-current',
-        'page',
-      )
-    }
+    expect(within(preview).getByTitle('Prévia do portal')).toHaveAttribute('src', '/previa/portal')
     const card = within(preview).getByRole('button', { name: 'Imagem de fundo e cartão' })
     await userEvent.click(card)
     expect(card).toHaveAttribute('aria-pressed', 'true')
@@ -212,13 +209,12 @@ describe('E1 Monte seu banco', () => {
     expect(screen.queryByLabelText('Cor inicial')).not.toBeInTheDocument()
   })
 
-  it('ver só o fundo esconde o conteúdo das prévias', async () => {
+  it('ver só o fundo esconde o conteúdo da prévia de login', async () => {
     renderWithBrand(<BrandEditor />)
     await userEvent.click(screen.getByRole('button', { name: 'Ver só o fundo' }))
-    expect(screen.queryByRole('button', { name: 'Pix' })).not.toBeInTheDocument()
     expect(screen.queryByText('Acesse sua conta')).not.toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Mostrar o conteúdo' }))
-    expect(screen.getByRole('button', { name: 'Pix' })).toBeInTheDocument()
+    expect(screen.getByText('Acesse sua conta')).toBeInTheDocument()
   })
 
   it('tema claro: fundo sempre branco, sem escolha de fundo; login sempre branco', async () => {
@@ -232,6 +228,11 @@ describe('E1 Monte seu banco', () => {
 
   it('editor sem violações de acessibilidade', async () => {
     const { container } = renderWithBrand(<BrandEditor />)
-    expect(await axeViolations(container)).toEqual([])
+    // O jsdom não carrega o documento da prévia. O Playwright cobre essa composição no navegador.
+    const resultado = await axe.run(container, {
+      iframes: false,
+      rules: { 'color-contrast': { enabled: false } },
+    })
+    expect(resultado.violations.map(({ id }) => id)).toEqual([])
   })
 })

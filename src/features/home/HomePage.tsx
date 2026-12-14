@@ -29,6 +29,7 @@ import { Sheet } from '@/components/overlays/Sheet'
 import { dadosDaConta, type Movimento } from '@/demo/conta'
 import { valorDisponivelDevolucao } from '@/demo/pix'
 import { cn } from '@/lib/cn'
+import { isPortalPreview } from '@/lib/portalPreview'
 import { demoUser, findAccount, servicos } from '@/servicos'
 import { useConsulta, useSession } from '@/servicos/react'
 import { useBrand } from '@/theme/BrandContext'
@@ -232,7 +233,13 @@ export function HomePage() {
                 </Button>
               </>
             ) : (
-              <Button variant="secondary" size="sm" icon={LayoutDashboard} onClick={home.start}>
+              <Button
+                variant="secondary"
+                size="sm"
+                icon={LayoutDashboard}
+                onClick={home.start}
+                disabled={isPortalPreview}
+              >
                 Organizar tela
               </Button>
             )}

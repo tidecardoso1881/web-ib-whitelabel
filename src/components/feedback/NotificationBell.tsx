@@ -19,6 +19,7 @@ export interface NotificationBellProps {
   onSeeAll: () => void
   /** Quantas aparecem na lista (padrão 3, como no Figma). */
   max?: number
+  disabled?: boolean
 }
 
 /**
@@ -32,6 +33,7 @@ export function NotificationBell({
   onOpen,
   onSeeAll,
   max = 3,
+  disabled = false,
 }: NotificationBellProps) {
   const [open, setOpen] = useState(false)
   const count = items.length
@@ -42,6 +44,7 @@ export function NotificationBell({
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
       <Popover.Trigger
+        disabled={disabled}
         aria-label={label}
         className="relative flex size-12 shrink-0 items-center justify-center rounded-full bg-surface text-brand-primary hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-line-focus data-[state=open]:bg-surface-raised"
       >

@@ -7,6 +7,7 @@ import { BrandLogo } from '@/components/brand/BrandLogo'
 import { Accordion } from '@/components/controls/Accordion'
 import { panelClass } from '@/components/overlays/overlayStyles'
 import { cn } from '@/lib/cn'
+import { isPortalPreview } from '@/lib/portalPreview'
 
 const FAQ = [
   {
@@ -50,7 +51,7 @@ export function Footer() {
                   key={n}
                   size="sm"
                   pressed={rating === n}
-                  disabled={sent}
+                  disabled={sent || isPortalPreview}
                   onPressedChange={() => setRating(n)}
                   aria-label={`Nota ${n}`}
                   className="min-w-0 px-2.5"

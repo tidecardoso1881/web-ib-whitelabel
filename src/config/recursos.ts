@@ -1,3 +1,5 @@
+import { PORTAL_PREVIEW_PATH } from '@/lib/portalPreview'
+
 /**
  * Registro dos recursos do banco que podem ficar liberados ou bloqueados na demonstração
  * comercial (P00b). Tudo continua construído e visível; o bloqueio só põe um cadeado e uma
@@ -8,6 +10,7 @@
  */
 
 export type RecursoId =
+  | 'vitrine.previa-portal'
   | 'home'
   | 'extrato'
   | 'extrato.comprovante'
@@ -67,6 +70,7 @@ export interface Recurso {
 }
 
 export const RECURSOS: readonly Recurso[] = [
+  { id: 'vitrine.previa-portal', nome: 'Prévia do portal', rota: PORTAL_PREVIEW_PATH },
   { id: 'home', nome: 'Início', rota: '/banco' },
   { id: 'extrato', nome: 'Extrato', rota: '/banco/extrato' },
   {

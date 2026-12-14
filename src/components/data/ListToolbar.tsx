@@ -14,6 +14,7 @@ export function ListToolbar({
   onReload,
   onFilter,
   activeFilters = 0,
+  downloadDisabled = false,
 }: {
   children?: ReactNode
   onDownload: () => void
@@ -21,6 +22,7 @@ export function ListToolbar({
   onFilter: () => void
   /** Quantos filtros estão valendo; aparece no botão. */
   activeFilters?: number
+  downloadDisabled?: boolean
 }) {
   return (
     <div className="flex flex-wrap items-center gap-3">
@@ -33,7 +35,11 @@ export function ListToolbar({
         </DropdownMenu.Trigger>
         <DropdownMenu.Portal>
           <DropdownMenu.Content align="end" sideOffset={6} className={menuPanelClass}>
-            <DropdownMenu.Item className={menuItemClass} onSelect={onDownload}>
+            <DropdownMenu.Item
+              className={menuItemClass}
+              onSelect={onDownload}
+              disabled={downloadDisabled}
+            >
               <Download aria-hidden className="size-4" />
               Baixar tabela
             </DropdownMenu.Item>
