@@ -20,6 +20,18 @@ describe('Button', () => {
     expect(onClick).toHaveBeenCalledOnce()
   })
 
+  it('não anima a cor do texto nem o fundo: texto e fundo trocam juntos, com contraste em todo quadro', () => {
+    // O degradê do hover não anima; se o texto animasse, ficaria claro sobre fundo claro por um instante.
+    for (const variant of ['primary', 'secondary', 'ghost'] as const) {
+      render(<Button variant={variant}>{variant}</Button>)
+      const classe = screen.getByRole('button', { name: variant }).className
+      const animadas = /(?:^|\s)transition-\[([^\]]+)\]/.exec(classe)?.[1].split(',') ?? []
+      expect(animadas, variant).not.toContain('color')
+      expect(animadas, variant).not.toContain('background-color')
+      expect(animadas, variant).toContain('box-shadow')
+    }
+  })
+
   it('carregando: mostra o texto de espera e ignora cliques', async () => {
     const onClick = vi.fn()
     render(
