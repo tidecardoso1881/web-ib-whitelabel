@@ -27,7 +27,15 @@ export default defineConfig<Opcoes>({
   forbidOnly: CI,
   retries: CI ? 1 : 0,
   workers: CI ? 2 : undefined,
-  reporter: CI ? [['list'], ['html', { open: 'never' }], ['github']] : [['list']],
+  // No CI, o JSON alimenta o resumo curto comentado no PR (scripts/ci/resumo-e2e.mjs).
+  reporter: CI
+    ? [
+        ['list'],
+        ['html', { open: 'never' }],
+        ['github'],
+        ['json', { outputFile: 'test-results/resultado-e2e.json' }],
+      ]
+    : [['list']],
   use: {
     baseURL: `http://localhost:${PORT}`,
     locale: 'pt-BR',

@@ -1,6 +1,6 @@
 # Lições aprendidas e economia de tokens
 
-Retrato do projeto de 11 a 14/12/2026: cerca de 95 PRs, 425 commits na `develop`, 13 épicos e 1.680 testes de navegador, feitos por um time de agentes (Claude Opus como PO, QA e orquestrador; Codex como dev sênior; Claude Code como dev júnior). Este documento junta o que deu certo, o que custou caro e como gastar menos tokens daqui para frente. A lista de automações propostas está no fim; nenhuma foi implementada ainda.
+Retrato do projeto de 11 a 14/12/2026: cerca de 95 PRs, 425 commits na `develop`, 13 épicos e 1.680 testes de navegador, feitos por um time de agentes (Claude Opus como PO, QA e orquestrador; Codex como dev sênior; Claude Code como dev júnior). Este documento junta o que deu certo, o que custou caro e como gastar menos tokens daqui para frente. A lista de automações propostas está no fim; as quatro primeiras foram aprovadas e implementadas em 14/12.
 
 ## 1. O que funcionou
 
@@ -66,7 +66,9 @@ Tamanho: uma área e até cerca de duas horas de dev. Maior que isso, divida em 
 - Volta do loop sem cartão termina em uma linha de log, sem ler mais nada.
 - Linha de progresso a cada 5 minutos, curta; nada de logs automáticos sem conteúdo.
 
-## 4. Automações propostas (aguardam o ok do Tide)
+## 4. Automações propostas
+
+O Tide aprovou as automações 1 a 4 em 14/12 e elas já estão no CI. As demais aguardam o ok dele.
 
 Ordenadas por economia sobre esforço. Economia estimada a partir do ritmo de 11 a 14/12 (cerca de 25 PRs por dia); são estimativas, não medições.
 
