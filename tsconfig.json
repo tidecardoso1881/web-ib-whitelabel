@@ -5,6 +5,7 @@
     { "path": "./packages/tema" },
     { "path": "./packages/ui" },
     { "path": "./apps/ib" },
+    { "path": "./apps/comercial" },
     { "path": "./tsconfig.e2e.json" }
   ]
 }

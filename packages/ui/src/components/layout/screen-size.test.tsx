@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
-import { axeViolations, renderWithBrand } from '@/test/render'
+import { axeViolations, renderWithBrand } from '@ib/ui/test/render'
 import { ScreenSizeGuard } from './ScreenSizeGuard'
 
 /** Simula a largura da tela pelo matchMedia, avisando os ouvintes quando muda. */

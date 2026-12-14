@@ -2,10 +2,10 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { axeViolations, renderWithBrand } from '@/test/render'
+import { axeViolations, renderWithBrand } from '@ib/ui/test/render'
 import { ContactForm } from './ContactForm'
 import { ContatoLauncher } from './ContatoLauncher'
-import { mascararTelefone } from './leadSchema'
+import { mascararTelefone } from './mascararTelefone'
 import { linkDaMarca } from './linkMarca'
 import { CHAVE_LEAD_ENVIADO, demoSender, EMAIL_QUE_FALHA, type LeadSender } from './leadSender'
 

@@ -1,6 +1,6 @@
 import { createBrowserRouter } from 'react-router'
 import type { RouteObject } from 'react-router'
-import { RootLayout } from '@/app/RootLayout'
+import { RootLayout } from '@ib/ui/layout/RootLayout'
 import { RecursoPorRota } from '@/config/RecursoGuard'
 import { AdminRecursosRoute } from '@/features/admin/AdminRecursosRoute'
 import { CatalogPage } from '@ib/ui/catalogo/CatalogPage'
@@ -25,16 +25,12 @@ import { multicontasRoutes } from '@/features/multicontas/MulticontasRoutes'
 import { tarifasRoutes } from '@/features/tarifas/TarifasRoutes'
 import { transferenciasRoutes } from '@/features/transferencias/TransferenciasRoutes'
 import { RequireSession } from '@/features/acesso/RequireSession'
-import { LandingPage } from '@/features/vitrine/LandingPage'
-import { BrandEditor } from '@/features/vitrine/editor/BrandEditor'
 
 const routes: RouteObject[] = [
   {
     path: '/',
     element: <RootLayout />,
     children: [
-      { index: true, element: <LandingPage /> },
-      { path: 'montar', element: <BrandEditor /> },
       { path: 'entrar', element: <LoginScreen /> },
       {
         path: 'entrar/conta',

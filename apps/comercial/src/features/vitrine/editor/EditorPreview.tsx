@@ -1,6 +1,6 @@
 import { Eye, EyeOff } from 'lucide-react'
 import { useState } from 'react'
-import { layoutLabels } from '@/features/theme-lab/labels'
+import { layoutLabels } from './labels'
 import { useBrand } from '@ib/ui/theme/BrandContext'
 import { loginLayouts } from '@ib/tema'
 import { LoginMock } from './LoginMock'

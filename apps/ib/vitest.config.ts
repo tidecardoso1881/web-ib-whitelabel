@@ -6,6 +6,7 @@ export default defineConfig({
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
   test: {
+    name: 'ib',
     dir: fileURLToPath(new URL('../..', import.meta.url)),
     include: [
       'apps/ib/src/**/*.test.{ts,tsx}',

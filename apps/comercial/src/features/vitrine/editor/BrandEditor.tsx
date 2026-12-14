@@ -5,10 +5,10 @@ import { AppBackground } from '@ib/ui/brand/AppBackground'
 import { Toaster } from '@ib/ui/feedback/Toaster'
 import { useToast } from '@ib/ui/feedback/toastContext'
 import { neutralBrand } from '@ib/ui/theme/brands'
-import { BrandPanel } from '@/features/theme-lab/BrandPanel'
+import { BrandPanel } from './BrandPanel'
 import { useBrand } from '@ib/ui/theme/BrandContext'
-import { useSession } from '@/servicos/react'
-import { ContatoLauncher } from '@/features/contato/ContatoLauncher'
+import { CHAVE_SESSAO, lerSessao } from '@ib/contratos/sessao'
+import { ContatoLauncher } from '@ib/ui/contato'
 import { EditorPreview } from './EditorPreview'
 import {
   contagemImagensFaltando,
@@ -19,7 +19,7 @@ import {
 /** Editor "Monte seu banco" (E1): opções à esquerda, pré-visualização ao vivo à direita. */
 export function BrandEditor() {
   const { brand, setBrand } = useBrand()
-  const loggedIn = Boolean(useSession()?.accountId)
+  const loggedIn = Boolean(lerSessao(sessionStorage.getItem(CHAVE_SESSAO))?.accountId)
   // Começa em preto, cinza e branco. Uma marca que o visitante já montou continua.
   // Também troca uma marca neutra antiga, salva quando ela ainda tinha nome.
   const startsNeutral =
@@ -96,19 +96,19 @@ function AcoesDeSeguir({ loggedIn }: { loggedIn: boolean }) {
     <div className="flex flex-wrap items-start justify-end gap-3">
       {/* Quem veio do banco (já entrou) volta direto; o login continua a um clique. */}
       {loggedIn && (
-        <Link
-          to="/entrar"
+        <a
+          href="/entrar"
           aria-disabled={bloqueado || undefined}
           aria-describedby={bloqueado ? 'seguir-ajuda' : undefined}
           onClick={barrar}
           className={`self-center text-button text-content-secondary underline-offset-4 hover:text-content hover:underline ${seguirClasse}`}
         >
           Ver o login
-        </Link>
+        </a>
       )}
       <div className="flex flex-col items-end gap-1">
-        <Link
-          to={loggedIn ? '/banco' : '/entrar'}
+        <a
+          href={loggedIn ? '/banco' : '/entrar'}
           aria-disabled={bloqueado || undefined}
           aria-describedby={bloqueado ? 'seguir-ajuda' : undefined}
           onClick={barrar}
@@ -116,7 +116,7 @@ function AcoesDeSeguir({ loggedIn }: { loggedIn: boolean }) {
         >
           {loggedIn ? 'Voltar ao meu banco' : 'Ver meu banco'}
           <ArrowRight aria-hidden className="size-5" />
-        </Link>
+        </a>
         {bloqueado && (
           <p id="seguir-ajuda" className="text-detail text-content-secondary">
             {contagemImagensFaltando(faltando)}

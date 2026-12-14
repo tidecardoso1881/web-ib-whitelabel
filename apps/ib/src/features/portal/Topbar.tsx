@@ -227,7 +227,10 @@ export function Topbar({ onOpenMenu }: { onOpenMenu?: () => void }) {
                   </DropdownMenu.Item>
                 </>
               )}
-              <DropdownMenu.Item className={menuItemClass} onSelect={() => navigate('/montar')}>
+              <DropdownMenu.Item
+                className={menuItemClass}
+                onSelect={() => window.location.assign('/montar')}
+              >
                 <Palette aria-hidden className="size-4" />
                 Editar marca
               </DropdownMenu.Item>

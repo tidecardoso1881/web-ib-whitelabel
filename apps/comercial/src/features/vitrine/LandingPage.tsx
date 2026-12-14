@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import { ArrowRight, Palette, Share2, MonitorSmartphone } from 'lucide-react'
+import { ContatoLauncher } from '@ib/ui/contato'
 import { AppBackground } from '@ib/ui/brand/AppBackground'
 import { NeutralShowcase } from './NeutralShowcase'
 
@@ -23,12 +24,12 @@ export function LandingPage() {
     <div className="ib-tool flex min-h-dvh flex-col bg-app font-base text-content">
       <AppBackground />
       <header className="flex items-center justify-end gap-4 px-5 py-5 sm:px-10">
-        <Link
-          to="/componentes"
+        <a
+          href="/componentes"
           className="rounded-md px-3 py-2 text-detail text-content-secondary underline-offset-4 hover:underline"
         >
           Componentes
-        </Link>
+        </a>
       </header>
 
       <main className="mx-auto grid w-full max-w-6xl flex-1 items-center gap-10 px-5 py-8 sm:px-10 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
@@ -67,6 +68,7 @@ export function LandingPage() {
 
         <NeutralShowcase />
       </main>
+      <ContatoLauncher />
     </div>
   )
 }

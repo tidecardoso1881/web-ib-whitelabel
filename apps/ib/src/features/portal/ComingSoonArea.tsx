@@ -38,6 +38,7 @@ export function ComingSoonArea() {
         </p>
         <Link
           to="/"
+          reloadDocument
           className="rounded-md bg-linear-to-l from-brand-action to-brand-gradient-to px-5 py-2.5 text-label font-bold text-on-action focus-visible:outline-2 focus-visible:outline-line-focus"
         >
           Quero o meu banco

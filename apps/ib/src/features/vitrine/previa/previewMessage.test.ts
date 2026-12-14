@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest'
 import { neutralBrand } from '@ib/ui/theme/brands'
-import { PREVIEW_BRAND, readPreviewMessage } from './previewMessage'
+import { PREVIEW_BRAND } from '@ib/tema/preview'
+import { readPreviewMessage } from './previewMessage'
 
 describe('marca recebida na prévia', () => {
   const origin = window.location.origin

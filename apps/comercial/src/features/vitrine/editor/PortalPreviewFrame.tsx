@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { PORTAL_PREVIEW_PATH } from '@/lib/portalPreview'
 import { useBrand } from '@ib/ui/theme/BrandContext'
-import { PREVIEW_BRAND, PREVIEW_READY, type PreviewMessage } from '../previa/previewMessage'
+import {
+  PORTAL_PREVIEW_PATH,
+  PREVIEW_BRAND,
+  PREVIEW_READY,
+  type PreviewMessage,
+} from '@ib/tema/preview'
 
 const CANVAS_WIDTH = 1440
 const CANVAS_HEIGHT = 900

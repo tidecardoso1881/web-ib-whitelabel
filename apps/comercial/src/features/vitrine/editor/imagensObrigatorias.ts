@@ -4,7 +4,7 @@ import type { BrandConfig } from '@ib/tema'
  * Imagens que a pessoa precisa importar no "Monte seu banco" antes de seguir para o login ou para o
  * banco: os três logos e a imagem do login. Fica numa constante só: para mudar a regra, mude as
  * linhas daqui e o "obrigatória"/"opcional" da `UploadTile` correspondente
- * (src/features/theme-lab/BrandPanel.tsx).
+ * (BrandPanel.tsx).
  */
 export const IMAGENS_OBRIGATORIAS: readonly {
   id: string

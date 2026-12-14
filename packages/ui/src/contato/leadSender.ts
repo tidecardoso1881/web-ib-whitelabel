@@ -1,4 +1,4 @@
-import type { Lead } from './leadSchema'
+import type { Lead } from '@ib/contratos/lead'
 
 /** Quem entrega o pedido ao time. A tela não sabe se é demonstração ou serviço de verdade. */
 export interface LeadSender {

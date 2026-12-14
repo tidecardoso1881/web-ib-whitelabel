@@ -10,7 +10,7 @@ import {
   type PaletteSuggestion,
   type BrandConfig,
 } from '@ib/tema'
-import { extractColors } from '@/theme/brand/extractColors'
+import { extractColors } from './extractColors'
 
 /**
  * "Sugerir cores": lê as cores do logo (ou da imagem do login, se o logo for de uma cor só,

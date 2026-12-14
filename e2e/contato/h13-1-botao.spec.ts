@@ -14,6 +14,14 @@ test.describe('H13.1 Botão "Quero o meu banco"', () => {
     await expect(page.getByRole('button', { name: 'Quero o meu banco' })).toBeVisible()
   })
 
+  test('P24-3a a página inicial abre o formulário de contato na mesma tela', async ({ page }) => {
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Quero o meu banco' }).click()
+    const painel = page.getByRole('dialog', { name: 'Quero o meu banco' })
+    await expect(painel.getByRole('textbox', { name: 'Nome' })).toBeVisible()
+    await expect(page).toHaveURL('/')
+  })
+
   test('H13.1-b abre o formulário num painel lateral, sem sair da tela', async ({ page }) => {
     await entrarDireto(page, '/banco')
     await page.getByRole('button', { name: 'Quero o meu banco' }).click()

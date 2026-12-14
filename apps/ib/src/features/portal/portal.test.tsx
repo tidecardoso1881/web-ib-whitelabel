@@ -12,7 +12,6 @@ import { RequireSession } from '@/features/acesso/RequireSession'
 import { ComingSoonArea } from './ComingSoonArea'
 import { HomeProvisoria } from './HomeProvisoria'
 import { PortalLayout } from './PortalLayout'
-import { BrandEditor } from '@/features/vitrine/editor/BrandEditor'
 import { CobrancaPage } from '@/features/cobranca/CobrancaRoutes'
 
 const atlas = demoUser.contas[0]
@@ -159,28 +158,4 @@ describe('E3 Estrutura do portal', () => {
       }
     },
   )
-
-  it('Editar marca: quem já entrou volta direto ao banco, com o login a um clique', () => {
-    render(
-      <MemoryRouter>
-        <BrandProvider>
-          <BrandEditor />
-        </BrandProvider>
-      </MemoryRouter>,
-    )
-    expect(screen.getByRole('link', { name: 'Voltar ao meu banco' })).toHaveAttribute(
-      'href',
-      '/banco',
-    )
-    expect(screen.getByRole('link', { name: 'Ver o login' })).toHaveAttribute('href', '/entrar')
-    // Sem os três logos importados os dois seguem visíveis, mas avisam que estão bloqueados.
-    expect(screen.getByRole('link', { name: 'Voltar ao meu banco' })).toHaveAttribute(
-      'aria-disabled',
-      'true',
-    )
-    expect(screen.getByRole('link', { name: 'Ver o login' })).toHaveAttribute(
-      'aria-disabled',
-      'true',
-    )
-  })
 })

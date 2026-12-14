@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import { RecursoBloqueado } from '@ib/ui/feedback/RecursoBloqueado'
-import { abrirContato } from '@/features/contato/abrirContato'
+import { abrirContato } from '@ib/ui/contato'
 import { recursoDaRota, recursoPorId, type RecursoId } from './recursos'
 import { useRecurso } from './useRecurso'
 

@@ -13,6 +13,7 @@ export function SinergiaNavigation() {
         <NavLink
           key={to}
           to={to}
+          reloadDocument={to === '/'}
           end
           className="text-brand-primary underline aria-[current=page]:font-bold"
         >
