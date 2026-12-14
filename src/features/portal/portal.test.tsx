@@ -173,5 +173,14 @@ describe('E3 Estrutura do portal', () => {
       '/banco',
     )
     expect(screen.getByRole('link', { name: 'Ver o login' })).toHaveAttribute('href', '/entrar')
+    // Sem os três logos importados os dois seguem visíveis, mas avisam que estão bloqueados.
+    expect(screen.getByRole('link', { name: 'Voltar ao meu banco' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    )
+    expect(screen.getByRole('link', { name: 'Ver o login' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    )
   })
 })

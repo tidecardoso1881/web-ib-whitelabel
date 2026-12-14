@@ -7,6 +7,7 @@ import { axeViolations, renderWithBrand } from '@/test/render'
 import { parseBrand } from '@/theme/brand/schema'
 import { isSafeSvgDataUrl } from '@/features/theme-lab/svgSafety'
 import { BrandEditor } from './editor/BrandEditor'
+import { importarLogos } from './editor/logosDeTeste'
 import { LandingPage } from './LandingPage'
 
 function App() {
@@ -156,9 +157,70 @@ describe('E1 Monte seu banco', () => {
     renderWithBrand(<App />)
     await userEvent.click(screen.getByRole('link', { name: 'Monte seu banco' }))
     await userEvent.click(screen.getByRole('button', { name: 'Imagem de fundo e cartão' }))
+    await importarLogos(userEvent.setup())
     await userEvent.click(screen.getByRole('link', { name: /ver meu banco/i }))
     expect(screen.getByText('Tela de login')).toBeInTheDocument()
     await waitFor(() => expect(JSON.stringify(localStorage)).toContain('background-card'))
+  })
+
+  it('P20-a sem os três logos "Ver meu banco" não navega, diz o que falta e leva ao grupo Importar logo', async () => {
+    const user = userEvent.setup()
+    renderWithBrand(<App />)
+    await user.click(screen.getByRole('link', { name: 'Monte seu banco' }))
+    const seguir = screen.getByRole('link', { name: /ver meu banco/i })
+    expect(seguir).toHaveAttribute('aria-disabled', 'true')
+    expect(screen.getByText('Faltam 3 imagens')).toBeInTheDocument()
+    await user.click(seguir)
+    expect(screen.queryByText('Tela de login')).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Monte seu banco' })).toBeInTheDocument()
+    expect(
+      await screen.findByText('Para seguir, importe: logo normal, logo negativo e símbolo'),
+    ).toBeInTheDocument()
+    expect(screen.getByLabelText('Enviar logo normal')).toHaveFocus()
+    // Enter no botão (focado) também não navega.
+    seguir.focus()
+    await user.keyboard('{Enter}')
+    expect(screen.queryByText('Tela de login')).not.toBeInTheDocument()
+  })
+
+  it('P20-a o aviso lista só as imagens que ainda faltam', async () => {
+    const user = userEvent.setup()
+    renderWithBrand(<App />)
+    await user.click(screen.getByRole('link', { name: 'Monte seu banco' }))
+    await importarLogos(user, ['normal', 'símbolo'])
+    expect(await screen.findByText('Falta 1 imagem')).toBeInTheDocument()
+    await user.click(screen.getByRole('link', { name: /ver meu banco/i }))
+    expect(await screen.findByText('Para seguir, importe: logo negativo')).toBeInTheDocument()
+  })
+
+  it('P20-b com os três logos o botão volta ao normal e segue para o login', async () => {
+    const user = userEvent.setup()
+    renderWithBrand(<App />)
+    await user.click(screen.getByRole('link', { name: 'Monte seu banco' }))
+    await importarLogos(user)
+    const seguir = await screen.findByRole('link', { name: /ver meu banco/i })
+    expect(seguir).not.toHaveAttribute('aria-disabled')
+    expect(screen.queryByText(/Falta/)).not.toBeInTheDocument()
+    await user.click(seguir)
+    expect(screen.getByText('Tela de login')).toBeInTheDocument()
+  })
+
+  it('P20-c "Remover os logos" volta a bloquear o botão', async () => {
+    const user = userEvent.setup()
+    renderWithBrand(<App />)
+    await user.click(screen.getByRole('link', { name: 'Monte seu banco' }))
+    await importarLogos(user)
+    await waitFor(() =>
+      expect(screen.getByRole('link', { name: /ver meu banco/i })).not.toHaveAttribute(
+        'aria-disabled',
+      ),
+    )
+    await user.click(screen.getByRole('button', { name: 'Remover os logos' }))
+    expect(await screen.findByText('Faltam 3 imagens')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /ver meu banco/i })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    )
   })
 
   it('tema só Escuro e Claro; painel em cores fixas e só as prévias com a marca', () => {
