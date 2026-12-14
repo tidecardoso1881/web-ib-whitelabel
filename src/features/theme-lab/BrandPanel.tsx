@@ -370,10 +370,10 @@ export function BrandPanel({
         )}
       </Group>
 
-      <Group title="Importar imagem">
+      <Group title="Importar imagem" id="importar-imagem">
         <UploadTile
           label="Imagem do login"
-          hint="opcional"
+          hint="obrigatória"
           src={brand.login.image}
           surface="light"
           wide

@@ -2,9 +2,9 @@ import type { BrandConfig } from '@/theme/brand/schema'
 
 /**
  * Imagens que a pessoa precisa importar no "Monte seu banco" antes de seguir para o login ou para o
- * banco. Fica numa constante só: para tornar outra imagem obrigatória (por exemplo, a imagem do login,
- * `brand.login.image`), basta acrescentar uma linha aqui e trocar o "opcional" da `UploadTile`
- * correspondente (src/features/theme-lab/BrandPanel.tsx) por "obrigatória".
+ * banco: os três logos e a imagem do login. Fica numa constante só: para mudar a regra, mude as
+ * linhas daqui e o "obrigatória"/"opcional" da `UploadTile` correspondente
+ * (src/features/theme-lab/BrandPanel.tsx).
  */
 export const IMAGENS_OBRIGATORIAS: readonly {
   id: string
@@ -19,6 +19,11 @@ export const IMAGENS_OBRIGATORIAS: readonly {
     importada: (marca) => Boolean(marca.logo.negative),
   },
   { id: 'simbolo', nome: 'símbolo', importada: (marca) => Boolean(marca.logo.symbol) },
+  {
+    id: 'imagem-login',
+    nome: 'imagem do login',
+    importada: (marca) => Boolean(marca.login.image),
+  },
 ]
 
 /** Nomes das imagens obrigatórias que ainda não foram importadas (vazio quando está tudo certo). */

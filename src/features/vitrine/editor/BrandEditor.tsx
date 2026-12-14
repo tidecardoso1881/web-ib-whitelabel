@@ -86,7 +86,9 @@ function AcoesDeSeguir({ loggedIn }: { loggedIn: boolean }) {
     if (!bloqueado) return
     evento.preventDefault()
     toast({ title: mensagemImagensFaltando(faltando), tone: 'erro' })
-    const grupo = document.getElementById('importar-logo')
+    // Falta algum logo: vai ao grupo "Importar logo". Só falta a imagem do login: vai a "Importar imagem".
+    const soFaltaImagem = faltando.every((nome) => nome === 'imagem do login')
+    const grupo = document.getElementById(soFaltaImagem ? 'importar-imagem' : 'importar-logo')
     grupo?.scrollIntoView?.({ block: 'center', behavior: 'smooth' })
     grupo?.querySelector<HTMLInputElement>('input[type="file"]')?.focus()
   }
