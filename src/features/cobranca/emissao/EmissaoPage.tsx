@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react'
 import { Button } from '@/components/actions/Button'
 import { Alert } from '@/components/feedback/Alert'
@@ -32,6 +32,7 @@ import {
   mensagensEncargos,
   mensagensPagador,
   pagadorVazio,
+  pagadoresComSalvos,
   percentual,
   quantidadeRecorrencias,
   validacaoCobranca,
@@ -98,7 +99,10 @@ export function EmissaoPage() {
   )
 }
 
-function FormularioEmissao({ conta, pagadores, cedentes }: FormularioEmissaoProps) {
+function FormularioEmissao({ conta, pagadores: daConsulta, cedentes }: FormularioEmissaoProps) {
+  // Pagadores salvos por esta tela: já valem para a próxima emissão, sem esperar a consulta recarregar.
+  const [salvos, setSalvos] = useState<Pagador[]>([])
+  const pagadores = useMemo(() => pagadoresComSalvos(daConsulta, salvos), [daConsulta, salvos])
   const [etapa, setEtapa] = useState(0)
   const [novo, setNovo] = useState(pagadores.length === 0)
   const [salvar, setSalvar] = useState(false)
@@ -147,10 +151,21 @@ function FormularioEmissao({ conta, pagadores, cedentes }: FormularioEmissaoProp
   const cedente = cedentes.find((item) => item.id === cobranca.cedenteId)
   const dadosPagador = novo ? pagador : selecionado
 
+  // O foco vai para o título da etapa (ou do comprovante) assim que a tela troca, na mesma hora.
+  // Adiar o foco para o próximo quadro tirava o foco do campo que a pessoa já tinha começado a
+  // preencher (por exemplo, a busca de pagador logo depois de "Emitir outro"), e isso fechava a
+  // lista de sugestões com o texto ainda digitado.
+  const tela = `${etapa}:${emitidos.length > 0}`
+  const telaAnterior = useRef(tela)
+  useEffect(() => {
+    if (telaAnterior.current === tela) return
+    telaAnterior.current = tela
+    tituloRef.current?.focus()
+  }, [tela])
+
   function irPara(proxima: number) {
     setErros({})
     setEtapa(proxima)
-    requestAnimationFrame(() => tituloRef.current?.focus())
   }
 
   function mostrarErros(campos: Record<string, string>) {
@@ -237,8 +252,16 @@ function FormularioEmissao({ conta, pagadores, cedentes }: FormularioEmissaoProp
         : { tipo: 'cadastrado', id: pagadorId },
     }
     try {
-      setEmitidos(await envio.executar(entrada))
-      requestAnimationFrame(() => tituloRef.current?.focus())
+      const boletos = await envio.executar(entrada)
+      // O boleto traz o pagador como o serviço o guardou (mesmo id). Só entra na lista o que foi
+      // salvo agora: sem "Salvar pagador" ou com documento já cadastrado, nada muda no cadastro.
+      const salvoAgora = novo && salvar ? boletos[0]?.pagador : undefined
+      if (salvoAgora) {
+        setSalvos((atuais) =>
+          atuais.some(({ id }) => id === salvoAgora.id) ? atuais : [...atuais, salvoAgora],
+        )
+      }
+      setEmitidos(boletos)
     } catch {
       requestAnimationFrame(() =>
         formRef.current?.querySelector<HTMLElement>('[type="submit"]')?.focus(),

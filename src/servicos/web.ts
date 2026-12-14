@@ -1,4 +1,6 @@
-import { configurarArmazenamentoSessao } from '@/demo/session'
+import { chooseAccount, configurarArmazenamentoSessao, startSession } from '@/demo/session'
+import { demoUser } from '@/demo/usuarios'
+import { isPortalPreview } from '@/lib/portalPreview'
 import { configurarArmazenamentoSimulado, type Armazenamento } from './http'
 import { notificarMudanca } from './simulado/assinaturas'
 
@@ -16,7 +18,12 @@ const armazenamentoNavegador: Armazenamento = {
   },
 }
 
-if (typeof window !== 'undefined') {
+if (isPortalPreview) {
+  // A prévia usa os armazenamentos em memória que os serviços já têm por padrão.
+  startSession(demoUser.id)
+  const account = demoUser.contas[0]
+  if (account) chooseAccount(account.id)
+} else if (typeof window !== 'undefined') {
   configurarArmazenamentoSimulado(armazenamentoNavegador)
   configurarArmazenamentoSessao({
     get: (chave) => sessionStorage.getItem(chave),

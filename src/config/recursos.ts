@@ -1,3 +1,5 @@
+import { PORTAL_PREVIEW_PATH } from '@/lib/portalPreview'
+
 /**
  * Registro dos recursos do banco que podem ficar liberados ou bloqueados na demonstração
  * comercial (P00b). Tudo continua construído e visível; o bloqueio só põe um cadeado e uma
@@ -8,6 +10,7 @@
  */
 
 export type RecursoId =
+  | 'vitrine.previa-portal'
   | 'home'
   | 'extrato'
   | 'extrato.comprovante'
@@ -35,6 +38,7 @@ export type RecursoId =
   | 'cobranca.pagadores'
   | 'cobranca.link'
   | 'aprovacoes'
+  | 'aprovacoes.exemplos'
   | 'cartoes'
   | 'cartoes.cartao'
   | 'credito'
@@ -60,13 +64,16 @@ export interface Recurso {
   id: RecursoId
   /** Nome que aparece na trilha, no título da tela bloqueada e na página de administração. */
   nome: string
-  /** Endereço do recurso; as rotas filhas (ex.: /banco/pix/devolver/:id) valem o mesmo id. */
+  /** Endereço da tela ou da página que contém a ação. */
   rota: string
+  /** A ação é controlada na página que a contém. */
+  acao?: true
   /** Quando o pai está bloqueado, os filhos também ficam. */
   pai?: RecursoId
 }
 
 export const RECURSOS: readonly Recurso[] = [
+  { id: 'vitrine.previa-portal', nome: 'Prévia do portal', rota: PORTAL_PREVIEW_PATH },
   { id: 'home', nome: 'Início', rota: '/banco' },
   { id: 'extrato', nome: 'Extrato', rota: '/banco/extrato' },
   {
@@ -159,6 +166,13 @@ export const RECURSOS: readonly Recurso[] = [
     pai: 'cobranca',
   },
   { id: 'aprovacoes', nome: 'Aprovações', rota: '/banco/aprovacoes' },
+  {
+    id: 'aprovacoes.exemplos',
+    nome: 'Gerar exemplos',
+    rota: '/banco/aprovacoes',
+    acao: true,
+    pai: 'aprovacoes',
+  },
   { id: 'cartoes', nome: 'Cartões', rota: '/banco/cartoes' },
   {
     id: 'cartoes.cartao',
@@ -259,6 +273,7 @@ export function recursoDaRota(caminho: string): Recurso | undefined {
   const reescrito = limpo.replace(/^\/banco\/em-breve\//, '/banco/')
   let achado: Recurso | undefined
   for (const r of RECURSOS) {
+    if (r.acao) continue
     const bate =
       r.id === 'home'
         ? reescrito === r.rota

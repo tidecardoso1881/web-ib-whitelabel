@@ -1,11 +1,47 @@
 import { describe, expect, it } from 'vitest'
-import { encargosPadrao } from '@/servicos/contratos/cobranca'
+import { encargosPadrao, type Pagador } from '@/servicos/contratos/cobranca'
 import {
   criarTitulos,
   lerPercentual,
+  pagadoresComSalvos,
   quantidadeRecorrencias,
   validarEncargos,
 } from './dadosEmissao'
+
+function pagador(id: string, nome: string): Pagador {
+  return {
+    id,
+    nome,
+    documento: '123.456.789-09',
+    email: 'pagador@example.test',
+    cep: '12345-678',
+    endereco: 'Rua Cedro do Luar, 12',
+    grupo: 'Sem grupo',
+  }
+}
+
+describe('Pagadores da busca da emissão', () => {
+  const cadastrado = pagador('pagador-1', 'Armazém Lago de Cedro')
+  const salvoAgora = pagador('pagador-2', 'Editora Luar de Cedro')
+
+  it('inclui o pagador que a tela acabou de salvar enquanto a consulta não o traz', () => {
+    expect(pagadoresComSalvos([cadastrado], [salvoAgora])).toEqual([cadastrado, salvoAgora])
+  })
+
+  it('não repete o pagador quando a consulta já o trouxe: vale o da consulta', () => {
+    const daConsulta = { ...salvoAgora, grupo: 'Editoras' }
+    expect(pagadoresComSalvos([cadastrado, daConsulta], [salvoAgora])).toEqual([
+      cadastrado,
+      daConsulta,
+    ])
+  })
+
+  it('devolve a mesma lista quando não há nada a juntar', () => {
+    const lista = [cadastrado]
+    expect(pagadoresComSalvos(lista, [])).toBe(lista)
+    expect(pagadoresComSalvos(lista, [cadastrado])).toBe(lista)
+  })
+})
 
 describe('Datas e valores da emissão', () => {
   it('preserva o total em centavos e ajusta vencimentos de fim de semana', () => {

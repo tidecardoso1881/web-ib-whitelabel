@@ -3,6 +3,7 @@ import { Download, Search } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { Button } from '@/components/actions/Button'
+import { isPortalPreview } from '@/lib/portalPreview'
 import { Tabs } from '@/components/controls/Tabs'
 import { formatDate } from '@/components/data/dates'
 import { ListToolbar } from '@/components/data/ListToolbar'
@@ -167,7 +168,7 @@ export function ExtratoPage() {
           data-tour="extrato-exportar"
           variant="secondary"
           icon={Download}
-          disabled={!pedido}
+          disabled={!pedido || isPortalPreview}
           onClick={() => setExportarAberto(true)}
         >
           Exportar
@@ -204,6 +205,7 @@ export function ExtratoPage() {
         <div data-tour="extrato-filtros">
           <ListToolbar
             onDownload={() => setExportarAberto(true)}
+            downloadDisabled={isPortalPreview}
             onReload={recarregar}
             onFilter={() => setFiltroAberto(true)}
             activeFilters={ativos}

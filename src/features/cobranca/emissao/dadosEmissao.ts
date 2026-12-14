@@ -7,10 +7,23 @@ import {
   type DadosEmissaoBoleto,
   type EncargosBoleto,
   type NovoPagador,
+  type Pagador,
   type TipoBoleto,
 } from '@/servicos/contratos/cobranca'
 
 export const etapasEmissao = ['Pagador', 'Cobrança', 'Encargos', 'Revisão'] as const
+
+/**
+ * Pagadores da busca: os da consulta mais os que esta tela acabou de salvar. A consulta só
+ * traz o pagador novo depois de recarregar (cada chamada do serviço leva tempo), então quem
+ * escolhe "Emitir outro" logo em seguida não pode ficar sem ele. O que a consulta já trouxe
+ * vale no lugar do salvo (mesmo id) e a lista não é recriada quando não há nada a juntar.
+ */
+export function pagadoresComSalvos(pagadores: Pagador[], salvos: Pagador[]): Pagador[] {
+  const ids = new Set(pagadores.map((pagador) => pagador.id))
+  const faltam = salvos.filter((pagador) => !ids.has(pagador.id))
+  return faltam.length > 0 ? [...pagadores, ...faltam] : pagadores
+}
 
 export const tiposCobranca: Record<TipoBoleto, string> = {
   simples: 'Simples',

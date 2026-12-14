@@ -3,10 +3,12 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Route, Routes } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import axe from 'axe-core'
 import { axeViolations, renderWithBrand } from '@/test/render'
 import { parseBrand } from '@/theme/brand/schema'
 import { isSafeSvgDataUrl } from '@/features/theme-lab/svgSafety'
 import { BrandEditor } from './editor/BrandEditor'
+import { importarLogos, importarTodasAsImagens } from '@/test/imagensDeTeste'
 import { LandingPage } from './LandingPage'
 
 function App() {
@@ -115,12 +117,14 @@ describe('E1 Monte seu banco', () => {
 
   it('H1.3-d resetar volta ao preto, cinza e branco', async () => {
     renderWithBrand(<BrandEditor />)
-    expect(screen.queryByText('Fonte dos títulos')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Compartilhar' })).not.toBeInTheDocument()
     await userEvent.click(screen.getByLabelText('Diamante'))
+    await userEvent.click(screen.getByLabelText('Montserrat'))
     expect(screen.getByLabelText('Diamante')).toBeChecked()
+    expect(screen.getByLabelText('Montserrat')).toBeChecked()
     await userEvent.click(screen.getByRole('button', { name: 'Resetar' }))
     expect(screen.getByLabelText('Linear')).toBeChecked()
+    expect(screen.getByLabelText('Roboto')).toBeChecked()
     expect(screen.getByText('#B5B5B5')).toBeInTheDocument()
   })
 
@@ -156,9 +160,87 @@ describe('E1 Monte seu banco', () => {
     renderWithBrand(<App />)
     await userEvent.click(screen.getByRole('link', { name: 'Monte seu banco' }))
     await userEvent.click(screen.getByRole('button', { name: 'Imagem de fundo e cartão' }))
+    await importarTodasAsImagens(userEvent.setup())
     await userEvent.click(screen.getByRole('link', { name: /ver meu banco/i }))
     expect(screen.getByText('Tela de login')).toBeInTheDocument()
     await waitFor(() => expect(JSON.stringify(localStorage)).toContain('background-card'))
+  })
+
+  it('P20-a sem as quatro imagens "Ver meu banco" não navega, diz o que falta e leva ao grupo Importar logo', async () => {
+    const user = userEvent.setup()
+    renderWithBrand(<App />)
+    await user.click(screen.getByRole('link', { name: 'Monte seu banco' }))
+    const seguir = screen.getByRole('link', { name: /ver meu banco/i })
+    expect(seguir).toHaveAttribute('aria-disabled', 'true')
+    expect(screen.getByText('Faltam 4 imagens')).toBeInTheDocument()
+    await user.click(seguir)
+    expect(screen.queryByText('Tela de login')).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Monte seu banco' })).toBeInTheDocument()
+    expect(
+      await screen.findByText(
+        'Para seguir, importe: logo normal, logo negativo, símbolo e imagem do login',
+      ),
+    ).toBeInTheDocument()
+    expect(screen.getByLabelText('Enviar logo normal')).toHaveFocus()
+    // Enter no botão (focado) também não navega.
+    seguir.focus()
+    await user.keyboard('{Enter}')
+    expect(screen.queryByText('Tela de login')).not.toBeInTheDocument()
+  })
+
+  it('P20-a o aviso lista só as imagens que ainda faltam', async () => {
+    const user = userEvent.setup()
+    renderWithBrand(<App />)
+    await user.click(screen.getByRole('link', { name: 'Monte seu banco' }))
+    await importarLogos(user, ['normal', 'símbolo'])
+    expect(await screen.findByText('Faltam 2 imagens')).toBeInTheDocument()
+    await user.click(screen.getByRole('link', { name: /ver meu banco/i }))
+    expect(
+      await screen.findByText('Para seguir, importe: logo negativo e imagem do login'),
+    ).toBeInTheDocument()
+  })
+
+  it('P20b-a só faltando a imagem do login, avisa "imagem do login" e leva ao grupo Importar imagem', async () => {
+    const user = userEvent.setup()
+    renderWithBrand(<App />)
+    await user.click(screen.getByRole('link', { name: 'Monte seu banco' }))
+    await importarLogos(user)
+    expect(await screen.findByText('Falta 1 imagem')).toBeInTheDocument()
+    expect(screen.getByText(/obrigatória/)).toBeInTheDocument()
+    await user.click(screen.getByRole('link', { name: /ver meu banco/i }))
+    expect(await screen.findByText('Para seguir, importe: imagem do login')).toBeInTheDocument()
+    expect(screen.getByLabelText('Enviar imagem do login')).toHaveFocus()
+    expect(screen.queryByText('Tela de login')).not.toBeInTheDocument()
+  })
+
+  it('P20-b com as quatro imagens o botão volta ao normal e segue para o login', async () => {
+    const user = userEvent.setup()
+    renderWithBrand(<App />)
+    await user.click(screen.getByRole('link', { name: 'Monte seu banco' }))
+    await importarTodasAsImagens(user)
+    const seguir = await screen.findByRole('link', { name: /ver meu banco/i })
+    expect(seguir).not.toHaveAttribute('aria-disabled')
+    expect(screen.queryByText(/Falta/)).not.toBeInTheDocument()
+    await user.click(seguir)
+    expect(screen.getByText('Tela de login')).toBeInTheDocument()
+  })
+
+  it('P20-c "Remover os logos" volta a bloquear o botão', async () => {
+    const user = userEvent.setup()
+    renderWithBrand(<App />)
+    await user.click(screen.getByRole('link', { name: 'Monte seu banco' }))
+    await importarTodasAsImagens(user)
+    await waitFor(() =>
+      expect(screen.getByRole('link', { name: /ver meu banco/i })).not.toHaveAttribute(
+        'aria-disabled',
+      ),
+    )
+    await user.click(screen.getByRole('button', { name: 'Remover os logos' }))
+    expect(await screen.findByText('Faltam 3 imagens')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /ver meu banco/i })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    )
   })
 
   it('tema só Escuro e Claro; painel em cores fixas e só as prévias com a marca', () => {
@@ -174,16 +256,10 @@ describe('E1 Monte seu banco', () => {
     ).toBeNull()
   })
 
-  it('prévia do portal navega pelo menu e o login troca de visão', async () => {
+  it('abre o portal em um frame e troca a visão do login', async () => {
     renderWithBrand(<BrandEditor />)
     const preview = screen.getByRole('region', { name: 'Pré-visualização' })
-    for (const nome of ['Pix', 'Cobrança', 'Extrato', 'Limites', 'FAQ', 'Início']) {
-      await userEvent.click(within(preview).getByRole('button', { name: nome }))
-      expect(within(preview).getByRole('button', { name: nome })).toHaveAttribute(
-        'aria-current',
-        'page',
-      )
-    }
+    expect(within(preview).getByTitle('Prévia do portal')).toHaveAttribute('src', '/previa/portal')
     const card = within(preview).getByRole('button', { name: 'Imagem de fundo e cartão' })
     await userEvent.click(card)
     expect(card).toHaveAttribute('aria-pressed', 'true')
@@ -212,13 +288,12 @@ describe('E1 Monte seu banco', () => {
     expect(screen.queryByLabelText('Cor inicial')).not.toBeInTheDocument()
   })
 
-  it('ver só o fundo esconde o conteúdo das prévias', async () => {
+  it('ver só o fundo esconde o conteúdo da prévia de login', async () => {
     renderWithBrand(<BrandEditor />)
     await userEvent.click(screen.getByRole('button', { name: 'Ver só o fundo' }))
-    expect(screen.queryByRole('button', { name: 'Pix' })).not.toBeInTheDocument()
     expect(screen.queryByText('Acesse sua conta')).not.toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Mostrar o conteúdo' }))
-    expect(screen.getByRole('button', { name: 'Pix' })).toBeInTheDocument()
+    expect(screen.getByText('Acesse sua conta')).toBeInTheDocument()
   })
 
   it('tema claro: fundo sempre branco, sem escolha de fundo; login sempre branco', async () => {
@@ -232,6 +307,11 @@ describe('E1 Monte seu banco', () => {
 
   it('editor sem violações de acessibilidade', async () => {
     const { container } = renderWithBrand(<BrandEditor />)
-    expect(await axeViolations(container)).toEqual([])
+    // O jsdom não carrega o documento da prévia. O Playwright cobre essa composição no navegador.
+    const resultado = await axe.run(container, {
+      iframes: false,
+      rules: { 'color-contrast': { enabled: false } },
+    })
+    expect(resultado.violations.map(({ id }) => id)).toEqual([])
   })
 })

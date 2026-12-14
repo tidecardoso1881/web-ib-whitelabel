@@ -31,6 +31,7 @@ import { DESTINO_NOTIFICACAO, contaMenu, contaMenuLista } from '@/features/conta
 import { demoUser, endSession, findAccount, servicos, type DemoAccount } from '@/servicos'
 import { useConsulta, useSession } from '@/servicos/react'
 import { TourMenu } from '@/features/tours/TourMenu'
+import { isPortalPreview } from '@/lib/portalPreview'
 import { useBrand } from '@/theme/BrandContext'
 
 const lastAccessFmt = new Intl.DateTimeFormat('pt-BR', {
@@ -127,6 +128,7 @@ export function Topbar({ onOpenMenu }: { onOpenMenu?: () => void }) {
             icon={hidden ? EyeOff : Eye}
             label={hidden ? 'Mostrar valores' : 'Ocultar valores'}
             aria-pressed={hidden}
+            disabled={isPortalPreview}
             labelSide="right"
             onClick={() => setHideValues(!hidden)}
           />
@@ -160,10 +162,12 @@ export function Topbar({ onOpenMenu }: { onOpenMenu?: () => void }) {
           variant="round"
           icon={dark ? Sun : Moon}
           label={dark ? 'Usar tema claro' : 'Usar tema escuro'}
+          disabled={isPortalPreview}
           onClick={() => setThemePreference(dark ? 'light' : 'dark')}
         />
-        <TourMenu />
+        <TourMenu disabled={isPortalPreview} />
         <NotificationBell
+          disabled={isPortalPreview}
           max={5}
           items={(naoLidas.dados?.itens ?? []).map((n) => ({
             id: n.id,
@@ -180,6 +184,7 @@ export function Topbar({ onOpenMenu }: { onOpenMenu?: () => void }) {
         />
         <DropdownMenu.Root>
           <DropdownMenu.Trigger
+            disabled={isPortalPreview}
             aria-label={`Menu de ${nome}`}
             className="flex size-12 items-center justify-center rounded-full bg-brand-fill text-label font-bold text-on-brand focus-visible:outline-2 focus-visible:outline-line-focus"
           >
