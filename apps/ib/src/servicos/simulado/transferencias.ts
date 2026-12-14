@@ -12,7 +12,7 @@ import {
   type EntradaTransferencia,
   type ResultadoTransferencia,
   type TransferenciasServico,
-} from '../contratos/transferencias'
+} from '@ib/contratos/transferencias'
 import { ErroServico, simularRede } from '../http'
 import { executarSimulado, exigirConta } from './comum'
 import { limitesSimulado } from './limites'

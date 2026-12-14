@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import type { BoletoDda } from '@/servicos/contratos/dda'
+import type { BoletoDda } from '@ib/contratos/dda'
 import { armazenamentoSimulado } from '@/servicos/http'
 import { ddaSimulado } from '@/servicos/simulado/dda'
 import { lancamentosSimulado } from '@/servicos/simulado/lancamentos'

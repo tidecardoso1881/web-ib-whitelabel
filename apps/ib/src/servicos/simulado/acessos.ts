@@ -13,8 +13,8 @@ import {
   type MatrizDoPerfil,
   type PerfilDeAcesso,
   type RegistroDeAcesso,
-} from '../contratos/acessos'
-import { contaSchema } from '../contratos/comum'
+} from '@ib/contratos/acessos'
+import { contaSchema } from '@ib/contratos/comum'
 import { ErroServico, armazenamentoSimulado, type Armazenamento } from '../http'
 import { notificarMudanca } from './assinaturas'
 import { executarSimulado, exigirConta } from './comum'

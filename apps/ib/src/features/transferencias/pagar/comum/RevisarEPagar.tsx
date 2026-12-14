@@ -8,7 +8,7 @@ import { DateField } from '@/components/data/DateField'
 import { formatDate } from '@/components/data/dates'
 import { Money } from '@/components/data/Money'
 import { Alert } from '@/components/feedback/Alert'
-import type { DocumentoPagamento, EntradaPagamento } from '@/servicos/contratos/pagamentos'
+import type { DocumentoPagamento, EntradaPagamento } from '@ib/contratos/pagamentos'
 import { comprovanteTransferenciaPath } from '../../comum/rotas'
 import { useConfirmarPagamento } from './useConfirmarPagamento'
 

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Money } from '@/components/data/Money'
-import type { ResumoCartoes as Resumo } from '@/servicos/contratos/cartoes'
+import type { ResumoCartoes as Resumo } from '@ib/contratos/cartoes'
 import { dataBR } from './valor'
 
 function Indicador({

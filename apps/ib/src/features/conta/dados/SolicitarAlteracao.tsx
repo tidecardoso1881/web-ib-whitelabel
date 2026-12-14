@@ -3,7 +3,7 @@ import { Button } from '@/components/actions/Button'
 import { Alert } from '@/components/feedback/Alert'
 import { Modal } from '@/components/overlays/Modal'
 import { cn } from '@/lib/cn'
-import { solicitarAlteracaoSchema } from '@/servicos/contratos/usuario'
+import { solicitarAlteracaoSchema } from '@ib/contratos/usuario'
 
 const FORM_ID = 'solicitar-alteracao-form'
 const MIN = 10

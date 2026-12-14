@@ -8,7 +8,7 @@ import { Badge } from '@/components/feedback/Badge'
 import { ConsultaEstado } from '@/components/feedback/ConsultaEstado'
 import { EmptyState } from '@/components/feedback/EmptyState'
 import { Select } from '@/components/fields/Select'
-import { categoriaCompraSchema, type CategoriaCompra } from '@/servicos/contratos/cartoes'
+import { categoriaCompraSchema, type CategoriaCompra } from '@ib/contratos/cartoes'
 import { useCompras } from '../comum/hooks'
 import { agruparPorDia, textoDaParcela } from './compras'
 

@@ -2,7 +2,7 @@
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
-import type { Pagador } from '@/servicos/contratos/cobranca'
+import type { Pagador } from '@ib/contratos/cobranca'
 import { renderWithBrand } from '@/test/render'
 import { pagadorVazio } from './dadosEmissao'
 import { PassoPagador } from './PassoPagador'

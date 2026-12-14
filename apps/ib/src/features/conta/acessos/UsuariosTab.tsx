@@ -17,7 +17,7 @@ import {
   statusUsuarioSchema,
   type StatusUsuario,
   type UsuarioDaConta,
-} from '@/servicos/contratos/acessos'
+} from '@ib/contratos/acessos'
 import { useMutacao, useConsulta } from '@/servicos/react'
 import { useAutorizar } from '../comum/useAutorizar'
 import { UsuarioForm, type DadosUsuario } from './UsuarioForm'

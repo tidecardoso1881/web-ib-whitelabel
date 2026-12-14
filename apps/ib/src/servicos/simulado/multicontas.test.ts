@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { demoUser } from '@/demo/usuarios'
-import { consolidadoSchema } from '../contratos/multicontas'
+import { consolidadoSchema } from '@ib/contratos/multicontas'
 import { multicontasSimulado } from './multicontas'
 
 const usuario = demoUser.id

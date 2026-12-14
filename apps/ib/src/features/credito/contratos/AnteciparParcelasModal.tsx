@@ -1,7 +1,7 @@
 import { Button } from '@/components/actions/Button'
 import { Money } from '@/components/data/Money'
 import { Modal } from '@/components/overlays/Modal'
-import type { ContratoCredito } from '@/servicos/contratos/credito'
+import type { ContratoCredito } from '@ib/contratos/credito'
 import { anteciparParcelas } from '../comum/calculoCredito'
 
 interface AnteciparParcelasModalProps {

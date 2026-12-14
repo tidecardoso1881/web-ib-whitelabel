@@ -8,7 +8,7 @@ import { EmptyState } from '@/components/feedback/EmptyState'
 import { SearchField } from '@/components/fields/SearchField'
 import { AreaLayout } from '@/components/layout/AreaLayout'
 import { servicos } from '@/servicos'
-import type { TarifaAvulsa } from '@/servicos/contratos/tarifas'
+import type { TarifaAvulsa } from '@ib/contratos/tarifas'
 import { useConsulta, useSession } from '@/servicos/react'
 import { consultarCobradasNoMes, correspondeBusca, dataCurta, textoGratuitas } from './tarifas'
 

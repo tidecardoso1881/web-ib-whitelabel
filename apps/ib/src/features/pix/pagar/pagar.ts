@@ -1,3 +1,4 @@
+import { BANCOS } from '@ib/contratos/bancos'
 import { isValidCpf, maskCpf, onlyDigits } from '@/lib/cpf'
 import type { PixContato } from '@/demo/pix'
 import { parseBrCode, type BrCode } from '../lib/brcode'
@@ -34,17 +35,7 @@ export interface Destinatario {
   contatoId?: string
 }
 
-/** Bancos fictícios da demonstração (código de 3 números + nome inventado). */
-export const BANCOS = [
-  { value: '001', label: '001 - Banco Aurora' },
-  { value: '033', label: '033 - Banco Meridiano' },
-  { value: '077', label: '077 - Banco Nimbus' },
-  { value: '104', label: '104 - Banco Vale Forte' },
-  { value: '237', label: '237 - Banco Estrela' },
-  { value: '260', label: '260 - Conta Digital Lumen' },
-  { value: '341', label: '341 - Banco Atlântico' },
-  { value: '756', label: '756 - Cooperativa Raízes' },
-]
+export { BANCOS } from '@ib/contratos/bancos'
 
 export const bancoNome = (codigo: string) =>
   BANCOS.find((b) => b.value === codigo)?.label ?? `${codigo} - Banco`

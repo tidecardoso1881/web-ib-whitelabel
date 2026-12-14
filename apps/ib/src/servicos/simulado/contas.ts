@@ -1,14 +1,14 @@
 import { saldoAtual } from '@/demo/lancamentos'
 import { chooseAccount, readSession } from '@/demo/session'
 import { demoUser, type DemoAccount } from '@/demo/usuarios'
-import { contaSchema } from '../contratos/comum'
+import { contaSchema } from '@ib/contratos/comum'
 import {
   contaBancariaSchema,
   listaContasSchema,
   listarContasSchema,
   type ContasServico,
-} from '../contratos/contas'
-import { saldoSchema } from '../contratos/lancamentos'
+} from '@ib/contratos/contas'
+import { saldoSchema } from '@ib/contratos/lancamentos'
 import { ErroServico } from '../http'
 import { executarSimulado } from './comum'
 

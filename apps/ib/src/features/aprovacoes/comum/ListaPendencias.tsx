@@ -17,7 +17,7 @@ import {
   idLancamentoAprovacao,
   motivoReprovacaoSchema,
   type Pendencia,
-} from '@/servicos/contratos/aprovacoes'
+} from '@ib/contratos/aprovacoes'
 import { useMutacao } from '@/servicos/react'
 import { DetalhePendencia } from './DetalhePendencia'
 import { colunasPendencia, idPendencia, nomePendencia } from './colunasPendencia'

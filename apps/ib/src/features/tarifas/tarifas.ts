@@ -1,7 +1,7 @@
 import { format, startOfMonth } from 'date-fns'
 import { servicos } from '@/servicos'
-import type { Lancamento } from '@/servicos/contratos/lancamentos'
-import type { TarifaAvulsa } from '@/servicos/contratos/tarifas'
+import type { Lancamento } from '@ib/contratos/lancamentos'
+import type { TarifaAvulsa } from '@ib/contratos/tarifas'
 
 const diaIso = (data: Date) => format(data, 'yyyy-MM-dd')
 

@@ -9,7 +9,7 @@ import {
   type NovoPagador,
   type Pagador,
   type TipoBoleto,
-} from '@/servicos/contratos/cobranca'
+} from '@ib/contratos/cobranca'
 
 export const etapasEmissao = ['Pagador', 'Cobrança', 'Encargos', 'Revisão'] as const
 

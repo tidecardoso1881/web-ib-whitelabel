@@ -1,6 +1,6 @@
 import { Money } from '@/components/data/Money'
 import type { DataColumn } from '@/components/data/tableSetup'
-import type { Pendencia } from '@/servicos/contratos/aprovacoes'
+import type { Pendencia } from '@ib/contratos/aprovacoes'
 
 export const colunasPendencia: DataColumn<Pendencia>[] = [
   { accessorKey: 'tipo', header: 'Tipo' },

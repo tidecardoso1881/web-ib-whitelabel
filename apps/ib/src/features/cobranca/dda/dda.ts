@@ -1,5 +1,5 @@
 import { dataIso } from '@/features/cobranca/comum/regrasBoleto'
-import type { BoletoDda } from '@/servicos/contratos/dda'
+import type { BoletoDda } from '@ib/contratos/dda'
 
 export const situacoesDda = [
   { value: 'a-vencer', label: 'A vencer', tone: 'neutro' },

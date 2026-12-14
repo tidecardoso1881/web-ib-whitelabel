@@ -4,7 +4,7 @@ import { Alert } from '@/components/feedback/Alert'
 import { Badge } from '@/components/feedback/Badge'
 import { PasswordDialog } from '@/components/security/PasswordDialog'
 import { servicos } from '@/servicos'
-import type { ContratoCredito } from '@/servicos/contratos/credito'
+import type { ContratoCredito } from '@ib/contratos/credito'
 import { useMutacao } from '@/servicos/react'
 
 interface OrdemAssinaturasProps {

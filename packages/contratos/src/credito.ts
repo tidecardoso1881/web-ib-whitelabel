@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { contaSchema, identificadorSchema, textoSchema } from './comum'
+import { contaSchema, identificadorSchema, textoSchema } from './comum.ts'
 
 export const produtoCreditoSchema = z.enum([
   'capital-de-giro',

@@ -24,7 +24,7 @@ import {
   instrucoesPath,
 } from '@/features/cobranca/comum/rotasCobranca'
 import { StatusBoleto } from '@/features/cobranca/comum/StatusBoleto'
-import type { Boleto } from '@/servicos/contratos/cobranca'
+import type { Boleto } from '@ib/contratos/cobranca'
 import { useConsulta, useSession } from '@/servicos/react'
 import { ConfirmarAcaoBoleto, type PedidoAcaoGestao } from './ConfirmarAcaoBoleto'
 import { DetalheBoleto } from './DetalheBoleto'

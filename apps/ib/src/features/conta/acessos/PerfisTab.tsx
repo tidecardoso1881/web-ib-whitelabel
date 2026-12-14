@@ -3,7 +3,7 @@ import { DataTable } from '@/components/data/DataTable'
 import { columnsFor } from '@/components/data/tableSetup'
 import { ConsultaEstado } from '@/components/feedback/ConsultaEstado'
 import { servicos } from '@/servicos'
-import { PERFIL_LABEL, type MatrizDoPerfil } from '@/servicos/contratos/acessos'
+import { PERFIL_LABEL, type MatrizDoPerfil } from '@ib/contratos/acessos'
 import { useConsulta } from '@/servicos/react'
 
 type Linha = MatrizDoPerfil['areas'][number]

@@ -7,7 +7,7 @@ import { columnsFor } from '@/components/data/tableSetup'
 import { DetailItem, DetailSection, Sheet } from '@/components/overlays/Sheet'
 import { maskDocumentoTerceiro } from '@/features/pix/lib/chave'
 import { onlyDigits } from '@/lib/cpf'
-import type { ItemLoteAprovacao, Pendencia } from '@/servicos/contratos/aprovacoes'
+import type { ItemLoteAprovacao, Pendencia } from '@ib/contratos/aprovacoes'
 
 interface DetalhePendenciaProps {
   pendencia: Pendencia

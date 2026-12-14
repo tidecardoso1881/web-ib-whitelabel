@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { servicos } from '@/servicos'
-import type { EntradaTransferencia } from '@/servicos/contratos/transferencias'
+import type { EntradaTransferencia } from '@ib/contratos/transferencias'
 
 describe('confirmação de transferências', () => {
   it('registra um débito e um crédito em tentativas concorrentes da mesma TEF', async () => {

@@ -5,7 +5,7 @@ import {
   listarLancamentosSchema,
   movimentoLancamentoSchema,
   type FiltrosLancamentos,
-} from '@/servicos/contratos/lancamentos'
+} from '@ib/contratos/lancamentos'
 
 export const canaisExtrato = canalLancamentoSchema.options
 export const tiposExtrato = [

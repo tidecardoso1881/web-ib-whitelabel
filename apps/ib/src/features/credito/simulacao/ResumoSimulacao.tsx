@@ -2,7 +2,7 @@ import { format, parseISO } from 'date-fns'
 import { useHideValues } from '@/components/data/hideValues'
 import { Money } from '@/components/data/Money'
 import { formatarTaxa } from '@/features/credito/comum/calculoCredito'
-import type { SimulacaoCredito } from '@/servicos/contratos/credito'
+import type { SimulacaoCredito } from '@ib/contratos/credito'
 
 interface ResumoSimulacaoProps {
   simulacao: Pick<

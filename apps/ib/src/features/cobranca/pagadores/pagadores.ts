@@ -1,5 +1,5 @@
 import { onlyDigits } from '@/lib/cpf'
-import type { Pagador } from '@/servicos/contratos/cobranca'
+import type { Pagador } from '@ib/contratos/cobranca'
 
 function normalizar(texto: string) {
   return texto

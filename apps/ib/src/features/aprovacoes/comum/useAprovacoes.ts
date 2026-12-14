@@ -1,5 +1,5 @@
 import { servicos } from '@/servicos'
-import type { Pendencia, TipoPendencia } from '@/servicos/contratos/aprovacoes'
+import type { Pendencia, TipoPendencia } from '@ib/contratos/aprovacoes'
 import { useConsulta } from '@/servicos/react'
 
 type Filtros = { status?: Pendencia['status']; tipo?: TipoPendencia }

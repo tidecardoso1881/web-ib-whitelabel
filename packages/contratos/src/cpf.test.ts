@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isValidCpf, maskCpf } from './cpf'
+import { isValidCpf, maskCpf } from './cpf.ts'
 
 describe('CPF', () => {
   it('aceita CPF válido com ou sem máscara', () => {

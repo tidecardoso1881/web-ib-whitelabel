@@ -10,7 +10,7 @@ import { formatarLinhaDigitavel } from '@/features/cobranca/comum/linhaDigitavel
 import { dataBoleto } from '@/features/cobranca/comum/regrasBoleto'
 import { downloadReceiptPdf } from '@/features/comprovante/receiptPdf'
 import { servicos } from '@/servicos'
-import type { Boleto } from '@/servicos/contratos/cobranca'
+import type { Boleto } from '@ib/contratos/cobranca'
 import { useMutacao } from '@/servicos/react'
 import { useBrand } from '@/theme/BrandContext'
 import { CodigoBarrasEmissao } from './CodigoBarrasEmissao'

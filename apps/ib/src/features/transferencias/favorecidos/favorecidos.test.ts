@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { Favorecido } from '@/servicos/contratos/favorecidos'
+import type { Favorecido } from '@ib/contratos/favorecidos'
 import { correspondeBusca, csvFavorecidos } from './favorecidos'
 
 const exemplo: Favorecido = {

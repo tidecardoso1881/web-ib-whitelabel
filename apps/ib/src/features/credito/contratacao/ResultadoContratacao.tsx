@@ -2,7 +2,7 @@ import { Lock } from 'lucide-react'
 import { Link } from 'react-router'
 import { Alert } from '@/components/feedback/Alert'
 import { useRecurso, useRotaLiberada } from '@/config/useRecurso'
-import type { ContratoCredito } from '@/servicos/contratos/credito'
+import type { ContratoCredito } from '@ib/contratos/credito'
 import { assinaturasPath, contratoPath } from '../comum/routes'
 import { ComprovanteContratacao } from './ComprovanteContratacao'
 

@@ -7,7 +7,7 @@ import {
   removerFavorecidoSchema,
   salvarFavorecidoSchema,
   type FavorecidosServico,
-} from '../contratos/favorecidos'
+} from '@ib/contratos/favorecidos'
 import { executarSimulado, exigirConta, paginar } from './comum'
 
 const dominio = 'favorecidos'

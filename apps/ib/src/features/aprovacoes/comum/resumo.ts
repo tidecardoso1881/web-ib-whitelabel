@@ -1,4 +1,4 @@
-import type { Pendencia, TipoPendencia } from '@/servicos/contratos/aprovacoes'
+import type { Pendencia, TipoPendencia } from '@ib/contratos/aprovacoes'
 
 export const tiposTransferencias = ['TED', 'TEF', 'Boleto', 'Pix', 'Lote'] as const
 

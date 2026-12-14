@@ -1,4 +1,4 @@
-import type { ProdutoCredito } from '@/servicos/contratos/credito'
+import type { ProdutoCredito } from '@ib/contratos/credito'
 
 export const creditoPath = '/banco/credito'
 export const simulacaoPath = (produto: ProdutoCredito) => `${creditoPath}/simulacao/${produto}`

@@ -7,8 +7,8 @@ import {
   type ContaConsolidada,
   type DiaPrevisto,
   type MulticontasServico,
-} from '../contratos/multicontas'
-import { usuarioSchema } from '../contratos/usuario'
+} from '@ib/contratos/multicontas'
+import { usuarioSchema } from '@ib/contratos/usuario'
 import { executarSimulado } from './comum'
 import { exigirUsuario } from './usuario'
 import { diaLocal } from './lancamentos'

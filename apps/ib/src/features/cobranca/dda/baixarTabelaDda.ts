@@ -1,5 +1,5 @@
 import { dataBoleto } from '@/features/cobranca/comum/regrasBoleto'
-import type { BoletoDda } from '@/servicos/contratos/dda'
+import type { BoletoDda } from '@ib/contratos/dda'
 import { situacoesDda } from './dda'
 
 const valorEmReais = new Intl.NumberFormat('pt-BR', {

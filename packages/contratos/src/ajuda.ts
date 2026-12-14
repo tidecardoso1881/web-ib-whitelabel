@@ -1,6 +1,6 @@
 import { z } from 'zod'
-import { identificadorSchema, textoSchema } from './comum'
-import { usuarioSchema } from './usuario'
+import { identificadorSchema, textoSchema } from './comum.ts'
+import { usuarioSchema } from './usuario.ts'
 
 /** Ajuda e perguntas frequentes (E12 · H12.9). Textos escritos para uma empresa cliente. */
 export const perguntaSchema = z.object({

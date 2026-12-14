@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import type { Pendencia } from '@/servicos/contratos/aprovacoes'
+import type { Pendencia } from '@ib/contratos/aprovacoes'
 import { filtrarHistorico } from './historico'
 
 const base: Pendencia = {

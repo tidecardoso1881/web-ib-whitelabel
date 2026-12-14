@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { cartaoSchema, compraSchema, listaCartoesSchema } from '../contratos/cartoes'
+import { cartaoSchema, compraSchema, listaCartoesSchema } from '@ib/contratos/cartoes'
 import type { Armazenamento } from '../http'
 import { comprasIniciais, criarCartoesSimulado } from './cartoes'
 

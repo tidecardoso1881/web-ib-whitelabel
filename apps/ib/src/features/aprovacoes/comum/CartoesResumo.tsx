@@ -1,6 +1,6 @@
 import { Money } from '@/components/data/Money'
 import { cn } from '@/lib/cn'
-import type { Pendencia, TipoPendencia } from '@/servicos/contratos/aprovacoes'
+import type { Pendencia, TipoPendencia } from '@ib/contratos/aprovacoes'
 import { resumirPendencias, tiposTransferencias } from './resumo'
 
 interface CartoesResumoProps {

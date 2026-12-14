@@ -17,14 +17,9 @@ import { dataBoleto, dataIso, diaUtil } from '@/features/cobranca/comum/regrasBo
 import { boletoPath, cobrancaPath, gestaoPath } from '@/features/cobranca/comum/rotasCobranca'
 import { maskValor, parseValor } from '@/features/pix/pagar/pagar'
 import { servicos } from '@/servicos'
-import { schemasCobranca } from '@/servicos/contratos/cobranca'
-import type {
-  AcaoBoleto,
-  Boleto,
-  Cedente,
-  ResultadoAcaoBoleto,
-} from '@/servicos/contratos/cobranca'
-import { identificadorSchema } from '@/servicos/contratos/comum'
+import { schemasCobranca } from '@ib/contratos/cobranca'
+import type { AcaoBoleto, Boleto, Cedente, ResultadoAcaoBoleto } from '@ib/contratos/cobranca'
+import { identificadorSchema } from '@ib/contratos/comum'
 import { useConsulta, useMutacao, useSession } from '@/servicos/react'
 
 const instrucoes = [

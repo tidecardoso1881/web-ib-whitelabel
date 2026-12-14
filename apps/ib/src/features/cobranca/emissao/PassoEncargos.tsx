@@ -1,6 +1,6 @@
 import { DateField } from '@/components/data/DateField'
 import { TextField } from '@/components/fields/TextField'
-import type { EncargosBoleto } from '@/servicos/contratos/cobranca'
+import type { EncargosBoleto } from '@ib/contratos/cobranca'
 
 export interface CamposEncargos {
   juros: string

@@ -20,7 +20,7 @@ import {
   type CarenciaCredito,
   type OfertaCredito,
   type SimulacaoCredito,
-} from '@/servicos/contratos/credito'
+} from '@ib/contratos/credito'
 import { useConsulta, useMutacao, useSession } from '@/servicos/react'
 import { ResumoSimulacao } from './ResumoSimulacao'
 import { TabelaSimulacao } from './TabelaSimulacao'

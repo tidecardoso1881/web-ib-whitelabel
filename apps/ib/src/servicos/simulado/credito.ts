@@ -4,7 +4,7 @@ import { lerAprovacoes } from '@/demo/aprovacoes'
 import { excedeAlcada } from '@/demo/limites'
 import { demoUser } from '@/demo/usuarios'
 import { calcularCredito, valorLiquidoAntecipacao } from '@/features/credito/comum/calculoCredito'
-import { idLancamentoAprovacao, type NovaPendencia } from '../contratos/aprovacoes'
+import { idLancamentoAprovacao, type NovaPendencia } from '@ib/contratos/aprovacoes'
 import {
   assinarCreditoSchema,
   contratarCreditoSchema,
@@ -21,8 +21,8 @@ import {
   type OfertaCredito,
   type ProdutoCredito,
   type SimulacaoCredito,
-} from '../contratos/credito'
-import { contaSchema } from '../contratos/comum'
+} from '@ib/contratos/credito'
+import { contaSchema } from '@ib/contratos/comum'
 import { armazenamentoSimulado, ErroServico } from '../http'
 import { aprovacoesSimulado } from './aprovacoes'
 import { assinar, notificarMudanca } from './assinaturas'
