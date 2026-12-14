@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>P24-3a · Separação do Comercial</title>
+    <style>
+      body {
+        margin: 3rem auto;
+        padding: 0 1.25rem;
+        max-width: 48rem;
+        font: 1rem/1.55 system-ui, sans-serif;
+      }
+      h1, h2 {
+        line-height: 1.2;
+      }
+      li + li {
+        margin-top: 0.5rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>P24-3a · Separação do Comercial</h1>
+      <p>
+        A página inicial e o editor estão no workspace <code>@ib/comercial</code>.
+        O servidor do Comercial encaminha as rotas e os arquivos do IB na mesma origem.
+        O formulário de contato é compartilhado pelos dois apps, e o IB ainda serve a prévia do
+        portal em <code>/previa/portal</code>.
+      </p>
+
+      <h2>Conferência na tela</h2>
+      <ol>
+        <li>
+          Rode <code>npm run dev</code> e abra <code>http://localhost:5173</code>.
+          Abra o formulário pelo botão “Quero o meu banco”.
+        </li>
+        <li>
+          Clique em “Monte seu banco”, altere a marca e confira as prévias de login e portal em
+          Escuro e Claro.
+        </li>
+        <li>
+          Importe os três logos e a imagem de login. Clique em “Ver meu banco” e confira a marca
+          na tela de entrada.
+        </li>
+        <li>
+          Entre no portal, abra o contato e use “Editar marca” no menu do usuário para voltar ao
+          editor.
+        </li>
+        <li>Confira o catálogo em <code>/componentes</code> e a bancada de tema em <code>/tema</code>.</li>
+      </ol>
+
+      <h2>Validação</h2>
+      <ul>
+        <li>
+          <code>npm ci</code>, <code>npm run check</code> e <code>npm run build</code> concluídos.
+          O Vitest passou nos 674 testes e a checagem de fronteiras ficou verde.
+        </li>
+        <li>
+          A rodada completa do Playwright na porta 5174 teve 1.686 testes aprovados, 14 pulados
+          pela suíte e nenhuma falha. O reteste do build final cobriu atalhos, catálogo, editor,
+          contato e prévia, com 158 aprovados e 2 pulados pela suíte.
+        </li>
+        <li>
+          No Windows, <code>npm run dev -- --port 5174</code> serviu a página inicial, o contato,
+          a prévia, o login, o portal e o catálogo. A conexão de atualização automática abriu
+          para os dois apps.
+        </li>
+        <li>A checagem de marca local foi pulada por falta da lista de termos.</li>
+      </ul>
+    </main>
+  </body>
+</html>
