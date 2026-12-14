@@ -17,7 +17,7 @@ import {
   situacaoCartaoSchema,
   type Cartao,
   type SituacaoCartao,
-} from '@/servicos/contratos/cartoes'
+} from '@ib/contratos/cartoes'
 import { EtapasCartao } from '../comum/EtapasCartao'
 import { SituacaoBadge } from '../comum/SituacaoBadge'
 import { useCartoes, useContaId } from '../comum/hooks'

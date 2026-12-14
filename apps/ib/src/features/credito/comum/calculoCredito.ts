@@ -6,7 +6,7 @@ import {
   parseISO,
   startOfDay,
 } from 'date-fns'
-import type { CarenciaCredito, ParcelaCredito } from '@/servicos/contratos/credito'
+import type { CarenciaCredito, ParcelaCredito } from '@ib/contratos/credito'
 
 interface ParametrosCredito {
   valor: number

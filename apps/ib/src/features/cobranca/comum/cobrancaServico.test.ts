@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { servicos } from '@/servicos'
-import { encargosPadrao, type EmitirBoletos } from '@/servicos/contratos/cobranca'
+import { encargosPadrao, type EmitirBoletos } from '@ib/contratos/cobranca'
 
 const conta = 'atlas'
 

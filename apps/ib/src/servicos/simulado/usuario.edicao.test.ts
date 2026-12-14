@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { regrasDaSenha } from '../contratos/usuario'
+import { regrasDaSenha } from '@ib/contratos/usuario'
 import type { Armazenamento } from '../http'
 import { criarUsuarioSimulado } from './usuario'
 

@@ -1,4 +1,4 @@
-import type { Notificacao } from '@/servicos/contratos/notificacoes'
+import type { Notificacao } from '@ib/contratos/notificacoes'
 
 export const notificacoesIniciais: readonly Notificacao[] = [
   {

@@ -5,9 +5,9 @@ import {
   identificadorSchema,
   paginaSchema,
   textoSchema,
-} from './comum'
-import { lancamentoSchema } from './lancamentos'
-import { LIMITE_LINHAS_LOTE, linhaLoteSchema, tipoLinhaLoteSchema } from './lotes'
+} from './comum.ts'
+import { lancamentoSchema } from './lancamentos.ts'
+import { LIMITE_LINHAS_LOTE, linhaLoteSchema, tipoLinhaLoteSchema } from './lotes.ts'
 
 export const tipoPendenciaSchema = z.enum([
   'TED',

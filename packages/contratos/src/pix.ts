@@ -5,7 +5,7 @@ import {
   identificadorSchema,
   paginaSchema,
   textoSchema,
-} from './comum'
+} from './comum.ts'
 
 const tipoChaveSchema = z.enum(['cnpj', 'cpf', 'email', 'celular', 'aleatoria'])
 const dadosChaveSchema = z.object({

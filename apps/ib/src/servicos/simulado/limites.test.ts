@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { limitePessoaSchema, limitesSchema, verificacaoLimiteSchema } from '../contratos/limites'
+import { limitePessoaSchema, limitesSchema, verificacaoLimiteSchema } from '@ib/contratos/limites'
 import { ErroServico } from '../http'
 import { limitesSimulado } from './limites'
 

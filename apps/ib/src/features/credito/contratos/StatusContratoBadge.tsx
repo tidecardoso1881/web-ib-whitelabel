@@ -1,5 +1,5 @@
 import { Badge, type BadgeTone } from '@/components/feedback/Badge'
-import type { ContratoCredito } from '@/servicos/contratos/credito'
+import type { ContratoCredito } from '@ib/contratos/credito'
 
 const situacoes = {
   ativo: { texto: 'Ativo', tom: 'sucesso' },

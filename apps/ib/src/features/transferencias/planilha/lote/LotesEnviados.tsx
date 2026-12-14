@@ -7,7 +7,7 @@ import { columnsFor, type DataColumn } from '@/components/data/tableSetup'
 import { Badge, type BadgeTone } from '@/components/feedback/Badge'
 import { ConsultaEstado } from '@/components/feedback/ConsultaEstado'
 import { servicos } from '@/servicos'
-import type { Lote } from '@/servicos/contratos/lotes'
+import type { Lote } from '@ib/contratos/lotes'
 import { useConsulta } from '@/servicos/react'
 import { baixarRetorno, rotuloSituacaoLote } from './lote'
 

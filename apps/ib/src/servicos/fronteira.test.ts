@@ -3,6 +3,7 @@ import { dirname, resolve, sep } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 const src = resolve('src')
+const contratos = resolve('../../packages/contratos/src')
 const demo = resolve(src, 'demo')
 const features = resolve(src, 'features')
 
@@ -45,21 +46,27 @@ describe('Fronteira da camada de serviços', () => {
     expect(resultados.flat()).toEqual([])
   })
 
-  it('P00c-e mantém contratos e simulados independentes dos imports de React', async () => {
+  it('P00c-e permite só Zod e módulos internos nos contratos e mantém simulados sem React', async () => {
     const fontes = (
-      await Promise.all(
-        ['contratos', 'simulado'].map((pasta) => arquivos(resolve(src, 'servicos', pasta))),
-      )
+      await Promise.all([arquivos(contratos), arquivos(resolve(src, 'servicos/simulado'))])
     ).flat()
     const producao = fontes.filter((arquivo) => !arquivo.endsWith('.test.ts'))
     const resultados = await Promise.all(
       producao.map(async (arquivo) =>
         (await dependencias(arquivo))
-          .filter(
-            (importacao) =>
+          .filter((importacao) => {
+            const caminho = caminhoDe(arquivo, importacao)
+            if (arquivo.startsWith(contratos + sep)) {
+              return (
+                importacao !== 'zod' &&
+                !(importacao.startsWith('./') && caminho.startsWith(contratos + sep))
+              )
+            }
+            return (
               /^(?:react|react-dom)(?:\/|$)/.test(importacao) ||
-              caminhoDe(arquivo, importacao) === resolve(src, 'servicos', 'react'),
-          )
+              caminho === resolve(src, 'servicos', 'react')
+            )
+          })
           .map((importacao) => ({ arquivo, importacao })),
       ),
     )

@@ -1,4 +1,4 @@
-import { atualizarPerfilSchema } from '@/servicos/contratos/usuario'
+import { atualizarPerfilSchema } from '@ib/contratos/usuario'
 
 export interface ValoresPerfil {
   nome: string

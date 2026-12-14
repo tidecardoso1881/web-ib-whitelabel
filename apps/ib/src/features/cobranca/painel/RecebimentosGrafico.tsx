@@ -3,7 +3,7 @@ import { useId } from 'react'
 import { Money } from '@/components/data/Money'
 import { useHideValues } from '@/components/data/hideValues'
 import { EmptyState } from '@/components/feedback/EmptyState'
-import type { ResumoCarteira } from '@/servicos/contratos/cobranca'
+import type { ResumoCarteira } from '@ib/contratos/cobranca'
 
 interface RecebimentosGraficoProps {
   dados: ResumoCarteira['recebidosPorDia']

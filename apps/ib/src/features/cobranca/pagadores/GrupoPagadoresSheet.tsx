@@ -5,7 +5,7 @@ import { Select } from '@/components/fields/Select'
 import { TextField } from '@/components/fields/TextField'
 import { Sheet } from '@/components/overlays/Sheet'
 import { servicos } from '@/servicos'
-import { nomeGrupoPagadoresSchema } from '@/servicos/contratos/cobranca'
+import { nomeGrupoPagadoresSchema } from '@ib/contratos/cobranca'
 import { useMutacao } from '@/servicos/react'
 
 interface GrupoPagadoresSheetProps {

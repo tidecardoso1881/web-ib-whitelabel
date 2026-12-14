@@ -1,11 +1,11 @@
 import { z } from 'zod'
-import { isValidCpf } from '@/lib/cpf'
-import { isValidCnpj } from '@/features/pix/lib/chave'
-import { contaSchema, dataLancamentoSchema, identificadorSchema, textoSchema } from './comum'
-import { favorecidoSchema } from './favorecidos'
-import { lancamentoSchema } from './lancamentos'
+import { isValidCpf } from './cpf.ts'
+import { isValidCnpj } from './chavePix.ts'
+import { contaSchema, dataLancamentoSchema, identificadorSchema, textoSchema } from './comum.ts'
+import { favorecidoSchema } from './favorecidos.ts'
+import { lancamentoSchema } from './lancamentos.ts'
 
-export const BANCO_PROPRIO = '999'
+export { BANCO_PROPRIO } from './bancos.ts'
 
 export const destinoTransferenciaSchema = favorecidoSchema
   .omit({ id: true, apelido: true })

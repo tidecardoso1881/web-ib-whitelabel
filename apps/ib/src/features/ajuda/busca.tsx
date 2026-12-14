@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import type { CategoriaAjuda, PerguntaAjuda } from '@/servicos/contratos/ajuda'
+import type { CategoriaAjuda, PerguntaAjuda } from '@ib/contratos/ajuda'
 
 /** Texto sem acento e sem maiúsculas, com o índice de cada letra no texto original. */
 function normalizarComIndices(texto: string) {

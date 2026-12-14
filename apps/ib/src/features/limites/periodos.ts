@@ -1,4 +1,4 @@
-import type { LimitePessoa } from '@/servicos/contratos/limites'
+import type { LimitePessoa } from '@ib/contratos/limites'
 
 export interface UsoPeriodo {
   total: number

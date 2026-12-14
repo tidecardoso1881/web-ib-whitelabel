@@ -1,5 +1,5 @@
 import { servicos, type Lancamento } from '@/servicos'
-import type { FiltrosLancamentos } from '@/servicos/contratos/lancamentos'
+import type { FiltrosLancamentos } from '@ib/contratos/lancamentos'
 import { diaExtrato } from './filtrosExtrato'
 
 export const TAMANHO_PAGINA_EXTRATO = 50

@@ -4,7 +4,7 @@ import {
   paginaFavorecidosSchema,
   remocaoFavorecidoSchema,
   type Favorecido,
-} from '../contratos/favorecidos'
+} from '@ib/contratos/favorecidos'
 import { ErroServico } from '../http'
 import { favorecidosSimulado } from './favorecidos'
 

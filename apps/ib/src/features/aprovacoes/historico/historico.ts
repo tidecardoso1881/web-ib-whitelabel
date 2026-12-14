@@ -1,5 +1,5 @@
 import { endOfDay, startOfDay } from 'date-fns'
-import type { Pendencia } from '@/servicos/contratos/aprovacoes'
+import type { Pendencia } from '@ib/contratos/aprovacoes'
 
 type Decisao = Exclude<Pendencia['status'], 'pendente'>
 

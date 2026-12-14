@@ -1,4 +1,8 @@
 {
   "files": [],
-  "references": [{ "path": "./apps/ib" }, { "path": "./tsconfig.e2e.json" }]
+  "references": [
+    { "path": "./packages/contratos" },
+    { "path": "./apps/ib" },
+    { "path": "./tsconfig.e2e.json" }
+  ]
 }

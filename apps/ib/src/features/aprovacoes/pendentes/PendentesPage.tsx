@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { ConsultaEstado } from '@/components/feedback/ConsultaEstado'
-import type { TipoPendencia } from '@/servicos/contratos/aprovacoes'
+import type { TipoPendencia } from '@ib/contratos/aprovacoes'
 import { CartoesResumo } from '../comum/CartoesResumo'
 import { ListaPendencias } from '../comum/ListaPendencias'
 import { useAprovacoes } from '../comum/useAprovacoes'

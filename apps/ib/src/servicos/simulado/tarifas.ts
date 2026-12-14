@@ -1,5 +1,5 @@
-import { contaSchema } from '../contratos/comum'
-import { tarifasContaSchema, type TarifasConta, type TarifasServico } from '../contratos/tarifas'
+import { contaSchema } from '@ib/contratos/comum'
+import { tarifasContaSchema, type TarifasConta, type TarifasServico } from '@ib/contratos/tarifas'
 import { executarSimulado, exigirConta } from './comum'
 
 const dominio = 'tarifas'

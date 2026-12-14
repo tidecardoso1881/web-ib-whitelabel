@@ -1,14 +1,14 @@
 import { z } from 'zod'
 import { enfileirar, lerAprovacoes } from '@/demo/aprovacoes'
-import type { Pendencia } from '../contratos/aprovacoes'
-import { contaSchema } from '../contratos/comum'
+import type { Pendencia } from '@ib/contratos/aprovacoes'
+import { contaSchema } from '@ib/contratos/comum'
 import {
   enviarLoteSchema,
   loteSchema,
   type Lote,
   type LotesServico,
   type RetornoLinhaLote,
-} from '../contratos/lotes'
+} from '@ib/contratos/lotes'
 import { ErroServico } from '../http'
 import { executarSimulado, exigirConta } from './comum'
 

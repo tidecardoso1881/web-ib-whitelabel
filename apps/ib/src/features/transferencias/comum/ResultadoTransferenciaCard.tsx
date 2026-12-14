@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Money } from '@/components/data/Money'
 import { Alert } from '@/components/feedback/Alert'
-import type { ResultadoTransferencia } from '@/servicos/contratos/transferencias'
+import type { ResultadoTransferencia } from '@ib/contratos/transferencias'
 import { comprovanteTransferenciaPath } from './rotas'
 
 interface ResultadoTransferenciaCardProps {

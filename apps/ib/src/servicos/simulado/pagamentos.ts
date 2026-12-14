@@ -24,7 +24,7 @@ import {
   type EntradaPagamento,
   type PagamentosServico,
   type ResultadoPagamento,
-} from '../contratos/pagamentos'
+} from '@ib/contratos/pagamentos'
 import { ErroServico, simularRede } from '../http'
 import { executarSimulado, exigirConta } from './comum'
 import { limitesSimulado } from './limites'

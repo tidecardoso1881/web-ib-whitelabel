@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { contaSchema, identificadorSchema, textoSchema } from './comum'
+import { contaSchema, identificadorSchema, textoSchema } from './comum.ts'
 
 /** Pacote de serviços da conta e tarifas avulsas (E12 · H12.8). Valores e nomes são fictícios. */
 export const pacoteSchema = z.object({

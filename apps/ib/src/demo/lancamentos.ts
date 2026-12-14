@@ -1,4 +1,4 @@
-import type { Lancamento } from '@/servicos/contratos/lancamentos'
+import type { Lancamento } from '@ib/contratos/lancamentos'
 import { dadosDaConta } from './conta'
 import { registros } from './lancamentosRegistros'
 import type { ContaId } from './lojaConta'
@@ -7,7 +7,7 @@ import { findAccount, type DemoAccount } from './usuarios'
 
 export { registrarLancamento, type NovoLancamento } from './lancamentosRegistros'
 
-export type { Lancamento } from '@/servicos/contratos/lancamentos'
+export type { Lancamento } from '@ib/contratos/lancamentos'
 export type CanalLancamento = Lancamento['canal']
 
 function historico(conta: DemoAccount) {

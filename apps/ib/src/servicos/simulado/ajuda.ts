@@ -6,8 +6,8 @@ import {
   type AjudaServico,
   type AvaliacoesAjuda,
   type CentralDeAjuda,
-} from '../contratos/ajuda'
-import { usuarioSchema } from '../contratos/usuario'
+} from '@ib/contratos/ajuda'
+import { usuarioSchema } from '@ib/contratos/usuario'
 import { ErroServico, armazenamentoSimulado, type Armazenamento } from '../http'
 import { notificarMudanca } from './assinaturas'
 import { executarSimulado } from './comum'

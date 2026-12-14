@@ -1,5 +1,5 @@
 import { Check } from 'lucide-react'
-import { ETAPAS, type EtapaCartao } from '@/servicos/contratos/cartoes'
+import { ETAPAS, type EtapaCartao } from '@ib/contratos/cartoes'
 import { cn } from '@/lib/cn'
 
 /**

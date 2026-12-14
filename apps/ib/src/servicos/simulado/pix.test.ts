@@ -12,7 +12,7 @@ import {
   pixChaveSchema,
   pixCobrancaSchema,
   pixTransacaoSchema,
-} from '../contratos/pix'
+} from '@ib/contratos/pix'
 import { ErroServico } from '../http'
 import '../web'
 import { pixSimulado } from './pix'

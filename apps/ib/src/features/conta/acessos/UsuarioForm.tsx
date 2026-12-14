@@ -9,7 +9,7 @@ import {
   perfilDeAcessoSchema,
   type PerfilDeAcesso,
   type UsuarioDaConta,
-} from '@/servicos/contratos/acessos'
+} from '@ib/contratos/acessos'
 import { maskValor, parseValor, valorParaCampo } from './valor'
 
 export interface DadosUsuario {

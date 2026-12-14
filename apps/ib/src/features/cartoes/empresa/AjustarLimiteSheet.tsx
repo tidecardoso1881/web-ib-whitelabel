@@ -7,7 +7,7 @@ import { Sheet, DetailItem } from '@/components/overlays/Sheet'
 import { useAutorizar } from '@/features/conta/comum/useAutorizar'
 import { servicos } from '@/servicos'
 import { useMutacao } from '@/servicos/react'
-import type { Cartao } from '@/servicos/contratos/cartoes'
+import type { Cartao } from '@ib/contratos/cartoes'
 import { maskValor, parseValor, valorParaCampo } from './valor'
 
 /**

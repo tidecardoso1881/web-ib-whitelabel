@@ -1,6 +1,6 @@
 import { servicos } from '@/servicos'
 import { useConsulta, useSession } from '@/servicos/react'
-import type { CategoriaCompra, SituacaoCartao } from '@/servicos/contratos/cartoes'
+import type { CategoriaCompra, SituacaoCartao } from '@ib/contratos/cartoes'
 
 /** Id da conta escolhida na sessão ('' sem conta). */
 export function useContaId() {

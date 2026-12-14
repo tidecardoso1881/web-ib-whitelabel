@@ -1,7 +1,7 @@
 import { nomeBanco } from '@/features/transferencias/comum/destino'
 import { onlyDigits } from '@/lib/cpf'
 import { servicos } from '@/servicos'
-import type { Favorecido } from '@/servicos/contratos/favorecidos'
+import type { Favorecido } from '@ib/contratos/favorecidos'
 
 export async function consultarFavorecidos(conta: string) {
   const tamanho = 100

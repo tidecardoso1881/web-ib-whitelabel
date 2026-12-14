@@ -1,4 +1,4 @@
-import type { Compra } from '@/servicos/contratos/cartoes'
+import type { Compra } from '@ib/contratos/cartoes'
 
 export interface DiaDeCompras {
   /** aaaa-mm-dd */

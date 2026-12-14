@@ -4,7 +4,7 @@ import {
   dispositivosSchema,
   perfilSchema,
   segurancaSchema,
-} from '../contratos/usuario'
+} from '@ib/contratos/usuario'
 import { ErroServico } from '../http'
 import { usuarioSimulado } from './usuario'
 

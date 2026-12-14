@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { contaSchema, identificadorSchema } from './comum'
+import { contaSchema, identificadorSchema } from './comum.ts'
 
 export const meioPagamentoLinkSchema = z.enum(['boleto', 'pix', 'cartao'])
 export const situacaoLinkSchema = z.enum(['ativo', 'pago', 'expirado', 'desativado'])

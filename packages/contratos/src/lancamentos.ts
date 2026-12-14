@@ -6,7 +6,7 @@ import {
   identificadorSchema,
   paginaSchema,
   textoSchema,
-} from './comum'
+} from './comum.ts'
 
 export const canalLancamentoSchema = z.enum([
   'Pix',

@@ -1,6 +1,6 @@
 import { z } from 'zod'
-import { contaSchema, identificadorSchema, textoSchema } from './comum'
-import { saldoSchema } from './lancamentos'
+import { contaSchema, identificadorSchema, textoSchema } from './comum.ts'
+import { saldoSchema } from './lancamentos.ts'
 
 export const listarContasSchema = z.strictObject({})
 export const contaBancariaSchema = z.object({

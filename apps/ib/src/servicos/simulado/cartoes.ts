@@ -12,7 +12,7 @@ import {
   type CartoesServico,
   type CategoriaCompra,
   type Compra,
-} from '../contratos/cartoes'
+} from '@ib/contratos/cartoes'
 import { ErroServico, armazenamentoSimulado, type Armazenamento } from '../http'
 import { notificarMudanca } from './assinaturas'
 import { executarSimulado, exigirConta } from './comum'

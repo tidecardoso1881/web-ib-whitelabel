@@ -2,7 +2,7 @@ import { Checkbox } from '@/components/controls/Checkbox'
 import { RadioGroup } from '@/components/controls/RadioGroup'
 import { Combobox } from '@/components/fields/Combobox'
 import { TextField } from '@/components/fields/TextField'
-import type { NovoPagador, Pagador } from '@/servicos/contratos/cobranca'
+import type { NovoPagador, Pagador } from '@ib/contratos/cobranca'
 import { camposNovoPagador } from './dadosEmissao'
 
 interface PassoPagadorProps {

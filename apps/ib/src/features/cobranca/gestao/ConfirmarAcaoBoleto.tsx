@@ -6,7 +6,7 @@ import { Alert } from '@/components/feedback/Alert'
 import { ConfirmDialog } from '@/components/overlays/ConfirmDialog'
 import { dataIso, diaUtil } from '@/features/cobranca/comum/regrasBoleto'
 import { servicos } from '@/servicos'
-import type { AcaoBoleto, Boleto } from '@/servicos/contratos/cobranca'
+import type { AcaoBoleto, Boleto } from '@ib/contratos/cobranca'
 import { useMutacao, useSession } from '@/servicos/react'
 import {
   acoesGestao,

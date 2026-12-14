@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { TokenDialog } from '@/components/security/TokenDialog'
 import { PIX_TOKEN_RECUSADO } from '@/features/pix/components/PixAuthorize'
 import { servicos } from '@/servicos'
-import type { EntradaTransferencia } from '@/servicos/contratos/transferencias'
+import type { EntradaTransferencia } from '@ib/contratos/transferencias'
 import { useMutacao } from '@/servicos/react'
 
 export function useConfirmarTransferencia() {
