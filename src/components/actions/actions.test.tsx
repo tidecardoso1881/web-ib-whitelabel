@@ -10,6 +10,22 @@ import { IconButton } from './IconButton'
 import { ShortcutTile } from './ShortcutTile'
 import { ToggleButton } from './ToggleButton'
 
+/**
+ * Propriedades de CSS que animam no elemento (`transition-[a,b]`). Texto e fundo não podem estar
+ * aí: o degradê do hover é imagem de fundo e não anima, e fundo e texto animando em tempos
+ * diferentes deixam um quadro com contraste baixo (o axe mede esse quadro, de vez em quando).
+ */
+function propriedadesAnimadas(elemento: HTMLElement) {
+  return /(?:^|\s)transition-\[([^\]]+)\]/.exec(elemento.className)?.[1].split(',') ?? []
+}
+
+function semAnimarCorNemFundo(elemento: HTMLElement, contexto: string) {
+  const animadas = propriedadesAnimadas(elemento)
+  expect(animadas, contexto).not.toContain('color')
+  expect(animadas, contexto).not.toContain('background-color')
+  expect(animadas, contexto).toContain('box-shadow')
+}
+
 describe('Button', () => {
   it('é um botão comum que não envia formulário sem querer', async () => {
     const onClick = vi.fn()
@@ -24,11 +40,7 @@ describe('Button', () => {
     // O degradê do hover não anima; se o texto animasse, ficaria claro sobre fundo claro por um instante.
     for (const variant of ['primary', 'secondary', 'ghost'] as const) {
       render(<Button variant={variant}>{variant}</Button>)
-      const classe = screen.getByRole('button', { name: variant }).className
-      const animadas = /(?:^|\s)transition-\[([^\]]+)\]/.exec(classe)?.[1].split(',') ?? []
-      expect(animadas, variant).not.toContain('color')
-      expect(animadas, variant).not.toContain('background-color')
-      expect(animadas, variant).toContain('box-shadow')
+      semAnimarCorNemFundo(screen.getByRole('button', { name: variant }), variant)
     }
   })
 
@@ -80,6 +92,13 @@ describe('IconButton', () => {
     expect(screen.getByRole('button', { name: 'Excluir' })).toBeInTheDocument()
     expect(await axeViolations(container)).toEqual([])
   })
+
+  it('não anima a cor do texto nem o fundo (mesma regra do Button)', () => {
+    for (const variant of ['outline', 'round', 'plain'] as const) {
+      render(<IconButton icon={Trash2} label={variant} variant={variant} />)
+      semAnimarCorNemFundo(screen.getByRole('button', { name: variant }), variant)
+    }
+  })
 })
 
 describe('ToggleButton', () => {
@@ -115,6 +134,23 @@ describe('ShortcutTile', () => {
       'aria-pressed',
       'true',
     )
+  })
+
+  it('não anima a cor do texto nem o fundo (mesma regra do Button)', () => {
+    render(
+      <>
+        <ShortcutTile icon={Download}>surface</ShortcutTile>
+        <ShortcutTile icon={Download} tone="raised">
+          raised
+        </ShortcutTile>
+        <ShortcutTile icon={Download} selected>
+          selecionado
+        </ShortcutTile>
+      </>,
+    )
+    for (const nome of ['surface', 'raised', 'selecionado']) {
+      semAnimarCorNemFundo(screen.getByRole('button', { name: nome }), nome)
+    }
   })
 })
 

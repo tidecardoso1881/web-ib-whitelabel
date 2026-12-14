@@ -68,7 +68,8 @@ export function IconButton({
       type={type}
       aria-label={label}
       className={cn(
-        'group relative inline-flex shrink-0 items-center justify-center transition-[background-color,box-shadow,color] duration-(--ib-duration-fast) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-focus disabled:cursor-not-allowed disabled:opacity-50',
+        // Só brilho e borda animam; texto e fundo trocam juntos (ver a nota em Button.tsx).
+        'group relative inline-flex shrink-0 items-center justify-center transition-[box-shadow,border-color] duration-(--ib-duration-fast) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-focus disabled:cursor-not-allowed disabled:opacity-50',
         hot ? v.hover : v.rest,
         className,
       )}
