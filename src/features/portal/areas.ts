@@ -4,16 +4,14 @@ export interface PortalArea {
   id: string
   label: string
   Icon: MenuIcon
-  /** A área já foi construída. Cada épico novo muda para true e registra a sua rota. */
+  /** A área tem endereço próprio no portal. */
   ready: boolean
 }
-
-const READY = new Set(['home', 'pix'])
 
 /** Áreas do menu lateral, na ordem do Figma. */
 export const portalAreas: PortalArea[] = menuIcons
   .filter((m) => m.id !== 'abrir-menu')
-  .map(({ id, label, Icon }) => ({ id, label, Icon, ready: READY.has(id) }))
+  .map(({ id, label, Icon }) => ({ id, label, Icon, ready: true }))
 
 export const findArea = (id: string | undefined) => portalAreas.find((a) => a.id === id) ?? null
 

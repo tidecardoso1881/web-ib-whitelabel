@@ -1,10 +1,40 @@
-import { Settings2 } from 'lucide-react'
+import {
+  DndContext,
+  KeyboardSensor,
+  PointerSensor,
+  TouchSensor,
+  closestCenter,
+  useSensor,
+  useSensors,
+  type Announcements,
+  type DragEndEvent,
+} from '@dnd-kit/core'
+import {
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
+import { ArrowDown, ArrowUp, GripVertical, Lock, RotateCcw, Settings2 } from 'lucide-react'
 import { useState, type ComponentType, type SVGProps } from 'react'
 import { useNavigate } from 'react-router'
 import { Button } from '@/components/actions/Button'
 import { Checkbox } from '@/components/controls/Checkbox'
 import { Sheet } from '@/components/overlays/Sheet'
-import { ShortcutTile } from './ShortcutTile'
+import { useRotaLiberada } from '@/config/useRecurso'
+import { cn } from '@/lib/cn'
+import { IconButton } from './IconButton'
+import { ShortcutTile, ShortcutTileDaRota } from './ShortcutTile'
+import {
+  alternarVisivel,
+  estadoPadrao,
+  lerAtalhos,
+  mover,
+  serializarAtalhos,
+  visiveis,
+  type EstadoAtalhos,
+} from './shortcutOrder'
 
 export interface Shortcut {
   id: string
@@ -19,19 +49,10 @@ export interface Shortcut {
   countLabel?: string
 }
 
-function load(key: string, all: string[]) {
-  try {
-    const saved = JSON.parse(localStorage.getItem(key) ?? 'null')
-    if (Array.isArray(saved)) return all.filter((id) => saved.includes(id))
-  } catch {
-    // valor estranho: volta a mostrar todos
-  }
-  return all
-}
-
 /**
  * Faixa de atalhos no topo de cada área: entrada rápida às tarefas mais usadas. O último
- * bloco, "Organizar atalhos", deixa a pessoa escolher quais aparecem (guardado no navegador).
+ * bloco, "Organizar atalhos", deixa a pessoa escolher quais aparecem e em que ordem (guardado no
+ * navegador). Sem nada salvo, todos aparecem na ordem de `items`.
  */
 export function ShortcutStrip({
   label,
@@ -44,30 +65,74 @@ export function ShortcutStrip({
   storageKey: string
 }) {
   const navigate = useNavigate()
-  const all = items.map((i) => i.id)
-  const [shown, setShown] = useState(() => load(storageKey, all))
+  const padrao = items.map((i) => i.id)
+  const [estado, setEstado] = useState(() => lerEstado(storageKey, padrao))
   const [open, setOpen] = useState(false)
-  const [draft, setDraft] = useState<string[]>(shown)
+  const [draft, setDraft] = useState<EstadoAtalhos>(estado)
+  const [anuncio, setAnuncio] = useState('')
+  // A mesma faixa pode ser reaproveitada por outra área (ex.: /banco/em-breve/:area):
+  // ao trocar a chave, relê o que foi salvo para a área nova.
+  const [chaveLida, setChaveLida] = useState(storageKey)
+  if (chaveLida !== storageKey) {
+    const lido = lerEstado(storageKey, padrao)
+    setChaveLida(storageKey)
+    setEstado(lido)
+    setDraft(lido)
+    setAnuncio('')
+    setOpen(false)
+  }
+  const porId = new Map(items.map((i) => [i.id, i]))
+  const nome = (id: string) => porId.get(id)?.label ?? id
 
   const save = () => {
-    const next = all.filter((id) => draft.includes(id))
-    setShown(next)
+    setEstado(draft)
     try {
-      localStorage.setItem(storageKey, JSON.stringify(next))
+      localStorage.setItem(storageKey, serializarAtalhos(draft))
     } catch {
       // sem armazenamento: vale só nesta visita
     }
     setOpen(false)
   }
 
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 5 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  )
+  const posicao = (id: string | number) =>
+    `${draft.ordem.indexOf(String(id)) + 1} de ${draft.ordem.length}`
+  const announcements: Announcements = {
+    onDragStart: ({ active }) =>
+      `Atalho ${nome(String(active.id))} pego. Posição ${posicao(active.id)}.`,
+    onDragOver: ({ active, over }) =>
+      over ? `Atalho ${nome(String(active.id))} sobre a posição ${posicao(over.id)}.` : undefined,
+    onDragEnd: ({ active, over }) =>
+      over
+        ? `Atalho ${nome(String(active.id))} solto na posição ${posicao(over.id)}.`
+        : `Atalho ${nome(String(active.id))} solto.`,
+    onDragCancel: ({ active }) =>
+      `Mover cancelado. O atalho ${nome(String(active.id))} voltou ao lugar.`,
+  }
+  const aoSoltar = ({ active, over }: DragEndEvent) => {
+    if (!over || active.id === over.id) return
+    setDraft((d) => mover(d, String(active.id), d.ordem.indexOf(String(over.id))))
+  }
+  const moverPorBotao = (id: string, passo: -1 | 1) => {
+    const para = draft.ordem.indexOf(id) + passo
+    if (para < 0 || para >= draft.ordem.length) return
+    setDraft(mover(draft, id, para))
+    setAnuncio(`${nome(id)} movido para a posição ${para + 1} de ${draft.ordem.length}`)
+  }
+
   return (
     <>
       <ul aria-label={label} className="flex flex-wrap gap-3">
-        {items
-          .filter((i) => shown.includes(i.id))
+        {visiveis(estado)
+          .flatMap((id) => porId.get(id) ?? [])
           .map((i) => (
             <li key={i.id} className="relative">
-              <ShortcutTile
+              <ShortcutTileDaRota
+                to={i.to}
                 icon={i.icon}
                 shape="wide"
                 onClick={() => navigate(i.to)}
@@ -76,7 +141,7 @@ export function ShortcutStrip({
               >
                 {i.label}
                 {i.isNew && <span className="sr-only"> (novidade)</span>}
-              </ShortcutTile>
+              </ShortcutTileDaRota>
               {i.isNew && (
                 <span
                   aria-hidden
@@ -101,7 +166,8 @@ export function ShortcutStrip({
             shape="wide"
             className="h-26 w-36"
             onClick={() => {
-              setDraft(shown)
+              setDraft(estado)
+              setAnuncio('')
               setOpen(true)
             }}
           >
@@ -124,20 +190,149 @@ export function ShortcutStrip({
           </>
         }
       >
-        <ul className="flex flex-col gap-3">
-          {items.map((i) => (
-            <li key={i.id}>
-              <Checkbox
-                label={i.label}
-                checked={draft.includes(i.id)}
-                onCheckedChange={(c) =>
-                  setDraft((d) => (c ? [...d, i.id] : d.filter((x) => x !== i.id)))
-                }
-              />
-            </li>
-          ))}
-        </ul>
+        <div className="flex flex-col gap-4">
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-detail text-content-secondary">
+              Marque o que aparece e arraste para mudar a ordem.
+            </p>
+            <Button
+              variant="ghost"
+              size="sm"
+              icon={RotateCcw}
+              onClick={() => {
+                setDraft(estadoPadrao(padrao))
+                setAnuncio('Atalhos na ordem e na visibilidade padrão')
+              }}
+            >
+              Restaurar padrão
+            </Button>
+          </div>
+          <DndContext
+            sensors={sensors}
+            collisionDetection={closestCenter}
+            onDragEnd={aoSoltar}
+            accessibility={{ announcements }}
+          >
+            <SortableContext items={draft.ordem} strategy={verticalListSortingStrategy}>
+              <ul className="flex flex-col gap-2">
+                {draft.ordem.flatMap((id, indice) => {
+                  const atalho = porId.get(id)
+                  if (!atalho) return []
+                  return (
+                    <LinhaDoAtalho
+                      key={id}
+                      atalho={atalho}
+                      visivel={!draft.ocultos.includes(id)}
+                      primeiro={indice === 0}
+                      ultimo={indice === draft.ordem.length - 1}
+                      onVisivel={(mostrar) => setDraft((d) => alternarVisivel(d, id, mostrar))}
+                      onMover={(passo) => moverPorBotao(id, passo)}
+                    />
+                  )
+                })}
+              </ul>
+            </SortableContext>
+          </DndContext>
+          <p role="status" aria-live="polite" aria-label="Posição dos atalhos" className="sr-only">
+            {anuncio}
+          </p>
+        </div>
       </Sheet>
     </>
+  )
+}
+
+/** Nome do atalho na lista "Organizar atalhos": com cadeado quando o recurso está bloqueado. */
+function NomeDoAtalho({ atalho }: { atalho: Shortcut }) {
+  const liberado = useRotaLiberada(atalho.to)
+  return (
+    <span className="inline-flex items-center gap-2">
+      {atalho.label}
+      {!liberado && (
+        <>
+          <Lock aria-hidden className="size-4 text-content-secondary" />
+          <span className="sr-only">(bloqueado na demonstração)</span>
+        </>
+      )}
+    </span>
+  )
+}
+
+function lerEstado(chave: string, padrao: string[]): EstadoAtalhos {
+  try {
+    return lerAtalhos(localStorage.getItem(chave), padrao)
+  } catch {
+    return estadoPadrao(padrao)
+  }
+}
+
+/** Uma linha de "Organizar atalhos": alça de arrastar, caixa de mostrar e botões de mover. */
+function LinhaDoAtalho({
+  atalho,
+  visivel,
+  primeiro,
+  ultimo,
+  onVisivel,
+  onMover,
+}: {
+  atalho: Shortcut
+  visivel: boolean
+  primeiro: boolean
+  ultimo: boolean
+  onVisivel: (mostrar: boolean) => void
+  onMover: (passo: -1 | 1) => void
+}) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    setActivatorNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: atalho.id })
+  return (
+    <li
+      ref={setNodeRef}
+      style={{ transform: CSS.Translate.toString(transform), transition }}
+      className={cn(
+        'flex items-center gap-2 rounded-md bg-surface px-2 py-1.5',
+        isDragging && 'relative z-10 shadow-md',
+      )}
+    >
+      <IconButton
+        ref={setActivatorNodeRef}
+        icon={GripVertical}
+        label={`Arrastar ${atalho.label}`}
+        variant="plain"
+        labelSide="right"
+        className="cursor-grab touch-none"
+        {...attributes}
+        {...listeners}
+      />
+      <div className="min-w-0 flex-1">
+        <Checkbox
+          label={<NomeDoAtalho atalho={atalho} />}
+          checked={visivel}
+          onCheckedChange={onVisivel}
+        />
+      </div>
+      <IconButton
+        icon={ArrowUp}
+        label={`Mover ${atalho.label} para cima`}
+        variant="plain"
+        labelSide="left"
+        disabled={primeiro}
+        onClick={() => onMover(-1)}
+      />
+      <IconButton
+        icon={ArrowDown}
+        label={`Mover ${atalho.label} para baixo`}
+        variant="plain"
+        labelSide="left"
+        disabled={ultimo}
+        onClick={() => onMover(1)}
+      />
+    </li>
   )
 }

@@ -4,9 +4,8 @@ import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { setHideValues } from '@/components/data/hideValues'
-import { demoDelay } from '@/demo/conta'
-import { chooseAccount, startSession } from '@/demo/session'
-import { demoUser } from '@/demo/usuarios'
+import { chooseAccount, startSession } from '@/servicos'
+import { demoUser } from '@/servicos'
 import { TransactionDetail } from '@/features/comprovante/TransactionDetail'
 import { HomePage } from '@/features/home/HomePage'
 import { axeViolations } from '@/test/render'
@@ -39,7 +38,6 @@ function App({ start }: { start: string }) {
 const trail = () => screen.getByRole('navigation', { name: 'Você está em' })
 
 beforeEach(() => {
-  demoDelay.min = demoDelay.max = 0
   startSession(demoUser.id)
   chooseAccount('atlas')
 })
@@ -93,7 +91,7 @@ describe('Padrões do benchmark', () => {
     const { container } = render(<App start="/banco/comprovante/m1" />)
     expect(within(trail()).getByRole('link', { name: 'Extrato' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 1, name: 'Comprovante' })).toBeInTheDocument()
-    expect(screen.getAllByText('Concluída').length).toBeGreaterThan(0)
+    expect((await screen.findAllByText('Concluída')).length).toBeGreaterThan(0)
     expect(screen.getByText('Valor enviado')).toBeInTheDocument()
     expect(
       screen.getByRole('button', { name: 'Copiar código de autenticação' }),
@@ -102,8 +100,8 @@ describe('Padrões do benchmark', () => {
     expect(await axeViolations(container)).toEqual([])
   })
 
-  it('B6 comprovante inexistente avisa sem erro', () => {
+  it('B6 comprovante inexistente avisa sem erro', async () => {
     render(<App start="/banco/comprovante/nada" />)
-    expect(screen.getByText('Comprovante não encontrado')).toBeInTheDocument()
+    expect(await screen.findByText('Comprovante não encontrado')).toBeInTheDocument()
   })
 })

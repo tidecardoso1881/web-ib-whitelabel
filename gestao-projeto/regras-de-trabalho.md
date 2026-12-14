@@ -61,6 +61,12 @@ Para 3 ou 4 agentes trabalharem em paralelo sem se atrapalhar:
 - Antes do PR, cada feature traz a `develop` mais recente para dentro dela e resolve o que for preciso ali, nunca na `develop`.
 - **Depois de trocar de branch, o servidor de teste é reiniciado.** Senão o Tailwind continua mostrando o estilo antigo.
 
+## Repositório limpo (Tide, 12/12/2026)
+
+O GitHub é vitrine: quem baixar o projeto vê só o produto. **Não entram no repositório:** a pasta de orquestração local (`_orquestra/`), cartões de tarefa, logs de agentes, pastas de trabalho (`.worktrees/`), rascunhos e anotações de agentes, prints soltos, `test-results/`, `playwright-report/`, caches (`.figma-cache/`) e arquivos de editor. O `.gitignore` cobre esses itens; mesmo assim, o Claude confere a lista de arquivos de cada PR antes do merge e devolve o que tiver arquivo de processo.
+
+Entram: código, testes, design system e a documentação de produto e gestão em `gestao-projeto/` (visão, roadmap, decisões, changelog, regras, PRD, épicos, SDD, relatórios de entrega).
+
 ## Qualidade
 
 - Nenhuma cor ou medida fixa no código das telas: `npm run lint` barra.

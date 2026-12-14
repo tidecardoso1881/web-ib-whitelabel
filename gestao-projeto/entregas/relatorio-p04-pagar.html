@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P04 · Pagar boleto e convênios</title>
+<style>
+:root{--ink:#1B1B2F;--muted:#5B6472;--line:#E3E8EC;--teal-d:#0A5457;--bg:#F7FAFA}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#0D3B40;color:#fff;padding:36px 48px}
+header h1{margin:0 0 6px;font-size:28px} header p{margin:0;opacity:.85;max-width:900px}
+main{max-width:1000px;margin:0 auto;padding:24px 48px 80px}
+section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px 28px;margin:20px 0}
+h2{margin:0 0 8px;font-size:20px;color:var(--teal-d)}
+code{font:13px ui-monospace,Consolas,monospace;background:#F1F4F6;padding:1px 5px;border-radius:4px}
+ol li,ul li{margin:6px 0}
+table{width:100%;border-collapse:collapse;font-size:14px} th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top} th{background:#F1F4F6}
+</style>
+</head>
+<body>
+<header>
+  <h1>P04 · Pagar boleto e convênios</h1>
+  <p>Em Transferências e pagamentos, o atalho "Pagar" agora abre uma tela de verdade, com duas abas: Boleto (H7.4) e Contas e tributos (H7.5). Tudo com dados fictícios.</p>
+</header>
+<main>
+  <section>
+    <h2>O que o Tide confere na tela</h2>
+    <ol>
+      <li>Em <strong>Transferências e pagamentos &gt; Pagar</strong> abre a aba "Boleto". Clique em "Usar boleto de exemplo" e escolha um dos três (um deles vencido): o campo é preenchido e o boleto é lido na hora.</li>
+      <li>A revisão mostra o beneficiário, o documento dele com o miolo escondido, o vencimento, o valor e o total. No boleto vencido aparecem multa e juros, um aviso de "Vencido há N dia(s)", e só dá para pagar hoje.</li>
+      <li>Digite uma linha digitável com um número trocado: ao sair do campo aparece "Confira a linha digitável: o dígito verificador não confere" e a tela não avança. Uma linha incompleta diz quantos números faltam.</li>
+      <li>Em "Quando pagar?" escolha "Pagar hoje" ou "Agendar" (data de amanhã até o vencimento). Confirme com o token. Pagar hoje lança o débito no Extrato e baixa o saldo; agendar põe o lançamento em "Futuros".</li>
+      <li>Depois de pagar, "Ver comprovante" abre o comprovante, com "Baixar comprovante" em PDF.</li>
+      <li>Um boleto acima de R$ 50.000,00 (ou do limite de Pagamentos) vai para <strong>Aprovações</strong> como tipo "Boleto" e só entra no Extrato quando aprovado.</li>
+      <li>Se o saldo não cobre o total, aparece "Saldo insuficiente" e nada é lançado. Teste na conta Ateliê Verde (saldo de R$ 18.204,60) com um boleto de valor maior.</li>
+      <li>Aba <strong>Contas e tributos</strong>: o código de 48 números (começa com 8) mostra a empresa inventada (Energia, Água, Telefonia, Prefeitura ou DAS), o valor e o vencimento, e paga do mesmo jeito. "Usar convênio de exemplo" traz quatro (um vencido).</li>
+      <li>Ainda em Contas e tributos, escolha "Preencher DARF": código da receita, período (mm/aaaa), CNPJ e valor principal. O vencimento é o dia 20 do mês seguinte; depois dele entram multa e juros.</li>
+      <li>"Ocultar valores" esconde todos os valores, e a tela funciona no computador e no tablet, nos temas Escuro e Claro.</li>
+      <li>Em "Recursos da demonstração" (modo administrador) há dois recursos novos, "Pagar boleto pela linha digitavel" e "Pagar contas e tributos", filhos de "Pagar boleto". Bloquear um deles tira a aba da tela.</li>
+    </ol>
+  </section>
+  <section>
+    <h2>Como foi feito</h2>
+    <ul>
+      <li><strong>Serviço novo <code>pagamentos</code></strong> (contrato em <code>src/servicos/contratos/pagamentos.ts</code>, simulado em <code>src/servicos/simulado/pagamentos.ts</code>): <code>consultarCodigo</code>, <code>exemplos</code>, <code>calcularDarf</code> e <code>confirmar</code>. As rotas REST estão no contrato e em <code>contrato-ib.md</code>.</li>
+      <li><strong>Leitura dos códigos</strong> em <code>pagar/comum/codigoPagamento.ts</code>: boleto de 47 dígitos (módulo 10 por campo e módulo 11 no geral, reaproveitando o <code>linhaDigitavel.ts</code> da Cobrança) e convênio de 48 dígitos. Os códigos são fictícios.</li>
+      <li><strong>Pagamento</strong>: mesmo padrão da TED (idempotência pelo identificador, token, limite e alçada), com Pagamentos como tipo de limite e "Boleto" como tipo de pendência em Aprovações. O saldo é conferido antes de lançar ou de mandar para aprovação.</li>
+      <li><strong>Componente comum</strong> <code>RevisarEPagar</code>: resumo, pagar hoje ou agendar, token e resultado, usado pelas duas abas.</li>
+      <li><strong>Abas como rotas</strong>: <code>/banco/transferencias/pagar/boleto</code> e <code>/convenios</code>, cada uma com o seu recurso bloqueável (pai <code>pagar</code>).</li>
+    </ul>
+  </section>
+  <section>
+    <h2>Testes</h2>
+    <table>
+      <tr><th>O que</th><th>Onde</th></tr>
+      <tr><td>Leitura dos códigos (47 e 48 dígitos), encargos e DARF</td><td><code>codigoPagamento.test.ts</code> (6)</td></tr>
+      <tr><td>Serviço: exemplos, hoje, agendado, repetição, alçada com aprovação, saldo insuficiente, convênio e DARF</td><td><code>pagamentos.test.ts</code> (7)</td></tr>
+      <tr><td>Aba Boleto (H7.4-a a f, ocultar valores, acessibilidade)</td><td><code>e2e/transferencias/h7-4-boleto.spec.ts</code> (11 por projeto)</td></tr>
+      <tr><td>Aba Contas e tributos (H7.5-a e b, ocultar valores, acessibilidade)</td><td><code>e2e/transferencias/h7-5-convenios.spec.ts</code> (14 por projeto)</td></tr>
+      <tr><td>Transferências, Aprovações, Recursos e P00 base</td><td>Suíte inteira nos 4 projetos: verde</td></tr>
+    </table>
+  </section>
+  <section>
+    <h2>Para decidir ou saber</h2>
+    <ul>
+      <li>O texto de erro dos campos (componente <code>Field</code>, cor <code>text-danger</code>) tem contraste baixo no tema Claro, e o botão "ghost" também no hover. É defeito dos componentes compartilhados, não do P04; o e2e de acessibilidade de H7.5 só ignora o contraste nos passos com erro na tela.</li>
+      <li>O pagamento de boleto vencido só pode ser feito hoje (não há agendamento depois do vencimento). Multa de 2% e juros de 1% ao mês são regra de demonstração.</li>
+      <li>Ficam de fora: o código de barras de 44 dígitos (só a linha digitável de 47), a leitura por câmera, o DARF com código de barras real e o pagamento em lote.</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>

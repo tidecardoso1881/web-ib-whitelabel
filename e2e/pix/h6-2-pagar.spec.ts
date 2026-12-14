@@ -213,7 +213,9 @@ test.describe('H6.2 Pagar com Pix', () => {
     await campo(page, 'Valor').fill('250000') // acima do limite de agora, mas é agendado
     await page.getByRole('radio', { name: 'Agendar para outra data' }).click()
 
-    const hoje = new Date()
+    // "Hoje" no fuso do navegador do teste (São Paulo), não no da máquina que roda o teste:
+    // entre 21h e meia-noite de Brasília a data UTC já é o dia seguinte.
+    const hoje = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Sao_Paulo' }))
     const dia = (d: Date) =>
       `${String(d.getDate()).padStart(2, '0')}${String(d.getMonth() + 1).padStart(2, '0')}${d.getFullYear()}`
     await campo(page, 'Data do envio').fill(dia(hoje))

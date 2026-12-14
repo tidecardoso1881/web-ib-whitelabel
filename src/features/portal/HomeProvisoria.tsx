@@ -1,6 +1,6 @@
 import { Money } from '@/components/data/Money'
-import { useSession } from '@/demo/session'
-import { demoUser, findAccount } from '@/demo/usuarios'
+import { useSession } from '@/servicos/react'
+import { demoUser, findAccount } from '@/servicos'
 
 /** Início provisório até o E4 (Home e painel de widgets). */
 export function HomeProvisoria() {

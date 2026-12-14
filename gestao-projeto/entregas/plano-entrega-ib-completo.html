@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plano · IB completo para a demonstração de segunda (14/12)</title>
+<style>
+:root{--ink:#1B1B2F;--muted:#5B6472;--line:#E3E8EC;--teal:#0F8385;--teal-d:#0A5457;--bg:#F7FAFA}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:linear-gradient(135deg,#0B1220,#0D3B40);color:#fff;padding:36px 48px}
+header h1{margin:0 0 6px;font-size:28px} header p{margin:0;opacity:.85;max-width:960px}
+nav{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);padding:10px 48px;display:flex;gap:16px;flex-wrap:wrap;z-index:2}
+nav a{color:var(--teal-d);text-decoration:none;font-weight:600;font-size:14px}
+main{max-width:1240px;margin:0 auto;padding:20px 48px 80px}
+section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px 28px;margin:20px 0}
+h2{margin:0 0 6px;font-size:22px;color:var(--teal-d)} h3{margin:18px 0 6px;font-size:16px}
+.sub{color:var(--muted);margin:0 0 12px}
+table{width:100%;border-collapse:collapse;font-size:13.5px;margin:8px 0} th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#F1F6F6;font-weight:600}
+code{font:12.5px ui-monospace,Consolas,monospace;background:#F1F4F6;padding:1px 5px;border-radius:4px}
+pre{background:#0B1220;color:#D5F0EE;border-radius:10px;padding:12px 16px;font:13px/1.5 ui-monospace,Consolas,monospace;overflow:auto;white-space:pre-wrap}
+.dec{background:#FFF8E6;border:1px solid #F3DFA8;border-radius:10px;padding:10px 14px;margin:10px 0}
+.ok{background:#E9F7F1;border:1px solid #BFE6D4;border-radius:10px;padding:10px 14px;margin:10px 0}
+.tag{display:inline-block;border-radius:20px;padding:0 8px;font-size:12px;font-weight:600;margin-right:4px;white-space:nowrap}
+.m{background:#E3F4EE;color:#0A6B4F} .n{background:#EEF0F4;color:#4A5466}
+.cx{background:#E8EEFF;color:#2B3F9E} .cc{background:#FFF0E3;color:#9A4A0B} .op{background:#F3E8FF;color:#6A2D9E}
+.g{color:#0A6B4F;font-weight:600} .p{color:#9A6A00;font-weight:600} .x{color:#9E2B2B;font-weight:600}
+ol li,ul li{margin:5px 0}
+details{border:1px solid var(--line);border-radius:10px;padding:8px 14px;margin:10px 0;background:#FCFEFE}
+summary{cursor:pointer;font-weight:600;color:var(--teal-d)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Plano · IB completo para a demonstração de segunda (14/12)</h1>
+  <p>Novo modelo de trabalho: o Claude (Opus) é PO, arquiteto, QA e porteiro do merge; o Codex (dev sênior) e o Claude Code (dev júnior) só codam. Todo o código sai hoje, sábado 12/12; domingo é dia de refinar tela a tela; segunda de manhã a demonstração roda no computador do Tide.</p>
+</header>
+<nav>
+  <a href="#decisoes">O que o Tide decide</a><a href="#status">Onde estamos</a><a href="#escopo">Escopo</a><a href="#pacotes">Pacotes</a><a href="#papeis">Quem faz o quê</a><a href="#pipeline">Pipeline e Kanban</a><a href="#cronograma">Cronograma</a><a href="#riscos">Riscos</a>
+</nav>
+<main>
+
+<section id="decisoes">
+  <h2>1. O que o Tide decide agora</h2>
+  <p class="sub">Com estes 4 "ok", o Claude cria a pasta de comunicação, escreve o contrato da base e manda a primeira tarefa em menos de 1 hora.</p>
+  <ol>
+    <li><b>Escopo:</b> obrigatório = todo item do menu abre uma área de verdade com o fluxo principal funcionando; desejável = o resto de cada épico, feito se sobrar tempo hoje (seção 3).</li>
+    <li><b>Regra de merge só neste fim de semana:</b> hoje o código entra na <code>develop</code> depois do porteiro técnico do Claude (pipeline verde, code review, security review e testes de navegador), <b>sem esperar a tela do Tide</b>. Domingo o Tide valida tudo na tela, na <code>develop</code>. A <code>main</code> (a demonstração) só recebe o que o Tide aprovou na tela.</li>
+    <li><b>Pipeline por pasta no seu computador:</b> a pasta <code>_orquestra</code> dentro de <code>D:\06. Portal IB Whitelabel</code>, com Kanban, cartões de tarefa e um loop visível de 5 em 5 minutos em cada terminal de dev (seção 6).</li>
+    <li><b>Modelos e paralelismo:</b> Codex no raciocínio médio (alto na base e na Cobrança); Claude Code no <b>Sonnet</b>. Um terminal de cada (<code>codex-1</code> e <code>claude-1</code>); o paralelismo vem dos <b>subagentes</b>: cada cartão diz quantos agentes paralelos o dev abre (de 1 a 6) e qual pedaço de pasta é de cada um.</li>
+  </ol>
+  <p>Publicação (Vercel ou Cloudflare) e o BFF com APIs ficam para uma fase seguinte, como o Tide pediu. A demo de segunda roda na sua máquina.</p>
+</section>
+
+<section id="status">
+  <h2>2. Onde estamos (12/12, 14h)</h2>
+  <p class="sub">Fonte: quadro de status do <code>01-roadmap.md</code>, PRs no GitHub e o código. A <code>main</code> está no commit <code>76f649c</code>, igual à <code>develop</code>, sem PR aberto.</p>
+  <table>
+    <tr><th>Épico</th><th>Situação</th><th>O que falta</th></tr>
+    <tr><td>E1 Monte seu banco</td><td class="p">Parcial</td><td>Revisar os componentes da prévia do Portal (decisão do Tide, fica para domingo). Backlog H1.7 a H1.9.</td></tr>
+    <tr><td>E2 Acesso · E3 Estrutura · E4 Home · Padrões do benchmark</td><td class="g">Finalizado</td><td>—</td></tr>
+    <tr><td>E6 Pix</td><td class="g">Finalizado</td><td>H6.7 Extrato Pix e H6.8 Devolver Pix.</td></tr>
+    <tr><td>E13 Contato</td><td class="x">Não iniciado</td><td>Tudo. Já tem histórias com critérios e SDD prontos.</td></tr>
+    <tr><td>E5 Extrato · E7 Transferir e pagar · E8 Cobrança · E9 Aprovações · E10 Cartões · E11 Crédito · E12 Conta e configurações</td><td class="x">Não iniciado</td><td>Tudo. Só têm histórias (uma linha cada); faltam critérios Dado/Quando/Então e SDD. <b>Este é o trabalho do Claude antes de cada pacote.</b></td></tr>
+  </table>
+  <p>Hoje o menu tem 12 áreas e só <b>Início</b> e <b>Pix</b> estão prontas; as outras 10 abrem "Em breve". São cerca de 55 histórias por fazer.</p>
+</section>
+
+<section id="escopo">
+  <h2>3. Escopo para segunda: obrigatório x desejável</h2>
+  <p class="sub">Critério: na demonstração, nenhum item do menu pode cair em "Em breve", e cada área mostra o fluxo que o cliente PJ pergunta primeiro. O que for profundo e raro de demonstrar fica como desejável.</p>
+  <table>
+    <tr><th>Épico</th><th><span class="tag m">Obrigatório</span></th><th><span class="tag n">Desejável</span> (se sobrar tempo hoje)</th></tr>
+    <tr><td>E5 Extrato</td><td>H5.1 lista por dia · H5.3 recebidos/enviados/agendados · H5.4 filtros e busca · H5.5 comprovante</td><td>H5.2 consolidado · H5.6 exportar PDF/planilha</td></tr>
+    <tr><td>E6 Pix (resto)</td><td>H6.7 Extrato Pix (com agendados como futuros)</td><td>H6.8 Devolver Pix</td></tr>
+    <tr><td>E7 Transferir e pagar</td><td>H7.1 painel · H7.2 TED · H7.3 TEF · H7.4 boleto · H7.6 favorecidos</td><td>H7.5 convênios · H7.7 planilha</td></tr>
+    <tr><td>E8 Cobrança</td><td>H8.1 painel · H8.2 emissão em 4 etapas · H8.3 gestão de boletos · H8.11 DDA</td><td>H8.6 pagadores · H8.7 link de pagamento · H8.4, H8.5, H8.8 a H8.10 com "Em breve" dentro da área</td></tr>
+    <tr><td>E9 Aprovações</td><td>H9.1 pendências · H9.4 aprovar em lote com token · H9.5 histórico</td><td>H9.2 instruções de cobrança · H9.3 troca de cedente</td></tr>
+    <tr><td>E10 Cartões</td><td>H10.1 cartões da empresa · H10.2 cartão do operador · H10.3 bloquear/desbloquear</td><td>H10.4 cancelar · H10.5 limite do cartão</td></tr>
+    <tr><td>E11 Crédito</td><td>H11.1 ofertas · H11.2 simulação · H11.3 contratação</td><td>H11.4 assinaturas · H11.5 contratos</td></tr>
+    <tr><td>E12 Conta e configurações</td><td>H12.1 Limites · H12.8 Tarifas · H12.9 Ajuda · H12.10 Multicontas (são itens do menu) · H12.3 Perfil · H12.5 Segurança · H12.7 Notificações</td><td>H12.2 Acessos · H12.4 Dados cadastrais · H12.6 Documentos</td></tr>
+    <tr><td>E13 Contato</td><td>H13.1 a H13.3 completos (é o objetivo comercial da vitrine)</td><td>Envio real (D2); hoje fica a versão de demonstração</td></tr>
+    <tr><td>E1 Monte seu banco</td><td>Nada novo hoje</td><td>Revisão da prévia do Portal no domingo, com o Tide</td></tr>
+  </table>
+  <div class="dec"><b>Conta honesta:</b> o obrigatório são 33 histórias em 14 pacotes. Com 2 devs líderes abrindo 2 a 6 subagentes por cartão e o Claude especificando à frente deles, cabe hoje se a base sair até as 17h. O desejável só entra se o obrigatório fechar até as 22h. Às 00h o código para, entre no desejável ou não.</div>
+</section>
+
+<section id="pacotes">
+  <h2>4. Pacotes de trabalho</h2>
+  <p class="sub">Um pacote = uma branch <code>feature/&lt;epico&gt;-&lt;feature&gt;</code> a partir da <code>develop</code> = um PR. Cada pacote só mexe na própria pasta. O que é compartilhado (rotas, menu, dados de demonstração, <code>package.json</code>, tokens) muda <b>só no P00</b>, uma vez, antes de todos. Foi assim que o Pix rodou 5 agentes juntos sem conflito.</p>
+
+  <table>
+    <tr><th>#</th><th>Pacote</th><th>Histórias</th><th>Dev</th><th>Pasta (só mexe aqui)</th><th>Depende de</th><th>Tempo</th></tr>
+    <tr><td>P00</td><td><b>Base do IB completo</b></td><td>contrato, rotas, dados</td><td><span class="tag cx">Codex · alto</span></td><td>áreas compartilhadas (lista abaixo)</td><td>—</td><td>2h</td></tr>
+    <tr><td>P01</td><td>Extrato</td><td>H5.1, H5.3, H5.4, H5.5 (+H5.2, H5.6)</td><td><span class="tag cx">Codex</span></td><td><code>src/features/extrato/</code></td><td>P00</td><td>3h</td></tr>
+    <tr><td>P02</td><td>Extrato Pix e Devolver</td><td>H6.7 (+H6.8)</td><td><span class="tag cc">Claude Code</span></td><td><code>src/features/pix/extrato/</code>, <code>pix/devolver/</code></td><td>P00</td><td>2h</td></tr>
+    <tr><td>P03</td><td>Transferir: painel, TED, TEF, favorecidos</td><td>H7.1, H7.2, H7.3, H7.6</td><td><span class="tag cx">Codex</span></td><td><code>src/features/transferencias/</code> (menos <code>pagar/</code>)</td><td>P00</td><td>3h</td></tr>
+    <tr><td>P04</td><td>Pagar boleto e convênios</td><td>H7.4 (+H7.5)</td><td><span class="tag cc">Claude Code</span></td><td><code>src/features/transferencias/pagar/</code></td><td>P00</td><td>2h</td></tr>
+    <tr><td>P05</td><td>Transferir por planilha</td><td>(H7.7)</td><td><span class="tag cx">Codex</span></td><td><code>src/features/transferencias/planilha/</code></td><td>P03</td><td>2h</td></tr>
+    <tr><td>P06</td><td>Aprovações</td><td>H9.1, H9.4, H9.5 (+H9.2, H9.3)</td><td><span class="tag cx">Codex</span></td><td><code>src/features/aprovacoes/</code></td><td>P00</td><td>3h</td></tr>
+    <tr><td>P07</td><td>Cobrança: painel, emissão, gestão</td><td>H8.1, H8.2, H8.3</td><td><span class="tag cx">Codex · alto</span></td><td><code>src/features/cobranca/</code> (menos <code>dda/</code>, <code>extras/</code>)</td><td>P00</td><td>4h</td></tr>
+    <tr><td>P08</td><td>Cobrança: DDA, pagadores, link</td><td>H8.11 (+H8.6, H8.7)</td><td><span class="tag cc">Claude Code</span></td><td><code>src/features/cobranca/dda/</code>, <code>cobranca/extras/</code></td><td>P00</td><td>2h</td></tr>
+    <tr><td>P09</td><td>Cartões</td><td>H10.1, H10.2, H10.3 (+H10.4, H10.5)</td><td><span class="tag cc">Claude Code</span></td><td><code>src/features/cartoes/</code></td><td>P00</td><td>2h</td></tr>
+    <tr><td>P10</td><td>Crédito</td><td>H11.1, H11.2, H11.3 (+H11.4, H11.5)</td><td><span class="tag cx">Codex</span></td><td><code>src/features/credito/</code></td><td>P00</td><td>3h</td></tr>
+    <tr><td>P11</td><td>Limites, Tarifas e Ajuda</td><td>H12.1, H12.8, H12.9</td><td><span class="tag cc">Claude Code</span></td><td><code>src/features/limites/</code>, <code>tarifas/</code>, <code>ajuda/</code></td><td>P00</td><td>2h</td></tr>
+    <tr><td>P12</td><td>Multicontas</td><td>H12.10</td><td><span class="tag cc">Claude Code</span></td><td><code>src/features/multicontas/</code></td><td>P00</td><td>1,5h</td></tr>
+    <tr><td>P13</td><td>Menu do usuário: perfil, segurança, notificações</td><td>H12.3, H12.5, H12.7 (+H12.2, H12.4, H12.6)</td><td><span class="tag cc">Claude Code</span></td><td><code>src/features/conta/</code></td><td>P00</td><td>2,5h</td></tr>
+    <tr><td>P14</td><td>Contato "Quero o meu banco"</td><td>H13.1, H13.2, H13.3</td><td><span class="tag cc">Claude Code</span></td><td><code>src/features/contato/</code></td><td>— (SDD pronto; o encaixe no layout é 1 linha prevista no P00)</td><td>2h</td></tr>
+    <tr><td>P16</td><td>Regressão completa, roteiro da demo e release</td><td>—</td><td><span class="tag op">Opus</span></td><td><code>e2e/regressao/</code>, <code>gestao-projeto/</code></td><td>todos</td><td>contínuo</td></tr>
+  </table>
+  <p>Histórias entre parênteses são desejáveis.</p>
+
+  <details open>
+    <summary>P00 · Base do IB completo (o que destrava o paralelismo)</summary>
+    <p><b>Únicos arquivos compartilhados que mudam hoje</b>, todos neste pacote: <code>src/app/router.tsx</code>, <code>src/features/portal/areas.ts</code> e <code>PortalLayout.tsx</code>, <code>src/features/pix/PixRoutes.tsx</code>, <code>src/demo/*</code>, <code>package.json</code>.</p>
+    <ul>
+      <li>Para cada área do menu, uma pasta <code>src/features/&lt;area&gt;/</code> com <code>&lt;Area&gt;Routes.tsx</code> e páginas-esqueleto já registradas (o dev só troca o conteúdo, sem tocar em rota). Todas as áreas ficam <code>ready</code>.</li>
+      <li><code>AreaLayout</code> padrão: <code>PageHeader</code> com trilha, <code>ShortcutStrip</code> e o "Em breve" interno para funções desejáveis.</li>
+      <li><b>Dados de demonstração únicos</b> (contrato de todos): <code>src/demo/lancamentos.ts</code> (registrar e ler lançamentos, inclusive futuros; o saldo da Home e o Extrato leem daqui; Pix agendado entra como futuro), <code>src/demo/aprovacoes.ts</code> (fila: operação acima do limite ou da alçada vira pendência), <code>src/demo/favorecidos.ts</code>, <code>src/demo/limites.ts</code>.</li>
+      <li><code>confirmarOperacao()</code>: um só jeito de pedir senha ou token antes de efetivar (usa <code>PasswordDialog</code>/<code>TokenDialog</code>), e um só comprovante (<code>TransactionDetail</code> + <code>downloadReceiptPdf</code>).</li>
+      <li>Rotas do Pix novas: <code>/banco/pix/extrato</code> e <code>/banco/pix/devolver/:id</code>. Lugar do botão do Contato no <code>PortalLayout</code> e no editor.</li>
+      <li><code>gestao-projeto/produto/contrato-ib.md</code> (escrito pelo Claude antes do Codex começar), <code>AGENTS.md</code> (lido pelo Codex) e <code>CLAUDE.md</code> (lido pelo Claude Code), com as regras do projeto.</li>
+    </ul>
+    <p><b>Critérios:</b></p>
+    <ul>
+      <li><b>Dado</b> que entrei no banco, <b>quando</b> clico em cada item do menu, <b>então</b> abre a área com trilha e título, e nenhum item abre "Em breve".</li>
+      <li><b>Dado</b> que uma operação foi registrada em <code>lancamentos</code>, <b>quando</b> volto à Home, <b>então</b> o saldo e as últimas transações já mostram essa operação.</li>
+      <li><b>Dado</b> que uma operação passa do limite, <b>quando</b> confirmo, <b>então</b> ela vai para a fila de aprovações e não sai do saldo.</li>
+      <li>Toda a suíte atual (unitária e navegador) continua verde.</li>
+    </ul>
+  </details>
+
+  <details>
+    <summary>Exemplo de como cada pacote chega ao dev (P03 · Transferir)</summary>
+    <p>O Claude escreve um cartão por pacote na pasta de orquestração local (fora do Git), no máximo 2 páginas, com esta forma:</p>
+<pre>Branch: feature/transferencias-ted-tef   PR para: develop
+Leia antes: AGENTS.md, gestao-projeto/produto/contrato-ib.md
+Só mexa em: src/features/transferencias/ (exceto pagar/ e planilha/), e2e/transferencias/h7-*.spec.ts,
+            sua seção em gestao-projeto/produto/sdd/E07-transferir-e-pagar.md
+Não mexa em: router, areas, PortalLayout, src/demo/*, package.json, tokens, theme.css
+Use: lancamentos.registrar(), aprovacoes.enfileirar(), favorecidos, confirmarOperacao(), TransactionDetail
+
+H7.2 TED · Como usuário, quero transferir para outro banco por TED, para pagar fornecedores.
+- Dado que escolho TED, quando preencho banco, agência, conta, CPF/CNPJ e valor válidos,
+  então vejo o resumo antes de confirmar.
+- Dado que confirmo com token, quando o valor está no limite, então vejo o comprovante
+  e a TED aparece no Extrato e na Home.
+- Dado que o valor passa do limite, quando confirmo, então vejo "Enviado para aprovação"
+  e a pendência aparece em Aprovações.
+- Dado que é depois das 17h, quando confirmo, então a TED fica agendada para o próximo dia útil.
+(... H7.1, H7.3, H7.6 no mesmo formato)
+
+Pronto quando: npm run check e build verdes; um teste de navegador por critério (id H7.x-a, b...);
+computador e tablet, Escuro e Claro; sem cor fixa; sem referência à marca original;
+relatório gestao-projeto/entregas/relatorio-p03-transferir.html com a lista do que o Tide confere na tela.</pre>
+  </details>
+</section>
+
+<section id="papeis">
+  <h2>5. Quem faz o quê</h2>
+  <table>
+    <tr><th>Papel</th><th>Quem</th><th>Faz</th><th>Não faz</th></tr>
+    <tr><td><span class="tag op">PO, arquiteto, QA, porteiro</span></td><td>Claude Opus (este projeto)</td><td>Contrato da base; critérios Dado/Quando/Então e arquivo de tarefa de cada pacote; review de cada PR (code review + security review, com comentário no PR); confere se cada critério tem teste de navegador e roda a suíte; merge na <code>develop</code>; release para a <code>main</code>; roteiro da demo; lista de validação do Tide.</td><td>Não coda funcionalidade. Correções voltam para o dev do pacote.</td></tr>
+    <tr><td><span class="tag cx">Dev sênior</span></td><td>Codex no terminal do Tide (codex-1), líder que abre subagentes</td><td>Pacotes com regra de negócio, estado compartilhado ou muitos passos: P00, P01, P03, P05, P06, P07, P10.</td><td>Não muda arquivo fora da pasta do pacote; não faz merge.</td></tr>
+    <tr><td><span class="tag cc">Dev júnior</span></td><td>Claude Code no terminal do Tide, Sonnet (claude-1), líder que abre subagentes</td><td>Pacotes de tela e conteúdo com padrão já existente: P02, P04, P08, P09, P11, P12, P13, P14.</td><td>Idem.</td></tr>
+    <tr><td>Valida a tela</td><td>Tide</td><td>Hoje: abre os terminais e deixa os loops rodando. Domingo: confere cada área pela lista do relatório e pede ajustes.</td><td>Não olha PR nem Git.</td></tr>
+  </table>
+  <h3>Modelos</h3>
+  <ul>
+    <li><b>Codex no raciocínio médio</b> serve para a maioria: os pacotes já chegam com critérios, arquivos e contrato definidos, então o dev executa mais do que decide. Suba para <b>alto</b> no P00 (todos dependem dele) e no P07 (Cobrança, o maior). Não confirmei o nome exato do modelo que aparece no seu plano; se houver opção mais nova de código, use ela.</li>
+    <li><b>Claude Code no Sonnet</b>, não no Haiku. O projeto tem regras que o computador barra (cor fixa, marca, formatação, acessibilidade, testes de navegador). Um modelo mais fraco erra mais nisso e cada volta de correção gasta mais do que a diferença de preço. Haiku só faria sentido em texto puro (FAQ, tarifas), e nem isso vale a troca.</li>
+    <li><b>Economia do Opus:</b> o Claude não lê o código linha a linha das telas; olha o diff dos arquivos de regra e dados, o resultado da pipeline e o mapa critério → teste. Arquivos de tarefa curtos. Prints só dos pontos duvidosos.</li>
+  </ul>
+</section>
+
+<section id="pipeline">
+  <h2>6. Pipeline de desenvolvimento por pasta e Kanban</h2>
+  <p class="sub">Os devs rodam no seu computador, cada um num terminal visível. O Claude (na nuvem) lê e escreve na mesma pasta pela conexão com o seu computador, e o GitHub continua sendo onde o código é revisado.</p>
+  <h3>Pasta de comunicação</h3>
+<pre>D:\06. Portal IB Whitelabel\_orquestra\        (fora do Git: vai no .git/info/exclude, não muda o repositório)
+  LEIA-ME.md               regras do fluxo (os devs leem a cada ciclo)
+  KANBAN.md                quadro gerado pelo Claude a cada ciclo (só o Claude escreve)
+  1-backlog\               cartões escritos, ainda sem dev
+  2-pronto\codex-1\        cartão que o Claude entregou para aquele dev
+  2-pronto\claude-1\
+  3-fazendo\               o dev move o cartão para cá quando começa
+  4-revisao\               o dev move para cá quando terminou e enviou a branch
+  5-qa\                    o Claude revisou o código; está rodando testes de navegador
+  6-feito\                 merge na develop
+  9-bloqueado\             o dev tem dúvida; escreve a pergunta no fim do cartão
+  log\codex-1.log ...      uma linha por ciclo de cada dev: hora, cartão, situação</pre>
+  <p><b>Regra que evita conflito:</b> o cartão é um arquivo só, e quem mexe nele é quem está com ele (o dev da coluna 2 a 4, o Claude nas outras). Mover o arquivo de pasta é o que muda a coluna. Correção pedida pelo Claude volta para <code>2-pronto\&lt;dev&gt;\</code> com a seção "Retorno da revisão" no fim.</p>
+  <h3>Cartão de tarefa (modelo)</h3>
+<pre># P03 · Transferir: painel, TED, TEF, favorecidos
+Dev: codex-1 · Prioridade: obrigatório · Depende de: P00 (feito)
+Branch: feature/transferencias-ted-tef (sair da origin/develop atualizada)
+Pasta de trabalho: D:\06. Portal IB Whitelabel\.worktrees\codex-1 · Porta: 5175
+
+## Agentes paralelos: 4  (o dev principal abre 4 subagentes, cada um só na sua subpasta)
+| Agente | Histórias       | Só mexe em                                        |
+| A      | H7.1 painel     | src/features/transferencias/painel/               |
+| B      | H7.2 TED        | src/features/transferencias/ted/                  |
+| C      | H7.3 TEF        | src/features/transferencias/tef/                  |
+| D      | H7.6 favorecidos| src/features/transferencias/favorecidos/          |
+Dev principal: espera os 4, integra, roda npm run check e build UMA vez, faz um commit por agente
+na mesma branch e envia. Arquivos comuns da área (TransferenciasRoutes.tsx, layout) são só dele.
+
+## Leia antes
+AGENTS.md (ou CLAUDE.md), gestao-projeto/produto/contrato-ib.md
+
+## Só mexa em / Não mexa em
+(lista de pastas)
+
+## Histórias e critérios (Dado / Quando / Então)
+(3 a 5 por história, com id H7.2-a, H7.2-b...)
+
+## Como a tela é no Figma
+(blocos, colunas e rótulos, em texto)
+
+## Pronto quando
+npm run check e build verdes; um teste de navegador por critério; computador e tablet,
+Escuro e Claro; relatório gestao-projeto/entregas/relatorio-p03.html; branch enviada (git push).
+
+## Entrega (o dev preenche)
+Branch, último commit, o que ficou de fora, dúvidas.
+
+## Retorno da revisão (o Claude preenche, se precisar)</pre>
+  <h3>Loop do Codex (colar em cada terminal do Codex, PowerShell)</h3>
+  <p>Cada volta é uma execução nova e visível do Codex; o cartão carrega todo o contexto. A pasta de trabalho é <code>.worktrees\codex-1</code>. </p>
+<pre>$dev = "codex-1"
+cd "D:\06. Portal IB Whitelabel\.worktrees\$dev"
+while ($true) {
+  Write-Host "[$(Get-Date -Format HH:mm)] $dev procurando tarefa..."
+  codex exec --full-auto "Você é o dev $dev (líder de time). Leia D:\06. Portal IB Whitelabel\_orquestra\LEIA-ME.md e siga o ciclo: se houver cartão em _orquestra\2-pronto\$dev, mova para 3-fazendo, abra os agentes paralelos que o cartão pede (cada um só na sua subpasta), integre, envie a branch e mova para 4-revisao (ou 9-bloqueado com a pergunta). Escreva uma linha em _orquestra\log\$dev.log. Se não houver cartão, só escreva 'sem tarefa' no log e termine."
+  Start-Sleep -Seconds 300
+}</pre>
+  <h3>Loop do Claude Code (colar em cada terminal do Claude Code, já no Sonnet)</h3>
+<pre>/loop 5m Você é o dev claude-1 (líder de time). Leia D:\06. Portal IB Whitelabel\_orquestra\LEIA-ME.md e siga o ciclo: se houver cartão em _orquestra\2-pronto\claude-1, mova para 3-fazendo, execute até o fim na pasta .worktrees\claude-1, envie a branch e mova para 4-revisao (ou 9-bloqueado com a pergunta). Escreva uma linha em _orquestra\log\claude-1.log. Se não houver cartão, só registre "sem tarefa" no log.</pre>
+  <p>Enquanto um dev está no meio de um cartão, a volta seguinte do loop espera ele terminar; nenhum dev pega dois cartões ao mesmo tempo. O paralelismo fica dentro do cartão.</p>
+  <h3>Subagentes: como o Claude divide cada cartão</h3>
+  <ul>
+    <li>Cada história (ou bloco de tela) vira um subagente com <b>uma subpasta só dele</b>. Dois subagentes nunca editam o mesmo arquivo.</li>
+    <li>Os arquivos comuns da área (rotas da área, layout, tipos) são <b>só do dev principal</b>, que os cria antes de abrir os subagentes e integra no fim.</li>
+    <li>Testes de navegador: um arquivo por história (<code>e2e/&lt;area&gt;/h7-2-ted.spec.ts</code>), do subagente daquela história.</li>
+    <li>Quantidade: 1 para pacote pequeno (Multicontas), 2 a 3 para médio (Cartões, Extrato), 4 a 6 para grande (Transferir, Cobrança, Aprovações).</li>
+    <li>Se a versão do Codex no seu terminal não abrir subagentes, ele faz as partes em sequência, seguindo a mesma tabela; o cartão serve igual.</li>
+  </ul>
+  <h3>Como o Claude (orquestrador) acompanha</h3>
+  <ol>
+    <li>A cada 10 minutos o Claude lê <code>_orquestra</code> no seu computador: cartões novos em <code>4-revisao</code>, <code>9-bloqueado</code> e os logs. Também a cada 10 minutos atualiza o <code>KANBAN.md</code> e põe o próximo cartão em <code>2-pronto</code> de quem ficou livre.</li>
+    <li>Cartão em <code>4-revisao</code>: o Claude abre o PR da branch para a <code>develop</code>, roda code review e security review (comentário no PR), confere o mapa critério → teste e move para <code>5-qa</code>.</li>
+    <li>Pipeline e testes de navegador verdes: merge na <code>develop</code>, cartão em <code>6-feito</code>, uma linha para você no chat. Vermelho: cartão volta para <code>2-pronto\&lt;dev&gt;</code> com o retorno.</li>
+    <li>Cartão em <code>9-bloqueado</code>: o Claude responde no próprio cartão; se a decisão for sua, pergunta no chat.</li>
+  </ol>
+  <div class="dec"><b>O que o Tide prepara (~15 min, o Claude guia):</b> computador ligado e o app do Claude aberto e conectado à pasta <code>D:\06. Portal IB Whitelabel</code> (é por ele que o Claude lê a pasta); <code>git</code> com permissão de enviar para o GitHub; Codex instalado no terminal; 2 a 4 terminais abertos. As pastas de trabalho (<code>.worktrees\codex-1</code> etc.) o Claude cria quando você der o ok.</div>
+  <p><b>O que os devs não têm:</b> o cache do Figma fica em <code>.figma-cache</code> na pasta principal. Os devs podem ler de lá, mas o Claude já põe no cartão, em texto, o que a tela tem, para não gastar chamadas da API do Figma.</p>
+</section>
+
+
+
+<section id="cronograma">
+  <h2>7. Cronograma (horário de São Paulo)</h2>
+  <table>
+    <tr><th>Quando</th><th>Claude Opus</th><th>Codex</th><th>Claude Code</th><th>Tide</th></tr>
+    <tr><td><b>Sáb 14h–15h</b></td><td>Cria <code>_orquestra</code> e as pastas de trabalho; contrato da base, <code>AGENTS.md</code>, <code>CLAUDE.md</code>; cartões P00, P02, P14</td><td>—</td><td>—</td><td>Ok no plano; abre os terminais e cola os loops</td></tr>
+    <tr><td><b>Sáb 15h–17h</b></td><td>Tarefas P01, P03, P06, P07, P09, P11, P12</td><td>P00 base (alto)</td><td>P14 Contato, P02 Extrato Pix</td><td>Nada: os loops pegam os cartões</td></tr>
+    <tr><td><b>17h · Ponto 1</b></td><td colspan="4">Base na <code>develop</code>. Se atrasar além das 18h, corta P05, P08 e P13 do dia.</td></tr>
+    <tr><td><b>Sáb 17h–21h</b></td><td>Revisa e faz merge conforme chegam; tarefas P04, P05, P08, P10, P13</td><td>P03 → P06 → P07 → P01 (cada um com 3 a 6 subagentes)</td><td>P09 → P11 → P12 (2 a 3 subagentes)</td><td>Nada; espia o KANBAN.md se quiser</td></tr>
+    <tr><td><b>21h · Ponto 2</b></td><td colspan="4">Placar do obrigatório. O que não chegou à revisão vira prioridade única.</td></tr>
+    <tr><td><b>Sáb 21h–00h</b></td><td>Revisão e merge; regressão completa</td><td>P10, P05 e correções</td><td>P04, P08, P13 e correções</td><td>—</td></tr>
+    <tr><td><b>00h · Ponto 3</b></td><td colspan="4">Código congelado. Tudo o que passou está na <code>develop</code>. Claude publica o relatório com a lista de validação por área.</td></tr>
+    <tr><td><b>Dom 09h–18h</b></td><td>Transforma cada ajuste seu em tarefa curta</td><td colspan="2">Correções do refino (mesmo ciclo)</td><td>Valida área por área no seu computador e refina; revisa a prévia do E1</td></tr>
+    <tr><td><b>Dom 19h · Ponto 4</b></td><td colspan="4">Release <code>develop → main</code> só com o que você aprovou; o que não foi aprovado fica escondido atrás de "Em breve". Etiqueta de segurança na versão atual da <code>main</code> para voltar em 1 minuto se algo quebrar. Roteiro da demo.</td></tr>
+    <tr><td><b>Seg 07h · Ponto 5</b></td><td colspan="4">Você percorre o roteiro no seu computador, na <code>main</code>. Depois disso, nada muda até a demo.</td></tr>
+  </table>
+</section>
+
+<section id="riscos">
+  <h2>8. Riscos</h2>
+  <p class="sub">Ordenados por probabilidade x impacto.</p>
+  <table>
+    <tr><th>#</th><th>Risco</th><th>Prob.</th><th>Impacto</th><th>Como evitar</th></tr>
+    <tr><td>1</td><td><b>Especificação vira gargalo:</b> 7 épicos sem critérios; o Claude precisa ficar à frente de 2 times com até 6 subagentes cada.</td><td>Alta</td><td>Alto</td><td>Especificar em lotes na ordem dos devs; critérios curtos (3 a 5 por história); o Claude decide o detalhe com base no Figma e no benchmark, e você muda no domingo.</td></tr>
+    <tr><td>2</td><td><b>Sua capacidade de validar no domingo:</b> 10 áreas novas num dia.</td><td>Alta</td><td>Alto</td><td>Lista por área com 5 a 8 itens; a QA de navegador já tira os erros óbvios; um só servidor de teste na <code>develop</code> para você.</td></tr>
+    <tr><td>3</td><td><b>Base atrasa ou sai errada</b> e todos os pacotes esperam ou refazem.</td><td>Média</td><td>Alto</td><td>Codex no alto, contrato escrito antes, P14 e P02 rodam sem a base; corte automático no Ponto 1.</td></tr>
+    <tr><td>4</td><td><b>Quebrar o que já foi aprovado</b> (Home, Pix) ao trocar os dados para <code>lancamentos</code>.</td><td>Média</td><td>Alto</td><td>Regressão de navegador do E2, E3, E4 e Pix obrigatória no P00; <code>main</code> só muda domingo, com etiqueta de volta.</td></tr>
+    <tr><td>5</td><td><b>Codex fora do padrão do projeto</b> (sem acesso ao Figma, regras novas para ele).</td><td>Média</td><td>Médio</td><td><code>AGENTS.md</code> com as regras; a pipeline barra cor fixa, marca e formatação; o Figma vai em texto na tarefa.</td></tr>
+    <tr><td>6</td><td><b>Limite de uso</b> do Codex ou do Claude no meio da noite.</td><td>Média</td><td>Médio</td><td>Pacotes pequenos; o obrigatório primeiro; se um esgotar, o outro dev assume o pacote (os arquivos de tarefa servem para qualquer um).</td></tr>
+    <tr><td>7</td><td><b>Fila de PRs na revisão</b>: até 8 PRs chegando juntos.</td><td>Média</td><td>Médio</td><td>Revisão focada em regras e dados; o merge segue a ordem de chegada; PR com pipeline vermelha volta sem revisão.</td></tr>
+    <tr><td>8</td><td><b>Pipeline parada sem ninguém ver:</b> computador dorme, terminal fecha, app do Claude desconecta ou um loop trava.</td><td>Média</td><td>Alto</td><td>Desligar a suspensão do Windows hoje; log por dev a cada 5 min; o Claude avisa no chat se um log ficar 20 min sem linha nova.</td></tr><tr><td>10</td><td><b>Dois devs mexendo no mesmo lugar</b> (pasta de trabalho, porta, branch).</td><td>Baixa</td><td>Médio</td><td>Uma pasta <code>.worktrees\&lt;dev&gt;</code> e uma porta por dev; cada subagente com subpasta própria escrita no cartão; arquivos comuns da área só do líder; arquivos compartilhados do banco só no P00.</td></tr>
+    <tr><td>9</td><td><b>Referência à marca original</b> escapar em texto ou imagem.</td><td>Baixa</td><td>Alto</td><td>Checagem de marca já roda em todo PR; empresas e pessoas sempre inventadas.</td></tr>
+  </table>
+  <div class="ok"><b>Recomendação do Claude:</b> aprovar os 4 itens da seção 1 como estão. O ponto que mais protege a demo é a regra de merge do fim de semana: código entra na <code>develop</code> pelo porteiro técnico hoje, e a <code>main</code> só recebe o que você viu na tela.</div>
+</section>
+
+</main>
+</body>
+</html>

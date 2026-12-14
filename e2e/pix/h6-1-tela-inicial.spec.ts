@@ -33,18 +33,17 @@ test.describe('H6.1 Tela inicial do Pix', () => {
       await expect(atalhos.getByRole('button', { name: nome })).toBeVisible()
   })
 
-  const destinos: [string | RegExp, string, RegExp][] = [
+  const destinosPix: [string, string, RegExp][] = [
     ['Receber Pix', 'Cobrar com QR Code', /\/banco\/pix\/cobrar$/],
     ['Enviar Pix', 'Pagar com Pix', /\/banco\/pix\/pagar$/],
     ['Pix automático', 'Pix automático', /\/banco\/pix\/automatico$/],
     ['Enviar por planilha', 'Enviar por planilha', /\/banco\/pix\/planilha$/],
     ['Minhas chaves', 'Minhas chaves', /\/banco\/pix\/chaves$/],
     ['Favorecidos cadastrados', 'Favorecidos cadastrados', /\/banco\/pix\/favorecidos$/],
+    ['Extrato Pix', 'Extrato Pix', /\/banco\/pix\/extrato$/],
   ]
-  for (const [atalho, titulo, url] of destinos) {
-    test(`H6.1-b atalho "${String(atalho).replace(/[/^]/g, '')}" abre "${titulo}" com a trilha certa`, async ({
-      page,
-    }) => {
+  for (const [atalho, titulo, url] of destinosPix) {
+    test(`H6.1-b atalho "${atalho}" abre "${titulo}" com a trilha certa`, async ({ page }) => {
       await entrarDireto(page, '/banco/pix')
       await page
         .getByRole('navigation', { name: 'Atalhos do Pix' })
@@ -58,17 +57,26 @@ test.describe('H6.1 Tela inicial do Pix', () => {
     })
   }
 
-  test('H6.1-b Pix automático, planilha, favorecidos, Extrato, Limites e Aprovações abrem "Em breve"', async ({
-    page,
-  }) => {
-    for (const atalho of [
-      'Pix automático',
-      'Enviar por planilha',
-      'Favorecidos cadastrados',
-      'Extrato Pix',
-      'Limites da conta',
-      /^Aprovações/,
-    ]) {
+  const destinosBanco: [string | RegExp, string, RegExp][] = [
+    ['Limites da conta', 'Limites', /\/banco\/limites$/],
+    [/^Aprovações, \d+ pendentes?$/, 'Aprovações', /\/banco\/aprovacoes$/],
+  ]
+  for (const [atalho, titulo, url] of destinosBanco) {
+    test(`H6.1-b atalho abre a área "${titulo}" com a trilha certa`, async ({ page }) => {
+      await entrarDireto(page, '/banco/pix')
+      await page
+        .getByRole('navigation', { name: 'Atalhos do Pix' })
+        .getByRole('button', { name: atalho })
+        .click()
+      await expect(page).toHaveURL(url)
+      await expect(page.getByRole('heading', { level: 1, name: titulo, exact: true })).toBeVisible()
+      const trilha = page.getByRole('navigation', { name: 'Você está em' })
+      await expect(trilha).toHaveText(new RegExp(`^Início\\s*${titulo}$`))
+    })
+  }
+
+  test('H6.1-b Pix automático, planilha e favorecidos abrem "Em breve"', async ({ page }) => {
+    for (const atalho of ['Pix automático', 'Enviar por planilha', 'Favorecidos cadastrados']) {
       await entrarDireto(page, '/banco/pix')
       await page
         .getByRole('navigation', { name: 'Atalhos do Pix' })

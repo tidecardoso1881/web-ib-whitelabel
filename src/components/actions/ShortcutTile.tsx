@@ -1,4 +1,6 @@
+import { Lock } from 'lucide-react'
 import type { ButtonHTMLAttributes, ComponentType, ReactNode, SVGProps } from 'react'
+import { useRotaLiberada } from '@/config/useRecurso'
 import { cn } from '@/lib/cn'
 
 type Icon = ComponentType<SVGProps<SVGSVGElement>>
@@ -21,6 +23,8 @@ export interface ShortcutTileProps extends Omit<
    * um tom acima e com borda, para não sumir no tema claro (cartão e atalho no mesmo cinza).
    */
   tone?: 'surface' | 'raised'
+  /** Recurso fora da demonstração: continua clicável, com cadeado e aviso para o leitor de tela. */
+  locked?: boolean
   /** Só para o catálogo: mostra o estado "passar o mouse" parado. */
   preview?: 'hover'
 }
@@ -32,18 +36,22 @@ export function ShortcutTile({
   selected,
   shape = 'square',
   tone = 'surface',
+  locked = false,
   preview,
   className,
   type = 'button',
   ...rest
 }: ShortcutTileProps) {
   const hot = preview === 'hover'
+  // Um aria-label explícito apaga o texto de dentro: o aviso de bloqueio entra nele também.
+  const rotulo = rest['aria-label']
+  if (locked && rotulo) rest['aria-label'] = `${rotulo} (bloqueado na demonstração)`
   return (
     <button
       type={type}
       aria-pressed={selected}
       className={cn(
-        'flex shrink-0 flex-col items-center justify-center gap-3 rounded-md border p-4 text-center text-button transition-[background-color,border-color,box-shadow,color] duration-(--ib-duration-fast) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-focus disabled:cursor-not-allowed disabled:opacity-50',
+        'relative flex shrink-0 flex-col items-center justify-center gap-3 rounded-md border p-4 text-center text-button transition-[background-color,border-color,box-shadow,color] duration-(--ib-duration-fast) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-focus disabled:cursor-not-allowed disabled:opacity-50',
         shape === 'square' ? 'size-35' : 'h-31 w-45',
         selected
           ? 'border-brand-primary bg-transparent text-brand-primary shadow-glow'
@@ -58,6 +66,20 @@ export function ShortcutTile({
     >
       <Icon aria-hidden className="size-6" />
       <span className="leading-tight">{children}</span>
+      {locked && (
+        <>
+          <Lock aria-hidden className="absolute right-2 bottom-2 size-4 text-content-secondary" />
+          <span className="sr-only"> (bloqueado na demonstração)</span>
+        </>
+      )}
     </button>
   )
+}
+
+/**
+ * Atalho que descobre sozinho, pelo endereço de destino, se o recurso está bloqueado na
+ * demonstração (P00b) e mostra o cadeado.
+ */
+export function ShortcutTileDaRota({ to, ...props }: { to: string } & ShortcutTileProps) {
+  return <ShortcutTile {...props} locked={!useRotaLiberada(to)} />
 }

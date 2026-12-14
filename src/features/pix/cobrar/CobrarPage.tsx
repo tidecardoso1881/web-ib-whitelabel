@@ -134,6 +134,7 @@ export function CobrarPage() {
             description="Valor e descrição são opcionais no QR Code estático."
           >
             <form
+              data-tour="pix-cobrar-form"
               ref={formRef}
               noValidate
               className="flex flex-col gap-5"
@@ -236,7 +237,9 @@ export function CobrarPage() {
         </div>
       )}
 
-      <UltimosQrCodes cobrancas={dados.cobrancas} />
+      <div data-tour="pix-cobrar-ultimos">
+        <UltimosQrCodes cobrancas={dados.cobrancas} />
+      </div>
     </>
   )
 }

@@ -220,7 +220,7 @@ const entries: CatalogEntry[] = [
     group: 'acoes',
     order: 5,
     description:
-      'Toda área começa com uma faixa de atalhos para as tarefas mais usadas. O selo "Novidade" marca o que é novo e o último bloco, "Organizar atalhos", deixa cada pessoa escolher quais aparecem (fica guardado no navegador).',
+      'Toda área começa com uma faixa de atalhos para as tarefas mais usadas. O selo "Novidade" marca o que é novo e o último bloco, "Organizar atalhos", deixa cada pessoa escolher quais aparecem e em que ordem (arrastando ou pelos botões de subir e descer; fica guardado no navegador). Sem escolha salva, todos aparecem na ordem predefinida.',
     render: () => (
       <Demo title="Atalhos de Pix (abra Organizar atalhos)" wide>
         <ShortcutStrip

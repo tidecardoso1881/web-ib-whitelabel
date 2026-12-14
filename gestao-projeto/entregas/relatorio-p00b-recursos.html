@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P00b · Recursos liberados e bloqueados</title>
+<style>
+:root{--ink:#1B1B2F;--muted:#5B6472;--line:#E3E8EC;--teal-d:#0A5457;--bg:#F7FAFA}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#0D3B40;color:#fff;padding:36px 48px}
+header h1{margin:0 0 6px;font-size:28px} header p{margin:0;opacity:.85;max-width:900px}
+main{max-width:1000px;margin:0 auto;padding:24px 48px 80px}
+section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px 28px;margin:20px 0}
+h2{margin:0 0 8px;font-size:20px;color:var(--teal-d)}
+code{font:13px ui-monospace,Consolas,monospace;background:#F1F4F6;padding:1px 5px;border-radius:4px}
+ol li,ul li{margin:6px 0}
+table{width:100%;border-collapse:collapse;font-size:14px} th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top} th{background:#F1F6F6}
+</style>
+</head>
+<body>
+<header>
+  <h1>P00b · Recursos liberados e bloqueados</h1>
+  <p>O banco inteiro continua no menu. Na demonstração comercial, os recursos escolhidos ficam com cadeado e mostram "Disponível na versão completa". O padrão é tudo liberado.</p>
+</header>
+<main>
+  <section>
+    <h2>O que mudou</h2>
+    <ul>
+      <li>Registro único dos recursos em <code>src/config/recursos.ts</code>, com perfis <code>completo</code> (padrão) e <code>comercial</code> (lista provisória: decisão do Tide).</li>
+      <li>Tela de recurso bloqueado: trilha e título nítidos, página de verdade desfocada e sem clique, cartão com "Quero o meu banco" e "Voltar ao início".</li>
+      <li>Cadeado no menu lateral, nos atalhos e em "Organizar atalhos".</li>
+      <li>Página de administração <code>/banco/admin/recursos</code>, só com o modo administrador ligado.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Como ligar o modo administrador</h2>
+    <ol>
+      <li>Crie o arquivo <code>.env.local</code> na raiz com <code>VITE_MODO_ADMIN=true</code> (modelo em <code>.env.example</code>; o arquivo nunca vai para o Git).</li>
+      <li>Reinicie o servidor (<code>npm run dev</code>) ou refaça o build.</li>
+      <li>Sem esse valor, o item não existe no menu e o endereço volta para a Início: quem visita nunca vê nem destrava nada.</li>
+    </ol>
+    <p>Para trocar o perfil sem rebuild: no console do navegador, <code>localStorage.setItem('ib:recursos-perfil','comercial')</code> e recarregar. Para o build inteiro: <code>VITE_PERFIL_RECURSOS=comercial</code>.</p>
+  </section>
+
+  <section>
+    <h2>O que o Tide confere na tela</h2>
+    <ol>
+      <li>Sem configurar nada, o menu não mostra nenhum cadeado e todas as telas abrem como antes.</li>
+      <li>Com o modo administrador, abra o menu do avatar: aparece "Recursos da demonstração".</li>
+      <li>Na página, clique em "Aplicar perfil comercial": o contador mostra quantos estão liberados e o menu ganha cadeado em Aprovações, Cartões, Crédito, Limites, Tarifas e Multicontas.</li>
+      <li>Clique em Aprovações: a trilha e o título ficam nítidos, a página aparece desfocada e o cartão "Disponível na versão completa" chama a atenção.</li>
+      <li>No cartão, "Quero o meu banco" abre o formulário de contato; "Voltar ao início" leva à Início.</li>
+      <li>Em Pix, o atalho "Limites da conta" tem cadeado; em "Organizar atalhos" o cadeado aparece, mas o atalho pode ser organizado.</li>
+      <li>Abra direto o endereço <code>/banco/pix/agendado</code>: também mostra a tela bloqueada.</li>
+      <li>Na página de administração, desligue um recurso: o cadeado aparece no menu na hora e continua depois de recarregar. Desligue o Pix: as telas dentro do Pix ficam bloqueadas e os interruptores filhos ficam desabilitados.</li>
+      <li>"Restaurar padrão" libera tudo de novo.</li>
+      <li>Repita nos temas Escuro e Claro, no computador e no tablet.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Testes</h2>
+    <table>
+      <tr><th>Critério</th><th>Onde</th></tr>
+      <tr><td>P00b-a a j</td><td><code>e2e/recursos/p00b-recursos.spec.ts</code> (computador e tablet, Escuro e Claro)</td></tr>
+      <tr><td>Registro, perfis, herança, guarda</td><td><code>src/config/recursos.test.tsx</code></td></tr>
+      <tr><td>Página de administração e modo desligado</td><td><code>src/features/admin/admin.test.tsx</code></td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>Fora desta entrega</h2>
+    <ul>
+      <li>A lista final de bloqueados: o <code>comercial</code> é rascunho, o Tide decide.</li>
+      <li>Isto é controle de vitrine, não segurança: a proteção de verdade virá do BFF.</li>
+      <li>Rotas de Transferências ainda sem tela (favorecidos, boleto, lote) já têm id e endereço reservados no registro; o pacote delas confirma o endereço.</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>

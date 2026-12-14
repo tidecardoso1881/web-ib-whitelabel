@@ -1,5 +1,7 @@
 import { useId } from 'react'
 import { menuIcons } from '@/components/ui/icons/menuIcons'
+import { ehRecursoId } from '@/config/recursos'
+import { useRecurso } from '@/config/useRecurso'
 import { cn } from '@/lib/cn'
 import { SideNavItem } from './SideNavItem'
 import { SideNavToggle } from './SideNavToggle'
@@ -36,7 +38,8 @@ export function SideNav({
       <ul id={listId} className="flex w-full flex-col gap-1">
         {sideNavItems.map(({ id, label, Icon }) => (
           <li key={id} className={cn(!expanded && 'flex justify-center')}>
-            <SideNavItem
+            <BloqueavelItem
+              id={id}
               icon={Icon}
               label={label}
               expanded={expanded}
@@ -55,4 +58,20 @@ export function SideNav({
       </div>
     </nav>
   )
+}
+
+/** Item do menu que lê, só pelo useRecurso, se o recurso da área está bloqueado. */
+function BloqueavelItem({
+  id,
+  ...props
+}: { id: string } & React.ComponentProps<typeof SideNavItem>) {
+  return ehRecursoId(id) ? <ComCadeado id={id} {...props} /> : <SideNavItem {...props} />
+}
+
+function ComCadeado({
+  id,
+  ...props
+}: { id: Parameters<typeof useRecurso>[0] } & React.ComponentProps<typeof SideNavItem>) {
+  const { liberado } = useRecurso(id)
+  return <SideNavItem {...props} locked={!liberado} />
 }

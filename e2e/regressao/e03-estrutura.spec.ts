@@ -13,7 +13,7 @@ test.describe('E3 Estrutura do portal', () => {
     await expect(page.getByRole('banner').getByText('R$ •••')).toBeVisible()
   })
 
-  test('H3.2-b/c Início destacado e área não construída mostra "Em breve"', async ({ page }) => {
+  test('H3.2-b/c Início destacado e Extrato abre na sua rota', async ({ page }) => {
     await entrarDireto(page)
     const menu = page.getByRole('navigation', { name: 'Menu principal' })
     await expect(menu.getByRole('button', { name: 'Início' })).toHaveAttribute(
@@ -21,8 +21,9 @@ test.describe('E3 Estrutura do portal', () => {
       'page',
     )
     await menu.getByRole('button', { name: 'Extrato' }).click()
-    await expect(page.getByText(/Em breve nesta demonstração/)).toBeVisible()
-    await expect(page.getByRole('link', { name: 'Quero o meu banco' })).toBeVisible()
+    await expect(page).toHaveURL(/\/banco\/extrato$/)
+    await expect(page.getByRole('heading', { name: 'Extrato', level: 1 })).toBeVisible()
+    await expect(page.getByRole('region', { name: 'Saldo atual e período' })).toBeVisible()
     await expect(menu.getByRole('button', { name: 'Extrato' })).toHaveAttribute(
       'aria-current',
       'page',

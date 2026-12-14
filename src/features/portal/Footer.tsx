@@ -70,7 +70,7 @@ export function Footer() {
             align="start"
             sideOffset={8}
             aria-label="Enviar avaliação"
-            className={cn(panelClass, 'flex w-72 flex-col gap-2 rounded-lg p-3')}
+            className={cn(panelClass, 'z-50 flex w-72 flex-col gap-2 rounded-lg p-3')}
           >
             <p className="text-detail text-content">
               Sua nota: <b>{rating}</b>

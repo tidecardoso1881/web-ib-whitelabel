@@ -8,6 +8,8 @@ import { Money } from '@/components/data/Money'
 import { EmptyState } from '@/components/feedback/EmptyState'
 import type { Canal, Curto, DadosConta, LimiteLado, Movimento, Periodo } from '@/demo/conta'
 import { cn } from '@/lib/cn'
+import { devolverPixPath } from '@/features/pix/routes'
+import type { Lancamento } from '@/servicos'
 import type { Span } from '../layout'
 import {
   Bars,
@@ -25,7 +27,7 @@ import {
 } from './parts'
 
 export interface WidgetProps {
-  dados: DadosConta
+  dados: DadosConta & { movimentosFuturos: Lancamento[] }
   h: Span
   w: Span
 }
@@ -88,7 +90,13 @@ function Totais({ entradas, saidas }: { entradas: number; saidas: number }) {
   )
 }
 
-function Movimentos({ titulo, items }: { titulo: string; items: Movimento[] }) {
+function Movimentos({
+  titulo,
+  items,
+}: {
+  titulo: string
+  items: Pick<Movimento, 'id' | 'tipo' | 'contraparte' | 'valor' | 'acao'>[]
+}) {
   return (
     <section className="flex flex-col gap-2">
       <h3 className="text-detail font-bold">{titulo}</h3>
@@ -106,7 +114,12 @@ function Movimentos({ titulo, items }: { titulo: string; items: Movimento[] }) {
             <Flow value={m.valor} />
             <span className="w-7 shrink-0">
               {m.acao === 'devolver' ? (
-                <RowAction kind="devolver" what={`${m.tipo}, ${m.contraparte}`} area="extrato" />
+                <RowAction
+                  kind="devolver"
+                  what={`${m.tipo}, ${m.contraparte}`}
+                  area="extrato"
+                  to={devolverPixPath(m.id)}
+                />
               ) : (
                 <RowAction
                   kind="comprovante"
@@ -127,10 +140,19 @@ export function ExtratoWidget({ dados, h }: WidgetProps) {
   const [p, setP] = useState<Periodo>('7')
   const [canal, setCanal] = useState<string>('')
   const { entradas, saidas } = dados.extrato[p]
-  const pct = Math.round((entradas / (entradas + saidas)) * 100)
+  const pct = entradas + saidas === 0 ? 0 : Math.round((entradas / (entradas + saidas)) * 100)
   const lista = dados.movimentos.filter((m) => !canal || m.canal === canal)
   const hoje = lista.filter((m) => m.dia === 'hoje').slice(0, h > 2 ? 6 : 4)
   const ontem = lista.filter((m) => m.dia === 'ontem').slice(0, 4)
+  const futuros = dados.movimentosFuturos
+    .filter(
+      (m) =>
+        !canal ||
+        m.canal === canal ||
+        (canal === 'Pagamentos' && m.canal !== 'Pix' && m.canal !== 'TED' && m.canal !== 'TEF'),
+    )
+    .slice(-6)
+    .reverse()
   const data = (o: number) => {
     const d = new Date()
     d.setDate(d.getDate() + o)
@@ -175,12 +197,24 @@ export function ExtratoWidget({ dados, h }: WidgetProps) {
         <Ring pct={pct} />
         <Totais entradas={entradas} saidas={saidas} />
       </div>
-      {hoje.length > 0 && <Movimentos titulo={`Hoje, ${data(0)}`} items={hoje} />}
-      {h > 2 && ontem.length > 0 && <Movimentos titulo={`Ontem, ${data(-1)}`} items={ontem} />}
-      {hoje.length === 0 && (h < 3 || ontem.length === 0) && (
-        <p className="text-detail text-content-secondary">
-          Nenhum movimento de {canal} nesses dias.
-        </p>
+      {p === 'futuros' ? (
+        futuros.length ? (
+          <Movimentos titulo="Próximas movimentações" items={futuros} />
+        ) : (
+          <p className="text-detail text-content-secondary">Nenhuma movimentação futura.</p>
+        )
+      ) : (
+        <>
+          {hoje.length > 0 && <Movimentos titulo={`Hoje, ${data(0)}`} items={hoje} />}
+          {h > 2 && ontem.length > 0 && <Movimentos titulo={`Ontem, ${data(-1)}`} items={ontem} />}
+          {hoje.length === 0 && (h < 3 || ontem.length === 0) && (
+            <p className="text-detail text-content-secondary">
+              {canal
+                ? `Nenhum movimento de ${canal} nesses dias.`
+                : 'Nenhuma movimentação nesses dias.'}
+            </p>
+          )}
+        </>
       )}
     </div>
   )
@@ -854,7 +888,9 @@ export function AprovacoesWidget({ dados }: WidgetProps) {
       {dados.aprovacoes.map((a) => (
         <li key={a.tipo}>
           <Strip label={a.tipo}>
-            <b>{a.pendentes.toLocaleString('pt-BR')} pendentes</b>
+            <b>
+              {a.pendentes.toLocaleString('pt-BR')} {a.pendentes === 1 ? 'pendente' : 'pendentes'}
+            </b>
           </Strip>
         </li>
       ))}

@@ -26,6 +26,7 @@ Cópias dos relatórios .html de cada entrega. Abra no navegador, a partir desta
 | 12/12/2026 | Onda 1 · E3 Estrutura do portal (finalizado em 12/12) | [relatorio-onda-1-e03.html](relatorio-onda-1-e03.html) |
 | 12/12/2026 | Benchmark do IB empresas do BTG x nosso IB (melhorias aguardando ok) | [benchmark-ib-btg.html](benchmark-ib-btg.html) |
 | 12/12/2026 | Onda 2 · E6 Pix · base e tela inicial (para validar) | [relatorio-onda-2-e06-base.html](relatorio-onda-2-e06-base.html) |
+| 12/12/2026 | Plano: IB completo para a demonstração de 14/12 (Codex + Claude Code + Opus) | [plano-entrega-ib-completo.html](plano-entrega-ib-completo.html) |
 | 11/12/2026 | Validação geral das fases 0 a 3 e proposta de pipeline | [validacao-geral-fases-0-3.html](validacao-geral-fases-0-3.html) |
 
 Os originais continuam em `design-system/docs/`. O da Fase 1 é gerado pelo script `design-system/scripts/report.py`.

@@ -60,7 +60,7 @@ export function PixHomePage() {
   return (
     <>
       <PixPageHeader title="Pix" />
-      <nav aria-label="Atalhos do Pix">
+      <nav aria-label="Atalhos do Pix" data-tour="pix-atalhos">
         <ShortcutStrip
           label="Atalhos"
           items={atalhos(dados)}
@@ -69,13 +69,17 @@ export function PixHomePage() {
       </nav>
       <div className="grid gap-6 xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
         <div className="flex min-w-0 flex-col gap-6">
-          <EnviarCard dados={dados} />
+          <div data-tour="pix-enviar">
+            <EnviarCard dados={dados} />
+          </div>
           <MinhasChavesCard dados={dados} />
           <ContatosCard dados={dados} />
         </div>
         <div className="flex min-w-0 flex-col gap-6">
           <FluxoCard accountId={account.id} />
-          <ResumoCard dados={dados} />
+          <div data-tour="pix-resumo">
+            <ResumoCard dados={dados} />
+          </div>
           <AprovacoesCard dados={dados} />
           <LimitesCard dados={dados} />
         </div>

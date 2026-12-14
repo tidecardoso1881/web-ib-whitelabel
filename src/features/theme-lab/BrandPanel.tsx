@@ -185,7 +185,7 @@ interface BrandPanelProps {
   resetTo?: BrandConfig
 }
 
-/** Painel para editar a marca ao vivo (página /tema e editor "Monte seu banco"). */
+/** Painel para editar a marca ao vivo em "Monte seu banco". */
 export function BrandPanel({
   showIdentity = true,
   showLogin = true,

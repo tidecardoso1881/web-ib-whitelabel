@@ -6,9 +6,9 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { Toaster } from '@/components/feedback/Toaster'
 import { axeViolations } from '@/test/render'
 import { BrandProvider } from '@/theme/BrandProvider'
-import { demoDelay } from '@/demo/conta'
 import { chooseAccount, startSession } from '@/demo/session'
 import { demoUser } from '@/demo/usuarios'
+import { servicos } from '@/servicos'
 import { HomePage } from './HomePage'
 import { DEFAULT_LAYOUT, layoutKey, loadLayout, move } from './layout'
 
@@ -44,8 +44,6 @@ const order = () =>
     .filter(Boolean)
 
 beforeEach(() => {
-  demoDelay.min = 0
-  demoDelay.max = 0
   startSession(demoUser.id)
   chooseAccount('atlas')
 })
@@ -65,7 +63,6 @@ async function organize(user: ReturnType<typeof userEvent.setup>) {
 
 describe('E4 Home e painel de widgets', () => {
   it('H4.9-a esqueleto antes dos dados', () => {
-    demoDelay.min = demoDelay.max = 10_000
     render(<App />)
     expect(screen.getByText('Carregando a Home…')).toBeInTheDocument()
   })
@@ -84,22 +81,59 @@ describe('E4 Home e painel de widgets', () => {
       'Pix',
       'Aprovações',
     ])
-    expect(within(card('Extrato')).getAllByText('R$ 98.420,10')[0]).toBeInTheDocument()
+    expect(within(card('Extrato')).getAllByText('Entradas').length).toBeGreaterThan(0)
     expect(within(card('Extrato')).queryByText(/^Hoje/)).not.toBeInTheDocument()
     expect(await axeViolations(container)).toEqual([])
   })
 
-  it('H4.1-b seta leva à área (ou ao Em breve) e H4.1-c filtro muda os números', async () => {
+  it('H4.1-b seta leva à área e H4.1-c filtro muda os números', async () => {
     const user = userEvent.setup()
     await ready()
     expect(within(card('Extrato')).getByRole('link', { name: 'Abrir Extrato' })).toHaveAttribute(
       'href',
-      '/banco/em-breve/extrato',
+      '/banco/extrato',
     )
     const extrato = card('Extrato')
-    expect(within(extrato).getAllByText('R$ 98.420,10')[0]).toBeInTheDocument()
+    const totais = () => [...extrato.querySelectorAll('dd')].map((item) => item.textContent)
+    const semana = totais()
     await user.click(within(extrato).getByRole('radio', { name: 'Últimos 30 dias' }))
-    expect(within(extrato).getAllByText('R$ 345.742,56')[0]).toBeInTheDocument()
+    expect(totais()).not.toEqual(semana)
+  })
+
+  it('P00c-c insere um lançamento pelo serviço e atualiza o extrato na mesma tela', async () => {
+    await ready()
+    const extrato = card('Extrato')
+    const totais = () => [...extrato.querySelectorAll('dd')].map((item) => item.textContent)
+    const antes = totais()
+
+    await act(async () => {
+      await servicos.lancamentos.registrar({
+        conta: 'atlas',
+        lancamento: {
+          data: new Date().toISOString(),
+          canal: 'TED',
+          tipo: 'TED recebida',
+          contraparte: 'Oficina Horizonte Dourado',
+          valor: 1234,
+          status: 'efetivado',
+        },
+      })
+    })
+
+    await waitFor(() => expect(totais()).not.toEqual(antes))
+  })
+
+  it('H12.10 o card Multicontas mostra o saldo e a quantidade de contas do serviço', async () => {
+    await ready()
+    const consolidado = await servicos.multicontas.consolidado({ usuario: demoUser.id })
+    const cartao = card('Multicontas')
+    const texto = (rotulo: string) =>
+      within(cartao).getByText(rotulo).closest('div')?.querySelector('dd')?.textContent ?? ''
+    const moeda = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
+    const limpo = (s: string) => s.replace(/\s/g, ' ')
+    expect(texto('Total de contas')).toBe(String(consolidado.quantidadeContas))
+    expect(consolidado.quantidadeContas).toBe(3)
+    expect(limpo(texto('Saldo total'))).toBe(limpo(moeda.format(consolidado.saldoTotal)))
   })
 
   it('H4.2 banner do cartão usa o cartão da marca', async () => {

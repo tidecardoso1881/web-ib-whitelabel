@@ -5,13 +5,12 @@ import { Button } from '@/components/actions/Button'
 import { CopyButton } from '@/components/data/CopyButton'
 import { Money } from '@/components/data/Money'
 import { Badge } from '@/components/feedback/Badge'
-import { EmptyState } from '@/components/feedback/EmptyState'
+import { ConsultaEstado } from '@/components/feedback/ConsultaEstado'
 import { PageHeader } from '@/components/navigation/PageHeader'
-import { dadosDaConta } from '@/demo/conta'
-import { useSession } from '@/demo/session'
+import { servicos } from '@/servicos'
+import { useConsulta, useSession } from '@/servicos/react'
 import { useBrand } from '@/theme/BrandContext'
 import { downloadReceiptPdf } from './receiptPdf'
-import { findAccount } from '@/demo/usuarios'
 
 /** Código de autenticação fictício e estável para o comprovante. */
 const authCode = (accountId: string, id: string) =>
@@ -28,40 +27,62 @@ const authCode = (accountId: string, id: string) =>
  */
 export function TransactionDetail() {
   const { id = '' } = useParams()
-  const [today] = useState(() => new Date())
   const session = useSession()
   const { brand } = useBrand()
   const [busy, setBusy] = useState(false)
-  const account = findAccount(session?.accountId)
-  const mov = account ? dadosDaConta(account).movimentos.find((m) => m.id === id) : undefined
+  const conta = session?.accountId
+  const contaConsulta = useConsulta(
+    conta ? ['contas', conta] : null,
+    () => servicos.contas.obter({ conta: conta ?? '' }),
+    [conta],
+  )
+  const movimento = useConsulta(
+    conta && id ? ['lancamentos', id] : null,
+    () => servicos.lancamentos.obter({ conta: conta ?? '', id }),
+    [conta, id],
+  )
+  const account = contaConsulta.dados
+  const mov = movimento.dados
   const crumbs = [
     { label: 'Início', to: '/banco' },
-    { label: 'Extrato', to: '/banco/em-breve/extrato' },
+    { label: 'Extrato', to: '/banco/extrato' },
     { label: 'Comprovante' },
   ]
 
-  if (!account || !mov)
+  if (!account || !mov) {
+    const erro = contaConsulta.erro ?? movimento.erro
+    const carregando = contaConsulta.carregando || movimento.carregando
     return (
       <section className="flex flex-col gap-6">
-        <PageHeader crumbs={crumbs} title="Comprovante" />
-        <EmptyState title="Comprovante não encontrado">
-          Volte ao Extrato e escolha uma movimentação.
-        </EmptyState>
+        <PageHeader crumbs={crumbs} title="Comprovante" helpTo="/banco/ajuda" />
+        <ConsultaEstado
+          carregando={carregando && !erro}
+          erro={erro?.codigo === 'nao-encontrado' ? null : erro}
+          recarregar={() => {
+            contaConsulta.recarregar()
+            movimento.recarregar()
+          }}
+          vazio
+          tituloVazio="Comprovante não encontrado"
+          mensagemVazia="Volte ao Extrato e escolha uma movimentação."
+        />
       </section>
     )
+  }
 
   const saida = mov.valor < 0
   const code = authCode(account.id, mov.id)
-  const quando = new Date(today)
-  if (mov.dia === 'ontem') quando.setDate(quando.getDate() - 1)
-  const data = quando.toLocaleDateString('pt-BR')
+  const data = new Date(
+    mov.data.length === 10 ? `${mov.data}T00:00:00` : mov.data,
+  ).toLocaleDateString('pt-BR')
+  const status = { efetivado: 'Concluída', futuro: 'Agendada', cancelado: 'Cancelada' }[mov.status]
   const rows: [string, string][] = [
     ['Tipo', mov.tipo],
     ['Data', data],
     [saida ? 'Para' : 'De', mov.contraparte],
     [saida ? 'De' : 'Para', account.razaoSocial],
     ['Canal', mov.canal],
-    ['Situação', 'Concluída'],
+    ['Situação', status],
   ]
 
   return (
@@ -69,9 +90,11 @@ export function TransactionDetail() {
       <PageHeader
         crumbs={crumbs}
         title="Comprovante"
+        helpTo="/banco/ajuda"
         subtitle="Os dados da transação, prontos para conferir com quem recebeu ou pagou."
         actions={
           <Button
+            data-tour="comprovante-baixar"
             icon={Download}
             loading={busy}
             loadingText="Gerando PDF"
@@ -81,7 +104,7 @@ export function TransactionDetail() {
                 await downloadReceiptPdf(
                   {
                     title: 'Comprovante',
-                    status: 'Concluída',
+                    status,
                     account: {
                       name: account.razaoSocial,
                       details: `CNPJ ${account.cnpj} · Agência ${account.agencia} · Conta ${account.conta}`,
@@ -104,7 +127,10 @@ export function TransactionDetail() {
           </Button>
         }
       />
-      <article className="flex max-w-3xl flex-col gap-6 rounded-lg bg-surface p-6 shadow-card">
+      <article
+        data-tour="comprovante-dados"
+        className="flex max-w-3xl flex-col gap-6 rounded-lg bg-surface p-6 shadow-card"
+      >
         <header className="flex flex-wrap items-center justify-between gap-3">
           <div className="text-detail text-content-secondary">
             <p className="text-label text-content">{account.razaoSocial}</p>
@@ -112,7 +138,7 @@ export function TransactionDetail() {
               CNPJ {account.cnpj} · Agência {account.agencia} · Conta {account.conta}
             </p>
           </div>
-          <Badge tone="sucesso">Concluída</Badge>
+          <Badge tone={mov.status === 'efetivado' ? 'sucesso' : 'neutro'}>{status}</Badge>
         </header>
         <dl className="grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2">
           {rows.map(([label, value]) => (

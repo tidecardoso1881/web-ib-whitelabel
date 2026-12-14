@@ -1,3 +1,4 @@
+import { Lock } from 'lucide-react'
 import type { ComponentType, SVGProps } from 'react'
 import { cn } from '@/lib/cn'
 
@@ -11,6 +12,8 @@ export interface SideNavItemProps {
   /** Página atual. */
   active?: boolean
   onClick?: () => void
+  /** Recurso fora da demonstração: continua clicável, mas com cadeado e aviso para o leitor de tela. */
+  locked?: boolean
   /** Só para o catálogo: mostra o estado "passar o mouse" parado. */
   preview?: 'hover'
 }
@@ -27,8 +30,10 @@ export function SideNavItem({
   expanded = false,
   active = false,
   onClick,
+  locked = false,
   preview,
 }: SideNavItemProps) {
+  const accessibleName = locked ? `${label} (bloqueado na demonstração)` : label
   const hot = preview === 'hover'
   const accent = active || hot
 
@@ -37,7 +42,7 @@ export function SideNavItem({
       <button
         type="button"
         onClick={onClick}
-        aria-label={label}
+        aria-label={accessibleName}
         aria-current={active ? 'page' : undefined}
         className="group relative flex size-10 items-center justify-center rounded-md"
       >
@@ -51,6 +56,12 @@ export function SideNavItem({
         >
           <Icon aria-hidden className="size-5" />
         </span>
+        {locked && (
+          <Lock
+            aria-hidden
+            className="absolute right-0 bottom-0 size-3.5 rounded-full bg-surface p-0.5 text-content-secondary"
+          />
+        )}
         <span
           aria-hidden
           className={cn(
@@ -60,7 +71,7 @@ export function SideNavItem({
               : 'opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100',
           )}
         >
-          {label}
+          {accessibleName}
         </span>
       </button>
     )
@@ -71,6 +82,7 @@ export function SideNavItem({
       type="button"
       onClick={onClick}
       aria-current={active ? 'page' : undefined}
+      aria-label={locked ? accessibleName : undefined}
       className={cn(
         'group flex h-10 w-full items-center gap-3 rounded-md pr-3 text-left transition-colors duration-(--ib-duration-fast)',
         active && 'bg-surface-raised',
@@ -94,6 +106,7 @@ export function SideNavItem({
       >
         {label}
       </span>
+      {locked && <Lock aria-hidden className="ml-auto size-4 shrink-0 text-content-secondary" />}
     </button>
   )
 }

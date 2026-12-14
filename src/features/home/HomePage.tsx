@@ -15,19 +15,22 @@ import {
   sortableKeyboardCoordinates,
 } from '@dnd-kit/sortable'
 import { LayoutDashboard, Plus, RotateCcw } from 'lucide-react'
+import { format, isToday, isYesterday, subDays } from 'date-fns'
 import { useState } from 'react'
 import { useBlocker } from 'react-router'
 import { Button } from '@/components/actions/Button'
 import { PageHeader } from '@/components/navigation/PageHeader'
 import { EmptyState } from '@/components/feedback/EmptyState'
+import { ConsultaEstado } from '@/components/feedback/ConsultaEstado'
 import { Skeleton, SkeletonGroup } from '@/components/feedback/Skeleton'
 import { useToast } from '@/components/feedback/toastContext'
 import { ConfirmDialog } from '@/components/overlays/ConfirmDialog'
 import { Sheet } from '@/components/overlays/Sheet'
-import { useDadosConta } from '@/demo/conta'
-import { useSession } from '@/demo/session'
-import { demoUser } from '@/demo/usuarios'
+import { dadosDaConta, type Movimento } from '@/demo/conta'
+import { valorDisponivelDevolucao } from '@/demo/pix'
 import { cn } from '@/lib/cn'
+import { demoUser, findAccount, servicos } from '@/servicos'
+import { useConsulta, useSession } from '@/servicos/react'
 import { useBrand } from '@/theme/BrandContext'
 import { brandKeyOf, layoutKey, move, WIDGET_IDS, type WidgetId } from './layout'
 import { useHomeLayout } from './useHomeLayout'
@@ -35,6 +38,119 @@ import { WidgetCard } from './WidgetCard'
 import { WIDGETS } from './widgets/registry'
 
 const title = (id: string | number) => WIDGETS[id as WidgetId]?.title ?? String(id)
+
+async function consultarExtrato(conta: string) {
+  const agora = new Date()
+  const dia = (dias: number) => format(subDays(agora, dias), 'yyyy-MM-dd')
+  const periodo = (dias: number, tamanho = 1) =>
+    servicos.lancamentos.listar({
+      conta,
+      de: dia(dias - 1),
+      ate: dia(0),
+      status: 'efetivado',
+      tamanho,
+    })
+  const [semana, quinzena, mes, futuros] = await Promise.all([
+    periodo(7, 100),
+    periodo(15),
+    periodo(30),
+    servicos.lancamentos.listar({ conta, status: 'futuro', tamanho: 100 }),
+  ])
+  return { semana, quinzena, mes, futuros }
+}
+
+function useDadosHome(conta: string | null | undefined) {
+  const contaAtual = findAccount(conta)
+  const extrato = useConsulta(
+    conta ? ['lancamentos', conta] : null,
+    () => consultarExtrato(conta ?? ''),
+    [conta],
+  )
+  const aprovacoes = useConsulta(
+    conta ? ['aprovacoes', conta] : null,
+    () => servicos.aprovacoes.listar({ conta: conta ?? '', tamanho: 1 }),
+    [conta],
+  )
+  const limites = useConsulta(
+    conta ? ['limites', conta] : null,
+    () => servicos.limites.listar({ conta: conta ?? '' }),
+    [conta],
+  )
+  const usuario = useSession()?.userId ?? ''
+  // O card Multicontas mostra os mesmos totais da tela Multicontas (mesmo serviço).
+  const multicontas = useConsulta(
+    usuario ? ['multicontas', usuario] : null,
+    () => servicos.multicontas.consolidado({ usuario }),
+    [usuario],
+  )
+  const falha = [extrato, aprovacoes, limites, multicontas].find((consulta) => consulta.erro)
+  const estado = {
+    erro: falha?.erro ?? null,
+    recarregar: () => {
+      extrato.recarregar()
+      aprovacoes.recarregar()
+      limites.recarregar()
+      multicontas.recarregar()
+    },
+    carregando:
+      !falha &&
+      !!conta &&
+      (extrato.carregando || aprovacoes.carregando || limites.carregando || multicontas.carregando),
+  }
+  if (!contaAtual || !extrato.dados || !aprovacoes.dados || !limites.dados || !multicontas.dados)
+    return { ...estado, dados: null }
+
+  const movimentos = extrato.dados.semana.itens.flatMap((l): Movimento[] => {
+    const data = new Date(l.data.length === 10 ? `${l.data}T00:00:00` : l.data)
+    const hoje = isToday(data)
+    if (!hoje && !isYesterday(data)) return []
+    const canal =
+      l.canal === 'Pix' || l.canal === 'TED' || l.canal === 'TEF' ? l.canal : 'Pagamentos'
+    const devolvivel =
+      canal === 'Pix' && l.valor > 0 && valorDisponivelDevolucao(contaAtual.id, l.id) > 0
+    return [
+      {
+        id: l.id,
+        dia: hoje ? 'hoje' : 'ontem',
+        canal,
+        tipo: l.tipo,
+        contraparte: l.contraparte,
+        valor: l.valor,
+        acao: devolvivel ? 'devolver' : 'comprovante',
+      },
+    ]
+  })
+
+  const grupos = [
+    { tipo: 'Transferências e pagamentos', pendentes: 0 },
+    { tipo: 'Instrução de cobrança', pendentes: 0 },
+    { tipo: 'Troca de cedente', pendentes: 0 },
+    { tipo: 'Crédito', pendentes: 0 },
+  ]
+  for (const [tipo, quantidade] of Object.entries(aprovacoes.dados.pendentesPorTipo)) {
+    const grupo = grupos.find((g) => g.tipo === tipo) ?? grupos[0]
+    grupo.pendentes += quantidade
+  }
+  const { semana, quinzena, mes, futuros } = extrato.dados
+  return {
+    ...estado,
+    dados: {
+      ...dadosDaConta(contaAtual),
+      extrato: { '7': semana, '15': quinzena, '30': mes, futuros },
+      movimentos,
+      movimentosFuturos: futuros.itens,
+      aprovacoes: grupos.filter((g) => g.pendentes > 0),
+      limites: limites.dados,
+      multicontas: {
+        ...dadosDaConta(contaAtual).multicontas,
+        saldoTotal: multicontas.dados.saldoTotal,
+        contas: multicontas.dados.quantidadeContas,
+        agendadas: multicontas.dados.quantidadeAgendada,
+        valorAgendado: multicontas.dados.totalAgendado,
+      },
+    },
+  }
+}
 
 /**
  * Home (E4): painel de cards que cada usuário organiza. "Organizar tela" liga os controles
@@ -44,7 +160,7 @@ export function HomePage() {
   const session = useSession()
   const { brand } = useBrand()
   const toast = useToast()
-  const dados = useDadosConta(session?.accountId)
+  const { dados, ...consulta } = useDadosHome(session?.accountId)
   const home = useHomeLayout(layoutKey(brandKeyOf(brand), session?.userId ?? 'anonimo'))
   const { layout, editing } = home
   const [gallery, setGallery] = useState(false)
@@ -86,6 +202,7 @@ export function HomePage() {
     <section className="flex flex-col gap-5">
       <PageHeader
         crumbs={[{ label: 'Início' }]}
+        helpTo="/banco/ajuda"
         title={`Olá, ${demoUser.nome.split(' ')[0]}! Que bom ter você de volta.`}
         subtitle={
           editing
@@ -129,6 +246,8 @@ export function HomePage() {
             ? 'Use "Adicionar widget" para colocar cards.'
             : 'Clique em "Organizar tela" para colocar cards.'}
         </EmptyState>
+      ) : consulta.erro || (!consulta.carregando && !dados) ? (
+        <ConsultaEstado {...consulta} vazio tituloVazio="Dados da conta indisponíveis" />
       ) : (
         <DndContext
           sensors={sensors}
@@ -151,6 +270,7 @@ export function HomePage() {
                     key={item.id}
                     item={item}
                     editing={editing}
+                    dados={dados ?? undefined}
                     onChange={(next) =>
                       home.update((l) => ({
                         ...l,

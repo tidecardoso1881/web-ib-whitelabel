@@ -1,7 +1,11 @@
-import { useSyncExternalStore } from 'react'
 import { buildBrCode } from '@/features/pix/lib/brcode'
 import { normalizeChave, type ChaveTipo } from '@/features/pix/lib/chave'
+import { armazenamentoSimulado } from '@/servicos/http'
+import { notificarMudanca } from '@/servicos/simulado/assinaturas'
 import { findAccount, type DemoAccount } from './usuarios'
+import { lerAprovacoes } from './aprovacoes'
+import { dadosDaConta } from './conta'
+import { lerLimites, type Limites } from './limites'
 
 /**
  * Dados fictícios do Pix de cada conta (E6). Uma fonte só para as 6 telas do Pix:
@@ -45,6 +49,8 @@ export interface PixTransacao {
   /** Data e hora em ISO. */
   data: string
   descricao?: string
+  tipo?: 'devolucao'
+  devolucaoDe?: string
   /** Identificador do Pix no Banco Central (fictício), mostrado no comprovante. */
   endToEndId: string
   status: 'concluido' | 'devolvido'
@@ -119,9 +125,11 @@ export interface PixDados {
     pj: PixLimiteLado
     pf: PixLimiteLado
   }
-  /** Pedidos de Pix esperando aprovação (épico Aprovações). */
+  /** Pendências da conta na fila compartilhada de Aprovações. */
   aprovacoesPendentes: number
 }
+
+export type PixDadosSalvos = Omit<PixDados, 'limites'>
 
 /* ---------------- dados iniciais ---------------- */
 
@@ -248,7 +256,7 @@ const scale = (account: DemoAccount) => account.saldo / 248_930.15
 /** Cidade fictícia de quem recebe, para o BR Code. */
 export const PIX_CIDADE = 'Sao Paulo'
 
-export function seedPix(account: DemoAccount, now = new Date()): PixDados {
+function seedPix(account: DemoAccount, now = new Date()): PixDadosSalvos {
   const k = scale(account)
   const m = (v: number) => round(v * k)
   const contatos = CONTATOS.map((c, i) => ({ ...c, envios: ENVIOS[i] }))
@@ -263,7 +271,7 @@ export function seedPix(account: DemoAccount, now = new Date()): PixDados {
       direcao: recebido ? 'recebido' : 'enviado',
       contraparte: nomes[(i * 5) % nomes.length],
       valor: m(valores[i % valores.length]),
-      data: isoDaysFrom(now, -Math.floor(i * 1.4), 9 + (i % 8)),
+      data: isoDaysFrom(now, -Math.floor(i * 1.4), i === 0 ? 0 : 9 + (i % 8)),
       endToEndId: `E0000000020261201${String(1000 + i)}PIXDEMO${i % 10}`,
       status: 'concluido',
     })
@@ -380,13 +388,7 @@ export function seedPix(account: DemoAccount, now = new Date()): PixDados {
     transacoes,
     agendamentos,
     cobrancas,
-    limites: {
-      periodo: 'Horário diurno',
-      faixa: '6h às 18h59',
-      pj: { total: m(50_000), disponivel: m(28_171) },
-      pf: { total: m(20_000), disponivel: m(15_000) },
-    },
-    aprovacoesPendentes: Math.max(1, Math.round(15 * Math.min(k, 2))),
+    aprovacoesPendentes: lerAprovacoes(account.id).filter((p) => p.status === 'pendente').length,
   }
 }
 
@@ -394,16 +396,11 @@ export function seedPix(account: DemoAccount, now = new Date()): PixDados {
 
 const VERSION = 1
 const key = (accountId: string) => `ib:pix:${accountId}`
-const listeners = new Set<() => void>()
-const cache = new Map<string, { raw: string | null; value: PixDados }>()
+const cache = new Map<string, { raw: string | null; value: PixDadosSalvos }>()
 
-function isPixDados(v: unknown): v is PixDados {
+function isPixDados(v: unknown): v is PixDadosSalvos {
   if (!v || typeof v !== 'object') return false
   const d = v as Record<string, unknown>
-  const lim = d.limites as Record<string, { total?: unknown; disponivel?: unknown }> | null
-  const lado = (l: { total?: unknown; disponivel?: unknown } | undefined) =>
-    typeof l?.total === 'number' && typeof l?.disponivel === 'number'
-  if (!lim || typeof lim !== 'object' || !lado(lim.pj) || !lado(lim.pf)) return false
   if (typeof d.aprovacoesPendentes !== 'number') return false
   return ['chaves', 'contatos', 'transacoes', 'agendamentos', 'cobrancas'].every((k) =>
     Array.isArray(d[k]),
@@ -411,17 +408,21 @@ function isPixDados(v: unknown): v is PixDados {
 }
 
 /** Dados do Pix da conta. Dado inválido ou de versão antiga volta ao inicial, sem erro. */
-export function readPix(accountId: string): PixDados | null {
+export function lerPixSalvo(accountId: string): PixDadosSalvos | null {
   const account = findAccount(accountId)
   if (!account) return null
-  const raw = typeof localStorage === 'undefined' ? null : localStorage.getItem(key(accountId))
+  const raw = armazenamentoSimulado().get(key(accountId))
   const hit = cache.get(accountId)
   if (hit && hit.raw === raw) return hit.value
-  let value: PixDados | null = null
+  let value: PixDadosSalvos | null = null
   if (raw) {
     try {
       const parsed = JSON.parse(raw) as { v?: number; data?: unknown }
-      if (parsed.v === VERSION && isPixDados(parsed.data)) value = parsed.data
+      if (parsed.v === VERSION && isPixDados(parsed.data)) {
+        const { chaves, contatos, transacoes, agendamentos, cobrancas, aprovacoesPendentes } =
+          parsed.data
+        value = { chaves, contatos, transacoes, agendamentos, cobrancas, aprovacoesPendentes }
+      }
     } catch {
       value = null
     }
@@ -431,46 +432,56 @@ export function readPix(accountId: string): PixDados | null {
   return value
 }
 
-function write(accountId: string, next: PixDados) {
+export const pixInicial = (id: string) => /^t(?:[1-9]|1\d|2[0-4])$/.test(id)
+
+export function lerEnviosPix(conta: string) {
+  return (lerPixSalvo(conta)?.transacoes ?? []).filter(
+    (t) => t.direcao === 'enviado' && !pixInicial(t.id) && t.tipo !== 'devolucao',
+  )
+}
+
+export function comLimitesPix(
+  dados: PixDadosSalvos,
+  faixa: string,
+  pix: Limites['tipos']['Pix'],
+): PixDados {
+  return {
+    ...dados,
+    limites: {
+      periodo: 'Horário diurno',
+      faixa,
+      ...pix,
+    },
+  }
+}
+
+export function readPix(accountId: string): PixDados | null {
+  const dados = lerPixSalvo(accountId)
+  const limites = lerLimites(accountId)
+  return dados && limites ? comLimitesPix(dados, limites.periodo, limites.tipos.Pix) : null
+}
+
+function write(accountId: string, next: PixDadosSalvos) {
   const raw = JSON.stringify({ v: VERSION, data: next })
   try {
-    localStorage.setItem(key(accountId), raw)
+    armazenamentoSimulado().set(key(accountId), raw)
   } catch {
     // Sem espaço ou navegação privada: segue só na memória.
   }
-  cache.set(accountId, { raw: localStorage.getItem(key(accountId)), value: next })
-  listeners.forEach((fn) => fn())
+  cache.set(accountId, { raw: armazenamentoSimulado().get(key(accountId)), value: next })
+  notificarMudanca('pix')
 }
 
-function update(accountId: string, fn: (d: PixDados) => PixDados) {
-  const current = readPix(accountId)
+function update(accountId: string, fn: (d: PixDadosSalvos) => PixDadosSalvos) {
+  const current = lerPixSalvo(accountId)
   if (current) write(accountId, fn(current))
-}
-
-function subscribe(fn: () => void) {
-  listeners.add(fn)
-  const onStorage = (e: StorageEvent) => e.key?.startsWith('ib:pix:') && fn()
-  window.addEventListener('storage', onStorage)
-  return () => {
-    listeners.delete(fn)
-    window.removeEventListener('storage', onStorage)
-  }
-}
-
-/** Dados do Pix da conta, atualizando a tela quando qualquer tela do Pix grava. */
-export function usePixDados(accountId: string | null | undefined): PixDados | null {
-  return useSyncExternalStore(
-    subscribe,
-    () => (accountId ? readPix(accountId) : null),
-    () => null,
-  )
 }
 
 /** Volta o Pix da conta aos dados iniciais. */
 export function resetPix(accountId: string) {
-  localStorage.removeItem(key(accountId))
+  armazenamentoSimulado().set(key(accountId), null)
   cache.delete(accountId)
-  listeners.forEach((fn) => fn())
+  notificarMudanca('pix')
 }
 
 /* ---------------- ações (cada feature usa as suas) ---------------- */
@@ -518,15 +529,77 @@ export function registrarEnvio(
     contatos: d.contatos.map((c) =>
       c.id === input.contatoId ? { ...c, envios: c.envios + 1 } : c,
     ),
-    limites: {
-      ...d.limites,
-      pj: {
-        ...d.limites.pj,
-        disponivel: Math.max(0, round(d.limites.pj.disponivel - input.valor)),
-      },
-    },
   }))
   return t
+}
+
+function pixRecebido(accountId: string, transacaoId: string, dados: PixDados) {
+  const transacao = dados.transacoes.find((t) => t.id === transacaoId)
+  if (transacao) return transacao.direcao === 'recebido' ? transacao : null
+
+  // Os movimentos do painel anteriores ao extrato do Pix mantêm seus IDs de comprovante.
+  const conta = findAccount(accountId)
+  const anterior = conta && dadosDaConta(conta).movimentos.find((m) => m.id === transacaoId)
+  return anterior?.canal === 'Pix' && anterior.tipo.startsWith('Pix recebido') ? anterior : null
+}
+
+function centavosDisponiveis(dados: PixDados, recebido: { id: string; valor: number }) {
+  const devolvido = dados.transacoes.reduce(
+    (total, t) => (t.devolucaoDe === recebido.id ? total + Math.round(t.valor * 100) : total),
+    0,
+  )
+  return Math.max(0, Math.round(recebido.valor * 100) - devolvido)
+}
+
+export function valorDisponivelDevolucao(accountId: string, transacaoId: string): number {
+  const dados = readPix(accountId)
+  const recebido = dados && pixRecebido(accountId, transacaoId, dados)
+  if (!recebido || ('status' in recebido && recebido.status === 'devolvido')) return 0
+  return centavosDisponiveis(dados, recebido) / 100
+}
+
+/** Devolve o Pix emitido, ou null se a operação não couber no valor restante. */
+export function registrarDevolucao(
+  accountId: string,
+  transacaoId: string,
+  valor: number,
+  motivo: string,
+  id?: string,
+): PixTransacao | null {
+  const dados = readPix(accountId)
+  const anterior = id && dados?.transacoes.find((t) => t.id === id)
+  if (anterior) return anterior.devolucaoDe === transacaoId ? anterior : null
+  const recebido = dados && pixRecebido(accountId, transacaoId, dados)
+  const centavos = Math.round(valor * 100)
+  const descricao = motivo.trim()
+  if (!recebido || !Number.isSafeInteger(centavos) || centavos <= 0 || !descricao) return null
+  if ('status' in recebido && recebido.status === 'devolvido') return null
+  const disponivel = centavosDisponiveis(dados, recebido)
+  if (centavos > disponivel) return null
+
+  const agora = new Date()
+  const devolucao: PixTransacao = {
+    id: id ?? pixId('t'),
+    direcao: 'enviado',
+    tipo: 'devolucao',
+    devolucaoDe: recebido.id,
+    contraparte: recebido.contraparte,
+    valor: centavos / 100,
+    data: agora.toISOString(),
+    descricao,
+    endToEndId: endToEndId(agora),
+    status: 'concluido',
+  }
+  write(accountId, {
+    ...dados,
+    transacoes: [
+      devolucao,
+      ...dados.transacoes.map<PixTransacao>((t) =>
+        t.id === recebido.id && centavos === disponivel ? { ...t, status: 'devolvido' } : t,
+      ),
+    ],
+  })
+  return devolucao
 }
 
 /** Pix agendado (e Pagar com data futura): agenda um envio, único ou recorrente. */

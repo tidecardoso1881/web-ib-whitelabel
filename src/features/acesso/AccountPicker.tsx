@@ -1,8 +1,9 @@
 import { useNavigate } from 'react-router'
 import { Building2, ChevronRight } from 'lucide-react'
 import { BrandLogo } from '@/components/brand/BrandLogo'
-import { chooseAccount, endSession, useSession } from '@/demo/session'
-import { demoUser } from '@/demo/usuarios'
+import { chooseAccount, endSession } from '@/servicos'
+import { useSession } from '@/servicos/react'
+import { demoUser } from '@/servicos'
 import { useBrand } from '@/theme/BrandContext'
 import { AuthFrame } from './AuthFrame'
 

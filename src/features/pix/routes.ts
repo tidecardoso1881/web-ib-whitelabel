@@ -4,7 +4,7 @@
  */
 export const PIX_BASE = '/banco/pix'
 
-export type PixFeature = 'pagar' | 'ler-qr' | 'cobrar' | 'chaves' | 'agendado'
+export type PixFeature = 'pagar' | 'ler-qr' | 'cobrar' | 'chaves' | 'agendado' | 'extrato'
 
 export const PIX_FEATURES: Record<PixFeature, { title: string; path: string }> = {
   pagar: { title: 'Pagar com Pix', path: `${PIX_BASE}/pagar` },
@@ -12,6 +12,7 @@ export const PIX_FEATURES: Record<PixFeature, { title: string; path: string }> =
   cobrar: { title: 'Cobrar com QR Code', path: `${PIX_BASE}/cobrar` },
   chaves: { title: 'Minhas chaves', path: `${PIX_BASE}/chaves` },
   agendado: { title: 'Pix agendado', path: `${PIX_BASE}/agendado` },
+  extrato: { title: 'Extrato Pix', path: `${PIX_BASE}/extrato` },
 }
 
 /**
@@ -39,9 +40,15 @@ export function pagarPath(opts: { modo?: PagarModo; contato?: string; codigo?: s
   return s ? `${PIX_FEATURES.pagar.path}?${s}` : PIX_FEATURES.pagar.path
 }
 
-/** Áreas de fora do Pix que a tela inicial cita. Viram rotas reais quando os épicos chegarem. */
+export const DEVOLVER_PIX_ROUTE = 'devolver/:id'
+
+export function devolverPixPath(id: string) {
+  return `${PIX_BASE}/devolver/${encodeURIComponent(id)}`
+}
+
+/** Destinos dos atalhos usados na tela inicial do Pix. */
 export const OUTRAS_AREAS = {
-  extratoPix: '/banco/em-breve/extrato',
-  limites: '/banco/em-breve/limites',
-  aprovacoes: '/banco/em-breve/aprovacoes',
+  extratoPix: PIX_FEATURES.extrato.path,
+  limites: '/banco/limites',
+  aprovacoes: '/banco/aprovacoes',
 }
