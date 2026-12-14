@@ -39,9 +39,9 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
   )
 }
 
-function Group({ title, children }: { title: string; children: ReactNode }) {
+function Group({ title, children, id }: { title: string; children: ReactNode; id?: string }) {
   return (
-    <fieldset className="flex flex-col gap-3 border-t border-line-subtle pt-4">
+    <fieldset id={id} className="flex flex-col gap-3 border-t border-line-subtle pt-4">
       <legend className="pr-2 text-subtitle text-brand-primary">{title}</legend>
       {children}
     </fieldset>
@@ -323,7 +323,7 @@ export function BrandPanel({
         />
       </Group>
 
-      <Group title="Importar logo">
+      <Group title="Importar logo" id="importar-logo">
         <div className="grid grid-cols-3 gap-2">
           <UploadTile
             label="Normal"
@@ -370,10 +370,10 @@ export function BrandPanel({
         )}
       </Group>
 
-      <Group title="Importar imagem">
+      <Group title="Importar imagem" id="importar-imagem">
         <UploadTile
           label="Imagem do login"
-          hint="opcional"
+          hint="obrigatória"
           src={brand.login.image}
           surface="light"
           wide
