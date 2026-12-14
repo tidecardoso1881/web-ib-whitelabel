@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-14 · Lições aprendidas e economia de tokens
+
+- Novo [licoes-aprendidas.md](licoes-aprendidas.md): o que funcionou e o que custou caro de 11 a 14/12, guia de economia de tokens para o orquestrador e os devs, e 11 automações propostas com esforço e economia estimada (aguardam o ok do Tide).
+
 ## 2026-12-14 · Arquitetura do monorepo documentada
 
 - README da raiz reescrito: estrutura `apps/` e `packages/`, o que cada projeto faz e em que passo está, como rodar, regras de fronteira e fluxo de branches (main, develop, feature).
