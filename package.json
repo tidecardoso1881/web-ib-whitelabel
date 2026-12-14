@@ -18,7 +18,8 @@
     "test:e2e": "playwright test",
     "test:e2e:pix": "playwright test e2e/pix",
     "check:brand": "node scripts/check-brand.mjs",
-    "check:repo": "npm run format:check && npm run lint && npm run check:brand",
+    "check:fronteiras": "node scripts/check-fronteiras.mjs",
+    "check:repo": "npm run format:check && npm run lint && npm run check:brand && npm run check:fronteiras",
     "check": "npm run check -w apps/ib",
     "prepare": "node scripts/setup-hooks.mjs"
   },
