@@ -2,6 +2,20 @@
 
 Mais recentes no topo. "Tide" = decidido pelo Tide; "proposta aceita" = recomendação aprovada pelo Tide.
 
+## 14/12/2026
+
+### Monorepo com cinco projetos e um pacote de componentes (Tide)
+
+- **O quê.** O repositório vira um monorepo com cinco projetos: **Comercial** (Monte seu banco, só a degustação), **Internet banking**, **CMS** (configuração por cliente), **BFF** e **App**. Os componentes compartilhados viram um pacote próprio, usado pelos projetos.
+- **Quando.** Só depois que os cartões em andamento terminarem (prévia do portal P18/P18b e a correção da Cobrança P23/P23b). Nada muda na estrutura antes disso.
+- **Ordem.**
+  1. Mover o projeto atual para dentro do monorepo sem mudar o comportamento.
+  2. Extrair os componentes compartilhados para o pacote.
+  3. Separar o Comercial do Internet banking.
+  4. Criar o CMS.
+  5. Por último, o BFF e o App.
+- **Por quê.** Cada produto evolui e é publicado separado, e o App e o BFF reaproveitam os contratos de serviço e os componentes sem copiar código.
+
 ## 12/12/2026
 
 ### Identidade das páginas do design system (Tide)
