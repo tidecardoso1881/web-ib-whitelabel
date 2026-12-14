@@ -124,6 +124,20 @@ describe('E2 Acesso', () => {
     expect(screen.getByRole('heading', { name: 'Senha alterada' })).toBeInTheDocument()
   })
 
+  it('H2.4-a aplica a máscara ao CPF colado de uma vez e avança ao enviar', async () => {
+    const user = userEvent.setup()
+    render(<App start="/esqueci-a-senha" />)
+    const recuperacao = screen.getByRole('form', { name: 'Esqueci a senha' })
+    const cpf = within(recuperacao).getByLabelText('CPF')
+
+    await user.click(cpf)
+    await user.paste('12345678909')
+    expect(cpf).toHaveValue('123.456.789-09')
+
+    await user.keyboard('{Enter}')
+    expect(screen.getByLabelText(/Código/)).toBeInTheDocument()
+  })
+
   it('H2.5-a/b sair volta ao login, e sem sessão o banco não abre', async () => {
     const user = userEvent.setup()
     startSession(demoUser.id)
