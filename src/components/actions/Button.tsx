@@ -28,8 +28,15 @@ export interface ButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement
   preview?: 'hover'
 }
 
+/**
+ * Só o brilho (sombra) e a borda animam. A cor do texto e o fundo trocam de uma vez: o degradê do
+ * hover é uma imagem de fundo e não anima, então, se o texto animasse, ao passar ou tirar o mouse
+ * ele ficaria uns 100 ms claro sobre fundo claro (ou cinza sobre o degradê), sem contraste (o axe
+ * pegava isso de vez em quando nos botões do comprovante). Assim todo quadro tem texto e fundo
+ * do mesmo estado.
+ */
 const base =
-  'relative inline-flex shrink-0 items-center justify-center gap-2.5 rounded-md whitespace-nowrap transition-[background-color,box-shadow,color,border-color] duration-(--ib-duration-fast) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-focus disabled:cursor-not-allowed disabled:opacity-50 aria-busy:cursor-progress'
+  'relative inline-flex shrink-0 items-center justify-center gap-2.5 rounded-md whitespace-nowrap transition-[box-shadow,border-color] duration-(--ib-duration-fast) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-focus disabled:cursor-not-allowed disabled:opacity-50 aria-busy:cursor-progress'
 
 const sizes: Record<ButtonSize, string> = {
   md: 'h-control-md text-button',
