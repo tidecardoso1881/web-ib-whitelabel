@@ -1,4 +1,4 @@
-import { brandSchema, type BrandConfig } from '@/theme/brand/schema'
+import { brandSchema, type BrandConfig } from '@ib/tema'
 
 /** Marcas prontas (logos em public/brands), usadas na página de teste /tema. */
 export const presetBrands: BrandConfig[] = [

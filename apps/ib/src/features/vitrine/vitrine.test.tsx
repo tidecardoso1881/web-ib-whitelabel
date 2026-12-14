@@ -5,7 +5,7 @@ import { Route, Routes } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import axe from 'axe-core'
 import { axeViolations, renderWithBrand } from '@/test/render'
-import { parseBrand } from '@/theme/brand/schema'
+import { parseBrand } from '@ib/tema'
 import { isSafeSvgDataUrl } from '@/features/theme-lab/svgSafety'
 import { BrandEditor } from './editor/BrandEditor'
 import { importarLogos, importarTodasAsImagens } from '@/test/imagensDeTeste'
@@ -24,8 +24,8 @@ function App() {
 // O jsdom não tem Blob.stream, usado na compressão do link; a ida e volta do código é testada
 // em share.test.ts (ambiente node). Aqui o foco é a página aplicar a marca vinda do link.
 const linkBrand = vi.hoisted(() => ({ current: null as unknown }))
-vi.mock('@/theme/brand/share', async (orig) => ({
-  ...(await orig<typeof import('@/theme/brand/share')>()),
+vi.mock('@ib/tema', async (orig) => ({
+  ...(await orig<typeof import('@ib/tema')>()),
   decodeBrand: async () => linkBrand.current,
 }))
 

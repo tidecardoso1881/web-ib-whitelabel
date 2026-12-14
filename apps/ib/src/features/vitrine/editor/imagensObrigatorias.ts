@@ -1,4 +1,4 @@
-import type { BrandConfig } from '@/theme/brand/schema'
+import type { BrandConfig } from '@ib/tema'
 
 /**
  * Imagens que a pessoa precisa importar no "Monte seu banco" antes de seguir para o login ou para o

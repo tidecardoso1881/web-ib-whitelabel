@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { presetBrands } from '@/brands'
-import { deriveTokens } from '@/theme/brand/derive'
+import { deriveTokens } from '@ib/tema'
 
 // Cores fixas da ferramenta (.ib-tool em theme.css): têm de ser as da Sinergia Soft no
 // tema escuro. Se a derivação de cores mudar, este teste avisa para atualizar o CSS.

@@ -10,9 +10,17 @@ import {
 } from 'react'
 import { defaultBrand, presetBrands } from '@/brands'
 import { BrandContext, type BrandContextValue } from './BrandContext'
-import { brandCss, deriveTokens } from './brand/derive'
-import { parseBrand, type BrandConfig, type ThemeMode } from './brand/schema'
-import { SHARE_KEY, decodeBrand, encodeBrand, readShareCode } from './brand/share'
+import {
+  brandCss,
+  deriveTokens,
+  parseBrand,
+  type BrandConfig,
+  type ThemeMode,
+  SHARE_KEY,
+  decodeBrand,
+  encodeBrand,
+  readShareCode,
+} from '@ib/tema'
 import {
   clearBrand,
   loadBrand,

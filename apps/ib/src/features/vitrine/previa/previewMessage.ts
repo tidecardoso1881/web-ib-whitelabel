@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { brandSchema, themeModes } from '@/theme/brand/schema'
+import { brandSchema, themeModes } from '@ib/tema'
 
 export const PREVIEW_READY = 'ib:previa:pronta'
 export const PREVIEW_BRAND = 'ib:previa:marca'

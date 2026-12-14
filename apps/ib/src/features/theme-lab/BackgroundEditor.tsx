@@ -14,15 +14,14 @@ import {
   MIN_GAP,
   backgroundColors,
   backgroundCss,
-} from '@/theme/brand/background'
-import { wcagContrast } from '@/theme/brand/derive'
-import {
+  wcagContrast,
   backgroundFor,
   gradientSuggestions,
   solidSuggestions,
   tooSimilar,
-} from '@/theme/brand/palette'
-import type { BrandConfig, GradientType } from '@/theme/brand/schema'
+  type BrandConfig,
+  type GradientType,
+} from '@ib/tema'
 import { gradientLabels } from './labels'
 
 /** Bolinha de cor que abre o seletor do sistema. */

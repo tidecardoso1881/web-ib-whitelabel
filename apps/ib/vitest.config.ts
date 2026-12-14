@@ -9,7 +9,7 @@ export default defineConfig({
     dir: fileURLToPath(new URL('../..', import.meta.url)),
     include: [
       'apps/ib/src/**/*.test.{ts,tsx}',
-      'packages/contratos/src/**/*.test.ts',
+      'packages/*/src/**/*.test.{ts,tsx}',
       'scripts/**/*.test.ts',
     ],
     // Testes de componentes usam o comentário `// @vitest-environment jsdom` no topo do arquivo.
