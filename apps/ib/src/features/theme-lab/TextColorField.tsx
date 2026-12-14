@@ -1,4 +1,4 @@
-import { useBrand } from '@/theme/BrandContext'
+import { useBrand } from '@ib/ui/theme/BrandContext'
 import { darkBackgrounds, isWhite, textSuggestions, type BrandConfig } from '@ib/tema'
 
 /**

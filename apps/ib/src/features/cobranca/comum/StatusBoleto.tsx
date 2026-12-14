@@ -1,4 +1,4 @@
-import { Badge, type BadgeTone } from '@/components/feedback/Badge'
+import { Badge, type BadgeTone } from '@ib/ui/feedback/Badge'
 import type { StatusBoleto as Status } from '@ib/contratos/cobranca'
 import { rotulosStatus } from './rotulosStatus'
 

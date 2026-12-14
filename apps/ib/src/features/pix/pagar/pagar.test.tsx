@@ -7,7 +7,7 @@ import { chooseAccount, startSession } from '@/demo/session'
 import { demoUser } from '@/demo/usuarios'
 import { readPix, resetPix } from '@/demo/pix'
 import { axeViolations } from '@/test/render'
-import { BrandProvider } from '@/theme/BrandProvider'
+import { BrandProvider } from '@ib/ui/theme/BrandProvider'
 import { buildBrCode, crc16 } from '../lib/brcode'
 import { pixRoutes } from '../PixRoutes'
 import {

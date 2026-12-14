@@ -3,6 +3,7 @@
   "references": [
     { "path": "./packages/contratos" },
     { "path": "./packages/tema" },
+    { "path": "./packages/ui" },
     { "path": "./apps/ib" },
     { "path": "./tsconfig.e2e.json" }
   ]

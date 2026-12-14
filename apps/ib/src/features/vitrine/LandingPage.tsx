@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 import { ArrowRight, Palette, Share2, MonitorSmartphone } from 'lucide-react'
-import { AppBackground } from '@/components/brand/AppBackground'
+import { AppBackground } from '@ib/ui/brand/AppBackground'
 import { NeutralShowcase } from './NeutralShowcase'
 
 const steps = [

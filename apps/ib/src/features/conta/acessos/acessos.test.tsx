@@ -4,10 +4,10 @@ import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { chooseAccount, demoUser, startSession } from '@/servicos'
-import { setHideValues } from '@/components/data/hideValues'
-import { Toaster } from '@/components/feedback/Toaster'
+import { setHideValues } from '@ib/ui/data/hideValues'
+import { Toaster } from '@ib/ui/feedback/Toaster'
 import { axeViolations } from '@/test/render'
-import { BrandProvider } from '@/theme/BrandProvider'
+import { BrandProvider } from '@ib/ui/theme/BrandProvider'
 import { contaRoutes } from '../ContaRoutes'
 
 const atlas = demoUser.contas[0]

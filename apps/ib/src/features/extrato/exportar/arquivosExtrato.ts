@@ -1,5 +1,5 @@
 import { format, parseISO } from 'date-fns'
-import { formatDate } from '@/components/data/dates'
+import { formatDate } from '@ib/ui/data/dates'
 import type { Lancamento } from '@/servicos'
 
 export interface PeriodoExportacao {

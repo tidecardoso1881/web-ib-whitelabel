@@ -1,5 +1,5 @@
-import { Money } from '@/components/data/Money'
-import { Badge } from '@/components/feedback/Badge'
+import { Money } from '@ib/ui/data/Money'
+import { Badge } from '@ib/ui/feedback/Badge'
 import type { BoletoDda } from '@ib/contratos/dda'
 import { situacoesDda, valorBoletosDda } from './dda'
 

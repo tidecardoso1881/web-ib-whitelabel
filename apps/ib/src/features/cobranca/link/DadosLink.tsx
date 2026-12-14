@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
-import { CopyButton } from '@/components/data/CopyButton'
-import { Money } from '@/components/data/Money'
+import { CopyButton } from '@ib/ui/data/CopyButton'
+import { Money } from '@ib/ui/data/Money'
 import { dataBoleto } from '@/features/cobranca/comum/regrasBoleto'
 import { PixQrCode } from '@/features/pix/components/PixQrCode'
 import type { LinkPagamento } from '@ib/contratos/linksPagamento'

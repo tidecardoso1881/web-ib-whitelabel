@@ -1,6 +1,6 @@
 import type { MouseEvent, SyntheticEvent } from 'react'
 import { Outlet, useLocation } from 'react-router'
-import { useToast } from '@/components/feedback/toastContext'
+import { useToast } from '@ib/ui/feedback/toastContext'
 import {
   isPreviewPage,
   isPreviewShortcut,

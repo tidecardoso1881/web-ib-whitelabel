@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>P24-2c · Pacote de interface do IB</title>
+    <style>
+      body {
+        margin: 3rem auto;
+        padding: 0 1.25rem;
+        max-width: 48rem;
+        font: 1rem/1.55 system-ui, sans-serif;
+      }
+      h1, h2 {
+        line-height: 1.2;
+      }
+      li + li {
+        margin-top: 0.5rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>P24-2c · Pacote de interface do IB</h1>
+      <p>
+        O pacote <code>@ib/ui</code> reúne componentes, tema, catálogo e arquivos do design system.
+        O IB fornece ao pacote as regras de acesso, os atalhos permitidos na prévia e a ação de
+        contato. As páginas do catálogo e dos tokens continuam acessíveis pelas mesmas rotas.
+      </p>
+
+      <h2>Conferência na tela</h2>
+      <ol>
+        <li>Abra <code>/componentes</code> e confira os exemplos, a tipografia e a navegação entre grupos.</li>
+        <li>Abra <code>/tema</code> e confira os logotipos, a paleta e a lista de tokens.</li>
+        <li>Alterne entre Escuro e Claro nas duas páginas e confira o layout no computador e no tablet.</li>
+        <li>Na prévia do portal, confira os menus e atalhos disponíveis. Em um recurso bloqueado
+          da demonstração, confira o cadeado e o botão de contato.</li>
+      </ol>
+
+      <h2>Comparação visual</h2>
+      <p>
+        A comparação com <code>1d24610</code> usou as regiões visíveis em 1440 × 900 e 820 × 1180,
+        nos temas Escuro e Claro. As quatro capturas de <code>/componentes</code> coincidiram.
+        Em <code>/tema</code>, de 9 a 16 pixels variaram até três níveis de cor por canal em cada
+        captura, sem diferença de layout.
+      </p>
+      <h2>Validação</h2>
+      <ul>
+        <li><code>npm ci</code>, <code>npm run build</code> e <code>npm run check</code> concluídos. O Vitest passou nos 642 testes.</li>
+        <li>Playwright na porta 5174. 1.682 testes passaram, 14 foram pulados pelos próprios testes
+          e nenhum falhou. O caso de contraste do H7.5 passou nos quatro projetos.</li>
+        <li>A checagem de marca reconheceu um termo de teste no novo pacote. O ambiente local
+          estava sem a lista de termos usada pela pipeline.</li>
+      </ul>
+    </main>
+  </body>
+</html>

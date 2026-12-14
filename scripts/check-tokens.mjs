@@ -3,17 +3,17 @@
  * Regra do design system: nenhuma cor (nem medida em px como valor livre) escrita à mão
  * no código das telas. Tudo deve vir dos tokens (classes como bg-surface, text-brand-primary).
  *
- * No IB, permitido só em: src/theme/** (motor de tema) e src/brands/** (marcas).
+ * Cores fixas da marca e do motor de tema ficam em packages/ui/src/theme/.
  * Para uma exceção pontual e justificada, termine a linha com: // tokens-ignore
  *
- * Uso: node scripts/check-tokens.mjs [pasta relativa à raiz]   (padrão: apps/ib/src)
+ * Uso: node scripts/check-tokens.mjs [pasta relativa à raiz]   (padrão: apps/ib/src e packages/ui/src)
  */
 import { readFileSync, readdirSync, realpathSync, statSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const SOURCE_DIR = 'apps/ib/src'
-const ALLOWED_DIRS = [`${SOURCE_DIR}/theme/`, `${SOURCE_DIR}/brands/`]
+const SOURCE_DIRS = ['apps/ib/src', 'packages/ui/src']
+const THEME_DIR = 'packages/ui/src/theme/'
 const EXTENSIONS = /\.(tsx?|css)$/
 const IGNORE_FILE = /\.test\.tsx?$/
 
@@ -61,12 +61,12 @@ function* walk(dir) {
 
 function main() {
   const root = fileURLToPath(new URL('..', import.meta.url))
-  const target = process.argv[2] ?? SOURCE_DIR
+  const targets = process.argv[2] ? [process.argv[2]] : SOURCE_DIRS
   let count = 0
-  for (const file of walk(join(root, target))) {
+  for (const file of targets.flatMap((target) => Array.from(walk(join(root, target))))) {
     const rel = relative(root, file).split(sep).join('/')
     if (!EXTENSIONS.test(rel) || IGNORE_FILE.test(rel)) continue
-    if (ALLOWED_DIRS.some((d) => rel.startsWith(d))) continue
+    if (rel.startsWith(THEME_DIR)) continue
     for (const p of checkSource(readFileSync(file, 'utf8'))) {
       count++
       console.error(`${rel}:${p.line}  [${p.rule}]  "${p.match}"  ${p.hint}`)

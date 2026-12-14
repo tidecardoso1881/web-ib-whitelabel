@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { PasswordDialog } from '@/components/security/PasswordDialog'
-import { TokenDialog } from '@/components/security/TokenDialog'
+import { PasswordDialog } from '@ib/ui/security/PasswordDialog'
+import { TokenDialog } from '@ib/ui/security/TokenDialog'
 
 /** Na demonstração, qualquer senha de 6 dígitos entra; no token, tudo menos este código. */
 export const TOKEN_RECUSADO = '000000'

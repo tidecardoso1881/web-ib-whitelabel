@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { Button } from '@/components/actions/Button'
-import { Alert } from '@/components/feedback/Alert'
-import { Modal } from '@/components/overlays/Modal'
-import { cn } from '@/lib/cn'
+import { Button } from '@ib/ui/actions/Button'
+import { Alert } from '@ib/ui/feedback/Alert'
+import { Modal } from '@ib/ui/overlays/Modal'
+import { cn } from '@ib/ui/lib/cn'
 import { solicitarAlteracaoSchema } from '@ib/contratos/usuario'
 
 const FORM_ID = 'solicitar-alteracao-form'

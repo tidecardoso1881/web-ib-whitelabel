@@ -1,4 +1,4 @@
-import { Money } from '@/components/data/Money'
+import { Money } from '@ib/ui/data/Money'
 
 /** Mostra o valor do rótulo ("... · R$ 1.126,40") com `Money`, para "Ocultar valores" valer aqui. */
 export function RotuloExemplo({ rotulo }: { rotulo: string }) {

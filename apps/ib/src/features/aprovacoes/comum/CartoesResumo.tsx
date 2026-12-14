@@ -1,5 +1,5 @@
-import { Money } from '@/components/data/Money'
-import { cn } from '@/lib/cn'
+import { Money } from '@ib/ui/data/Money'
+import { cn } from '@ib/ui/lib/cn'
 import type { Pendencia, TipoPendencia } from '@ib/contratos/aprovacoes'
 import { resumirPendencias, tiposTransferencias } from './resumo'
 

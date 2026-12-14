@@ -23,9 +23,8 @@ web-ib-whitelabel/
 │   └── app/               (passo 7) aplicativo de celular
 ├── packages/              peças compartilhadas pelos projetos
 │   ├── contratos/         @ib/contratos: formato dos dados que as telas pedem (Zod)
-│   ├── ui/                (passo 2) design system, componentes e catálogo /componentes
+│   ├── ui/                @ib/ui: marcas, tokens, componentes e catálogo /componentes
 │   └── tema/              (passo 2) paleta, contraste, temas Escuro e Claro
-├── design-system/         marcas, tokens e relatórios do design system
 ├── e2e/                   testes de navegador (Playwright)
 ├── scripts/               checagens do repositório (tokens, marca, hooks)
 └── gestao-projeto/        visão, roadmap, decisões, changelog, PRD e arquitetura

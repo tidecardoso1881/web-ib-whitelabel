@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { TokenDialog } from '@/components/security/TokenDialog'
+import { TokenDialog } from '@ib/ui/security/TokenDialog'
 import { PIX_TOKEN_RECUSADO } from '@/features/pix/components/PixAuthorize'
 import { servicos } from '@/servicos'
 import type { EntradaPagamento } from '@ib/contratos/pagamentos'

@@ -1,5 +1,5 @@
 import { MessageCircle } from 'lucide-react'
-import { Button } from '@/components/actions/Button'
+import { Button } from '@ib/ui/actions/Button'
 
 /**
  * Botão "Quero o meu banco", fixo no canto de baixo à direita. Fica acima do rodapé do

@@ -1,7 +1,7 @@
 import { Info } from 'lucide-react'
 import { useId, type ReactNode } from 'react'
-import { Tooltip } from '@/components/overlays/Tooltip'
-import { cn } from '@/lib/cn'
+import { Tooltip } from '@ib/ui/overlays/Tooltip'
+import { cn } from '@ib/ui/lib/cn'
 
 /** Bloco das telas do Pix: título, texto de apoio opcional e conteúdo, no cartão do portal. */
 export function PixCard({

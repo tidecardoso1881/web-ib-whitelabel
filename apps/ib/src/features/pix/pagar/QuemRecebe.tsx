@@ -1,5 +1,5 @@
 import { useId } from 'react'
-import { Money } from '@/components/data/Money'
+import { Money } from '@ib/ui/data/Money'
 import { CHAVE_LABEL } from '../lib/chave'
 import { linhasDoDestino, type Destinatario } from './pagar'
 

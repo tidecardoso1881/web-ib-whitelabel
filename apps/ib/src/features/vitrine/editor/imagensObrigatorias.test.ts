@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { neutralBrand } from '@/brands'
+import { neutralBrand } from '@ib/ui/theme/brands'
 import {
   IMAGENS_OBRIGATORIAS,
   contagemImagensFaltando,

@@ -1,7 +1,7 @@
 import { useRef, useState, type FormEvent } from 'react'
-import { Button } from '@/components/actions/Button'
-import { useHideValues } from '@/components/data/hideValues'
-import { TextField } from '@/components/fields/TextField'
+import { Button } from '@ib/ui/actions/Button'
+import { useHideValues } from '@ib/ui/data/hideValues'
+import { TextField } from '@ib/ui/fields/TextField'
 import {
   validarLinhaPlanilha,
   type CamposLinhaPlanilha,

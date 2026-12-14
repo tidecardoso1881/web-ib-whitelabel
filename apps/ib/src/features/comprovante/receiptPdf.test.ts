@@ -1,7 +1,7 @@
 import { jsPDF } from 'jspdf'
 import { describe, expect, it } from 'vitest'
 import { deriveTokens } from '@ib/tema'
-import { presetBrands } from '@/brands'
+import { presetBrands } from '@ib/ui/theme/brands'
 import { buildReceiptPdf, toRgb } from './receiptPdf'
 
 describe('Comprovante em PDF', () => {

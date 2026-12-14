@@ -1,6 +1,6 @@
 import { CircleCheckBig, List, SlidersVertical } from 'lucide-react'
 import { Link } from 'react-router'
-import { Money } from '@/components/data/Money'
+import { Money } from '@ib/ui/data/Money'
 import { resumoPix, type PixDados } from '@/demo/pix'
 import { PixCard, pixLinkButton } from '../components/PixCard'
 import { OUTRAS_AREAS, PIX_FEATURES } from '../routes'

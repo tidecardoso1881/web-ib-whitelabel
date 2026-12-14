@@ -1,4 +1,4 @@
-import { formatBRL } from '@/components/data/Money'
+import { formatBRL } from '@ib/ui/data/Money'
 import { rotuloDecisao, type RegistroHistorico } from './historico'
 
 function celulaCsv(texto: string) {

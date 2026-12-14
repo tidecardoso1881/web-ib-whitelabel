@@ -1,7 +1,7 @@
 import { Check, Delete, Globe, Mail, Phone } from 'lucide-react'
-import { BrandArt } from '@/components/brand/BrandArt'
-import { BrandLogo } from '@/components/brand/BrandLogo'
-import { useBrand } from '@/theme/BrandContext'
+import { BrandArt } from '@ib/ui/brand/BrandArt'
+import { BrandLogo } from '@ib/ui/brand/BrandLogo'
+import { useBrand } from '@ib/ui/theme/BrandContext'
 import type { LoginLayout } from '@ib/tema'
 
 /** Pares do teclado virtual, fixos na prévia (no banco eles mudam a cada abertura). */

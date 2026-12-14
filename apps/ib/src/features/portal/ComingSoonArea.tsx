@@ -1,7 +1,7 @@
 import { Link, useParams } from 'react-router'
 import { Construction } from 'lucide-react'
-import { ShortcutStrip } from '@/components/actions/ShortcutStrip'
-import { PageHeader } from '@/components/navigation/PageHeader'
+import { ShortcutStrip } from '@ib/ui/actions/ShortcutStrip'
+import { PageHeader } from '@ib/ui/navigation/PageHeader'
 import { areaShortcuts } from './areaShortcuts'
 import { findArea } from './areas'
 

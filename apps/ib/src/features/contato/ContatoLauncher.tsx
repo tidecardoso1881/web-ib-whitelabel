@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Sheet } from '@/components/overlays/Sheet'
-import { useBrand } from '@/theme/BrandContext'
+import { Sheet } from '@ib/ui/overlays/Sheet'
+import { useBrand } from '@ib/ui/theme/BrandContext'
 import { ContactButton } from './ContactButton'
 import { ContactForm } from './ContactForm'
 import { ContatoConfirmacao } from './ContatoConfirmacao'

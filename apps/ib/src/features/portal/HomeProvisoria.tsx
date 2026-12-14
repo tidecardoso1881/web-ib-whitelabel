@@ -1,4 +1,4 @@
-import { Money } from '@/components/data/Money'
+import { Money } from '@ib/ui/data/Money'
 import { useSession } from '@/servicos/react'
 import { demoUser, findAccount } from '@/servicos'
 
