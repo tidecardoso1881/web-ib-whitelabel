@@ -1,6 +1,6 @@
 import { jsPDF } from 'jspdf'
 import { describe, expect, it } from 'vitest'
-import { deriveTokens } from '@/theme/brand/derive'
+import { deriveTokens } from '@ib/tema'
 import { presetBrands } from '@/brands'
 import { buildReceiptPdf, toRgb } from './receiptPdf'
 

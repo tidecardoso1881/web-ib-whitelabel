@@ -1,5 +1,5 @@
 import { useBrand } from '@/theme/BrandContext'
-import { brandBackgroundCss } from '@/theme/brand/background'
+import { brandBackgroundCss } from '@ib/tema'
 
 /**
  * Fundo do internet banking com o tipo escolhido (cor sólida ou um dos degradês).

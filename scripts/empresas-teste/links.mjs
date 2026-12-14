@@ -1,5 +1,5 @@
 // Gera um link por empresa de teste que abre o editor já montado (#marca=...).
-// Mesmo formato do src/theme/brand/share.ts: JSON compactado (deflate-raw) em base64url.
+// Mesmo formato do packages/tema/src/share.ts: JSON compactado (deflate-raw) em base64url.
 import { readFileSync } from 'node:fs'
 import { deflateRawSync } from 'node:zlib'
 

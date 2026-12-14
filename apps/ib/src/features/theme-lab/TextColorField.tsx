@@ -1,7 +1,5 @@
 import { useBrand } from '@/theme/BrandContext'
-import { darkBackgrounds } from '@/theme/brand/derive'
-import { isWhite, textSuggestions } from '@/theme/brand/palette'
-import type { BrandConfig } from '@/theme/brand/schema'
+import { darkBackgrounds, isWhite, textSuggestions, type BrandConfig } from '@ib/tema'
 
 /**
  * Cor do texto no tema escuro: uma paleta de cores claras, começando pelo branco. Só

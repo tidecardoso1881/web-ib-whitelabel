@@ -1,6 +1,5 @@
 import type { jsPDF } from 'jspdf'
-import { deriveTokens, type BrandTokens } from '@/theme/brand/derive'
-import type { BrandConfig } from '@/theme/brand/schema'
+import { deriveTokens, type BrandTokens, type BrandConfig } from '@ib/tema'
 
 /**
  * Comprovante em PDF a partir de um modelo único (não é um print da tela): logo da marca,

@@ -1,8 +1,15 @@
 import { X } from 'lucide-react'
 import { useId, useState, type ChangeEvent, type ReactNode } from 'react'
 import { useBrand } from '@/theme/BrandContext'
-import { brandFonts, imageSource, loginLayouts, type BrandConfig } from '@/theme/brand/schema'
-import { AA_TEXT, deriveTokens, wcagContrast } from '@/theme/brand/derive'
+import {
+  brandFonts,
+  imageSource,
+  loginLayouts,
+  type BrandConfig,
+  AA_TEXT,
+  deriveTokens,
+  wcagContrast,
+} from '@ib/tema'
 import { isSafeSvgDataUrl } from './svgSafety'
 import { BackgroundEditor, GradientTypePicker } from './BackgroundEditor'
 import { ColorSuggestions } from './ColorSuggestions'

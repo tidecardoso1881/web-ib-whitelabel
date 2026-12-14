@@ -1,5 +1,5 @@
 import { presetBrands } from '@/brands'
-import { deriveTokens } from './brand/derive'
+import { deriveTokens } from '@ib/tema'
 
 const preset = presetBrands.find(({ id }) => id === 'sinergia-soft')
 if (!preset) throw new Error('A marca Sinergia Soft não está cadastrada')

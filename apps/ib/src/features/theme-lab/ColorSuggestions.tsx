@@ -5,12 +5,12 @@ import { neutralBrand } from '@/brands'
 import { useBrand } from '@/theme/BrandContext'
 import {
   backgroundFor,
-  extractColors,
   isChromatic,
   suggestPalettes,
   type PaletteSuggestion,
-} from '@/theme/brand/palette'
-import type { BrandConfig } from '@/theme/brand/schema'
+  type BrandConfig,
+} from '@ib/tema'
+import { extractColors } from '@/theme/brand/extractColors'
 
 /**
  * "Sugerir cores": lê as cores do logo (ou da imagem do login, se o logo for de uma cor só,

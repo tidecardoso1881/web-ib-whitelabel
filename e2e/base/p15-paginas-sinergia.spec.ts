@@ -1,7 +1,6 @@
 import type { Page } from '@playwright/test'
 import { wcagContrast } from 'culori'
-import { encodeBrand } from '@/theme/brand/share'
-import { parseBrand } from '@/theme/brand/schema'
+import { encodeBrand, parseBrand } from '@ib/tema'
 import { entrarDireto, expect, semRolagemLateral, test } from '../support/fixtures'
 
 const fill = '#3cc8c1'

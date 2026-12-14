@@ -1,8 +1,7 @@
 import { useLayoutEffect, type ReactNode } from 'react'
 import { cn } from '@/lib/cn'
 import { BrandContext, useBrand } from './BrandContext'
-import type { ThemeMode } from './brand/schema'
-import { readShareCode } from './brand/share'
+import { type ThemeMode, readShareCode } from '@ib/tema'
 import { sinergiaBrand, sinergiaTokens } from './sinergia'
 
 function colorDeclarations(theme: ThemeMode) {

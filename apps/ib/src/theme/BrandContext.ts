@@ -1,6 +1,5 @@
 import { createContext, useContext } from 'react'
-import type { BrandTokens } from './brand/derive'
-import type { BrandConfig, ThemeMode } from './brand/schema'
+import type { BrandTokens, BrandConfig, ThemeMode } from '@ib/tema'
 import type { ThemePreference } from './brand/storage'
 
 export interface BrandContextValue {

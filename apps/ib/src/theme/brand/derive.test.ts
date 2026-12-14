@@ -1,7 +1,15 @@
+// Fica no IB, e não em @ib/tema, porque confere o cálculo das cores com as marcas prontas do app
+// (presetBrands); o pacote não conhece o app.
+import {
+  AA_TEXT,
+  brandCss,
+  brandSchema,
+  brandTokenNames,
+  deriveTokens,
+  wcagContrast,
+} from '@ib/tema'
 import { describe, expect, it } from 'vitest'
 import { presetBrands } from '@/brands'
-import { AA_TEXT, brandCss, brandTokenNames, deriveTokens, wcagContrast } from './derive'
-import { brandSchema } from './schema'
 
 const sample = (primary: string) => brandSchema.parse({ name: 'Teste', colors: { primary } })
 

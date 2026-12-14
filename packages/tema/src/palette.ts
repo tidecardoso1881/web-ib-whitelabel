@@ -66,22 +66,6 @@ export function dominantColors(data: Uint8ClampedArray, max = 4): string[] {
     )
 }
 
-/** Lê a imagem num canvas pequeno e devolve as cores dominantes. */
-export async function extractColors(src: string): Promise<string[]> {
-  const img = new Image()
-  img.decoding = 'async'
-  img.src = src
-  await img.decode()
-  const size = 64
-  const canvas = document.createElement('canvas')
-  canvas.width = size
-  canvas.height = size
-  const ctx = canvas.getContext('2d', { willReadFrequently: true })
-  if (!ctx) return []
-  ctx.drawImage(img, 0, 0, size, size)
-  return dominantColors(ctx.getImageData(0, 0, size, size).data)
-}
-
 /** Ajusta a luminosidade até a cor ter o contraste pedido sobre o fundo. */
 function withContrast(color: string, background: string, min: number): string {
   const o = toOklch(color)
