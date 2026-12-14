@@ -123,7 +123,7 @@ jobs:
           fi
 
       - name: Resumo dos testes
-        if: always()
+        if: ${{ !cancelled() }}
         env:
           ESCOPO_MODO: ${{ needs.escopo.outputs.modo }}
           ESCOPO_MOTIVO: ${{ needs.escopo.outputs.motivo }}
@@ -134,7 +134,7 @@ jobs:
 
       - name: Comentar o resumo no PR
         # PR vindo de fork recebe token só de leitura: o comentário falha sem derrubar a rodada.
-        if: always() && github.event_name == 'pull_request'
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
