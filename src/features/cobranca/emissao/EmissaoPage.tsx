@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react'
 import { Button } from '@/components/actions/Button'
 import { Alert } from '@/components/feedback/Alert'
@@ -147,10 +147,21 @@ function FormularioEmissao({ conta, pagadores, cedentes }: FormularioEmissaoProp
   const cedente = cedentes.find((item) => item.id === cobranca.cedenteId)
   const dadosPagador = novo ? pagador : selecionado
 
+  // O foco vai para o título da etapa (ou do comprovante) assim que a tela troca, na mesma hora.
+  // Adiar o foco para o próximo quadro tirava o foco do campo que a pessoa já tinha começado a
+  // preencher (por exemplo, a busca de pagador logo depois de "Emitir outro"), e isso fechava a
+  // lista de sugestões com o texto ainda digitado.
+  const tela = `${etapa}:${emitidos.length > 0}`
+  const telaAnterior = useRef(tela)
+  useEffect(() => {
+    if (telaAnterior.current === tela) return
+    telaAnterior.current = tela
+    tituloRef.current?.focus()
+  }, [tela])
+
   function irPara(proxima: number) {
     setErros({})
     setEtapa(proxima)
-    requestAnimationFrame(() => tituloRef.current?.focus())
   }
 
   function mostrarErros(campos: Record<string, string>) {
@@ -238,7 +249,6 @@ function FormularioEmissao({ conta, pagadores, cedentes }: FormularioEmissaoProp
     }
     try {
       setEmitidos(await envio.executar(entrada))
-      requestAnimationFrame(() => tituloRef.current?.focus())
     } catch {
       requestAnimationFrame(() =>
         formRef.current?.querySelector<HTMLElement>('[type="submit"]')?.focus(),
