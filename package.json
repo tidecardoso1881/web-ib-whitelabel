@@ -8,19 +8,19 @@
     "packages/*"
   ],
   "scripts": {
-    "dev": "npm run dev -w apps/ib --",
-    "build": "npm run build -w apps/ib",
+    "dev": "node scripts/servir-apps.mjs dev",
+    "build": "tsc -b && node scripts/servir-apps.mjs build",
     "lint": "oxlint && node scripts/check-tokens.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "preview": "npm run preview -w apps/ib --",
-    "test": "npm run test -w apps/ib --",
+    "preview": "node scripts/servir-apps.mjs preview",
+    "test": "vitest run",
     "test:e2e": "playwright test",
     "test:e2e:pix": "playwright test e2e/pix",
     "check:brand": "node scripts/check-brand.mjs",
     "check:fronteiras": "node scripts/check-fronteiras.mjs",
     "check:repo": "npm run format:check && npm run lint && npm run check:brand && npm run check:fronteiras",
-    "check": "npm run check -w apps/ib",
+    "check": "npm run check:repo && tsc -b && npm test",
     "prepare": "node scripts/setup-hooks.mjs"
   },
   "devDependencies": {

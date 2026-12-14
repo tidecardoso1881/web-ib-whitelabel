@@ -1,17 +1,7 @@
+import { CHAVE_SESSAO, lerSessao, type DemoSession } from '@ib/contratos/sessao'
 import type { Armazenamento } from '@/servicos/http'
 import { notificarMudanca } from '@/servicos/simulado/assinaturas'
 
-/**
- * Sessão da demonstração, guardada só enquanto a aba está aberta (sessionStorage).
- * Nunca guarda senha nem token: só quem entrou, a conta escolhida e quando.
- */
-export interface DemoSession {
-  userId: string
-  accountId: string | null
-  startedAt: number
-}
-
-const KEY = 'ib:session'
 const listeners = new Set<() => void>()
 let cacheRaw: string | null = null
 let cacheValue: DemoSession | null = null
@@ -27,32 +17,17 @@ export function configurarArmazenamentoSessao(armazenamento: Armazenamento) {
   armazenamentoSessao = armazenamento
 }
 
-function parse(raw: string | null): DemoSession | null {
-  if (!raw) return null
-  try {
-    const v = JSON.parse(raw) as Partial<DemoSession>
-    if (typeof v.userId !== 'string' || typeof v.startedAt !== 'number') return null
-    return {
-      userId: v.userId,
-      accountId: typeof v.accountId === 'string' ? v.accountId : null,
-      startedAt: v.startedAt,
-    }
-  } catch {
-    return null
-  }
-}
-
 export function readSession(): DemoSession | null {
-  const raw = armazenamentoSessao.get(KEY)
+  const raw = armazenamentoSessao.get(CHAVE_SESSAO)
   if (raw !== cacheRaw) {
     cacheRaw = raw
-    cacheValue = parse(raw)
+    cacheValue = lerSessao(raw)
   }
   return cacheValue
 }
 
 function write(session: DemoSession | null) {
-  armazenamentoSessao.set(KEY, session ? JSON.stringify(session) : null)
+  armazenamentoSessao.set(CHAVE_SESSAO, session ? JSON.stringify(session) : null)
   listeners.forEach((fn) => fn())
   notificarMudanca('contas')
 }

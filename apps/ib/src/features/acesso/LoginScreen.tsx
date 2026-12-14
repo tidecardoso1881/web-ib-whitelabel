@@ -85,9 +85,9 @@ export function LoginScreen() {
           >
             Esqueci a senha
           </Link>
-          <Link to="/montar" className="text-content-secondary underline-offset-4 hover:underline">
+          <a href="/montar" className="text-content-secondary underline-offset-4 hover:underline">
             Editar marca
-          </Link>
+          </a>
         </div>
 
         <p className="flex gap-3 rounded-lg bg-surface p-4 text-detail text-content-secondary">

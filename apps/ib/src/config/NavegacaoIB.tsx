@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { NavegacaoContext } from '@ib/ui/navigation/NavegacaoContext'
-import { abrirContato } from '@/features/contato/abrirContato'
+import { abrirContato } from '@ib/ui/contato'
 import {
   isPortalPreview,
   isPreviewPage,

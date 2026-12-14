@@ -9,7 +9,7 @@ import { cn } from '@ib/ui/lib/cn'
 import { areaFromPath, areaPath, findArea } from './areas'
 import { Footer } from './Footer'
 import { Topbar } from './Topbar'
-import { ContatoLauncher } from '@/features/contato/ContatoLauncher'
+import { ContatoLauncher } from '@ib/ui/contato'
 import { PreviewOutlet } from '@/features/vitrine/previa/PreviewOutlet'
 import { isPortalPreview } from '@/lib/portalPreview'
 

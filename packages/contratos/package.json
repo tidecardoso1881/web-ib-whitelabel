@@ -28,7 +28,9 @@
     "./regrasBoleto": "./src/regrasBoleto.ts",
     "./tarifas": "./src/tarifas.ts",
     "./transferencias": "./src/transferencias.ts",
-    "./usuario": "./src/usuario.ts"
+    "./usuario": "./src/usuario.ts",
+    "./lead": "./src/lead.ts",
+    "./sessao": "./src/sessao.ts"
   },
   "dependencies": {
     "zod": "^4.6.7"

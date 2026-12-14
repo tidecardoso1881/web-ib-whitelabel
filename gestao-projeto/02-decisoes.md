@@ -36,6 +36,7 @@ Desenho completo: artefato "Arquitetura do monorepo" (14/12). Começa só depois
 - **Fronteiras (checagem automática no CI a partir do passo 3).**
   - Comercial e IB não se usam em nenhum sentido.
   - A marca do cliente sempre vem do CMS.
+  - Até o CMS, Comercial e IB rodam na mesma origem por encaminhamento do servidor do Comercial.
   - Só o BFF e a retaguarda falam com o core.
   - O app usa tema, contratos e BFF, não os componentes web.
 - **A prévia do Comercial não carrega o IB (Tide).** O Comercial terá telas de prévia próprias, montadas com os componentes compartilhados e dados fictícios. Ele nunca embute nem carrega o IB. A prévia atual por iframe do portal (P18/P18b) é provisória e sai no passo 3.

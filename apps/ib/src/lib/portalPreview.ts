@@ -1,7 +1,9 @@
 import { PIX_FEATURES } from '@/features/pix/routes'
 import { transferenciaPath } from '@/features/transferencias/comum/rotas'
 
-export const PORTAL_PREVIEW_PATH = '/previa/portal'
+import { PORTAL_PREVIEW_PATH } from '@ib/tema/preview'
+
+export { PORTAL_PREVIEW_PATH }
 export const PREVIEW_ONLY_NOTICE = 'Na prévia é só para olhar'
 
 // A rota da prévia sempre abre em um documento separado, com os próprios módulos em memória.

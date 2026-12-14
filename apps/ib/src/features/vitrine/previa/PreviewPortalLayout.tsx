@@ -3,7 +3,8 @@ import { useLocation } from 'react-router'
 import { BrandBackdrop } from '@ib/ui/brand/BrandBackdrop'
 import { PortalLayout } from '@/features/portal/PortalLayout'
 import { useBrand } from '@ib/ui/theme/BrandContext'
-import { PREVIEW_READY, readPreviewMessage } from './previewMessage'
+import { PREVIEW_READY } from '@ib/tema/preview'
+import { readPreviewMessage } from './previewMessage'
 
 export function PreviewPortalLayout() {
   const { setBrand, setThemePreference } = useBrand()

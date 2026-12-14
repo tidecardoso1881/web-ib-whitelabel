@@ -6,13 +6,13 @@
  * Cores fixas da marca e do motor de tema ficam em packages/ui/src/theme/.
  * Para uma exceção pontual e justificada, termine a linha com: // tokens-ignore
  *
- * Uso: node scripts/check-tokens.mjs [pasta relativa à raiz]   (padrão: apps/ib/src e packages/ui/src)
+ * Uso: node scripts/check-tokens.mjs [pasta relativa à raiz]   (padrão: apps/ib/src, apps/comercial/src e packages/ui/src)
  */
 import { readFileSync, readdirSync, realpathSync, statSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const SOURCE_DIRS = ['apps/ib/src', 'packages/ui/src']
+const SOURCE_DIRS = ['apps/ib/src', 'apps/comercial/src', 'packages/ui/src']
 const THEME_DIR = 'packages/ui/src/theme/'
 const EXTENSIONS = /\.(tsx?|css)$/
 const IGNORE_FILE = /\.test\.tsx?$/

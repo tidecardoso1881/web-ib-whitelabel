@@ -50,10 +50,10 @@ export default defineConfig<Opcoes>({
     { name: 'tablet-escuro', use: { ...tablet, tema: 'dark', dispositivo: 'tablet' } },
     { name: 'tablet-claro', use: { ...tablet, tema: 'light', dispositivo: 'tablet' } },
   ],
-  // Testa o build de produção, o mesmo que vai para a vitrine.
+  // Faz o build dos dois apps e testa pelo encaminhamento do Comercial.
   webServer: {
     command: `npm run build && npm run preview -- --port ${PORT} --strictPort`,
-    url: `http://localhost:${PORT}`,
+    url: `http://localhost:${PORT}/montar`,
     reuseExistingServer: !CI,
     timeout: 180_000,
     // Liga a página de administração de recursos (P00b) só no build dos testes.

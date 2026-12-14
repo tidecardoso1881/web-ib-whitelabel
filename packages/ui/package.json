@@ -23,7 +23,9 @@
     "./theme/*": "./src/theme/*.tsx",
     "./navigation/NavegacaoContext": "./src/components/navigation/NavegacaoContext.ts",
     "./ui/icons/menuIcons": "./src/components/ui/icons/menuIcons.ts",
-    "./*": "./src/components/*.tsx"
+    "./*": "./src/components/*.tsx",
+    "./contato": "./src/contato/index.ts",
+    "./test/setup": "./src/test/setup.ts"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
@@ -39,7 +41,8 @@
     "radix-ui": "^1.8.4",
     "react": "^19.3.1",
     "react-day-picker": "^10.0.2",
-    "react-router": "^8.5.4"
+    "react-router": "^8.5.4",
+    "@ib/contratos": "0.0.0"
   },
   "devDependencies": {
     "@testing-library/jest-dom": "^8.0.0",

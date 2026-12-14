@@ -1,9 +1,10 @@
 import { readdir, readFile } from 'node:fs/promises'
 import { dirname, resolve, sep } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
-const src = resolve('src')
-const contratos = resolve('../../packages/contratos/src')
+const src = dirname(dirname(fileURLToPath(import.meta.url)))
+const contratos = resolve(src, '../../../packages/contratos/src')
 const demo = resolve(src, 'demo')
 const features = resolve(src, 'features')
 

@@ -4,9 +4,10 @@ import userEvent from '@testing-library/user-event'
 import { Route, Routes } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import axe from 'axe-core'
-import { axeViolations, renderWithBrand } from '@/test/render'
+import { axeViolations, renderWithBrand } from '@ib/ui/test/render'
+import { CHAVE_SESSAO } from '@ib/contratos/sessao'
 import { parseBrand } from '@ib/tema'
-import { isSafeSvgDataUrl } from '@/features/theme-lab/svgSafety'
+import { isSafeSvgDataUrl } from './editor/svgSafety'
 import { BrandEditor } from './editor/BrandEditor'
 import { importarLogos, importarTodasAsImagens } from '@/test/imagensDeTeste'
 import { LandingPage } from './LandingPage'
@@ -16,7 +17,6 @@ function App() {
     <Routes>
       <Route path="/" element={<LandingPage />} />
       <Route path="/montar" element={<BrandEditor />} />
-      <Route path="/entrar" element={<p>Tela de login</p>} />
     </Routes>
   )
 }
@@ -32,7 +32,10 @@ vi.mock('@ib/tema', async (orig) => ({
 const svg = (body: string) =>
   `data:image/svg+xml;base64,${btoa(`<svg xmlns="http://www.w3.org/2000/svg">${body}</svg>`)}`
 
-beforeEach(() => localStorage.clear())
+beforeEach(() => {
+  localStorage.clear()
+  sessionStorage.clear()
+})
 
 describe('E1 Monte seu banco', () => {
   it('H1.1-a frase e botão, sem violações de acessibilidade', async () => {
@@ -161,8 +164,7 @@ describe('E1 Monte seu banco', () => {
     await userEvent.click(screen.getByRole('link', { name: 'Monte seu banco' }))
     await userEvent.click(screen.getByRole('button', { name: 'Imagem de fundo e cartão' }))
     await importarTodasAsImagens(userEvent.setup())
-    await userEvent.click(screen.getByRole('link', { name: /ver meu banco/i }))
-    expect(screen.getByText('Tela de login')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /ver meu banco/i })).toHaveAttribute('href', '/entrar')
     await waitFor(() => expect(JSON.stringify(localStorage)).toContain('background-card'))
   })
 
@@ -173,8 +175,7 @@ describe('E1 Monte seu banco', () => {
     const seguir = screen.getByRole('link', { name: /ver meu banco/i })
     expect(seguir).toHaveAttribute('aria-disabled', 'true')
     expect(screen.getByText('Faltam 4 imagens')).toBeInTheDocument()
-    await user.click(seguir)
-    expect(screen.queryByText('Tela de login')).not.toBeInTheDocument()
+    expect(fireEvent.click(seguir)).toBe(false)
     expect(screen.getByRole('heading', { level: 1, name: 'Monte seu banco' })).toBeInTheDocument()
     expect(
       await screen.findByText(
@@ -185,7 +186,7 @@ describe('E1 Monte seu banco', () => {
     // Enter no botão (focado) também não navega.
     seguir.focus()
     await user.keyboard('{Enter}')
-    expect(screen.queryByText('Tela de login')).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Monte seu banco' })).toBeInTheDocument()
   })
 
   it('P20-a o aviso lista só as imagens que ainda faltam', async () => {
@@ -210,7 +211,7 @@ describe('E1 Monte seu banco', () => {
     await user.click(screen.getByRole('link', { name: /ver meu banco/i }))
     expect(await screen.findByText('Para seguir, importe: imagem do login')).toBeInTheDocument()
     expect(screen.getByLabelText('Enviar imagem do login')).toHaveFocus()
-    expect(screen.queryByText('Tela de login')).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Monte seu banco' })).toBeInTheDocument()
   })
 
   it('P20-b com as quatro imagens o botão volta ao normal e segue para o login', async () => {
@@ -221,8 +222,7 @@ describe('E1 Monte seu banco', () => {
     const seguir = await screen.findByRole('link', { name: /ver meu banco/i })
     expect(seguir).not.toHaveAttribute('aria-disabled')
     expect(screen.queryByText(/Falta/)).not.toBeInTheDocument()
-    await user.click(seguir)
-    expect(screen.getByText('Tela de login')).toBeInTheDocument()
+    expect(seguir).toHaveAttribute('href', '/entrar')
   })
 
   it('P20-c "Remover os logos" volta a bloquear o botão', async () => {
@@ -313,5 +313,27 @@ describe('E1 Monte seu banco', () => {
       rules: { 'color-contrast': { enabled: false } },
     })
     expect(resultado.violations.map(({ id }) => id)).toEqual([])
+  })
+
+  it('Editar marca: quem já entrou volta direto ao banco, com o login a um clique', () => {
+    sessionStorage.setItem(
+      CHAVE_SESSAO,
+      JSON.stringify({ userId: 'visitante', accountId: 'conta', startedAt: 1 }),
+    )
+    renderWithBrand(<BrandEditor />)
+    expect(screen.getByRole('link', { name: 'Voltar ao meu banco' })).toHaveAttribute(
+      'href',
+      '/banco',
+    )
+    expect(screen.getByRole('link', { name: 'Ver o login' })).toHaveAttribute('href', '/entrar')
+    // Sem os três logos importados os dois seguem visíveis, mas avisam que estão bloqueados.
+    expect(screen.getByRole('link', { name: 'Voltar ao meu banco' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    )
+    expect(screen.getByRole('link', { name: 'Ver o login' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    )
   })
 })
