@@ -71,6 +71,45 @@ test.describe('H6.7 Extrato Pix', () => {
     await expect(page).toHaveURL(/\/banco\/comprovante\//)
   })
 
+  test('P02c-a o ícone de comprovante de um Pix enviado abre o comprovante certo', async ({
+    page,
+  }) => {
+    await entrarDireto(page, EXTRATO)
+    const icone = page.getByRole('link', { name: /^Ver comprovante: Pix enviado/ }).first()
+    await expect(icone).toBeVisible()
+    const destino = await icone.getAttribute('href')
+    expect(destino).toMatch(/^\/banco\/comprovante\//)
+    await icone.click()
+    await expect(page).toHaveURL(new RegExp(`${destino}$`))
+  })
+
+  test('P02c-b/c o recebido tem o ícone antes de "Devolver"; agendados não têm ícone; o teclado chega ao ícone', async ({
+    page,
+  }) => {
+    await entrarDireto(page, EXTRATO)
+    const linha = page.getByRole('listitem').filter({
+      has: page.getByRole('link', { name: /^Devolver Pix recebido/ }),
+    })
+    const primeira = linha.first()
+    const ordem = await primeira
+      .getByRole('link')
+      .evaluateAll((links) => links.map((l) => l.getAttribute('aria-label') ?? ''))
+    expect(ordem[0]).toMatch(/^Ver comprovante: Pix recebido/)
+    expect(ordem[1]).toMatch(/^Devolver Pix recebido/)
+
+    // Pelo teclado: o ícone recebe o foco e o Enter abre o comprovante.
+    const icone = primeira.getByRole('link', { name: /^Ver comprovante: Pix recebido/ })
+    await icone.focus()
+    await expect(icone).toBeFocused()
+    await page.keyboard.press('Enter')
+    await expect(page).toHaveURL(/\/banco\/comprovante\//)
+
+    await entrarDireto(page, EXTRATO)
+    await aba(page, 'Agendados').click()
+    await expect(page.getByText('Clínica Vida Plena').first()).toBeVisible()
+    await expect(page.getByRole('link', { name: /^Ver comprovante: / })).toHaveCount(0)
+  })
+
   test('H6.7-e com "Ocultar valores" nenhum valor aparece', async ({ page }) => {
     await entrarDireto(page, EXTRATO)
     await expect(page.getByText(/R\$\s?\d/).first()).toBeVisible()
