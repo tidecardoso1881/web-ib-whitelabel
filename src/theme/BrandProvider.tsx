@@ -53,7 +53,13 @@ function setFavicon(href?: string) {
   link.href = href
 }
 
-export function BrandProvider({ children }: { children: ReactNode }) {
+export function BrandProvider({
+  children,
+  persist = true,
+}: {
+  children: ReactNode
+  persist?: boolean
+}) {
   const [brand, setBrandState] = useState<BrandConfig>(() => loadBrand() ?? defaultBrand)
   const [themePreference, setThemePref] = useState<ThemePreference | null>(loadThemePreference)
   const [system, setSystem] = useState<ThemeMode>(systemTheme)
@@ -66,21 +72,25 @@ export function BrandProvider({ children }: { children: ReactNode }) {
     themePreference === 'system' ? system : (themePreference ?? brand.defaultTheme)
 
   /** Valida e aplica uma nova marca na hora; salva no navegador logo depois. Inválida = ignorada. */
-  const commit = useCallback((candidate: unknown) => {
-    const next = parseBrand(candidate)
-    if (!next) return
-    brandRef.current = next
-    setBrandState(next)
-    window.clearTimeout(saveTimer.current)
-    saveTimer.current = window.setTimeout(() => {
-      saveTimer.current = undefined
-      setStorageWarning(
-        saveBrand(next, brandCss(next))
-          ? null
-          : 'Não foi possível salvar a marca neste navegador. Tente imagens menores.',
-      )
-    }, SAVE_DELAY_MS)
-  }, [])
+  const commit = useCallback(
+    (candidate: unknown) => {
+      const next = parseBrand(candidate)
+      if (!next) return
+      brandRef.current = next
+      setBrandState(next)
+      if (!persist) return
+      window.clearTimeout(saveTimer.current)
+      saveTimer.current = window.setTimeout(() => {
+        saveTimer.current = undefined
+        setStorageWarning(
+          saveBrand(next, brandCss(next))
+            ? null
+            : 'Não foi possível salvar a marca neste navegador. Tente imagens menores.',
+        )
+      }, SAVE_DELAY_MS)
+    },
+    [persist],
+  )
 
   const updateBrand = useCallback(
     (change: (current: BrandConfig) => BrandConfig) => commit(change(brandRef.current)),
@@ -89,6 +99,7 @@ export function BrandProvider({ children }: { children: ReactNode }) {
 
   // Ao sair (fechar a aba ou desmontar), grava na hora o que ainda estava esperando.
   useEffect(() => {
+    if (!persist) return
     const flush = () => {
       if (saveTimer.current === undefined) return
       window.clearTimeout(saveTimer.current)
@@ -100,11 +111,11 @@ export function BrandProvider({ children }: { children: ReactNode }) {
       window.removeEventListener('pagehide', flush)
       flush()
     }
-  }, [])
+  }, [persist])
 
   // Marca vinda de link compartilhado (#marca=...) tem prioridade.
   useEffect(() => {
-    if (!acceptsSharedBrand(window.location.pathname)) return
+    if (!persist || !acceptsSharedBrand(window.location.pathname)) return
     const code = readShareCode(window.location.hash)
     if (!code) return
     void decodeBrand(code).then((shared) => {
@@ -113,7 +124,7 @@ export function BrandProvider({ children }: { children: ReactNode }) {
       url.hash = ''
       window.history.replaceState(window.history.state, '', url)
     })
-  }, [commit])
+  }, [commit, persist])
 
   // Acompanha a preferência de tema do sistema.
   useEffect(() => {
@@ -135,18 +146,21 @@ export function BrandProvider({ children }: { children: ReactNode }) {
     document.documentElement.dataset.theme = theme
   }, [theme])
 
-  const setThemePreference = useCallback((pref: ThemePreference) => {
-    saveThemePreference(pref)
-    setThemePref(pref)
-  }, [])
+  const setThemePreference = useCallback(
+    (pref: ThemePreference) => {
+      if (persist) saveThemePreference(pref)
+      setThemePref(pref)
+    },
+    [persist],
+  )
 
   const resetBrand = useCallback(() => {
     window.clearTimeout(saveTimer.current)
-    clearBrand()
+    if (persist) clearBrand()
     setStorageWarning(null)
     brandRef.current = defaultBrand
     setBrandState(defaultBrand)
-  }, [])
+  }, [persist])
 
   const createShareLink = useCallback(async () => {
     const url = new URL(window.location.href)

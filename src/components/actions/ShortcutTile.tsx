@@ -2,6 +2,7 @@ import { Lock } from 'lucide-react'
 import type { ButtonHTMLAttributes, ComponentType, ReactNode, SVGProps } from 'react'
 import { useRotaLiberada } from '@/config/useRecurso'
 import { cn } from '@/lib/cn'
+import { isPortalPreview, isPreviewPage } from '@/lib/portalPreview'
 
 type Icon = ComponentType<SVGProps<SVGSVGElement>>
 
@@ -81,5 +82,12 @@ export function ShortcutTile({
  * demonstração (P00b) e mostra o cadeado.
  */
 export function ShortcutTileDaRota({ to, ...props }: { to: string } & ShortcutTileProps) {
-  return <ShortcutTile {...props} locked={!useRotaLiberada(to)} />
+  const liberado = useRotaLiberada(to)
+  return (
+    <ShortcutTile
+      {...props}
+      locked={!liberado}
+      disabled={props.disabled || (isPortalPreview && !isPreviewPage(to))}
+    />
+  )
 }

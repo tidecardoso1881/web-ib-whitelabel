@@ -1,5 +1,7 @@
 /// <reference types="vite/client" />
 
+import { isPortalPreview } from '@/lib/portalPreview'
+
 export type CodigoErroServico =
   'validacao' | 'nao-encontrado' | 'nao-autorizado' | 'limite' | 'indisponivel'
 
@@ -50,7 +52,10 @@ export function armazenamentoSimulado() {
 function configuracaoServicos() {
   const ambiente = import.meta.env
   return {
-    modo: ambiente.VITE_SERVICOS === 'api' ? ('api' as const) : ('simulado' as const),
+    modo:
+      !isPortalPreview && ambiente.VITE_SERVICOS === 'api'
+        ? ('api' as const)
+        : ('simulado' as const),
     baseUrl: ambiente.VITE_API_URL,
     teste: ambiente.MODE === 'test',
   }

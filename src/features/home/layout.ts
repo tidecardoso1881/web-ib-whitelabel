@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { isPortalPreview } from '@/lib/portalPreview'
 
 /** Os cards da Home, na ordem do Figma. */
 export const WIDGET_IDS = [
@@ -54,6 +55,7 @@ export function brandKeyOf(brand: { id: string; name: string; colors: { primary:
 }
 
 export function loadLayout(key: string): HomeLayout {
+  if (isPortalPreview) return DEFAULT_LAYOUT
   try {
     const raw = localStorage.getItem(key)
     if (!raw) return DEFAULT_LAYOUT

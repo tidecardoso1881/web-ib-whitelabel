@@ -4,7 +4,7 @@ import { layoutLabels } from '@/features/theme-lab/labels'
 import { useBrand } from '@/theme/BrandContext'
 import { loginLayouts } from '@/theme/brand/schema'
 import { LoginMock } from './LoginMock'
-import { PortalMock } from './PortalMock'
+import { PortalPreviewFrame } from './PortalPreviewFrame'
 
 /** Pré-visualização ao vivo do editor (H1.2 a H1.4): portal navegável e tela de login. */
 export function EditorPreview() {
@@ -30,9 +30,7 @@ export function EditorPreview() {
           Portal{' '}
           <span className="text-detail text-content-secondary">· clique no menu para navegar</span>
         </h2>
-        <div className="ib-brand">
-          <PortalMock onlyBackground={onlyBackground} />
-        </div>
+        <PortalPreviewFrame onlyBackground={onlyBackground} />
       </div>
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center justify-between gap-3">

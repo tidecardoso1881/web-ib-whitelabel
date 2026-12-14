@@ -3,6 +3,7 @@ import { menuIcons } from '@/components/ui/icons/menuIcons'
 import { ehRecursoId } from '@/config/recursos'
 import { useRecurso } from '@/config/useRecurso'
 import { cn } from '@/lib/cn'
+import { isPortalPreview, previewAreas } from '@/lib/portalPreview'
 import { SideNavItem } from './SideNavItem'
 import { SideNavToggle } from './SideNavToggle'
 
@@ -26,6 +27,9 @@ export function SideNav({
   className,
 }: SideNavProps) {
   const listId = useId()
+  const items = isPortalPreview
+    ? previewAreas.flatMap((area) => sideNavItems.filter(({ id }) => id === area))
+    : sideNavItems
   return (
     <nav
       aria-label="Menu principal"
@@ -36,7 +40,7 @@ export function SideNav({
       )}
     >
       <ul id={listId} className="flex w-full flex-col gap-1">
-        {sideNavItems.map(({ id, label, Icon }) => (
+        {items.map(({ id, label, Icon }) => (
           <li key={id} className={cn(!expanded && 'flex justify-center')}>
             <BloqueavelItem
               id={id}

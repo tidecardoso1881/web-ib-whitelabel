@@ -53,7 +53,6 @@ export function BrandEditor() {
               showIdentity={false}
               showLogin={false}
               showShare={false}
-              showFont={false}
               resetTo={neutralBrand}
             />
           </div>
