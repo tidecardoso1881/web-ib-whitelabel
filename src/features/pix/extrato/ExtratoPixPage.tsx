@@ -5,6 +5,7 @@ import {
   ArrowUpRight,
   CalendarClock,
   Lock,
+  ReceiptText,
   Undo2,
   type LucideIcon,
 } from 'lucide-react'
@@ -21,7 +22,8 @@ import { EmptyState } from '@/components/feedback/EmptyState'
 import { Badge } from '@/components/feedback/Badge'
 import { useToast } from '@/components/feedback/toastContext'
 import { SearchField } from '@/components/fields/SearchField'
-import { useRotaLiberada } from '@/config/useRecurso'
+import { Tooltip } from '@/components/overlays/Tooltip'
+import { useRecurso, useRotaLiberada } from '@/config/useRecurso'
 import { cn } from '@/lib/cn'
 import { PixPageHeader } from '../components/PixPageHeader'
 import { PIX_FEATURES, devolverPixPath } from '../routes'
@@ -240,20 +242,31 @@ function LinhaDoPix({ linha: l }: { linha: PixLinha }) {
     </>
   )
   return (
-    <li className="flex items-center gap-2 py-2">
-      {l.realizado ? (
-        <Link
-          to={`/banco/comprovante/${encodeURIComponent(l.id)}`}
-          aria-label={`Ver comprovante: ${resumo}`}
-          className="flex min-w-0 flex-1 items-center gap-3 rounded-md px-2 py-1 hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-line-focus"
-        >
-          {conteudo}
-        </Link>
-      ) : (
-        <div className="flex min-w-0 flex-1 items-center gap-3 px-2 py-1">{conteudo}</div>
-      )}
+    <li className="relative flex items-center gap-2 rounded-md py-2 hover:bg-surface-raised">
+      <div className="flex min-w-0 flex-1 items-center gap-3 px-2 py-1">{conteudo}</div>
+      {l.realizado && <Comprovante id={l.id} resumo={resumo} />}
       {l.tipo === 'recebido' && l.devolvivel > 0 && <Devolver id={l.id} resumo={resumo} />}
     </li>
+  )
+}
+
+/**
+ * Ícone de comprovante no fim da linha realizada (como no Extrato da conta): o link cobre a linha
+ * inteira (`after:absolute`). Com o recurso bloqueado na demonstração, leva um cadeado.
+ */
+function Comprovante({ id, resumo }: { id: string; resumo: string }) {
+  const { liberado } = useRecurso('extrato.comprovante')
+  const Icone = liberado ? ReceiptText : Lock
+  return (
+    <Tooltip content="Comprovante">
+      <Link
+        to={`/banco/comprovante/${encodeURIComponent(id)}`}
+        aria-label={`Ver comprovante: ${resumo}${liberado ? '' : ' (bloqueado na demonstração)'}`}
+        className="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-brand-primary after:absolute after:inset-0 hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-line-focus"
+      >
+        <Icone aria-hidden className="size-5" />
+      </Link>
+    </Tooltip>
   )
 }
 
@@ -265,7 +278,7 @@ function Devolver({ id, resumo }: { id: string; resumo: string }) {
     <Link
       to={caminho}
       aria-label={`Devolver ${resumo}${liberado ? '' : ' (bloqueado na demonstração)'}`}
-      className="inline-flex shrink-0 items-center gap-1.5 rounded-md px-3 py-1.5 text-label text-brand-primary hover:underline focus-visible:outline-2 focus-visible:outline-line-focus"
+      className="relative inline-flex shrink-0 items-center gap-1.5 rounded-md px-3 py-1.5 text-label text-brand-primary hover:underline focus-visible:outline-2 focus-visible:outline-line-focus"
     >
       Devolver
       {!liberado && <Lock aria-hidden className="size-4 text-content-secondary" />}
