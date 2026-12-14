@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useId, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { CircleCheck } from 'lucide-react'
 import { Button } from '@ib/ui/actions/Button'
@@ -13,6 +13,7 @@ const sixDigits = (v: string) => /^\d{6}$/.test(v)
 
 /** Esqueci a senha (H2.4): CPF, código e nova senha. Só demonstração: nada é enviado. */
 export function ForgotPassword() {
+  const titleId = useId()
   const [step, setStep] = useState<Step>(1)
   const [cpf, setCpf] = useState('')
   const [code, setCode] = useState('')
@@ -49,9 +50,16 @@ export function ForgotPassword() {
             </Link>
           </div>
         ) : (
-          <form noValidate onSubmit={next} className="flex flex-col gap-6">
+          <form
+            aria-labelledby={titleId}
+            noValidate
+            onSubmit={next}
+            className="flex flex-col gap-6"
+          >
             <div className="flex flex-col gap-2">
-              <h1 className="text-page-title text-content">Esqueci a senha</h1>
+              <h1 id={titleId} className="text-page-title text-content">
+                Esqueci a senha
+              </h1>
               <p className="text-detail text-content-secondary">Passo {step} de 3</p>
             </div>
             {step === 1 && (
