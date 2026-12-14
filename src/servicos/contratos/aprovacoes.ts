@@ -39,6 +39,7 @@ export const pendenciaSchema = z.object({
   criadaEm: dataHoraSchema,
   criadaPor: textoSchema,
   status: statusPendenciaSchema,
+  exemplo: z.literal(true).optional(),
   decididaPor: textoSchema.optional(),
   decididaEm: dataHoraSchema.optional(),
   motivo: textoSchema.optional(),
@@ -69,6 +70,7 @@ export const enfileirarAprovacaoSchema = contaSchema.extend({
       valor: true,
       lancamento: true,
       itens: true,
+      exemplo: true,
       destinoContaId: true,
       agendada: true,
       devolucaoPix: true,
@@ -93,6 +95,7 @@ export const reprovarAprovacoesSchema = aprovarEmLoteSchema.extend({
   motivo: motivoReprovacaoSchema,
 })
 export const decisoesAprovacoesSchema = z.array(pendenciaSchema)
+export const exemplosAprovacoesSchema = z.array(pendenciaSchema).length(5)
 
 export type TipoPendencia = z.infer<typeof tipoPendenciaSchema>
 export type Pendencia = z.infer<typeof pendenciaSchema>
@@ -108,6 +111,10 @@ export interface AprovacoesServico {
   ): Promise<z.infer<typeof paginaAprovacoesSchema>>
   /** POST /contas/{conta}/aprovacoes */
   enfileirar(entrada: z.infer<typeof enfileirarAprovacaoSchema>): Promise<Pendencia>
+  /** POST /contas/{conta}/aprovacoes/exemplos */
+  gerarExemplos(
+    entrada: z.infer<typeof contaSchema>,
+  ): Promise<z.infer<typeof exemplosAprovacoesSchema>>
   /** POST /contas/{conta}/aprovacoes/aprovar */
   aprovarEmLote(
     entrada: z.infer<typeof aprovarEmLoteSchema>,

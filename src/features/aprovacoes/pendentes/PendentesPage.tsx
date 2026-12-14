@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { ConsultaEstado } from '@/components/feedback/ConsultaEstado'
 import type { TipoPendencia } from '@/servicos/contratos/aprovacoes'
 import { CartoesResumo } from '../comum/CartoesResumo'
@@ -7,9 +7,10 @@ import { useAprovacoes } from '../comum/useAprovacoes'
 
 interface PendentesPageProps {
   conta: string
+  acaoVazia?: ReactNode
 }
 
-export function PendentesPage({ conta }: PendentesPageProps) {
+export function PendentesPage({ conta, acaoVazia }: PendentesPageProps) {
   const [tipo, setTipo] = useState<TipoPendencia | null>(null)
   const consulta = useAprovacoes(conta, { status: 'pendente' })
   const pendencias = (consulta.dados ?? []).filter(
@@ -29,6 +30,7 @@ export function PendentesPage({ conta }: PendentesPageProps) {
           pendencias={filtradas}
           permitirLote
           tituloVazio={tituloVazio}
+          acaoVazia={!pendencias.length && acaoVazia}
         />
       </div>
     </ConsultaEstado>

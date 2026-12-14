@@ -4,7 +4,7 @@ import { lerAprovacoes } from '@/demo/aprovacoes'
 import { excedeAlcada } from '@/demo/limites'
 import { demoUser } from '@/demo/usuarios'
 import { calcularCredito, valorLiquidoAntecipacao } from '@/features/credito/comum/calculoCredito'
-import { idLancamentoAprovacao } from '../contratos/aprovacoes'
+import { idLancamentoAprovacao, type NovaPendencia } from '../contratos/aprovacoes'
 import {
   assinarCreditoSchema,
   contratarCreditoSchema,
@@ -84,9 +84,9 @@ function produtoPorId(id: ProdutoCredito) {
   return produto
 }
 
-function representantes(conta: string): ContratoCredito['assinantes'] {
+function representantes(conta: string, exemplo = false): ContratoCredito['assinantes'] {
   const titular = { id: demoUser.id, nome: demoUser.nome, titular: true }
-  return conta === 'atelie-verde'
+  return conta === 'atelie-verde' && !exemplo
     ? [titular]
     : [titular, { id: 'representante-financeiro', nome: 'Caio Serra de Melo', titular: false }]
 }
@@ -274,17 +274,14 @@ async function publicar(conta: string, estado: Estado, contrato: ContratoCredito
   return { ...contrato, lancamentoId }
 }
 
-async function enfileirar(conta: string, contrato: ContratoCredito) {
-  return aprovacoesSimulado.enfileirar({
-    conta,
-    pendencia: {
-      id: contrato.id,
-      tipo: 'Crédito',
-      descricao: `Contratação de ${contrato.simulacao.nome}`,
-      valor: contrato.simulacao.valor,
-      lancamento: lancamentoCredito(contrato),
-    },
-  })
+function pendenciaCredito(contrato: ContratoCredito): NovaPendencia {
+  return {
+    id: contrato.id,
+    tipo: 'Crédito',
+    descricao: `Contratação de ${contrato.simulacao.nome}`,
+    valor: contrato.simulacao.valor,
+    lancamento: lancamentoCredito(contrato),
+  }
 }
 
 function substituir(estado: Estado, contrato: ContratoCredito) {
@@ -296,7 +293,8 @@ async function sincronizar(conta: string, estado: Estado) {
     let contrato = atual
     if (atual.status === 'aguardando-aprovacao') {
       const decisao =
-        lerAprovacoes(conta).find(({ id }) => id === atual.id) ?? (await enfileirar(conta, atual))
+        lerAprovacoes(conta).find(({ id }) => id === atual.id) ??
+        (await aprovacoesSimulado.enfileirar({ conta, pendencia: pendenciaCredito(atual) }))
       if (decisao.status === 'reprovada') contrato = { ...atual, status: 'reprovado' }
       if (decisao.status === 'aprovada') {
         contrato = iniciarAssinaturas(atual, new Date(decisao.decididaEm ?? atual.criadoEm))
@@ -319,6 +317,31 @@ function serializar<T>(id: string, operacao: () => Promise<T>) {
   return resultado.finally(() => {
     if (filaConta.get(conta) === resultado) filaConta.delete(conta)
   })
+}
+
+export { serializar as serializarCredito }
+
+export function registrarExemploCredito(conta: string, valor: number, data: Date): NovaPendencia {
+  const estado = ler(conta)
+  const { produto, nome, taxaMensal } = produtoPorId('capital-de-giro')
+  const prazo = 6
+  const carencia = 0
+  const calculo = calcularCredito({ valor, prazo, carencia, taxaMensal, data })
+  const id = crypto.randomUUID()
+  const contrato: ContratoCredito = {
+    id: `credito-${id}`,
+    status: 'aguardando-aprovacao',
+    simulacao: { conta, id, produto, nome, valor, prazo, carencia, ...calculo },
+    assinantes: representantes(conta, true),
+    criadoEm: data.toISOString(),
+    parcelasPagas: 0,
+    saldoDevedor: valor,
+    valorLiquido: valorLiquidoAntecipacao(valor, calculo.iof),
+    recebiveis: [],
+  }
+  estado.contratos.unshift(contratoCreditoSchema.parse(contrato))
+  gravar(conta, estado)
+  return { ...pendenciaCredito(contrato), descricao: 'Exemplo de contratação de crédito' }
 }
 
 function consultar<Entrada extends { conta: string }, Saida>(
