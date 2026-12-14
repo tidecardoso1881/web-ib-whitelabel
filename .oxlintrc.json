@@ -7,8 +7,8 @@
   },
   "overrides": [
     {
-      "files": ["src/features/**/*"],
-      "excludeFiles": ["src/features/pix/**/*", "src/features/home/**/*"],
+      "files": ["apps/ib/src/features/**/*"],
+      "excludeFiles": ["apps/ib/src/features/pix/**/*", "apps/ib/src/features/home/**/*"],
       "rules": {
         "no-restricted-imports": [
           "error",

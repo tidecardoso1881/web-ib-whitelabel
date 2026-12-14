@@ -12,22 +12,21 @@ Portal com a ideia de demonstração whitelabel para clientes.
 ## Como rodar
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
-Outros comandos: `npm run build`, `npm run lint`, `npm run format`.
+Na raiz, rode também `npm run build`, `npm run check`, `npm test` e `npm run test:e2e`. O servidor de desenvolvimento do IB usa a porta 5173 por padrão.
 
 ## Estrutura
 
 ```
-src/
-  app/          rotas, layout e providers
-  components/   biblioteca de componentes (vinda do Figma)
-  features/     épicos (landing, login, home, pix, extrato...)
-  theme/        tokens e tema por marca
-  mocks/        dados fictícios para a demo
-public/brands/  logo e assets de cada marca
+apps/ib/          workspace @ib/ib
+  src/            rotas, componentes, funcionalidades e tema
+  public/brands/  logo e assets de cada marca
+  dist/           saída do build
+e2e/              testes de navegador
+scripts/          ferramentas do repositório
 design-system/
   brands/       uma pasta por marca (logo SVG + brand.json); padrão: sinergia-soft
   tokens/       tokens genéricos extraídos do Figma

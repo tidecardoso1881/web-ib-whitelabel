@@ -1,5 +1,5 @@
 import { addDays } from 'date-fns'
-import { cobrancaExtraPath } from '../../src/features/cobranca/comum/rotasCobranca'
+import { cobrancaExtraPath } from '@/features/cobranca/comum/rotasCobranca'
 import {
   entrarDireto,
   expect,

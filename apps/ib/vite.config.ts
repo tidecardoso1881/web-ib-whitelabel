@@ -6,7 +6,7 @@ import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
 
-const FIGMA_REF_DIR = fileURLToPath(new URL('./.figma-cache/renders/norm', import.meta.url))
+const FIGMA_REF_DIR = fileURLToPath(new URL('../../.figma-cache/renders/norm', import.meta.url))
 const FIGMA_REF_PREFIX = '/__figma-ref/'
 const SAFE_NAME = /^[\w-]+\.png$/
 
@@ -60,6 +60,7 @@ function figmaRefs(): Plugin {
 
 // https://vite.dev/config/
 export default defineConfig({
+  envDir: fileURLToPath(new URL('../..', import.meta.url)),
   plugins: [react(), tailwindcss(), figmaRefs()],
   server: {
     // Padrões do Vite + o cache do Figma (tem a marca original e não pode ser servido).

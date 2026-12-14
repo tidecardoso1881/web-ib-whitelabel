@@ -3,16 +3,17 @@
  * Regra do design system: nenhuma cor (nem medida em px como valor livre) escrita à mão
  * no código das telas. Tudo deve vir dos tokens (classes como bg-surface, text-brand-primary).
  *
- * Permitido só em: src/theme/** (motor de tema) e src/brands/** (definição das marcas).
+ * No IB, permitido só em: src/theme/** (motor de tema) e src/brands/** (marcas).
  * Para uma exceção pontual e justificada, termine a linha com: // tokens-ignore
  *
- * Uso: node scripts/check-tokens.mjs [pasta]   (padrão: src)
+ * Uso: node scripts/check-tokens.mjs [pasta relativa à raiz]   (padrão: apps/ib/src)
  */
 import { readFileSync, readdirSync, realpathSync, statSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const ALLOWED_DIRS = ['src/theme/', 'src/brands/']
+const SOURCE_DIR = 'apps/ib/src'
+const ALLOWED_DIRS = [`${SOURCE_DIR}/theme/`, `${SOURCE_DIR}/brands/`]
 const EXTENSIONS = /\.(tsx?|css)$/
 const IGNORE_FILE = /\.test\.tsx?$/
 
@@ -59,8 +60,8 @@ function* walk(dir) {
 }
 
 function main() {
-  const root = process.cwd()
-  const target = process.argv[2] ?? 'src'
+  const root = fileURLToPath(new URL('..', import.meta.url))
+  const target = process.argv[2] ?? SOURCE_DIR
   let count = 0
   for (const file of walk(join(root, target))) {
     const rel = relative(root, file).split(sep).join('/')

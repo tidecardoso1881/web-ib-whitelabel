@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { gerarCodigoConvenio } from '../../src/features/transferencias/pagar/comum/codigoPagamento'
+import { gerarCodigoConvenio } from '@/features/transferencias/pagar/comum/codigoPagamento'
 import {
   entrarDireto,
   expect,

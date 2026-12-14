@@ -3,7 +3,7 @@ import { FavorecidosPage } from './favorecidos/FavorecidosPage'
 import { PainelPage } from './painel/PainelPage'
 import { BoletoPagamento } from './pagar/boleto/BoletoPagamento'
 import { ContasTributosPagamento } from './pagar/convenios/ContasTributosPagamento'
-import { PagarEntrada } from './pagar/PagarEntrada'
+import { entradaDePagar } from './pagar/entradaDePagar'
 import { PagarPage } from './pagar/PagarPage'
 import { PlanilhaPage } from './planilha/lote/PlanilhaPage'
 import { TedPage } from './ted/TedPage'
@@ -25,8 +25,9 @@ export const transferenciasRoutes: RouteObject = {
     {
       path: 'pagar',
       children: [
-        // A entrada fica fora da página das abas: com a aba Boleto bloqueada, nenhuma aba desenha o Outlet.
-        { index: true, element: <PagarEntrada /> },
+        // A entrada só redireciona (no loader, sem tela) e fica fora da página das abas: com a aba
+        // Boleto bloqueada, nenhuma aba desenha o Outlet.
+        { index: true, loader: entradaDePagar },
         {
           element: <PagarPage />,
           children: [

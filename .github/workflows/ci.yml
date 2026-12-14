@@ -33,21 +33,12 @@ jobs:
       - name: Instalar dependências
         run: npm ci
 
-      - name: Formatação (Prettier)
-        run: npm run format:check
-
-      - name: Lint e regra contra cor ou medida fixa
-        run: npm run lint
-
-      - name: Marca original
-        run: npm run check:brand
+      - name: Formatação, lint, marca, tipos e testes
+        run: npm run check
         env:
           BRAND_TERMS: ${{ secrets.BRAND_TERMS }}
 
-      - name: Testes (inclui acessibilidade)
-        run: npm test
-
-      - name: Tipos e build
+      - name: Build do IB
         run: npm run build
 
   e2e:
