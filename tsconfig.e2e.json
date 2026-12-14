@@ -14,7 +14,7 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./apps/ib/src/*"]
     }
   },
   "include": ["playwright.config.ts", "e2e"]
