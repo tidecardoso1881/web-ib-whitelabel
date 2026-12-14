@@ -46,8 +46,9 @@ export function arquivosProibidos(arquivos) {
 
 /** Lê a lista de arquivos (um por linha ou separados por \0). */
 export function lerLista(texto) {
+  // Com -z o git separa por \0, e um nome pode ter quebra de linha: aí só o \0 separa.
   return texto
-    .split(/[\0\r\n]+/)
+    .split(texto.includes('\0') ? /\0+/ : /[\r\n]+/)
     .map((f) => f.trim())
     .filter(Boolean)
 }

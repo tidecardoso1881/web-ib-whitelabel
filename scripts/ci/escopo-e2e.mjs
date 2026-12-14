@@ -7,6 +7,7 @@
 import { appendFileSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs'
 import { join, posix } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { lerLista } from './repo-limpo.mjs'
 
 const FEATURES = 'apps/ib/src/features/'
 
@@ -84,7 +85,8 @@ export function escopoE2E(arquivos, { areasE2E, dependentes }) {
   const telas = new Set()
   const naFila = []
   for (const arquivo of codigo) {
-    const e2e = /^e2e\/([^/]+)\//.exec(arquivo)
+    // Só specs e fixtures ficam na área; um apoio (.ts) pode ser importado por outras áreas.
+    const e2e = /^e2e\/([^/]+)\/(.+\.spec\.ts|(.+\/)?fixtures[^/]*\/.+)$/.exec(arquivo)
     if (e2e && e2e[1] !== 'support' && areasE2E.includes(e2e[1])) {
       areas.add(e2e[1])
     } else if (telaDe(arquivo)) {
@@ -167,10 +169,7 @@ export function mapaDeDependentes(raiz) {
 
 function main() {
   const raiz = fileURLToPath(new URL('../..', import.meta.url))
-  const arquivos = readFileSync(0, 'utf8')
-    .split(/[\0\r\n]+/)
-    .map((f) => f.trim())
-    .filter(Boolean)
+  const arquivos = lerLista(readFileSync(0, 'utf8'))
   const areasE2E = readdirSync(join(raiz, 'e2e')).filter(
     (n) => n !== 'support' && statSync(join(raiz, 'e2e', n)).isDirectory(),
   )

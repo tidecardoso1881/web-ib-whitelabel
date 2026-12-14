@@ -80,6 +80,7 @@ describe('escopo-e2e', () => {
     ['componente comum', 'apps/ib/src/components/actions/Button.tsx'],
     ['serviço comum', 'apps/ib/src/servicos/simulado/lancamentos.ts'],
     ['apoio dos testes', 'e2e/support/fixtures.ts'],
+    ['apoio de uma área', 'e2e/base/p00-operacoes.ts'],
     ['configuração', 'package.json'],
     ['pipeline', '.github/workflows/ci.yml'],
     ['pacote', 'packages/tema/src/index.ts'],
