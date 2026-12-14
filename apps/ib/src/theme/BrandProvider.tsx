@@ -1,6 +1,7 @@
 import {
   useCallback,
   useEffect,
+  useInsertionEffect,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -135,16 +136,23 @@ export function BrandProvider({
     return () => mq.removeEventListener('change', onChange)
   }, [])
 
-  // Aplica a marca na página (antes de pintar, para não piscar).
-  useLayoutEffect(() => {
+  // Aplica a marca e o tema na página antes de qualquer efeito de layout das telas. Telas que
+  // leem o estilo no próprio efeito de layout (ex.: abas e diálogos do Radix) forçam o cálculo de
+  // estilos; se a marca ainda não estivesse na página, esse cálculo usaria as cores padrão e, ao
+  // chegar a marca, todo texto com `transition-colors` animaria do padrão para o tema (piscando e
+  // com contraste baixo por ~130 ms). O efeito de inserção roda antes de todos os de layout.
+  useInsertionEffect(() => {
     writeStyle(brandCss(brand))
+  }, [brand])
+
+  useInsertionEffect(() => {
+    document.documentElement.dataset.theme = theme
+  }, [theme])
+
+  useLayoutEffect(() => {
     document.title = brand.name ? `${brand.name} · Internet Banking` : 'Internet Banking'
     setFavicon(brand.logo.symbol ?? brand.logo.default)
   }, [brand])
-
-  useLayoutEffect(() => {
-    document.documentElement.dataset.theme = theme
-  }, [theme])
 
   const setThemePreference = useCallback(
     (pref: ThemePreference) => {
