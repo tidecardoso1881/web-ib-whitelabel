@@ -232,14 +232,8 @@ export function HomePage() {
                   Salvar
                 </Button>
               </>
-            ) : (
-              <Button
-                variant="secondary"
-                size="sm"
-                icon={LayoutDashboard}
-                onClick={home.start}
-                disabled={isPortalPreview}
-              >
+            ) : isPortalPreview ? null : (
+              <Button variant="secondary" size="sm" icon={LayoutDashboard} onClick={home.start}>
                 Organizar tela
               </Button>
             )}

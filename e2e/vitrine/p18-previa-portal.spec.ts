@@ -1,6 +1,9 @@
 import type { Page } from '@playwright/test'
 import { expect, semRolagemLateral, test, violacoesDeAcessibilidade } from '../support/fixtures'
 
+const areas = ['Início', 'Pix', 'Transferências e pagamentos', 'Crédito', 'Ajuda']
+const aviso = 'Na prévia é só para olhar'
+
 function previa(page: Page) {
   return page.frameLocator('iframe[title="Prévia do portal"]')
 }
@@ -31,37 +34,111 @@ test('P18-a o editor exibe a Home, o cabeçalho e o rodapé do portal', async ({
   await semRolagemLateral(page)
 })
 
-test('P18-b o menu abre as cinco telas e mantém as operações inertes', async ({ page }) => {
+test('P18b-a o menu abre somente as cinco áreas do recorte, na ordem', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('ib:recursos-perfil', 'comercial'))
   await page.goto('/montar')
   const portal = previa(page)
   const main = portal.getByRole('main')
-  for (const name of ['Pix', 'Extrato', 'Cobrança', 'Cartões']) {
+  await expect(menu(page).getByRole('list').getByRole('listitem')).toHaveText(areas)
+  for (const name of areas.slice(1)) {
     await menu(page).getByRole('button', { name, exact: true }).click()
     await expect(main.getByRole('heading', { name, exact: true, level: 1 })).toBeVisible()
     await expect(menu(page).getByRole('button', { name, exact: true })).toHaveAttribute(
       'aria-current',
       'page',
     )
-    if (name === 'Pix') {
-      await expect(main.getByRole('button', { name: 'Enviar Pix', exact: true })).toBeDisabled()
-      await expect(
-        main.getByRole('button', { name: 'Organizar atalhos', exact: true }),
-      ).toBeDisabled()
-      await main.getByRole('link', { name: 'Gerir chaves Pix' }).click()
-      await expect(main.getByText('Na prévia é só para olhar')).toBeVisible()
-    }
-    if (name === 'Cobrança')
-      await expect(main.getByRole('button', { name: 'Emitir boleto' })).toBeDisabled()
   }
-  await menu(page).getByRole('button', { name: 'Limites' }).click()
-  await expect(main.getByText('No seu banco, esta área vem completa')).toBeVisible()
   await menu(page).getByRole('button', { name: 'Início' }).click()
   await expect(main.getByRole('heading', { name: /Olá, Marina/ })).toBeVisible()
-  for (const name of ['Organizar tela', 'Demonstração', /Menu de Marina Duarte/, /^Notificações/]) {
+  for (const name of ['Demonstração', /Menu de Marina Duarte/, /^Notificações/]) {
     await expect(portal.getByRole('button', { name })).toBeDisabled()
   }
   await expect(page).toHaveURL(/\/montar$/)
+})
+
+test('P18b-b Pix só oferece Receber Pix e Transferências só oferece TED', async ({ page }) => {
+  await page.goto('/montar')
+  const main = previa(page).getByRole('main')
+  await menu(page).getByRole('button', { name: 'Pix', exact: true }).click()
+  const atalhosPix = main.getByRole('navigation', { name: 'Atalhos do Pix' }).getByRole('button')
+  await expect(atalhosPix).toHaveText(['Receber Pix'])
+  for (const name of ['Enviar', 'Minhas chaves', 'Fluxo de caixa Pix', 'Resumo das transações']) {
+    await expect(main.getByRole('heading', { name, exact: true })).toBeVisible()
+  }
+  await atalhosPix.click()
+  await expect(main.getByRole('heading', { name: 'Cobrar com QR Code', level: 1 })).toBeVisible()
+  await expect(main.getByLabel('Chave para receber')).toBeVisible()
+  await expect(menu(page).getByRole('button', { name: 'Pix', exact: true })).toHaveAttribute(
+    'aria-current',
+    'page',
+  )
+
+  await menu(page).getByRole('button', { name: 'Transferências e pagamentos' }).click()
+  const atalhosTransferencias = main
+    .getByRole('list', { name: 'Atalhos de transferências e pagamentos' })
+    .getByRole('button')
+  await expect(atalhosTransferencias).toHaveText(['TED'])
+  await atalhosTransferencias.click()
+  await expect(main.getByRole('heading', { name: /TED/, level: 1 })).toBeVisible()
+  await expect(main.getByLabel('Finalidade')).toBeVisible()
+})
+
+test('P18b-c bloqueia ações na Home, no Pix, na TED, no Crédito e na Ajuda', async ({ page }) => {
+  await page.goto('/previa/portal')
+  const lateral = page.getByRole('navigation', { name: 'Menu principal' })
+  const main = page.getByRole('main')
+  const antes = await armazenamento(page)
+  const confiraAviso = async () => {
+    await expect(main.getByText(aviso, { exact: true })).toBeVisible()
+    await main.getByRole('button', { name: 'Fechar aviso' }).click()
+  }
+
+  await expect(main.getByRole('button', { name: 'Organizar tela' })).toHaveCount(0)
+  await expect(main.locator('[aria-roledescription="alça de mover"]')).toHaveCount(0)
+  for (const name of ['Abrir Extrato', 'Abrir Pix']) {
+    await main.getByRole('link', { name, exact: true }).first().click()
+    await confiraAviso()
+    await expect(main.getByRole('heading', { name: /Olá, Marina/ })).toBeVisible()
+  }
+
+  await lateral.getByRole('button', { name: 'Pix', exact: true }).click()
+  await main.getByRole('link', { name: 'Gerir chaves Pix' }).click()
+  await confiraAviso()
+  await main.getByRole('button', { name: 'Receber Pix' }).click()
+  await main.getByRole('button', { name: 'Gerar QR Code' }).click()
+  await confiraAviso()
+  await expect(main.getByText('Nenhum QR Code gerado agora')).toBeVisible()
+
+  await lateral.getByRole('button', { name: 'Transferências e pagamentos' }).click()
+  await main.getByRole('button', { name: 'TED', exact: true }).click()
+  await main.getByRole('button', { name: 'Continuar' }).click()
+  await confiraAviso()
+  await expect(main.getByLabel('Finalidade')).toBeVisible()
+  await expect(main.getByRole('button', { name: 'Confirmar', exact: true })).toHaveCount(0)
+
+  await lateral.getByRole('button', { name: 'Crédito', exact: true }).click()
+  await main.getByRole('button', { name: 'Ver contratos' }).click()
+  await confiraAviso()
+  await expect(main.getByRole('heading', { name: 'Crédito', level: 1 })).toBeVisible()
+
+  await lateral.getByRole('button', { name: 'Ajuda', exact: true }).click()
+  await main.getByRole('searchbox', { name: 'Buscar na Ajuda' }).fill('limite')
+  const nome = 'Qual é o limite do Pix à noite?'
+  const pergunta = main.getByRole('button', { name: nome })
+  await expect(pergunta).toHaveAttribute('aria-expanded', 'true')
+  await pergunta.click()
+  await expect(pergunta).toHaveAttribute('aria-expanded', 'false')
+  await pergunta.click()
+  await expect(pergunta).toHaveAttribute('aria-expanded', 'true')
+  const voto = main
+    .getByRole('region', { name: nome })
+    .getByRole('button', { name: 'Ajudou', exact: true })
+  await voto.click()
+  await confiraAviso()
+  await expect(voto).toHaveAttribute('aria-pressed', 'false')
+  await pergunta.click()
+  await expect(pergunta).toHaveAttribute('aria-expanded', 'false')
+  expect(await armazenamento(page)).toEqual(antes)
 })
 
 test('P18-c cor, logo, fundo, fonte e tema mudam no mesmo documento', async ({ page }) => {
@@ -107,7 +184,7 @@ test('P18-d a prévia abre sem login e preserva chaves e valores do navegador', 
   await page.goto('/previa/portal')
   await expect(page.getByRole('heading', { name: /Olá, Marina/ })).toBeVisible()
   const lateral = page.getByRole('navigation', { name: 'Menu principal' })
-  for (const name of ['Pix', 'Extrato', 'Cobrança', 'Cartões', 'Início']) {
+  for (const name of [...areas.slice(1), 'Início']) {
     await lateral.getByRole('button', { name, exact: true }).click()
     await expect(lateral.getByRole('button', { name, exact: true })).toHaveAttribute(
       'aria-current',

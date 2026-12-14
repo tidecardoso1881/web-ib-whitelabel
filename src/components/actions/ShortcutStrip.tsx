@@ -24,7 +24,7 @@ import { Checkbox } from '@/components/controls/Checkbox'
 import { Sheet } from '@/components/overlays/Sheet'
 import { useRotaLiberada } from '@/config/useRecurso'
 import { cn } from '@/lib/cn'
-import { isPortalPreview } from '@/lib/portalPreview'
+import { isPortalPreview, isPreviewShortcut } from '@/lib/portalPreview'
 import { IconButton } from './IconButton'
 import { ShortcutTile, ShortcutTileDaRota } from './ShortcutTile'
 import {
@@ -57,7 +57,7 @@ export interface Shortcut {
  */
 export function ShortcutStrip({
   label,
-  items,
+  items: allItems,
   storageKey,
 }: {
   /** Nome da faixa para o leitor de tela, ex.: "Atalhos de Pix". */
@@ -66,6 +66,7 @@ export function ShortcutStrip({
   storageKey: string
 }) {
   const navigate = useNavigate()
+  const items = isPortalPreview ? allItems.filter(({ to }) => isPreviewShortcut(to)) : allItems
   const padrao = items.map((i) => i.id)
   const [estado, setEstado] = useState(() => lerEstado(storageKey, padrao))
   const [open, setOpen] = useState(false)
@@ -137,6 +138,7 @@ export function ShortcutStrip({
                 icon={i.icon}
                 shape="wide"
                 onClick={() => navigate(i.to)}
+                data-preview-shortcut={isPortalPreview ? i.to : undefined}
                 className="h-26 w-36"
                 aria-label={i.count && i.countLabel ? `${i.label}, ${i.countLabel}` : undefined}
               >
@@ -161,21 +163,22 @@ export function ShortcutStrip({
               ) : null}
             </li>
           ))}
-        <li>
-          <ShortcutTile
-            icon={Settings2}
-            shape="wide"
-            className="h-26 w-36"
-            disabled={isPortalPreview}
-            onClick={() => {
-              setDraft(estado)
-              setAnuncio('')
-              setOpen(true)
-            }}
-          >
-            Organizar atalhos
-          </ShortcutTile>
-        </li>
+        {!isPortalPreview && (
+          <li>
+            <ShortcutTile
+              icon={Settings2}
+              shape="wide"
+              className="h-26 w-36"
+              onClick={() => {
+                setDraft(estado)
+                setAnuncio('')
+                setOpen(true)
+              }}
+            >
+              Organizar atalhos
+            </ShortcutTile>
+          </li>
+        )}
       </ul>
       <Sheet
         open={open}

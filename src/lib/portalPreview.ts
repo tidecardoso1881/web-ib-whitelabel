@@ -1,3 +1,6 @@
+import { PIX_FEATURES } from '@/features/pix/routes'
+import { transferenciaPath } from '@/features/transferencias/comum/rotas'
+
 export const PORTAL_PREVIEW_PATH = '/previa/portal'
 export const PREVIEW_ONLY_NOTICE = 'Na prévia é só para olhar'
 
@@ -7,8 +10,20 @@ export const isPortalPreview =
   (window.location.pathname === PORTAL_PREVIEW_PATH ||
     window.location.pathname.startsWith(`${PORTAL_PREVIEW_PATH}/`))
 
-export const previewAreas = ['home', 'pix', 'extrato', 'cobranca', 'cartoes'] as const
+export const previewAreas = ['home', 'pix', 'transferencias', 'credito', 'ajuda'] as const
+
+export const previewShortcuts = {
+  pix: PIX_FEATURES.cobrar.path,
+  transferencias: transferenciaPath('ted'),
+}
+
+export function isPreviewShortcut(pathname: string) {
+  return Object.values(previewShortcuts).includes(pathname)
+}
 
 export function isPreviewPage(pathname: string) {
-  return previewAreas.some((area) => pathname === (area === 'home' ? '/banco' : `/banco/${area}`))
+  return (
+    isPreviewShortcut(pathname) ||
+    previewAreas.some((area) => pathname === (area === 'home' ? '/banco' : `/banco/${area}`))
+  )
 }
