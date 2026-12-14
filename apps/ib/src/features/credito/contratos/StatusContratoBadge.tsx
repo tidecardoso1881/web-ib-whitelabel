@@ -1,4 +1,4 @@
-import { Badge, type BadgeTone } from '@/components/feedback/Badge'
+import { Badge, type BadgeTone } from '@ib/ui/feedback/Badge'
 import type { ContratoCredito } from '@ib/contratos/credito'
 
 const situacoes = {

@@ -1,9 +1,9 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { CircleCheck } from 'lucide-react'
-import { Button } from '@/components/actions/Button'
-import { BrandLogo } from '@/components/brand/BrandLogo'
-import { TextField } from '@/components/fields/TextField'
+import { Button } from '@ib/ui/actions/Button'
+import { BrandLogo } from '@ib/ui/brand/BrandLogo'
+import { TextField } from '@ib/ui/fields/TextField'
 import { isValidCpf, maskCpf, onlyDigits } from '@/lib/cpf'
 import { AuthFrame } from './AuthFrame'
 

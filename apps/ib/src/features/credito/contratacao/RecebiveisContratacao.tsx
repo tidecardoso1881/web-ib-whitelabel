@@ -1,5 +1,5 @@
-import { Checkbox } from '@/components/controls/Checkbox'
-import { Money } from '@/components/data/Money'
+import { Checkbox } from '@ib/ui/controls/Checkbox'
+import { Money } from '@ib/ui/data/Money'
 import type { RecebivelCredito, SimulacaoCredito } from '@ib/contratos/credito'
 import { valorLiquidoAntecipacao } from '../comum/calculoCredito'
 

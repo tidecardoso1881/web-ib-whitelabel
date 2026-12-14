@@ -1,5 +1,5 @@
 import { Navigate, type RouteObject } from 'react-router'
-import { AreaEmConstrucao } from '@/components/layout/AreaLayout'
+import { AreaEmConstrucao } from '@ib/ui/layout/AreaLayout'
 import { AcessosPage } from './acessos/AcessosPage'
 import { DadosPage } from './dados/DadosPage'
 import { NotificacoesPage } from './notificacoes/NotificacoesPage'

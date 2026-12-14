@@ -1,5 +1,5 @@
 import type { BackgroundStyle, GradientType, LoginLayout } from '@ib/tema'
-import type { ThemePreference } from '@/theme/brand/storage'
+import type { ThemePreference } from '@ib/ui/theme/brand/storage'
 
 export const layoutLabels: Record<LoginLayout, string> = {
   'split-left': 'Imagem à esquerda',

@@ -1,7 +1,7 @@
 import { Lock } from 'lucide-react'
-import { BrandLogo } from '@/components/brand/BrandLogo'
+import { BrandLogo } from '@ib/ui/brand/BrandLogo'
 import { SITUACAO_LABEL, TIPO_LABEL, type Cartao } from '@ib/contratos/cartoes'
-import { cn } from '@/lib/cn'
+import { cn } from '@ib/ui/lib/cn'
 
 /**
  * Desenho do cartão: retângulo na cor da marca do visitante, com o logo, o número mascarado

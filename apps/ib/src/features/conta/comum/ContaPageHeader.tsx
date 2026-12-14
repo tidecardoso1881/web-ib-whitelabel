@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { PageHeader } from '@/components/navigation/PageHeader'
+import { PageHeader } from '@ib/ui/navigation/PageHeader'
 
 /** Cabeçalho das telas da área do usuário: trilha "Início › Minha conta › <tela>". */
 export function ContaPageHeader({

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { PasswordDialog } from '@/components/security/PasswordDialog'
+import { PasswordDialog } from '@ib/ui/security/PasswordDialog'
 
 export interface ConfirmacaoOperacao {
   titulo: string

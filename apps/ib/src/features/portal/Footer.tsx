@@ -1,12 +1,12 @@
 import { CircleHelp, Mail, Phone } from 'lucide-react'
 import { Popover } from 'radix-ui'
 import { useState } from 'react'
-import { Button } from '@/components/actions/Button'
-import { ToggleButton } from '@/components/actions/ToggleButton'
-import { BrandLogo } from '@/components/brand/BrandLogo'
-import { Accordion } from '@/components/controls/Accordion'
-import { panelClass } from '@/components/overlays/overlayStyles'
-import { cn } from '@/lib/cn'
+import { Button } from '@ib/ui/actions/Button'
+import { ToggleButton } from '@ib/ui/actions/ToggleButton'
+import { BrandLogo } from '@ib/ui/brand/BrandLogo'
+import { Accordion } from '@ib/ui/controls/Accordion'
+import { panelClass } from '@ib/ui/overlays/overlayStyles'
+import { cn } from '@ib/ui/lib/cn'
 import { isPortalPreview } from '@/lib/portalPreview'
 
 const FAQ = [

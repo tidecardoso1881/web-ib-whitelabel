@@ -1,5 +1,5 @@
 import { CircleCheck, CircleX, Lock, Truck } from 'lucide-react'
-import { Badge } from '@/components/feedback/Badge'
+import { Badge } from '@ib/ui/feedback/Badge'
 import { SITUACAO_LABEL, type SituacaoCartao } from '@ib/contratos/cartoes'
 
 const ESTILO = {

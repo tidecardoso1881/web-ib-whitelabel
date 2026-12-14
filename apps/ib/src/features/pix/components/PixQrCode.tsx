@@ -1,6 +1,6 @@
 import QRCode from 'qrcode'
 import { useMemo } from 'react'
-import { cn } from '@/lib/cn'
+import { cn } from '@ib/ui/lib/cn'
 
 /**
  * Desenha o QR Code de um BR Code (copia e cola) em SVG, com quadrados escuros sobre

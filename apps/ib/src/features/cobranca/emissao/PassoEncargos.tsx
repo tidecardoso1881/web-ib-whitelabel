@@ -1,5 +1,5 @@
-import { DateField } from '@/components/data/DateField'
-import { TextField } from '@/components/fields/TextField'
+import { DateField } from '@ib/ui/data/DateField'
+import { TextField } from '@ib/ui/fields/TextField'
 import type { EncargosBoleto } from '@ib/contratos/cobranca'
 
 export interface CamposEncargos {

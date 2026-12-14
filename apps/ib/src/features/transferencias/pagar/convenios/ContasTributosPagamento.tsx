@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { RadioGroup } from '@/components/controls/RadioGroup'
+import { RadioGroup } from '@ib/ui/controls/RadioGroup'
 import type { DocumentoPagamento, EntradaPagamento } from '@ib/contratos/pagamentos'
 import { useSession } from '@/servicos/react'
 import { RevisarEPagar } from '../comum/RevisarEPagar'

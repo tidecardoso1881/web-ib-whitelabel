@@ -1,6 +1,6 @@
-import { Button } from '@/components/actions/Button'
-import { Money } from '@/components/data/Money'
-import { Modal } from '@/components/overlays/Modal'
+import { Button } from '@ib/ui/actions/Button'
+import { Money } from '@ib/ui/data/Money'
+import { Modal } from '@ib/ui/overlays/Modal'
 import type { ContratoCredito } from '@ib/contratos/credito'
 import { anteciparParcelas } from '../comum/calculoCredito'
 

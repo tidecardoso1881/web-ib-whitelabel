@@ -1,7 +1,7 @@
 import { useId, useRef, useState, type FormEvent } from 'react'
-import { Button } from '@/components/actions/Button'
-import { Alert } from '@/components/feedback/Alert'
-import { Sheet } from '@/components/overlays/Sheet'
+import { Button } from '@ib/ui/actions/Button'
+import { Alert } from '@ib/ui/feedback/Alert'
+import { Sheet } from '@ib/ui/overlays/Sheet'
 import { DestinoFields } from '@/features/transferencias/comum/DestinoFields'
 import {
   destinoVazio,

@@ -1,7 +1,7 @@
 import { Eye, EyeOff } from 'lucide-react'
 import { useState } from 'react'
 import { layoutLabels } from '@/features/theme-lab/labels'
-import { useBrand } from '@/theme/BrandContext'
+import { useBrand } from '@ib/ui/theme/BrandContext'
 import { loginLayouts } from '@ib/tema'
 import { LoginMock } from './LoginMock'
 import { PortalPreviewFrame } from './PortalPreviewFrame'

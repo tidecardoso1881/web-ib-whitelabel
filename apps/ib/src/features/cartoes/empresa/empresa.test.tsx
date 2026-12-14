@@ -4,9 +4,9 @@ import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { chooseAccount, demoUser, startSession } from '@/servicos'
-import { Toaster } from '@/components/feedback/Toaster'
+import { Toaster } from '@ib/ui/feedback/Toaster'
 import { axeViolations } from '@/test/render'
-import { BrandProvider } from '@/theme/BrandProvider'
+import { BrandProvider } from '@ib/ui/theme/BrandProvider'
 import { cartoesRoutes } from '../CartoesRoutes'
 
 function App() {

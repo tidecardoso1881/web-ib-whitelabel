@@ -1,5 +1,5 @@
-import { Money } from '@/components/data/Money'
-import type { DataColumn } from '@/components/data/tableSetup'
+import { Money } from '@ib/ui/data/Money'
+import type { DataColumn } from '@ib/ui/data/tableSetup'
 import type { Pendencia } from '@ib/contratos/aprovacoes'
 
 export const colunasPendencia: DataColumn<Pendencia>[] = [

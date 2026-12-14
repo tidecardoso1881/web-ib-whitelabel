@@ -1,7 +1,7 @@
-import { Checkbox } from '@/components/controls/Checkbox'
-import { RadioGroup } from '@/components/controls/RadioGroup'
-import { Combobox } from '@/components/fields/Combobox'
-import { TextField } from '@/components/fields/TextField'
+import { Checkbox } from '@ib/ui/controls/Checkbox'
+import { RadioGroup } from '@ib/ui/controls/RadioGroup'
+import { Combobox } from '@ib/ui/fields/Combobox'
+import { TextField } from '@ib/ui/fields/TextField'
 import type { NovoPagador, Pagador } from '@ib/contratos/cobranca'
 import { camposNovoPagador } from './dadosEmissao'
 

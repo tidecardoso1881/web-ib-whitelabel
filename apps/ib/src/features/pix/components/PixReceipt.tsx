@@ -1,7 +1,7 @@
 import { CircleCheckBig } from 'lucide-react'
 import { useId, type ReactNode } from 'react'
-import { CopyButton } from '@/components/data/CopyButton'
-import { Money } from '@/components/data/Money'
+import { CopyButton } from '@ib/ui/data/CopyButton'
+import { Money } from '@ib/ui/data/Money'
 
 export interface PixReceiptLine {
   label: string

@@ -1,6 +1,6 @@
 import { Check } from 'lucide-react'
 import { ETAPAS, type EtapaCartao } from '@ib/contratos/cartoes'
-import { cn } from '@/lib/cn'
+import { cn } from '@ib/ui/lib/cn'
 
 /**
  * Etapas da entrega de um cartão "A caminho" (Pedido, Produção, Enviado, Entregue), com a

@@ -1,5 +1,5 @@
 import { ImageIcon, Nfc } from 'lucide-react'
-import { cn } from '@/lib/cn'
+import { cn } from '@ib/ui/lib/cn'
 
 /** Espaço reservado para o logo do banco do visitante. */
 function LogoPlaceholder({ dark = false, className }: { dark?: boolean; className?: string }) {

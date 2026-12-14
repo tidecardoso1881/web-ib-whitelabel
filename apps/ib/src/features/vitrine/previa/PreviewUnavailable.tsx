@@ -1,6 +1,6 @@
 import { Construction } from 'lucide-react'
 import { useParams } from 'react-router'
-import { PageHeader } from '@/components/navigation/PageHeader'
+import { PageHeader } from '@ib/ui/navigation/PageHeader'
 import { findArea } from '@/features/portal/areas'
 import { PREVIEW_ONLY_NOTICE } from '@/lib/portalPreview'
 

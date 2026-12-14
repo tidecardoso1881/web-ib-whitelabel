@@ -1,4 +1,4 @@
-import { formatBRL } from '@/components/data/Money'
+import { formatBRL } from '@ib/ui/data/Money'
 import { dataBoleto } from '@/features/cobranca/comum/regrasBoleto'
 import type { LinkPagamento, MeioPagamentoLink } from '@ib/contratos/linksPagamento'
 

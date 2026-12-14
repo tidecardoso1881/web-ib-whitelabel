@@ -1,8 +1,8 @@
-import { AppBackground } from '@/components/brand/AppBackground'
-import { SinergiaNavigation } from '@/theme/SinergiaNavigation'
-import { SinergiaScope } from '@/theme/SinergiaScope'
-import { SinergiaThemeControl } from '@/theme/SinergiaThemeControl'
-import { sinergiaBrand, sinergiaTokens } from '@/theme/sinergia'
+import { AppBackground } from '@ib/ui/brand/AppBackground'
+import { SinergiaNavigation } from '@ib/ui/theme/SinergiaNavigation'
+import { SinergiaScope } from '@ib/ui/theme/SinergiaScope'
+import { SinergiaThemeControl } from '@ib/ui/theme/SinergiaThemeControl'
+import { sinergiaBrand, sinergiaTokens } from '@ib/ui/theme/sinergia'
 import { TokenGallery } from './TokenGallery'
 
 const { colors, logo, name } = sinergiaBrand

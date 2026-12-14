@@ -1,4 +1,4 @@
-import { menuIcons, type MenuIcon } from '@/components/ui/icons/menuIcons'
+import { menuIcons, type MenuIcon } from '@ib/ui/ui/icons/menuIcons'
 
 export interface PortalArea {
   id: string

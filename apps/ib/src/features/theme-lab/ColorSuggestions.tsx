@@ -1,8 +1,8 @@
 import { Sparkles } from 'lucide-react'
 import { useContext, useState } from 'react'
-import { ToastContext } from '@/components/feedback/toastContext'
-import { neutralBrand } from '@/brands'
-import { useBrand } from '@/theme/BrandContext'
+import { ToastContext } from '@ib/ui/feedback/toastContext'
+import { neutralBrand } from '@ib/ui/theme/brands'
+import { useBrand } from '@ib/ui/theme/BrandContext'
 import {
   backgroundFor,
   isChromatic,

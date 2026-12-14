@@ -2,7 +2,7 @@ dist
 node_modules
 .figma-cache
 package-lock.json
-design-system/docs
+packages/ui/design-system/docs
 gestao-projeto/entregas
 
 # Cofre do Obsidian do Tide (fora do repositório)

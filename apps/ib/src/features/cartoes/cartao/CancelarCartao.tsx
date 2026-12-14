@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { Button } from '@/components/actions/Button'
-import { RadioGroup } from '@/components/controls/RadioGroup'
-import { Modal } from '@/components/overlays/Modal'
+import { Button } from '@ib/ui/actions/Button'
+import { RadioGroup } from '@ib/ui/controls/RadioGroup'
+import { Modal } from '@ib/ui/overlays/Modal'
 import { MOTIVO_LABEL, type MotivoCancelamento } from '@ib/contratos/cartoes'
 
 const OPCOES = (Object.keys(MOTIVO_LABEL) as MotivoCancelamento[]).map((m) => ({

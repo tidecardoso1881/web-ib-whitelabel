@@ -1,6 +1,6 @@
 import { Outlet, useLocation, useNavigate } from 'react-router'
-import { Tabs } from '@/components/controls/Tabs'
-import { AreaLayout } from '@/components/layout/AreaLayout'
+import { Tabs } from '@ib/ui/controls/Tabs'
+import { AreaLayout } from '@ib/ui/layout/AreaLayout'
 import { useRecurso } from '@/config/useRecurso'
 import { transferenciasArea, transferenciasPath } from '../comum/rotas'
 

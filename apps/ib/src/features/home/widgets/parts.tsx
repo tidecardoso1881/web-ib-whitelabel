@@ -10,9 +10,9 @@ import {
 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
-import { ChipGroup } from '@/components/controls/ChipGroup'
-import { Money } from '@/components/data/Money'
-import { cn } from '@/lib/cn'
+import { ChipGroup } from '@ib/ui/controls/ChipGroup'
+import { Money } from '@ib/ui/data/Money'
+import { cn } from '@ib/ui/lib/cn'
 
 /** Título de seção dentro do card ("DDA", "Índices"), na cor da marca. */
 export function SectionTitle({ children, aside }: { children: ReactNode; aside?: ReactNode }) {

@@ -1,8 +1,8 @@
 import { useRef, useState, type FormEvent } from 'react'
-import { Button } from '@/components/actions/Button'
-import { Checkbox } from '@/components/controls/Checkbox'
-import { Alert } from '@/components/feedback/Alert'
-import { TextField } from '@/components/fields/TextField'
+import { Button } from '@ib/ui/actions/Button'
+import { Checkbox } from '@ib/ui/controls/Checkbox'
+import { Alert } from '@ib/ui/feedback/Alert'
+import { TextField } from '@ib/ui/fields/TextField'
 import { errosDoLead, leadSchema, limites, mascararTelefone, type CampoComErro } from './leadSchema'
 import { demoSender, type LeadSender } from './leadSender'
 

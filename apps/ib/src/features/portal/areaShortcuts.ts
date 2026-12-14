@@ -22,7 +22,7 @@ import {
   ShieldCheck,
   Wallet,
 } from 'lucide-react'
-import type { Shortcut } from '@/components/actions/ShortcutStrip'
+import type { Shortcut } from '@ib/ui/actions/ShortcutStrip'
 
 const s = (area: string, list: [string, string, Shortcut['icon'], boolean?][]): Shortcut[] =>
   list.map(([id, label, icon, isNew]) => ({

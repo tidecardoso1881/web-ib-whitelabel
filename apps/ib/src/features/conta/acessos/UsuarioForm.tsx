@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { Button } from '@/components/actions/Button'
-import { Select } from '@/components/fields/Select'
-import { TextField } from '@/components/fields/TextField'
-import { Sheet } from '@/components/overlays/Sheet'
+import { Button } from '@ib/ui/actions/Button'
+import { Select } from '@ib/ui/fields/Select'
+import { TextField } from '@ib/ui/fields/TextField'
+import { Sheet } from '@ib/ui/overlays/Sheet'
 import { isValidCpf, maskCpf } from '@/lib/cpf'
 import {
   PERFIL_LABEL,

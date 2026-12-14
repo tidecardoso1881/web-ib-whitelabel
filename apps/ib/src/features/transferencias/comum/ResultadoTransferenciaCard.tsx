@@ -1,8 +1,8 @@
 import { ArrowRight } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
-import { Money } from '@/components/data/Money'
-import { Alert } from '@/components/feedback/Alert'
+import { Money } from '@ib/ui/data/Money'
+import { Alert } from '@ib/ui/feedback/Alert'
 import type { ResultadoTransferencia } from '@ib/contratos/transferencias'
 import { comprovanteTransferenciaPath } from './rotas'
 

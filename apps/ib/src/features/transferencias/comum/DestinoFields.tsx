@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { Select } from '@/components/fields/Select'
-import { TextField } from '@/components/fields/TextField'
+import { Select } from '@ib/ui/fields/Select'
+import { TextField } from '@ib/ui/fields/TextField'
 import {
   bancosTransferencia,
   tiposConta,

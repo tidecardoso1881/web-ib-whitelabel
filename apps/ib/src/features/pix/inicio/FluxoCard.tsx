@@ -1,10 +1,10 @@
 import { ArrowDownLeft, ArrowUpDown, ArrowUpRight } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
-import { ChipGroup } from '@/components/controls/ChipGroup'
-import { formatBRL, Money } from '@/components/data/Money'
-import { useHideValues } from '@/components/data/hideValues'
+import { ChipGroup } from '@ib/ui/controls/ChipGroup'
+import { formatBRL, Money } from '@ib/ui/data/Money'
+import { useHideValues } from '@ib/ui/data/hideValues'
 import { fluxoPix, type PixFluxoPonto, type PixPeriodo } from '@/demo/pix'
-import { cn } from '@/lib/cn'
+import { cn } from '@ib/ui/lib/cn'
 import { PixCard } from '../components/PixCard'
 
 const PERIODOS: { value: PixPeriodo; label: string }[] = [

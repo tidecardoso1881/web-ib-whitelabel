@@ -1,6 +1,6 @@
 import { endOfWeek, format, startOfWeek } from 'date-fns'
-import { formatDate } from '@/components/data/dates'
-import { formatBRL } from '@/components/data/Money'
+import { formatDate } from '@ib/ui/data/dates'
+import { formatBRL } from '@ib/ui/data/Money'
 import { servicos, type Lancamento } from '@/servicos'
 import type { Pendencia } from '@ib/contratos/aprovacoes'
 
