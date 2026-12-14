@@ -14,6 +14,7 @@ Mais recentes no topo. "Tide" = decidido pelo Tide; "proposta aceita" = recomend
   3. Separar o Comercial do Internet banking.
   4. Criar o CMS.
   5. Por último, o BFF e o App.
+- **A prévia do Comercial não carrega o Internet banking (Tide).** O Comercial terá telas de prévia próprias, montadas com os componentes compartilhados e dados fictícios. Ele nunca embute nem carrega o IB. A prévia atual por iframe do portal (P18/P18b) é provisória e sai na separação do Comercial.
 - **Por quê.** Cada produto evolui e é publicado separado, e o App e o BFF reaproveitam os contratos de serviço e os componentes sem copiar código.
 
 ## 12/12/2026
