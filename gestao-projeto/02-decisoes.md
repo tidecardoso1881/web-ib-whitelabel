@@ -4,6 +4,13 @@ Mais recentes no topo. "Tide" = decidido pelo Tide; "proposta aceita" = recomend
 
 ## 14/12/2026
 
+### Arquitetura atualizada: oito projetos (Tide)
+
+- **Retaguarda com BFF próprio.** Novo projeto `apps/bff-retaguarda`: confere o crachá de operador e chama a API de administração do core. A retaguarda não fala direto com o core (substitui o item da decisão abaixo).
+- **Core e BFFs em Node com TypeScript**, com contrato do core em OpenAPI e as regras de dinheiro (centavos inteiros, validação de entrada, transações, idempotência, lançamentos imutáveis).
+- **Ferramentas confirmadas:** npm workspaces e app em React Native com Expo.
+- Desenho e estado de cada passo: [arquitetura.md](arquitetura.md).
+
 ### Monorepo com sete projetos e pacotes compartilhados (Tide)
 
 Desenho completo: artefato "Arquitetura do monorepo" (14/12). Começa só depois dos cartões em andamento (P18/P18b, P23/P23b e P23c).
