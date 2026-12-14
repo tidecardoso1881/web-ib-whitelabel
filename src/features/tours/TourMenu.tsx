@@ -16,7 +16,7 @@ const ID_BOTAO = 'botao-demonstracao'
  * Botão "Demonstração" do cabeçalho: lista os tours guiados liberados e roda o escolhido.
  * Sem nenhum tour liberado (recurso bloqueado no administrador), o botão some.
  */
-export function TourMenu() {
+export function TourMenu({ disabled = false }: { disabled?: boolean }) {
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const rotaAtual = useRef(pathname)
@@ -52,7 +52,7 @@ export function TourMenu() {
   return (
     <Popover.Root open={aberto} onOpenChange={setAberto}>
       <Popover.Trigger asChild>
-        <Button id={ID_BOTAO} variant="secondary" size="sm" icon={Route}>
+        <Button id={ID_BOTAO} variant="secondary" size="sm" icon={Route} disabled={disabled}>
           Demonstração
         </Button>
       </Popover.Trigger>

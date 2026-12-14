@@ -1,4 +1,5 @@
 import { createBrowserRouter } from 'react-router'
+import type { RouteObject } from 'react-router'
 import { RootLayout } from '@/app/RootLayout'
 import { RecursoPorRota } from '@/config/RecursoGuard'
 import { AdminRecursosRoute } from '@/features/admin/AdminRecursosRoute'
@@ -27,7 +28,7 @@ import { RequireSession } from '@/features/acesso/RequireSession'
 import { LandingPage } from '@/features/vitrine/LandingPage'
 import { BrandEditor } from '@/features/vitrine/editor/BrandEditor'
 
-export const router = createBrowserRouter([
+const routes: RouteObject[] = [
   {
     path: '/',
     element: <RootLayout />,
@@ -81,4 +82,8 @@ export const router = createBrowserRouter([
       { path: 'componentes', element: <CatalogPage /> },
     ],
   },
-])
+]
+
+export function createAppRouter() {
+  return createBrowserRouter(routes)
+}

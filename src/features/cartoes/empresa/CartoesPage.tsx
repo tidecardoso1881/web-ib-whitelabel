@@ -1,6 +1,7 @@
 import { SlidersHorizontal } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
+import { isPortalPreview } from '@/lib/portalPreview'
 import { Button } from '@/components/actions/Button'
 import { DataTable } from '@/components/data/DataTable'
 import { Money } from '@/components/data/Money'
@@ -203,7 +204,7 @@ export function CartoesPage() {
                       size="sm"
                       variant="ghost"
                       icon={SlidersHorizontal}
-                      disabled={!!motivo}
+                      disabled={!!motivo || isPortalPreview}
                       title={motivo ? `Indisponível: ${motivo}.` : undefined}
                       aria-label={`Ajustar limite${motivo ? ' (indisponível)' : ''} do cartão final ${c.final}, ${c.portador}`}
                       onClick={() => setAjustando(c)}
