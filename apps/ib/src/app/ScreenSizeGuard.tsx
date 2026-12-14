@@ -1,6 +1,6 @@
 import { useSyncExternalStore, type ReactNode } from 'react'
 import { MonitorSmartphone } from 'lucide-react'
-import { AppBackground } from '@/components/brand/AppBackground'
+import { AppBackground } from '@ib/ui/brand/AppBackground'
 
 /**
  * Largura mínima suportada: 720 px, o mesmo que um notebook de 1440 px com zoom de 200%

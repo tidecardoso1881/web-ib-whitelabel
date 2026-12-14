@@ -1,5 +1,5 @@
 import { format, parseISO } from 'date-fns'
-import { formatBRL } from '@/components/data/Money'
+import { formatBRL } from '@ib/ui/data/Money'
 import type { Lancamento } from '@/servicos'
 
 export function dadosComprovante(conta: string, lancamento: Lancamento) {

@@ -1,7 +1,7 @@
 import { Download, FileText } from 'lucide-react'
 import { useId, useState } from 'react'
-import { Button } from '@/components/actions/Button'
-import { FileDrop } from '@/components/fields/FileDrop'
+import { Button } from '@ib/ui/actions/Button'
+import { FileDrop } from '@ib/ui/fields/FileDrop'
 import { baixarModeloPlanilha, exemploDePlanilha, nomeExemploPlanilha } from './exemploPlanilha'
 import {
   lerPlanilhaCsv,

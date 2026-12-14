@@ -1,5 +1,5 @@
 import { useParams } from 'react-router'
-import { ConsultaEstado } from '@/components/feedback/ConsultaEstado'
+import { ConsultaEstado } from '@ib/ui/feedback/ConsultaEstado'
 import { useConsulta, useSession } from '@/servicos/react'
 import { servicos } from '@/servicos'
 import { CreditoLayout } from '../comum/CreditoLayout'

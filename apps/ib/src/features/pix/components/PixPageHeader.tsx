@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { PageHeader, type Crumb } from '@/components/navigation/PageHeader'
+import { PageHeader, type Crumb } from '@ib/ui/navigation/PageHeader'
 import { PIX_BASE } from '../routes'
 
 export type { Crumb }

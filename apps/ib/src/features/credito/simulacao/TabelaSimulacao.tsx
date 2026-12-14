@@ -1,7 +1,7 @@
 import { format, parseISO } from 'date-fns'
-import { DataTable } from '@/components/data/DataTable'
-import { Money } from '@/components/data/Money'
-import type { DataColumn } from '@/components/data/tableSetup'
+import { DataTable } from '@ib/ui/data/DataTable'
+import { Money } from '@ib/ui/data/Money'
+import type { DataColumn } from '@ib/ui/data/tableSetup'
 import type { ParcelaCredito } from '@ib/contratos/credito'
 
 const colunas: DataColumn<ParcelaCredito>[] = [

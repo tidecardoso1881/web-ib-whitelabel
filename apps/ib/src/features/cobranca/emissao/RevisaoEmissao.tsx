@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Money } from '@/components/data/Money'
+import { Money } from '@ib/ui/data/Money'
 import { dataBoleto } from '@/features/cobranca/comum/regrasBoleto'
 import type { Cedente, DadosEmissaoBoleto, NovoPagador } from '@ib/contratos/cobranca'
 import { percentual, tiposCobranca } from './dadosEmissao'

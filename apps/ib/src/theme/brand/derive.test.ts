@@ -9,7 +9,7 @@ import {
   wcagContrast,
 } from '@ib/tema'
 import { describe, expect, it } from 'vitest'
-import { presetBrands } from '@/brands'
+import { presetBrands } from '@ib/ui/theme/brands'
 
 const sample = (primary: string) => brandSchema.parse({ name: 'Teste', colors: { primary } })
 

@@ -1,5 +1,5 @@
 import { parseISO } from 'date-fns'
-import { formatDate } from '@/components/data/dates'
+import { formatDate } from '@ib/ui/data/dates'
 import type { LinhaLote, Lote, RetornoLinhaLote } from '@ib/contratos/lotes'
 import type { LinhaPlanilha } from '../importar/planilha'
 

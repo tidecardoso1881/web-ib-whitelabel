@@ -1,5 +1,5 @@
 import { CircleCheck } from 'lucide-react'
-import { Button } from '@/components/actions/Button'
+import { Button } from '@ib/ui/actions/Button'
 
 /** Tela do painel depois do envio (H13.3-a) ou quando o pedido já tinha sido enviado (H13.3-c). */
 export function ContatoConfirmacao({

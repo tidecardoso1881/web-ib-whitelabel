@@ -1,7 +1,7 @@
 import { useContext } from 'react'
 import { Outlet } from 'react-router'
-import { Toaster } from '@/components/feedback/Toaster'
-import { ToastContext } from '@/components/feedback/toastContext'
+import { Toaster } from '@ib/ui/feedback/Toaster'
+import { ToastContext } from '@ib/ui/feedback/toastContext'
 
 /**
  * Área do Pix dentro do banco (/banco/pix/*). Garante os avisos rápidos (toast) para

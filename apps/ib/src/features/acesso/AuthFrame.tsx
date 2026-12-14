@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
-import { LoginImage } from '@/components/brand/LoginImage'
-import { cn } from '@/lib/cn'
-import { useBrand } from '@/theme/BrandContext'
+import { LoginImage } from '@ib/ui/brand/LoginImage'
+import { cn } from '@ib/ui/lib/cn'
+import { useBrand } from '@ib/ui/theme/BrandContext'
 
 /**
  * Moldura das telas de acesso nos 3 layouts da marca. No computador a imagem fica ao lado

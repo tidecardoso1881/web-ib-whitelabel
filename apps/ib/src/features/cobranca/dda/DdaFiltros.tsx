@@ -1,6 +1,6 @@
-import { RadioGroup } from '@/components/controls/RadioGroup'
-import { DateField } from '@/components/data/DateField'
-import { FilterSheet } from '@/components/data/FilterSheet'
+import { RadioGroup } from '@ib/ui/controls/RadioGroup'
+import { DateField } from '@ib/ui/data/DateField'
+import { FilterSheet } from '@ib/ui/data/FilterSheet'
 import { situacoesDda, type FiltrosDda } from './dda'
 
 interface DdaFiltrosProps {

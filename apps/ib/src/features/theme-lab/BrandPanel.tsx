@@ -1,6 +1,6 @@
 import { X } from 'lucide-react'
 import { useId, useState, type ChangeEvent, type ReactNode } from 'react'
-import { useBrand } from '@/theme/BrandContext'
+import { useBrand } from '@ib/ui/theme/BrandContext'
 import {
   brandFonts,
   imageSource,

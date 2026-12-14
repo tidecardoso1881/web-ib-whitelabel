@@ -1,4 +1,4 @@
-import { Money } from '@/components/data/Money'
+import { Money } from '@ib/ui/data/Money'
 import { dataBoleto } from '@/features/cobranca/comum/regrasBoleto'
 import type { DadosEmissaoBoleto } from '@ib/contratos/cobranca'
 

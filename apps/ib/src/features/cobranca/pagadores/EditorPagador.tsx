@@ -1,8 +1,8 @@
 import { useId, useRef, useState, type FormEvent } from 'react'
-import { Button } from '@/components/actions/Button'
-import { Alert } from '@/components/feedback/Alert'
-import { TextField } from '@/components/fields/TextField'
-import { Sheet } from '@/components/overlays/Sheet'
+import { Button } from '@ib/ui/actions/Button'
+import { Alert } from '@ib/ui/feedback/Alert'
+import { TextField } from '@ib/ui/fields/TextField'
+import { Sheet } from '@ib/ui/overlays/Sheet'
 import {
   camposNovoPagador,
   mensagensPagador,

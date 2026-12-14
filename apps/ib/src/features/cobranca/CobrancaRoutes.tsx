@@ -1,5 +1,5 @@
 import type { RouteObject } from 'react-router'
-import { AreaLayout, EmBreveInterno } from '@/components/layout/AreaLayout'
+import { AreaLayout, EmBreveInterno } from '@ib/ui/layout/AreaLayout'
 import { cobrancaPath } from './comum/rotasCobranca'
 import { DdaPage } from './dda/DdaPage'
 import { EmissaoPage } from './emissao/EmissaoPage'

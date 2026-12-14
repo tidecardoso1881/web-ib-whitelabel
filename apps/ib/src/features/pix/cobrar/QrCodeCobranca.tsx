@@ -1,9 +1,9 @@
 import { Copy, Download, Share2 } from 'lucide-react'
 import { useId, type ReactNode } from 'react'
-import { Button } from '@/components/actions/Button'
-import { Money } from '@/components/data/Money'
-import { Badge } from '@/components/feedback/Badge'
-import { useToast } from '@/components/feedback/toastContext'
+import { Button } from '@ib/ui/actions/Button'
+import { Money } from '@ib/ui/data/Money'
+import { Badge } from '@ib/ui/feedback/Badge'
+import { useToast } from '@ib/ui/feedback/toastContext'
 import type { PixCobranca } from '@/demo/pix'
 import { PixQrCode } from '../components/PixQrCode'
 import {

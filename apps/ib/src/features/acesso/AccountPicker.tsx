@@ -1,10 +1,10 @@
 import { useNavigate } from 'react-router'
 import { Building2, ChevronRight } from 'lucide-react'
-import { BrandLogo } from '@/components/brand/BrandLogo'
+import { BrandLogo } from '@ib/ui/brand/BrandLogo'
 import { chooseAccount, endSession } from '@/servicos'
 import { useSession } from '@/servicos/react'
 import { demoUser } from '@/servicos'
-import { useBrand } from '@/theme/BrandContext'
+import { useBrand } from '@ib/ui/theme/BrandContext'
 import { AuthFrame } from './AuthFrame'
 
 /** Escolha da conta (H2.3): uma linha por empresa do usuário. */

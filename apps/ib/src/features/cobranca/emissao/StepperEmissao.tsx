@@ -1,5 +1,5 @@
 import { Check } from 'lucide-react'
-import { cn } from '@/lib/cn'
+import { cn } from '@ib/ui/lib/cn'
 import { etapasEmissao } from './dadosEmissao'
 
 interface StepperEmissaoProps {

@@ -1,7 +1,7 @@
 // Fica no IB, e não em @ib/tema, porque usa as marcas prontas do app (presetBrands).
 import { decodeBrand, encodeBrand, readShareCode, shareableBrand } from '@ib/tema'
 import { describe, expect, it } from 'vitest'
-import { presetBrands } from '@/brands'
+import { presetBrands } from '@ib/ui/theme/brands'
 
 describe('link compartilhável', () => {
   it('codifica e lê de volta a mesma marca', async () => {

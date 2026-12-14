@@ -9,8 +9,8 @@ import {
   SlidersVertical,
   UserCheck,
 } from 'lucide-react'
-import { ShortcutStrip, type Shortcut } from '@/components/actions/ShortcutStrip'
-import { EmptyState } from '@/components/feedback/EmptyState'
+import { ShortcutStrip, type Shortcut } from '@ib/ui/actions/ShortcutStrip'
+import { EmptyState } from '@ib/ui/feedback/EmptyState'
 import { type PixDados } from '@/demo/pix'
 import { OUTRAS_AREAS, PIX_EXTRAS, PIX_FEATURES } from '../routes'
 import { PixPageHeader } from '../components/PixPageHeader'

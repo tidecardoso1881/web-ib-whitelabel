@@ -1,10 +1,10 @@
 import { addYears, parseISO } from 'date-fns'
 import { useMemo, useState } from 'react'
-import { ChipGroup } from '@/components/controls/ChipGroup'
-import { RadioGroup } from '@/components/controls/RadioGroup'
-import { DateField } from '@/components/data/DateField'
-import { FilterSheet } from '@/components/data/FilterSheet'
-import { TextField } from '@/components/fields/TextField'
+import { ChipGroup } from '@ib/ui/controls/ChipGroup'
+import { RadioGroup } from '@ib/ui/controls/RadioGroup'
+import { DateField } from '@ib/ui/data/DateField'
+import { FilterSheet } from '@ib/ui/data/FilterSheet'
+import { TextField } from '@ib/ui/fields/TextField'
 import {
   canaisExtrato,
   diaExtrato,

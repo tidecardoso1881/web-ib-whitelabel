@@ -24,8 +24,11 @@ export function useRecurso(id: RecursoId): { liberado: boolean; recurso: Recurso
 }
 
 /** Para quem só tem o endereço (atalhos, menus): vale o recurso dono desse endereço. */
-export function useRotaLiberada(caminho: string): boolean {
-  const bloqueados = useBloqueados()
+export function rotaLiberada(caminho: string, bloqueados: readonly RecursoId[]): boolean {
   const dono = recursoDaRota(caminho)
   return !dono || recursoLiberado(dono.id, bloqueados)
+}
+
+export function useRotaLiberada(caminho: string): boolean {
+  return rotaLiberada(caminho, useBloqueados())
 }

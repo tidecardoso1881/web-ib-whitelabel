@@ -1,6 +1,6 @@
-import { Button } from '@/components/actions/Button'
-import { Switch } from '@/components/controls/Switch'
-import { PageHeader } from '@/components/navigation/PageHeader'
+import { Button } from '@ib/ui/actions/Button'
+import { Switch } from '@ib/ui/controls/Switch'
+import { PageHeader } from '@ib/ui/navigation/PageHeader'
 import { RECURSOS, type RecursoId } from '@/config/recursos'
 import {
   aplicarPerfil,
@@ -9,7 +9,7 @@ import {
   useBloqueados,
 } from '@/config/recursosStore'
 import { recursoLiberado } from '@/config/useRecurso'
-import { cn } from '@/lib/cn'
+import { cn } from '@ib/ui/lib/cn'
 
 /**
  * Página do administrador (P00b): liga e desliga cada recurso da demonstração. A escolha vale

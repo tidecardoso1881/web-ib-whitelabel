@@ -1,12 +1,12 @@
 import { format } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
 import { useState } from 'react'
-import { ChipGroup } from '@/components/controls/ChipGroup'
-import { DataTable } from '@/components/data/DataTable'
-import { formatDate } from '@/components/data/dates'
-import { Money } from '@/components/data/Money'
-import { columnsFor } from '@/components/data/tableSetup'
-import { EmptyState } from '@/components/feedback/EmptyState'
+import { ChipGroup } from '@ib/ui/controls/ChipGroup'
+import { DataTable } from '@ib/ui/data/DataTable'
+import { formatDate } from '@ib/ui/data/dates'
+import { Money } from '@ib/ui/data/Money'
+import { columnsFor } from '@ib/ui/data/tableSetup'
+import { EmptyState } from '@ib/ui/feedback/EmptyState'
 import type { Lancamento } from '@/servicos'
 import {
   consolidarExtrato,

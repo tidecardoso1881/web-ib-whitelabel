@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { AreaLayout } from '@/components/layout/AreaLayout'
+import { AreaLayout } from '@ib/ui/layout/AreaLayout'
 import { creditoPath } from './routes'
 
 interface CreditoLayoutProps {

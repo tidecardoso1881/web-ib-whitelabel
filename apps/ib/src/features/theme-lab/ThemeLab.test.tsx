@@ -2,12 +2,12 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
-import { defaultBrand } from '@/brands'
+import { defaultBrand } from '@ib/ui/theme/brands'
 import { axeViolations, renderWithBrand } from '@/test/render'
-import { BrandContext, useBrand } from '@/theme/BrandContext'
+import { BrandContext, useBrand } from '@ib/ui/theme/BrandContext'
 import { brandCss } from '@ib/tema'
-import { loadBrand, loadThemePreference, saveBrand } from '@/theme/brand/storage'
-import { sinergiaTokens } from '@/theme/sinergia'
+import { loadBrand, loadThemePreference, saveBrand } from '@ib/ui/theme/brand/storage'
+import { sinergiaTokens } from '@ib/ui/theme/sinergia'
 import { ThemeLab } from './ThemeLab'
 
 describe('Tokens e marca', () => {

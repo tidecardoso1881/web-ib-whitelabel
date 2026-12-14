@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Money } from '@/components/data/Money'
+import { Money } from '@ib/ui/data/Money'
 import type { ResumoCartoes as Resumo } from '@ib/contratos/cartoes'
 import { dataBR } from './valor'
 

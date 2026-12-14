@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { ConsultaEstado } from '@/components/feedback/ConsultaEstado'
+import { ConsultaEstado } from '@ib/ui/feedback/ConsultaEstado'
 import type { TipoPendencia } from '@ib/contratos/aprovacoes'
 import { CartoesResumo } from '../comum/CartoesResumo'
 import { ListaPendencias } from '../comum/ListaPendencias'

@@ -1,5 +1,5 @@
 import { format } from 'date-fns'
-import type { Period } from '@/components/data/dates'
+import type { Period } from '@ib/ui/data/dates'
 import { valorDisponivelDevolucao, type PixDados } from '@/demo/pix'
 import { ativos, enviosDe } from '../agendado/agenda'
 import { CHAVE_LABEL } from '../lib/chave'

@@ -1,4 +1,4 @@
-import { ConsultaEstado } from '@/components/feedback/ConsultaEstado'
+import { ConsultaEstado } from '@ib/ui/feedback/ConsultaEstado'
 import type { TipoPendencia } from '@ib/contratos/aprovacoes'
 import { ListaPendencias } from '../comum/ListaPendencias'
 import { useAprovacoes } from '../comum/useAprovacoes'

@@ -1,7 +1,7 @@
 import { format } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
-import { useHideValues } from '@/components/data/hideValues'
-import { Money } from '@/components/data/Money'
+import { useHideValues } from '@ib/ui/data/hideValues'
+import { Money } from '@ib/ui/data/Money'
 import { dataConsolidado, type LinhaConsolidado } from './consolidarExtrato'
 
 interface SaldoGraficoProps {

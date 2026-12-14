@@ -1,12 +1,12 @@
 import { Download } from 'lucide-react'
 import { useState } from 'react'
-import { Button } from '@/components/actions/Button'
-import { Money } from '@/components/data/Money'
-import { useToast } from '@/components/feedback/toastContext'
+import { Button } from '@ib/ui/actions/Button'
+import { Money } from '@ib/ui/data/Money'
+import { useToast } from '@ib/ui/feedback/toastContext'
 import { downloadReceiptPdf } from '@/features/comprovante/receiptPdf'
 import { findAccount } from '@/servicos'
 import type { ContratoCredito } from '@ib/contratos/credito'
-import { useBrand } from '@/theme/BrandContext'
+import { useBrand } from '@ib/ui/theme/BrandContext'
 
 interface ComprovanteContratacaoProps {
   contrato: ContratoCredito

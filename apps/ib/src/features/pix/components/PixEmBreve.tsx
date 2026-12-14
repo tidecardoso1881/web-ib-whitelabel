@@ -1,6 +1,6 @@
 import { Construction } from 'lucide-react'
 import { Link } from 'react-router'
-import { EmptyState } from '@/components/feedback/EmptyState'
+import { EmptyState } from '@ib/ui/feedback/EmptyState'
 import { PIX_BASE, PIX_EXTRAS, PIX_FEATURES, type PixExtra, type PixFeature } from '../routes'
 import { PixPageHeader } from './PixPageHeader'
 

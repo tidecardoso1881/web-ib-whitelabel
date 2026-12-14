@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { AA_TEXT, brandTokenNames, wcagContrast, type BrandTokenName } from '@ib/tema'
-import { sinergiaBrand, sinergiaTokens } from '@/theme/sinergia'
+import { sinergiaBrand, sinergiaTokens } from '@ib/ui/theme/sinergia'
 
 interface SectionProps {
   id: string

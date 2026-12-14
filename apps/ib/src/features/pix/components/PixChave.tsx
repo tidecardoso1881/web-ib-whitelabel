@@ -1,5 +1,5 @@
-import { CopyButton } from '@/components/data/CopyButton'
-import { cn } from '@/lib/cn'
+import { CopyButton } from '@ib/ui/data/CopyButton'
+import { cn } from '@ib/ui/lib/cn'
 import { CHAVE_LABEL, type ChaveTipo } from '../lib/chave'
 
 /** Chave Pix em uma linha: tipo, valor e copiar (Figma "Minhas chaves"). */
