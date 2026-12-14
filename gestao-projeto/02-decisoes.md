@@ -4,6 +4,15 @@ Mais recentes no topo. "Tide" = decidido pelo Tide; "proposta aceita" = recomend
 
 ## 14/12/2026
 
+### CI mais econômico: automações 1 a 4 (Tide)
+
+- **PR só de documentação ou de testes unitários não roda testes de navegador.**
+- **PR roda os testes de navegador só da área alterada** (e de quem usa o código dela, mais a varredura e a regressão). Mudança em arquivo comum roda tudo.
+- **O envio para `develop` e `main` e os PRs para `main` rodam sempre a bateria completa.**
+- **Guarda do repositório limpo no CI:** PR com arquivo de processo fica vermelho.
+- **Resumo dos testes comentado no PR**, para o agente não ler o log inteiro.
+- Detalhes e as outras 7 automações propostas: [licoes-aprendidas.md](licoes-aprendidas.md).
+
 ### Arquitetura atualizada: oito projetos (Tide)
 
 - **Retaguarda com BFF próprio.** Novo projeto `apps/bff-retaguarda`: confere o crachá de operador e chama a API de administração do core. A retaguarda não fala direto com o core (substitui o item da decisão abaixo).

@@ -72,6 +72,8 @@ Entram: código, testes, design system e a documentação de produto e gestão e
 - Nenhuma cor ou medida fixa no código das telas: `npm run lint` barra.
 - Antes de cada PR: `npm run check` e `npm run build` passando, e conferência no navegador.
 - **Pipeline (GitHub Actions)** em todo PR e envio para `develop` e `main`: formatação, lint, regra de cor, marca original (termos num segredo do repositório), testes, tipos e build.
+- **Testes de navegador no CI** (Tide, 14/12): no PR, só a área alterada (`scripts/ci/escopo-e2e.mjs`); PR só de documentação não roda. O envio para `develop` e `main` roda sempre a bateria completa. O resultado sai num comentário curto no PR: leia ele antes de abrir o log.
+- **Guarda do repositório limpo no CI** (`scripts/ci/repo-limpo.mjs`): PR com arquivo de processo fica vermelho.
 - **Antes de cada envio**, o gancho `.githooks/pre-push` roda `npm run check`. Ele é ligado sozinho pelo `npm install`.
 - Acessibilidade: contraste WCAG AA, foco visível e respeito a "reduzir movimento".
 
