@@ -38,6 +38,7 @@
   --ib-content-on-light-secondary: #4c5c5a;
   --ib-content-on-brand: #071f1e;
   --ib-content-on-action: #ffffff;
+  --ib-content-danger: #f84b4b;
   --ib-brand-primary: #3cc8c1;
   --ib-brand-fill: #3cc8c1;
   --ib-brand-primary-hover: #55dcd4;
@@ -59,6 +60,7 @@
   --ib-bg-app: #111111;
   --ib-bg-app-end: #2b2b2b;
   --ib-content-primary: #ffffff;
+  --ib-content-danger: #f84b4b;
   --ib-brand-primary: #b5b5b5;
   --ib-font-base: 'Roboto';
   --ib-font-brand: 'Montserrat';
@@ -142,6 +144,7 @@
   --color-content: var(--ib-content-primary);
   --color-content-secondary: var(--ib-content-secondary);
   --color-content-muted: var(--ib-content-muted);
+  --color-content-danger: var(--ib-content-danger);
   --color-content-on-light: var(--ib-content-on-light);
   --color-content-on-light-secondary: var(--ib-content-on-light-secondary);
   --color-on-brand: var(--ib-content-on-brand);

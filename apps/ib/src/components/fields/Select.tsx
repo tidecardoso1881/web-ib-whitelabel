@@ -77,7 +77,9 @@ export function Select({
                 aria-hidden
                 className={cn(
                   'size-4 shrink-0 transition-transform duration-(--ib-duration-fast) group-data-[state=open]/trigger:rotate-180',
-                  error ? 'text-danger' : 'group-data-[state=open]/trigger:text-brand-primary',
+                  error
+                    ? 'text-content-danger'
+                    : 'group-data-[state=open]/trigger:text-brand-primary',
                 )}
               />
             </R.Icon>

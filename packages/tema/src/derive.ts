@@ -1,4 +1,4 @@
-import { clampChroma, converter, formatHex, wcagContrast, type Oklch } from 'culori'
+import { clampChroma, converter, formatHex, interpolate, wcagContrast, type Oklch } from 'culori'
 import { backgroundColors } from './background'
 import type { BrandConfig, ThemeMode } from './schema'
 
@@ -33,6 +33,7 @@ export const brandTokenNames = [
   'line-subtle',
   'line-focus',
   'line-light',
+  'content-danger',
 ] as const
 
 export type BrandTokenName = (typeof brandTokenNames)[number]
@@ -42,6 +43,17 @@ export type BrandTokens = Record<BrandTokenName, string>
 export const AA_TEXT = 4.5
 
 const WHITE = '#ffffff'
+
+/**
+ * Vermelho de erro do Figma (feedback-danger, igual em todos os temas). Como texto sobre o fundo do
+ * tema (content-danger), no escuro fica como está; no claro é escurecido até ter contraste AA
+ * (sobre branco, o do Figma dá menos de 4,5:1). O feedback-danger em si não muda: ele também
+ * aparece sobre fundos escuros fixos, como o selo do valor no extrato.
+ */
+const DANGER = '#f84b4b'
+
+/** Quanto da cor da marca entra no fundo do botão sem borda ao passar o mouse, no tema claro. */
+const SUBTLE_LIGHT = 0.12
 
 function oklch(l: number, c: number, h: number): Oklch {
   return { mode: 'oklch', l, c, h }
@@ -77,6 +89,40 @@ export function ensureContrast(
   for (let i = 0; i < 100 && minContrast(out, backgrounds) < target; i++) {
     l = direction === 'up' ? Math.min(1, l + 0.01) : Math.max(0, l - 0.01)
     out = hex({ ...base, l })
+  }
+  return out
+}
+
+/**
+ * A cor que se vê quando `color` é pintada com `alpha` por cima de `background`, como o CSS faz.
+ * O alfa é o de 8 bits do `#rrggbbaa` que `withAlpha` escreve, não o número exato.
+ */
+function over(color: string, alpha: number, background: string): string {
+  return formatHex(interpolate([background, color], 'rgb')(Math.round(alpha * 255) / 255))
+}
+
+/** Folga sobre o AA no fundo tingido: o navegador arredonda cada canal da mistura. */
+const TINT_MARGIN = 0.05
+
+/**
+ * Como `ensureContrast`, e também contra o fundo tingido pela própria cor (ela a `alpha` por cima
+ * de cada fundo): é o fundo do botão sem borda ao passar o mouse, com o texto na mesma cor.
+ * Escurecer (ou clarear) a cor muda o tingido, então repete até os dois conferirem.
+ */
+function ensureContrastWithTint(
+  color: string,
+  backgrounds: string[],
+  alpha: number,
+  target: number,
+  direction: 'up' | 'down',
+): string {
+  let out = ensureContrast(color, backgrounds, target, direction)
+  for (let i = 0; i < 10; i++) {
+    // Escurecer (ou clarear) só aumenta o contraste com os fundos lisos: basta olhar os tingidos.
+    const tinted = backgrounds.map((bg) => over(out, alpha, bg))
+    const next = ensureContrast(out, tinted, target + TINT_MARGIN, direction)
+    if (next === out) break
+    out = next
   }
   return out
 }
@@ -179,6 +225,7 @@ export function deriveTokens(brand: BrandConfig, mode: ThemeMode): BrandTokens {
       'line-subtle': 'rgb(255 255 255 / 25%)',
       'line-focus': primary,
       'line-light': hex(oklch(0.9, 0.01 * tint, h)),
+      'content-danger': DANGER,
     }
   }
 
@@ -188,7 +235,7 @@ export function deriveTokens(brand: BrandConfig, mode: ThemeMode): BrandTokens {
   const surface = hex(oklch(0.97, 0.006 * tint, h))
   const raised = hex(oklch(0.935, 0.01 * tint, h))
   const bgs = [WHITE, baseEnd, surface, raised]
-  const primary = ensureContrast(brand.colors.primary, bgs, AA_TEXT, 'down')
+  const primary = ensureContrastWithTint(brand.colors.primary, bgs, SUBTLE_LIGHT, AA_TEXT, 'down')
   return {
     'bg-app': WHITE,
     'bg-app-end': baseEnd,
@@ -208,7 +255,7 @@ export function deriveTokens(brand: BrandConfig, mode: ThemeMode): BrandTokens {
     'brand-fill': fill,
     'brand-primary-hover': shift(primary, -0.06),
     'brand-primary-soft': hex(oklch(0.9, chroma * 0.4, h)),
-    'brand-primary-subtle': withAlpha(primary, 0.12),
+    'brand-primary-subtle': withAlpha(primary, SUBTLE_LIGHT),
     'brand-secondary': ensureContrast(secondaryRaw, bgs, AA_TEXT, 'down'),
     'brand-strong': strong,
     'brand-gradient-from': gradientFrom,
@@ -217,6 +264,7 @@ export function deriveTokens(brand: BrandConfig, mode: ThemeMode): BrandTokens {
     'line-subtle': hex(oklch(0.9, 0.01 * tint, h)),
     'line-focus': primary,
     'line-light': hex(oklch(0.9, 0.01 * tint, h)),
+    'content-danger': ensureContrast(DANGER, bgs, AA_TEXT, 'down'),
   }
 }
 
