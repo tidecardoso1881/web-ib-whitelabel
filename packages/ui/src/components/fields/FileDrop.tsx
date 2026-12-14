@@ -115,7 +115,7 @@ export function FileDrop({
         </label>
       )}
       {message && (
-        <p id={`${id}-erro`} role="alert" className="text-caption text-danger">
+        <p id={`${id}-erro`} role="alert" className="text-caption text-content-danger">
           {message}
         </p>
       )}

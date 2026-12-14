@@ -57,7 +57,7 @@ export function Field({
         className={cn(
           'text-subtitle transition-colors duration-(--ib-duration-fast)',
           error
-            ? 'text-danger'
+            ? 'text-content-danger'
             : 'text-content group-focus-within/field:text-brand-primary group-has-[[data-state=open]]/field:text-brand-primary',
         )}
       >
@@ -65,7 +65,7 @@ export function Field({
       </label>
       {children(ids)}
       {error && (
-        <p id={`${id}-erro`} className="flex items-center gap-1 text-caption text-danger">
+        <p id={`${id}-erro`} className="flex items-center gap-1 text-caption text-content-danger">
           <CircleAlert aria-hidden className="size-3.5 shrink-0" />
           {error}
         </p>
