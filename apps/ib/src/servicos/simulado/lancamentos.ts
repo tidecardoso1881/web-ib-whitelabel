@@ -1,5 +1,5 @@
 import { lerLancamentos, registrarLancamento, saldoAtual } from '@/demo/lancamentos'
-import { contaSchema } from '../contratos/comum'
+import { contaSchema } from '@ib/contratos/comum'
 import {
   lancamentoSchema,
   listarLancamentosSchema,
@@ -10,7 +10,7 @@ import {
   type Lancamento,
   type FiltrosLancamentos,
   type LancamentosServico,
-} from '../contratos/lancamentos'
+} from '@ib/contratos/lancamentos'
 import { ErroServico } from '../http'
 import { executarSimulado, exigirConta, paginar } from './comum'
 

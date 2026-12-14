@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { Pagador } from '@/servicos/contratos/cobranca'
+import type { Pagador } from '@ib/contratos/cobranca'
 import { correspondeBusca, csvPagadores } from './pagadores'
 
 const pagador: Pagador = {

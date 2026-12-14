@@ -3,7 +3,7 @@ import { useHideValues } from '@/components/data/hideValues'
 import { columnsFor } from '@/components/data/tableSetup'
 import { ConsultaEstado } from '@/components/feedback/ConsultaEstado'
 import { servicos } from '@/servicos'
-import type { RegistroDeAcesso } from '@/servicos/contratos/acessos'
+import type { RegistroDeAcesso } from '@ib/contratos/acessos'
 import { useConsulta } from '@/servicos/react'
 import { quandoBR } from './valor'
 

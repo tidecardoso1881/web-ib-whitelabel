@@ -15,7 +15,7 @@ import {
   verificacaoLimiteSchema,
   verificarLimiteSchema,
   type LimitesServico,
-} from '../contratos/limites'
+} from '@ib/contratos/limites'
 import { ErroServico, armazenamentoSimulado } from '../http'
 import { notificarMudanca } from './assinaturas'
 import { executarSimulado, exigirConta } from './comum'

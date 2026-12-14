@@ -1,6 +1,6 @@
 import { Lock } from 'lucide-react'
 import { BrandLogo } from '@/components/brand/BrandLogo'
-import { SITUACAO_LABEL, TIPO_LABEL, type Cartao } from '@/servicos/contratos/cartoes'
+import { SITUACAO_LABEL, TIPO_LABEL, type Cartao } from '@ib/contratos/cartoes'
 import { cn } from '@/lib/cn'
 
 /**

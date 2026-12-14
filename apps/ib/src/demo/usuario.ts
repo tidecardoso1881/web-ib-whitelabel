@@ -1,4 +1,4 @@
-import type { DadosCadastrais, Dispositivo, Perfil, Seguranca } from '@/servicos/contratos/usuario'
+import type { DadosCadastrais, Dispositivo, Perfil, Seguranca } from '@ib/contratos/usuario'
 import { demoUser, type DemoAccount } from './usuarios'
 
 const perfil: Perfil = {

@@ -13,8 +13,8 @@ import {
   type ItemLoteAprovacao,
   type NovaPendencia,
   type TipoPendencia,
-} from '../contratos/aprovacoes'
-import { contaSchema } from '../contratos/comum'
+} from '@ib/contratos/aprovacoes'
+import { contaSchema } from '@ib/contratos/comum'
 import { ErroServico } from '../http'
 import { executarSimulado, exigirConta, paginar } from './comum'
 import { registrarExemploCredito, serializarCredito } from './credito'

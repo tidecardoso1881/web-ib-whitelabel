@@ -1,5 +1,5 @@
 import { Info, ShieldCheck, ArrowLeftRight, ClipboardCheck, type LucideIcon } from 'lucide-react'
-import type { Notificacao } from '@/servicos/contratos/notificacoes'
+import type { Notificacao } from '@ib/contratos/notificacoes'
 
 export type Filtro = 'todas' | 'naoLidas' | Notificacao['tipo']
 

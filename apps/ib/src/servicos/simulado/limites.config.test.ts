@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { configuracaoLimitesSchema, resultadoAumentoSchema } from '../contratos/limites'
+import { configuracaoLimitesSchema, resultadoAumentoSchema } from '@ib/contratos/limites'
 import { limitesSimulado } from './limites'
 
 // Conta própria: o armazenamento de teste é compartilhado entre os arquivos do serviço.

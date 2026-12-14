@@ -1,6 +1,6 @@
 import { z } from 'zod'
-import { isValidCpf, maskCpf } from '@/lib/cpf'
-import { contaSchema, identificadorSchema, textoSchema } from './comum'
+import { isValidCpf, maskCpf } from './cpf.ts'
+import { contaSchema, identificadorSchema, textoSchema } from './comum.ts'
 
 /** Perfis de acesso da conta e o que cada um pode fazer por área (matriz só de leitura). */
 export const perfilDeAcessoSchema = z.enum(['administrador', 'aprovador', 'operador', 'consulta'])

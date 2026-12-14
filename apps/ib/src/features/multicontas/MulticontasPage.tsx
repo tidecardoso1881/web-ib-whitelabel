@@ -12,7 +12,7 @@ import { ConsultaEstado } from '@/components/feedback/ConsultaEstado'
 import { useToast } from '@/components/feedback/toastContext'
 import { PageHeader } from '@/components/navigation/PageHeader'
 import { servicos } from '@/servicos'
-import type { ContaConsolidada, DiaPrevisto } from '@/servicos/contratos/multicontas'
+import type { ContaConsolidada, DiaPrevisto } from '@ib/contratos/multicontas'
 import { useConsulta, useMutacao, useSession } from '@/servicos/react'
 
 const col = columnsFor<ContaConsolidada>()

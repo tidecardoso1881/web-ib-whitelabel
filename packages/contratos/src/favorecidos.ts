@@ -5,7 +5,7 @@ import {
   identificadorSchema,
   paginaSchema,
   textoSchema,
-} from './comum'
+} from './comum.ts'
 
 export const favorecidoSchema = z.object({
   id: identificadorSchema,

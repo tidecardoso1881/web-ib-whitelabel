@@ -9,7 +9,7 @@ import { useToast } from '@/components/feedback/toastContext'
 import { EmBreveInterno } from '@/components/layout/AreaLayout'
 import { PageHeader } from '@/components/navigation/PageHeader'
 import { servicos } from '@/servicos'
-import type { AvaliacoesAjuda, PerguntaAjuda, VotoAjuda } from '@/servicos/contratos/ajuda'
+import type { AvaliacoesAjuda, PerguntaAjuda, VotoAjuda } from '@ib/contratos/ajuda'
 import { useConsulta, useMutacao, useSession } from '@/servicos/react'
 import { Destacar, filtrar } from './busca'
 

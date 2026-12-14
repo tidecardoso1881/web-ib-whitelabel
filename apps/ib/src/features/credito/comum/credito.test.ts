@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { idLancamentoAprovacao } from '@/servicos/contratos/aprovacoes'
+import { idLancamentoAprovacao } from '@ib/contratos/aprovacoes'
 import { configurarArmazenamentoSimulado } from '@/servicos/http'
 import { aprovacoesSimulado } from '@/servicos/simulado/aprovacoes'
 import { creditoSimulado } from '@/servicos/simulado/credito'

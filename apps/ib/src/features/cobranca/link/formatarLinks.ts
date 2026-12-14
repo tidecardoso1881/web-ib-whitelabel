@@ -1,6 +1,6 @@
 import { formatBRL } from '@/components/data/Money'
 import { dataBoleto } from '@/features/cobranca/comum/regrasBoleto'
-import type { LinkPagamento, MeioPagamentoLink } from '@/servicos/contratos/linksPagamento'
+import type { LinkPagamento, MeioPagamentoLink } from '@ib/contratos/linksPagamento'
 
 export const rotulosMeios: Record<MeioPagamentoLink, string> = {
   boleto: 'Boleto',

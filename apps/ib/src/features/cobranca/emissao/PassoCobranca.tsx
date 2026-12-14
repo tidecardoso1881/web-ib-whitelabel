@@ -4,7 +4,7 @@ import { DateField } from '@/components/data/DateField'
 import { Select } from '@/components/fields/Select'
 import { TextField } from '@/components/fields/TextField'
 import { maskValor } from '@/features/pix/pagar/pagar'
-import type { Cedente, DadosEmissaoBoleto, TipoBoleto } from '@/servicos/contratos/cobranca'
+import type { Cedente, DadosEmissaoBoleto, TipoBoleto } from '@ib/contratos/cobranca'
 import { ParcelasEmissao } from './ParcelasEmissao'
 import { tiposCobranca, type CamposCobranca } from './dadosEmissao'
 

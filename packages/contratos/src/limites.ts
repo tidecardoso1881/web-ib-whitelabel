@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { contaSchema, textoSchema } from './comum'
+import { contaSchema, textoSchema } from './comum.ts'
 
 const tiposLimite = ['Pix', 'TED', 'TEF', 'Pagamentos', 'Saque', 'Compras'] as const
 const tipoLimiteSchema = z.enum(tiposLimite)

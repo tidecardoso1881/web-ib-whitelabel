@@ -16,7 +16,7 @@ import {
   TIPO_LABEL,
   type Cartao,
   type MotivoCancelamento,
-} from '@/servicos/contratos/cartoes'
+} from '@ib/contratos/cartoes'
 import { CartaoVisual } from '../comum/CartaoVisual'
 import { EtapasCartao } from '../comum/EtapasCartao'
 import { SituacaoBadge } from '../comum/SituacaoBadge'

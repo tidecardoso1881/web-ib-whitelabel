@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { detectChaveTipo, normalizeChave } from '@/features/pix/lib/chave'
 import { diaIsoTed, horarioTed } from '@/features/transferencias/ted/dataTed'
-import { LIMITE_LINHAS_LOTE, linhaLoteSchema, type LinhaLote } from '@/servicos/contratos/lotes'
+import { LIMITE_LINHAS_LOTE, linhaLoteSchema, type LinhaLote } from '@ib/contratos/lotes'
 import { lerRegistrosCsv, separadorDoCabecalho } from './csv'
 
 export const colunasPlanilha = {

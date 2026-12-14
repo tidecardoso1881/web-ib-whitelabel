@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { encargosPadrao, type Pagador } from '@/servicos/contratos/cobranca'
+import { encargosPadrao, type Pagador } from '@ib/contratos/cobranca'
 import {
   criarTitulos,
   lerPercentual,

@@ -5,7 +5,7 @@ import { Money } from '@/components/data/Money'
 import { useToast } from '@/components/feedback/toastContext'
 import { downloadReceiptPdf } from '@/features/comprovante/receiptPdf'
 import { findAccount } from '@/servicos'
-import type { ContratoCredito } from '@/servicos/contratos/credito'
+import type { ContratoCredito } from '@ib/contratos/credito'
 import { useBrand } from '@/theme/BrandContext'
 
 interface ComprovanteContratacaoProps {

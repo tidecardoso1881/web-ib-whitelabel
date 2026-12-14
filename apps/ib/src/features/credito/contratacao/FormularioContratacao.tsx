@@ -8,11 +8,7 @@ import { ConsultaEstado } from '@/components/feedback/ConsultaEstado'
 import { PasswordDialog } from '@/components/security/PasswordDialog'
 import { useRecurso } from '@/config/useRecurso'
 import { servicos } from '@/servicos'
-import type {
-  ContratoCredito,
-  RecebivelCredito,
-  SimulacaoCredito,
-} from '@/servicos/contratos/credito'
+import type { ContratoCredito, RecebivelCredito, SimulacaoCredito } from '@ib/contratos/credito'
 import { useConsulta, useMutacao } from '@/servicos/react'
 import { simulacaoPath } from '../comum/routes'
 import { RecebiveisContratacao } from './RecebiveisContratacao'

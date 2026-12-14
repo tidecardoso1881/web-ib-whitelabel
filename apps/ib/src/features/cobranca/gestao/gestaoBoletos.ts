@@ -1,12 +1,7 @@
 import { dataBoleto } from '@/features/cobranca/comum/regrasBoleto'
 import { rotulosStatus } from '@/features/cobranca/comum/rotulosStatus'
 import { servicos } from '@/servicos'
-import type {
-  AcaoBoleto,
-  Boleto,
-  FiltroStatusBoleto,
-  FiltrosBoletos,
-} from '@/servicos/contratos/cobranca'
+import type { AcaoBoleto, Boleto, FiltroStatusBoleto, FiltrosBoletos } from '@ib/contratos/cobranca'
 
 export const abas = [
   { value: 'todos', label: 'Todos' },

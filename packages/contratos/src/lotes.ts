@@ -1,8 +1,8 @@
 import { z } from 'zod'
-import { detectChaveTipo } from '@/features/pix/lib/chave'
-import { bancosTransferencia } from '@/features/transferencias/comum/destino'
-import { contaSchema, identificadorSchema, textoSchema } from './comum'
-import { BANCO_PROPRIO, destinoTransferenciaSchema } from './transferencias'
+import { detectChaveTipo } from './chavePix.ts'
+import { BANCO_PROPRIO, bancosTransferencia } from './bancos.ts'
+import { contaSchema, identificadorSchema, textoSchema } from './comum.ts'
+import { destinoTransferenciaSchema } from './transferencias.ts'
 
 export const LIMITE_LINHAS_LOTE = 500
 export const tipoLinhaLoteSchema = z.enum(['TED', 'TEF', 'Pix'])

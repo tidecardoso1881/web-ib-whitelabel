@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { identificadorSchema, textoSchema } from './comum'
+import { identificadorSchema, textoSchema } from './comum.ts'
 
 export const usuarioSchema = z.object({ usuario: identificadorSchema })
 export const dadosCadastraisEntradaSchema = usuarioSchema.extend({

@@ -6,7 +6,7 @@ import {
   gerarLinhaBoleto,
 } from '@/features/transferencias/pagar/comum/codigoPagamento'
 import { servicos } from '@/servicos'
-import type { EntradaPagamento } from '../contratos/pagamentos'
+import type { EntradaPagamento } from '@ib/contratos/pagamentos'
 
 const conta = 'atlas'
 const dia = (dias = 0) => format(addDays(new Date(), dias), 'yyyy-MM-dd')

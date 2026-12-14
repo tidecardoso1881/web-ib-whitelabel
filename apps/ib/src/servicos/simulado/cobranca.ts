@@ -27,8 +27,8 @@ import {
   type FiltrosBoletos,
   type Pagador,
   type ResultadoAcaoBoleto,
-} from '../contratos/cobranca'
-import { contaSchema } from '../contratos/comum'
+} from '@ib/contratos/cobranca'
+import { contaSchema } from '@ib/contratos/comum'
 import { armazenamentoSimulado, ErroServico, normalizarErroServico, simularRede } from '../http'
 import { acessosSimulado } from './acessos'
 import { aprovacoesSimulado } from './aprovacoes'

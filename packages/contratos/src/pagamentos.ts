@@ -1,7 +1,7 @@
 import { z } from 'zod'
-import { isValidCnpj } from '@/features/pix/lib/chave'
-import { contaSchema, dataLancamentoSchema, identificadorSchema, textoSchema } from './comum'
-import { resultadoTransferenciaSchema } from './transferencias'
+import { isValidCnpj } from './chavePix.ts'
+import { contaSchema, dataLancamentoSchema, identificadorSchema, textoSchema } from './comum.ts'
+import { resultadoTransferenciaSchema } from './transferencias.ts'
 
 /** Pagamento de boleto, convênio (consumo e tributos) e DARF (E7 · H7.4 e H7.5). Valores fictícios. */
 export const tipoDocumentoPagamentoSchema = z.enum(['boleto', 'convenio', 'darf'])

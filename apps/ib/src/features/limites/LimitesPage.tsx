@@ -18,7 +18,7 @@ import {
   type Limites,
   type PessoaLimiteId,
   type TipoLimiteId,
-} from '@/servicos/contratos/limites'
+} from '@ib/contratos/limites'
 import { AjustarLimiteSheet } from './AjustarLimiteSheet'
 import { NOME_PESSOA } from './pessoas'
 import { usoDiurno, usoNoturno, type UsoPeriodo } from './periodos'

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { TokenDialog } from '@/components/security/TokenDialog'
 import { PIX_TOKEN_RECUSADO } from '@/features/pix/components/PixAuthorize'
 import { servicos } from '@/servicos'
-import type { EntradaPagamento } from '@/servicos/contratos/pagamentos'
+import type { EntradaPagamento } from '@ib/contratos/pagamentos'
 import { useMutacao } from '@/servicos/react'
 
 /** Pede o token e só então envia o pagamento (mesmo fluxo da TED). */

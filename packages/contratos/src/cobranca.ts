@@ -1,12 +1,12 @@
 import { z } from 'zod'
-import { diaUtil, documentoPagadorValido } from '@/features/cobranca/comum/regrasBoleto'
+import { diaUtil, documentoPagadorValido } from './regrasBoleto.ts'
 import {
   contaSchema,
   filtrosPaginaSchema,
   identificadorSchema,
   paginaSchema,
   textoSchema,
-} from './comum'
+} from './comum.ts'
 
 export const statusBoletoSchema = z.enum([
   'a-vencer',

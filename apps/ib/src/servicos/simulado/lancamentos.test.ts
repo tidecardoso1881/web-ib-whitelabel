@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest'
-import { lancamentoSchema, paginaLancamentosSchema, saldoSchema } from '../contratos/lancamentos'
+import { lancamentoSchema, paginaLancamentosSchema, saldoSchema } from '@ib/contratos/lancamentos'
 import { ErroServico } from '../http'
 import { lancamentosSimulado as servico } from './lancamentos'
 

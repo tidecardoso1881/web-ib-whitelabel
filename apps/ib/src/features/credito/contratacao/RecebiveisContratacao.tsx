@@ -1,6 +1,6 @@
 import { Checkbox } from '@/components/controls/Checkbox'
 import { Money } from '@/components/data/Money'
-import type { RecebivelCredito, SimulacaoCredito } from '@/servicos/contratos/credito'
+import type { RecebivelCredito, SimulacaoCredito } from '@ib/contratos/credito'
 import { valorLiquidoAntecipacao } from '../comum/calculoCredito'
 
 interface RecebiveisContratacaoProps {

@@ -14,7 +14,7 @@ import { formatarLinhaDigitavel } from '@/features/cobranca/comum/linhaDigitavel
 import { dataIso } from '@/features/cobranca/comum/regrasBoleto'
 import { instrucoesPath } from '@/features/cobranca/comum/rotasCobranca'
 import { modoServicos, servicos } from '@/servicos'
-import type { Boleto } from '@/servicos/contratos/cobranca'
+import type { Boleto } from '@ib/contratos/cobranca'
 import { useConsulta } from '@/servicos/react'
 import { acoesGestao, boletoAberto, type TipoAcaoGestao } from './gestaoBoletos'
 

@@ -10,7 +10,7 @@ import {
   type ErrosDestino,
 } from '@/features/transferencias/comum/destino'
 import { servicos } from '@/servicos'
-import type { Favorecido } from '@/servicos/contratos/favorecidos'
+import type { Favorecido } from '@ib/contratos/favorecidos'
 import { useMutacao } from '@/servicos/react'
 
 export interface EdicaoFavorecido {

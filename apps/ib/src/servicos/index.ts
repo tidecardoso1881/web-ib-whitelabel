@@ -53,7 +53,7 @@ export function assinar(dominio: DominioServico, callback: () => void) {
 }
 
 export { ErroServico, modoServicos } from './http'
-export type { Lancamento } from './contratos/lancamentos'
+export type { Lancamento } from '@ib/contratos/lancamentos'
 export { chooseAccount, endSession, startSession } from '@/demo/session'
 export { demoUser, findAccount, type DemoAccount } from '@/demo/usuarios'
 export { excedeAlcada } from '@/demo/limites'

@@ -1,6 +1,6 @@
 import { parseISO } from 'date-fns'
 import { formatDate } from '@/components/data/dates'
-import type { LinhaLote, Lote, RetornoLinhaLote } from '@/servicos/contratos/lotes'
+import type { LinhaLote, Lote, RetornoLinhaLote } from '@ib/contratos/lotes'
 import type { LinhaPlanilha } from '../importar/planilha'
 
 export const rotuloSituacaoLote: Record<Lote['situacao'], string> = {

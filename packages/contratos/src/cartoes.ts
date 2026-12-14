@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { contaSchema, identificadorSchema, textoSchema } from './comum'
+import { contaSchema, identificadorSchema, textoSchema } from './comum.ts'
 
 /** Cartões empresariais fictícios (E10). Número sempre mascarado: só o final aparece. */
 export const situacaoCartaoSchema = z.enum(['ativo', 'bloqueado', 'a-caminho', 'cancelado'])

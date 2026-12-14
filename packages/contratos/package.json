@@ -1,0 +1,36 @@
+{
+  "name": "@ib/contratos",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "exports": {
+    "./acessos": "./src/acessos.ts",
+    "./ajuda": "./src/ajuda.ts",
+    "./aprovacoes": "./src/aprovacoes.ts",
+    "./bancos": "./src/bancos.ts",
+    "./cartoes": "./src/cartoes.ts",
+    "./chavePix": "./src/chavePix.ts",
+    "./cobranca": "./src/cobranca.ts",
+    "./comum": "./src/comum.ts",
+    "./contas": "./src/contas.ts",
+    "./cpf": "./src/cpf.ts",
+    "./credito": "./src/credito.ts",
+    "./dda": "./src/dda.ts",
+    "./favorecidos": "./src/favorecidos.ts",
+    "./lancamentos": "./src/lancamentos.ts",
+    "./limites": "./src/limites.ts",
+    "./linksPagamento": "./src/linksPagamento.ts",
+    "./lotes": "./src/lotes.ts",
+    "./multicontas": "./src/multicontas.ts",
+    "./notificacoes": "./src/notificacoes.ts",
+    "./pagamentos": "./src/pagamentos.ts",
+    "./pix": "./src/pix.ts",
+    "./regrasBoleto": "./src/regrasBoleto.ts",
+    "./tarifas": "./src/tarifas.ts",
+    "./transferencias": "./src/transferencias.ts",
+    "./usuario": "./src/usuario.ts"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  }
+}

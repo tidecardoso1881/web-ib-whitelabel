@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { Pendencia } from '@/servicos/contratos/aprovacoes'
+import type { Pendencia } from '@ib/contratos/aprovacoes'
 import {
   csvDasOperacoes,
   operacoesPendentes,

@@ -2,7 +2,7 @@ import { endOfWeek, format, startOfWeek } from 'date-fns'
 import { formatDate } from '@/components/data/dates'
 import { formatBRL } from '@/components/data/Money'
 import { servicos, type Lancamento } from '@/servicos'
-import type { Pendencia } from '@/servicos/contratos/aprovacoes'
+import type { Pendencia } from '@ib/contratos/aprovacoes'
 
 const canais = ['TED', 'TEF', 'Boleto', 'Convênio'] as const
 const historico = [

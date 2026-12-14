@@ -1,8 +1,9 @@
 {
   "files": [],
   "references": [
-    { "path": "./apps/ib" },
+    { "path": "./packages/contratos" },
     { "path": "./packages/tema" },
+    { "path": "./apps/ib" },
     { "path": "./tsconfig.e2e.json" }
   ]
 }

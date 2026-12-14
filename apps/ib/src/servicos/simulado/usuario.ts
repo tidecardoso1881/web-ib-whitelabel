@@ -26,7 +26,7 @@ import {
   usuarioSchema,
   type Perfil,
   type UsuarioServico,
-} from '../contratos/usuario'
+} from '@ib/contratos/usuario'
 import { ErroServico, armazenamentoSimulado, type Armazenamento } from '../http'
 import { notificarMudanca } from './assinaturas'
 import { executarSimulado } from './comum'

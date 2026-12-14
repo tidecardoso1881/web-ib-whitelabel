@@ -1,6 +1,6 @@
 import { Money } from '@/components/data/Money'
 import { Badge } from '@/components/feedback/Badge'
-import type { BoletoDda } from '@/servicos/contratos/dda'
+import type { BoletoDda } from '@ib/contratos/dda'
 import { situacoesDda, valorBoletosDda } from './dda'
 
 interface DdaResumoProps {

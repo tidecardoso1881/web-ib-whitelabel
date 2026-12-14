@@ -3,7 +3,7 @@ import {
   type ItemLoteAprovacao,
   type NovaPendencia,
   type Pendencia,
-} from '@/servicos/contratos/aprovacoes'
+} from '@ib/contratos/aprovacoes'
 import { ErroServico } from '@/servicos/http'
 import { saldoAtual, type CanalLancamento } from './lancamentos'
 import { registrarLancamento, registros } from './lancamentosRegistros'
@@ -11,7 +11,7 @@ import { criarLojaConta, type ContaId } from './lojaConta'
 import { lerPixSalvo, registrarDevolucao, valorDisponivelDevolucao } from './pix'
 import { demoUser, findAccount, type DemoAccount } from './usuarios'
 
-export type { Pendencia } from '@/servicos/contratos/aprovacoes'
+export type { Pendencia } from '@ib/contratos/aprovacoes'
 
 const exemplos: [Pendencia['tipo'], string, CanalLancamento, string, number][] = [
   ['TED', 'Compra de matéria-prima', 'TED', 'Fiação Estrela do Campo', -54_600],

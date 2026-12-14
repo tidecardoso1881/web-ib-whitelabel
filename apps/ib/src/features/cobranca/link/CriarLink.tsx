@@ -14,7 +14,7 @@ import {
   novoLinkPagamentoSchema,
   type LinkPagamento,
   type MeioPagamentoLink,
-} from '@/servicos/contratos/linksPagamento'
+} from '@ib/contratos/linksPagamento'
 import { useMutacao } from '@/servicos/react'
 import { DadosLink } from './DadosLink'
 import { hojeEmSaoPaulo, rotulosMeios } from './formatarLinks'

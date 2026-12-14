@@ -1,6 +1,6 @@
 import { z } from 'zod'
-import { filtrosPaginaSchema, identificadorSchema, paginaSchema, textoSchema } from './comum'
-import { usuarioSchema } from './usuario'
+import { filtrosPaginaSchema, identificadorSchema, paginaSchema, textoSchema } from './comum.ts'
+import { usuarioSchema } from './usuario.ts'
 
 export const tipoNotificacaoSchema = z.enum(['transacoes', 'seguranca', 'aprovacoes', 'avisos'])
 

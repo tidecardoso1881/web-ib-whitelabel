@@ -7,8 +7,8 @@ import {
   paginaAprovacoesSchema,
   pendenciaSchema,
   type Pendencia,
-} from '../contratos/aprovacoes'
-import type { LinhaLote } from '../contratos/lotes'
+} from '@ib/contratos/aprovacoes'
+import type { LinhaLote } from '@ib/contratos/lotes'
 import { ErroServico } from '../http'
 import { aprovacoesSimulado } from './aprovacoes'
 import { lancamentosSimulado } from './lancamentos'

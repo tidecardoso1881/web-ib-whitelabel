@@ -1,14 +1,14 @@
 import { addDays, formatISO, parseISO } from 'date-fns'
 import { z } from 'zod'
 import { criarLojaConta } from '@/demo/lojaConta'
-import { contaSchema } from '../contratos/comum'
+import { contaSchema } from '@ib/contratos/comum'
 import {
   criarLinkSchema,
   desativarLinkSchema,
   linkPagamentoSchema,
   type LinkPagamento,
   type LinksPagamentoServico,
-} from '../contratos/linksPagamento'
+} from '@ib/contratos/linksPagamento'
 import { armazenamentoSimulado, ErroServico } from '../http'
 import { executarSimulado, exigirConta } from './comum'
 

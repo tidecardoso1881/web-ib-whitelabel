@@ -16,7 +16,7 @@ import {
   type Cedente,
   type EmitirBoletos,
   type Pagador,
-} from '@/servicos/contratos/cobranca'
+} from '@ib/contratos/cobranca'
 import { useConsulta, useMutacao, useSession } from '@/servicos/react'
 import { ComprovanteEmissao } from './ComprovanteEmissao'
 import { PassoCobranca } from './PassoCobranca'

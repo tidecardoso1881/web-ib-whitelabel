@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { centralDeAjudaSchema } from '../contratos/ajuda'
+import { centralDeAjudaSchema } from '@ib/contratos/ajuda'
 import type { Armazenamento } from '../http'
 import { criarAjudaSimulado } from './ajuda'
 import { tarifasSimulado } from './tarifas'

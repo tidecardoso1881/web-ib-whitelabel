@@ -1,4 +1,4 @@
-import type { StatusBoleto } from '@/servicos/contratos/cobranca'
+import type { StatusBoleto } from '@ib/contratos/cobranca'
 
 export const rotulosStatus: Record<StatusBoleto, string> = {
   'a-vencer': 'A vencer',

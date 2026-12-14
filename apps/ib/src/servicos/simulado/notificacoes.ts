@@ -9,7 +9,7 @@ import {
   paginaNotificacoesSchema,
   type Notificacao,
   type NotificacoesServico,
-} from '../contratos/notificacoes'
+} from '@ib/contratos/notificacoes'
 import { armazenamentoSimulado, type Armazenamento } from '../http'
 import { notificarMudanca } from './assinaturas'
 import { executarSimulado, paginar } from './comum'

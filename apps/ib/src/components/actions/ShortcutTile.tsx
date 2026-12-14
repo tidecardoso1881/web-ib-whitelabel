@@ -52,7 +52,8 @@ export function ShortcutTile({
       type={type}
       aria-pressed={selected}
       className={cn(
-        'relative flex shrink-0 flex-col items-center justify-center gap-3 rounded-md border p-4 text-center text-button transition-[background-color,border-color,box-shadow,color] duration-(--ib-duration-fast) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-focus disabled:cursor-not-allowed disabled:opacity-50',
+        // Só brilho e borda animam; texto e fundo trocam juntos (ver a nota em Button.tsx).
+        'relative flex shrink-0 flex-col items-center justify-center gap-3 rounded-md border p-4 text-center text-button transition-[box-shadow,border-color] duration-(--ib-duration-fast) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-focus disabled:cursor-not-allowed disabled:opacity-50',
         shape === 'square' ? 'size-35' : 'h-31 w-45',
         selected
           ? 'border-brand-primary bg-transparent text-brand-primary shadow-glow'

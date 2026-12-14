@@ -16,7 +16,7 @@ import {
 import { validarNovaChave, vagasRestantes } from '@/features/pix/chaves/regras'
 import { isValidChave } from '@/features/pix/lib/chave'
 import { consultarChave, isoDate, lerCodigo, validarConta } from '@/features/pix/pagar/pagar'
-import { contaSchema } from '../contratos/comum'
+import { contaSchema } from '@ib/contratos/comum'
 import {
   agendarPixSchema,
   atualizarAgendamentoPixSchema,
@@ -40,7 +40,7 @@ import {
   removerChavePixSchema,
   type PixAgendamento,
   type PixServico,
-} from '../contratos/pix'
+} from '@ib/contratos/pix'
 import { ErroServico } from '../http'
 import { executarSimulado, exigirConta, paginar } from './comum'
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { LinhaLote, Lote } from '@/servicos/contratos/lotes'
+import type { LinhaLote, Lote } from '@ib/contratos/lotes'
 import { csvDoLote, somarPagamentos } from './lote'
 
 const linha: LinhaLote = {

@@ -1,6 +1,6 @@
 import { Money } from '@/components/data/Money'
 import { dataBoleto } from '@/features/cobranca/comum/regrasBoleto'
-import type { DadosEmissaoBoleto } from '@/servicos/contratos/cobranca'
+import type { DadosEmissaoBoleto } from '@ib/contratos/cobranca'
 
 interface ParcelasEmissaoProps {
   titulos: DadosEmissaoBoleto[]

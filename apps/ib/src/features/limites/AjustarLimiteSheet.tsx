@@ -4,7 +4,7 @@ import { Money } from '@/components/data/Money'
 import { Alert } from '@/components/feedback/Alert'
 import { TextField } from '@/components/fields/TextField'
 import { DetailItem, Sheet } from '@/components/overlays/Sheet'
-import type { PessoaLimiteId, TipoLimiteId } from '@/servicos/contratos/limites'
+import type { PessoaLimiteId, TipoLimiteId } from '@ib/contratos/limites'
 import { NOME_PESSOA } from './pessoas'
 import { lerDinheiro, mascararDinheiro, textoDoValor } from './valor'
 

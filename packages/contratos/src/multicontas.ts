@@ -1,6 +1,6 @@
 import { z } from 'zod'
-import { identificadorSchema, textoSchema } from './comum'
-import { usuarioSchema } from './usuario'
+import { identificadorSchema, textoSchema } from './comum.ts'
+import { usuarioSchema } from './usuario.ts'
 
 /** Visão consolidada de todas as contas do usuário (E12 · H12.10). Valores fictícios. */
 export const contaConsolidadaSchema = z.object({

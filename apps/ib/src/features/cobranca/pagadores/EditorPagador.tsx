@@ -9,7 +9,7 @@ import {
   pagadorVazio,
 } from '@/features/cobranca/emissao/dadosEmissao'
 import { servicos } from '@/servicos'
-import { dadosCadastroPagadorSchema, type Pagador } from '@/servicos/contratos/cobranca'
+import { dadosCadastroPagadorSchema, type Pagador } from '@ib/contratos/cobranca'
 import { useMutacao } from '@/servicos/react'
 
 const campos = [

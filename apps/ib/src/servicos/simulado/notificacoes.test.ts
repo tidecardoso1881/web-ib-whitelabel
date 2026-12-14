@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { notificacoesAlteradasSchema, paginaNotificacoesSchema } from '../contratos/notificacoes'
+import { notificacoesAlteradasSchema, paginaNotificacoesSchema } from '@ib/contratos/notificacoes'
 import { ErroServico } from '../http'
 import { assinar } from './assinaturas'
 import { criarNotificacoesSimulado } from './notificacoes'

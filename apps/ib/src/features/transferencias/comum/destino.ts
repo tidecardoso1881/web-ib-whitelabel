@@ -1,16 +1,13 @@
-import { BANCOS, TIPOS_CONTA } from '@/features/pix/pagar/pagar'
+import { bancosTransferencia } from '@ib/contratos/bancos'
+import { TIPOS_CONTA } from '@/features/pix/pagar/pagar'
 import {
   BANCO_PROPRIO,
   destinoTransferenciaSchema,
   type DestinoTransferencia,
-} from '@/servicos/contratos/transferencias'
+} from '@ib/contratos/transferencias'
 
 export { BANCO_PROPRIO }
-export const bancosTransferencia = [
-  ...BANCOS,
-  { value: '748', label: '748 - Cooperativa Campo Claro' },
-  { value: BANCO_PROPRIO, label: '999 - Banco da demonstração' },
-]
+export { bancosTransferencia }
 export const tiposConta = TIPOS_CONTA
 
 const destinoSchema = destinoTransferenciaSchema.extend({

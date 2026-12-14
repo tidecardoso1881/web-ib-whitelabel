@@ -1,7 +1,7 @@
 import { Alert } from '@/components/feedback/Alert'
 import { ConfirmDialog } from '@/components/overlays/ConfirmDialog'
 import { servicos } from '@/servicos'
-import type { LinkPagamento } from '@/servicos/contratos/linksPagamento'
+import type { LinkPagamento } from '@ib/contratos/linksPagamento'
 import { useMutacao } from '@/servicos/react'
 
 interface DesativarLinkProps {
