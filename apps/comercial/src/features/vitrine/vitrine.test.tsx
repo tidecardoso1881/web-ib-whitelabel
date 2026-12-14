@@ -3,7 +3,6 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Route, Routes } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import axe from 'axe-core'
 import { axeViolations, renderWithBrand } from '@ib/ui/test/render'
 import { CHAVE_SESSAO } from '@ib/contratos/sessao'
 import { parseBrand } from '@ib/tema'
@@ -256,10 +255,11 @@ describe('E1 Monte seu banco', () => {
     ).toBeNull()
   })
 
-  it('abre o portal em um frame e troca a visão do login', async () => {
+  it('abre o portal no editor e troca a visão do login', async () => {
     renderWithBrand(<BrandEditor />)
     const preview = screen.getByRole('region', { name: 'Pré-visualização' })
-    expect(within(preview).getByTitle('Prévia do portal')).toHaveAttribute('src', '/previa/portal')
+    expect(within(preview).getByRole('navigation', { name: 'Menu principal' })).toBeInTheDocument()
+    expect(preview.querySelector('iframe')).toBeNull()
     const card = within(preview).getByRole('button', { name: 'Imagem de fundo e cartão' })
     await userEvent.click(card)
     expect(card).toHaveAttribute('aria-pressed', 'true')
@@ -307,12 +307,7 @@ describe('E1 Monte seu banco', () => {
 
   it('editor sem violações de acessibilidade', async () => {
     const { container } = renderWithBrand(<BrandEditor />)
-    // O jsdom não carrega o documento da prévia. O Playwright cobre essa composição no navegador.
-    const resultado = await axe.run(container, {
-      iframes: false,
-      rules: { 'color-contrast': { enabled: false } },
-    })
-    expect(resultado.violations.map(({ id }) => id)).toEqual([])
+    expect(await axeViolations(container)).toEqual([])
   })
 
   it('Editar marca: quem já entrou volta direto ao banco, com o login a um clique', () => {
