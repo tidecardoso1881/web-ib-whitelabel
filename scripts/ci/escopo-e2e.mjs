@@ -14,7 +14,8 @@ const FEATURES = 'apps/ib/src/features/'
 /** Pastas de tela cujo nome não é o da pasta de testes. */
 export const mapaExtra = {
   admin: ['recursos'],
-  home: ['regressao'],
+  // A Home também é coberta pela base (P00c: tentar de novo, saldo entre abas).
+  home: ['base', 'regressao'],
   acesso: ['regressao'],
   catalog: ['base'],
   'theme-lab': ['base'],

@@ -55,7 +55,9 @@ export function resumir(relatorio, { modo = 'tudo', motivo = '', rodadaUrl = '' 
   } else {
     const s = relatorio.stats ?? {}
     const min = Math.round((s.duration ?? 0) / 60000)
-    const ok = (s.unexpected ?? 0) === 0
+    // Erro fora dos testes (ex.: o servidor não subiu) não conta em stats.unexpected.
+    const globais = (relatorio.errors ?? []).map((e) => limpar(e.message ?? e.value ?? e))
+    const ok = (s.unexpected ?? 0) === 0 && globais.length === 0
     linhas.push(
       `${ok ? 'Passou' : 'Falhou'} · escopo: ${escopo} · ${min} min`,
       '',
@@ -74,6 +76,10 @@ export function resumir(relatorio, { modo = 'tudo', motivo = '', rodadaUrl = '' 
         )
       }
       if (lista.length > LIMITE) linhas.push(`- e mais ${lista.length - LIMITE}`)
+    }
+    if (globais.length > 0) {
+      linhas.push('', '**Erro fora dos testes**', '')
+      for (const g of globais.slice(0, LIMITE)) linhas.push(`- ${g}`)
     }
     bloco(
       'Falharam',

@@ -64,7 +64,7 @@ describe('escopo-e2e', () => {
   it('tela de uma área: roda a área, quem depende dela e a varredura', () => {
     const r = escopo(['apps/ib/src/features/pix/PixPage.tsx'])
     expect(r.modo).toBe('areas')
-    expect(r.alvos).toEqual(['e2e/pix/', 'e2e/regressao/', 'e2e/varredura/'])
+    expect(r.alvos).toEqual(['e2e/base/', 'e2e/pix/', 'e2e/regressao/', 'e2e/varredura/'])
   })
 
   it('teste de navegador de uma área: roda a área', () => {
@@ -132,6 +132,16 @@ describe('resumo-e2e', () => {
     expect(md).toContain('Expected visible')
     expect(md).not.toContain('linha 2')
     expect(md).toContain('Instáveis')
+  })
+
+  it('erro fora dos testes conta como falha', () => {
+    const md = resumir({
+      stats: { expected: 0 },
+      errors: [{ message: 'Timed out waiting for server' }],
+      suites: [],
+    })
+    expect(md).toContain('Falhou')
+    expect(md).toContain('Timed out waiting for server')
   })
 
   it('sem relatório: avisa que a rodada parou antes dos testes', () => {
