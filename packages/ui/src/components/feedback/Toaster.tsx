@@ -14,10 +14,13 @@ interface Item extends ToastInput {
 export function Toaster({
   children,
   position = 'bottom',
+  viewportLabel,
 }: {
   children: ReactNode
   /** top: o aviso desce do alto da tela, no centro. */
   position?: 'top' | 'bottom'
+  /** Distingue as regiões quando uma página contém mais de uma fila de avisos. */
+  viewportLabel?: string
 }) {
   const [items, setItems] = useState<Item[]>([])
   const next = useRef(0)
@@ -56,6 +59,7 @@ export function Toaster({
           </R.Root>
         ))}
         <R.Viewport
+          label={viewportLabel}
           className={
             position === 'top'
               ? 'fixed top-6 left-1/2 z-50 flex w-96 max-w-[calc(100%-3rem)] -translate-x-1/2 flex-col gap-3 outline-none'

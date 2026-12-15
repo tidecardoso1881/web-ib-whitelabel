@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>P24-3b · Prévia do portal no Comercial</title>
+    <style>
+      body {
+        margin: 3rem auto;
+        padding: 0 1.25rem;
+        max-width: 48rem;
+        font:
+          1rem/1.55 system-ui,
+          sans-serif;
+      }
+      h1,
+      h2 {
+        line-height: 1.2;
+      }
+      li + li {
+        margin-top: 0.5rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>P24-3b · Prévia do portal no Comercial</h1>
+      <p>
+        O editor monta a prévia com dados fictícios e componentes compartilhados. A marca e o tema
+        vêm do próprio editor. A navegação fica em memória e não exige uma sessão bancária.
+      </p>
+      <h2>Conferência na tela</h2>
+      <ol>
+        <li>
+          Abra <code>/montar</code> sem entrar no banco. Confira o saldo, os cartões do Início e o
+          menu com cinco áreas.
+        </li>
+        <li>Altere a cor, a fonte e o logo. Confira o resultado nos temas Claro e Escuro.</li>
+        <li>
+          Em Pix, abra “Receber Pix”. Clique em “Gerar QR Code” e confira o aviso de que a prévia é
+          só para olhar.
+        </li>
+        <li>
+          Em Transferências e pagamentos, abra TED. Clique em “Continuar” e confira que o formulário
+          permanece aberto.
+        </li>
+        <li>
+          Em Crédito, confira as ofertas e o bloqueio de “Ver contratos”. Em Ajuda, busque “limite”
+          e abra e feche a resposta.
+        </li>
+        <li>
+          Use “Ver só o fundo” e “Mostrar o conteúdo”. A área selecionada deve continuar aberta e o
+          endereço deve permanecer em <code>/montar</code>.
+        </li>
+      </ol>
+      <h2>Integração</h2>
+      <p>
+        O Comercial não solicita a rota antiga nem os módulos do IB. O editor e o banco usam a mesma
+        apresentação das ofertas de crédito em <code>@ib/ui</code>. As operações e consultas do
+        banco continuam no IB.
+      </p>
+      <h2>Validação</h2>
+      <p>
+        O build e a verificação de fronteiras passaram. Todos os 738 testes unitários passaram. A
+        checagem automática de marca não tinha termos configurados.
+      </p>
+      <p>
+        Os 60 testes do editor e da prévia passaram em computador e tablet nos dois temas. O axe não
+        encontrou violações WCAG A ou AA nas sete telas avaliadas nos temas Claro e Escuro.
+      </p>
+    </main>
+  </body>
+</html>
