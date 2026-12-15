@@ -107,3 +107,8 @@ Cada entrega diz quais skills foram usadas. Referência:
 - Os testes rodam no CI em computador e tablet, temas Escuro e Claro. Convenção em `e2e/README.md`.
 - O QA comenta no PR o resultado (passou, ou falhou com passos para reproduzir) e não corrige código de feature: reporta ao agente da feature.
 - História sem critério Dado / Quando / Então não vira teste: o QA aponta a lacuna, não inventa critério.
+
+## Painel do projeto: descrição e % em todo cartão
+
+- Todo cartão do painel abre com descrição: objetivo, o que o Tide vai ver na tela e o histórico de status. (Tide, 15/12/2026)
+- Todo cartão em andamento mostra o % de entrega, atualizado a cada etapa. Os devs registram no log uma linha de progresso com o % a cada ciclo; o orquestrador copia esse % para o painel a cada passagem. (Tide, 15/12/2026)
