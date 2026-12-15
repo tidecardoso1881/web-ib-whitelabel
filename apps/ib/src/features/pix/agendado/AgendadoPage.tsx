@@ -1,3 +1,6 @@
+import { servicos } from '@/servicos'
+import { useMutacao } from '@/servicos/react'
+import { ConsultaEstado } from '@ib/ui/feedback/ConsultaEstado'
 import { CalendarPlus, Eye } from 'lucide-react'
 import { useMemo, useState, type ReactNode } from 'react'
 import { Button } from '@ib/ui/actions/Button'
@@ -7,14 +10,13 @@ import { Money } from '@ib/ui/data/Money'
 import { columnsFor } from '@ib/ui/data/tableSetup'
 import { EmptyState } from '@ib/ui/feedback/EmptyState'
 import { useToast } from '@ib/ui/feedback/toastContext'
-import { agendarPix, cancelarAgendamento, type PixAgendamento } from '@/demo/pix'
+import type { PixAgendamento } from '@ib/contratos/pix'
 import { PixPageHeader } from '../components/PixPageHeader'
 import { usePixAuthorize } from '../components/PixAuthorize'
 import { CHAVE_LABEL } from '../lib/chave'
 import { PIX_FEATURES } from '../routes'
 import { usePixConta } from '../usePixConta'
 import {
-  type Agendamento,
   PERIODO_DIAS,
   RECORRENCIA_LABEL,
   ativos,
@@ -91,7 +93,8 @@ const rotulo = (a: PixAgendamento) => `Pix para ${a.contatoNome} em ${diaBR(a.da
  * cancelamento e a aba dos cancelados.
  */
 export function AgendadoPage() {
-  const { account, dados } = usePixConta()
+  const { account, dados, consulta } = usePixConta()
+  const agendar = useMutacao(servicos.pix.agendar)
   const toast = useToast()
   const auth = usePixAuthorize()
   const [aba, setAba] = useState('agendados')
@@ -103,6 +106,7 @@ export function AgendadoPage() {
     [dados],
   )
 
+  if (!dados && (consulta.carregando || consulta.erro)) return <ConsultaEstado {...consulta} />
   if (!account || !dados || !listas)
     return <EmptyState kind="erro" title="Não foi possível abrir o Pix desta conta." />
 
@@ -112,57 +116,61 @@ export function AgendadoPage() {
 
   const confirmar = (novo: AgendamentoNovo) => {
     const editando = form?.editando
-    auth.ask(() => {
-      if (editando) {
-        // Campos vazios vão como undefined para apagar o que havia (data final, descrição).
-        const salvo = atualizarAgendamento(account.id, editando.id, {
-          ate: undefined,
-          descricao: undefined,
-          // O dia do mês só recomeça se a data ou a recorrência mudaram.
-          diaDoMes:
-            novo.data === editando.data && novo.recorrencia === editando.recorrencia
-              ? (editando as Agendamento).diaDoMes
-              : undefined,
-          ...novo,
-        })
-        if (!salvo) {
-          toast(naoGravou)
-          return
+    auth.ask(async () => {
+      try {
+        if (editando) {
+          // Campos vazios vão como undefined para apagar o que havia (data final, descrição).
+          const salvo = await atualizarAgendamento(account.id, editando.id, {
+            ate: undefined,
+            descricao: undefined,
+            // O dia do mês só recomeça se a data ou a recorrência mudaram.
+            diaDoMes:
+              novo.data === editando.data && novo.recorrencia === editando.recorrencia
+                ? editando.diaDoMes
+                : undefined,
+            ...novo,
+          })
+          toast({ title: 'Agendamento alterado', description: rotulo(salvo) })
+        } else {
+          const a = await agendar.executar({ conta: account.id, agendamento: novo })
+          toast({ title: 'Pix agendado', description: rotulo(a) })
+          setAba('agendados')
         }
-        toast({ title: 'Agendamento alterado', description: rotulo(salvo) })
-      } else {
-        const a = agendarPix(account.id, novo)
-        toast({ title: 'Pix agendado', description: rotulo(a) })
-        setAba('agendados')
+        setForm(null)
+      } catch {
+        toast(naoGravou)
       }
-      setForm(null)
     })
   }
 
-  const cancelar = (a: PixAgendamento, tipo: Cancelamento) => {
-    if (tipo === 'envio' && a.recorrencia !== 'unica') {
-      const r = pularEnvio(account.id, a.id)
-      if (!r) {
-        toast(naoGravou)
+  const cancelar = async (a: PixAgendamento, tipo: Cancelamento) => {
+    try {
+      if (tipo === 'envio' && a.recorrencia !== 'unica') {
+        const r = await pularEnvio(account.id, a.id)
+        if (!r) {
+          toast(naoGravou)
+          return
+        }
+        toast(
+          r.seguinte
+            ? {
+                title: 'Envio cancelado',
+                description: `A recorrência segue em ${diaBR(r.seguinte)}.`,
+              }
+            : { title: 'Agendamento cancelado', description: rotulo(a) },
+        )
+        if (!r.seguinte) setDetalheId(null)
         return
       }
-      toast(
-        r.seguinte
-          ? {
-              title: 'Envio cancelado',
-              description: `A recorrência segue em ${diaBR(r.seguinte)}.`,
-            }
-          : { title: 'Agendamento cancelado', description: rotulo(a) },
-      )
-      if (!r.seguinte) setDetalheId(null)
-      return
+      await servicos.pix.cancelarAgendamento({ conta: account.id, agendamentoId: a.id })
+      toast({
+        title: tipo === 'recorrencia' ? 'Recorrência cancelada' : 'Agendamento cancelado',
+        description: rotulo(a),
+      })
+      setDetalheId(null)
+    } catch {
+      toast(naoGravou)
     }
-    cancelarAgendamento(account.id, a.id)
-    toast({
-      title: tipo === 'recorrencia' ? 'Recorrência cancelada' : 'Agendamento cancelado',
-      description: rotulo(a),
-    })
-    setDetalheId(null)
   }
 
   const tabela = (lista: PixAgendamento[], caption: string) => (

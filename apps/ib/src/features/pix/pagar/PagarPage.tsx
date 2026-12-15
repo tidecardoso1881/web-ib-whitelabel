@@ -1,3 +1,6 @@
+import { servicos } from '@/servicos'
+import { useMutacao } from '@/servicos/react'
+import { ConsultaEstado } from '@ib/ui/feedback/ConsultaEstado'
 import { ArrowLeft, QrCode, Send } from 'lucide-react'
 import { useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
@@ -11,15 +14,7 @@ import { EmptyState } from '@ib/ui/feedback/EmptyState'
 import { Combobox } from '@ib/ui/fields/Combobox'
 import { Select } from '@ib/ui/fields/Select'
 import { TextField } from '@ib/ui/fields/TextField'
-import {
-  agendarPix,
-  readPix,
-  registrarEnvio,
-  type PixAgendamento,
-  type PixContato,
-  type PixRecorrencia,
-  type PixTransacao,
-} from '@/demo/pix'
+import type { PixAgendamento, PixContato, PixRecorrencia, PixTransacao } from '@ib/contratos/pix'
 import { usePixAuthorize } from '../components/PixAuthorize'
 import { PixCard, pixLinkButton } from '../components/PixCard'
 import { PixPageHeader } from '../components/PixPageHeader'
@@ -106,7 +101,8 @@ function inicial(params: URLSearchParams, contatos: PixContato[]) {
  * a senha e o token, e o comprovante. Tudo fictício e só no navegador.
  */
 export function PagarPage() {
-  const { account, dados } = usePixConta()
+  const { account, dados, consulta } = usePixConta()
+  if (!dados && (consulta.carregando || consulta.erro)) return <ConsultaEstado {...consulta} />
   if (!account || !dados)
     return <EmptyState kind="erro" title="Não foi possível abrir o Pix desta conta." />
   return (
@@ -265,49 +261,56 @@ function PagarFluxo({
     setEtapa('revisar')
   }
 
-  const enviar = () => {
+  const pagamento = useMutacao(servicos.pix.pagar)
+  const agenda = useMutacao(servicos.pix.agendar)
+  const enviar = async () => {
     if (!revisao) return
     const { destinatario, valor } = revisao
     const descricao = mensagem.trim() || undefined
-    if (quando === 'agora') {
-      // O limite pode ter mudado desde a revisão (outro Pix, outra aba): confere de novo.
-      const limiteAgora = readPix(accountId)?.limites.pj.disponivel ?? 0
-      const motivo = validarValor(valor, { saldo, limite: limiteAgora, agora: true })
-      if (motivo) {
-        setErros({ valor: motivo })
-        setEtapa('dados')
-        return
-      }
-      const transacao = registrarEnvio(accountId, {
-        contraparte: destinatario.nome,
-        valor,
-        descricao,
-        contatoId: destinatario.contatoId,
-      })
-      setResultado({ tipo: 'enviado', transacao, destinatario })
-    } else if (data) {
-      const agendamento = agendarPix(accountId, {
-        contatoNome: destinatario.nome,
-        chave: chaveDoDestino(destinatario),
-        bancario:
-          destinatario.destino.via === 'conta'
+    try {
+      if (quando === 'agora') {
+        const d = destinatario.destino
+        const destino =
+          d.via === 'conta'
             ? {
-                banco: destinatario.destino.banco,
-                agencia: destinatario.destino.agencia,
-                conta: destinatario.destino.conta,
-                tipo: destinatario.destino.tipoConta,
+                via: d.via,
+                nome: destinatario.nome,
+                documento: conta.documento,
+                bancario: { banco: d.banco, agencia: d.agencia, conta: d.conta, tipo: d.tipoConta },
               }
-            : null,
-        documento: destinatario.documento || undefined,
-        valor,
-        data: isoDate(data),
-        recorrencia: recorrente ? repetir : 'unica',
-        ate: recorrente && ate ? isoDate(ate) : undefined,
-        descricao,
-      })
-      setResultado({ tipo: 'agendado', agendamento, destinatario })
-    } else return
-    setEtapa('feito')
+            : d
+        const transacao = await pagamento.executar({ conta: accountId, destino, valor, descricao })
+        setResultado({ tipo: 'enviado', transacao, destinatario })
+      } else if (data) {
+        const agendamento = await agenda.executar({
+          conta: accountId,
+          agendamento: {
+            contatoNome: destinatario.nome,
+            chave: chaveDoDestino(destinatario),
+            bancario:
+              destinatario.destino.via === 'conta'
+                ? {
+                    banco: destinatario.destino.banco,
+                    agencia: destinatario.destino.agencia,
+                    conta: destinatario.destino.conta,
+                    tipo: destinatario.destino.tipoConta,
+                  }
+                : null,
+            documento: destinatario.documento || undefined,
+            valor,
+            data: isoDate(data),
+            recorrencia: recorrente ? repetir : 'unica',
+            ate: recorrente && ate ? isoDate(ate) : undefined,
+            descricao,
+          },
+        })
+        setResultado({ tipo: 'agendado', agendamento, destinatario })
+      } else return
+      setEtapa('feito')
+    } catch (erro) {
+      setErros({ valor: erro instanceof Error ? erro.message : 'Não foi possível enviar o Pix.' })
+      setEtapa('dados')
+    }
   }
 
   const recomecar = () => {
@@ -423,7 +426,7 @@ function PagarFluxo({
               </Button>
               <Button
                 onClick={() => auth.ask(enviar)}
-                loading={auth.busy}
+                loading={auth.busy || pagamento.executando || agenda.executando}
                 loadingText="Confirmando"
               >
                 {quando === 'agora'
