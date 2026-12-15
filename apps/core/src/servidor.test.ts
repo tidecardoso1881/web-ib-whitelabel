@@ -67,6 +67,16 @@ async function extrato(id = 'atlas', filtro = '') {
   return lancamentoCoreSchema.array().parse(await enviar('/contas/' + id + '/lancamentos' + filtro))
 }
 
+test('lista as contas administrativas com os saldos atuais em centavos', async () => {
+  await enviar('/admin/ajustes', ajuste)
+  const contas = contaCoreSchema.array().parse(await enviar('/admin/contas'))
+  expect(contas.map(({ id, saldo }) => [id, saldo])).toEqual([
+    ['atlas', 24893165],
+    ['nova-rota', 108241790],
+    ['atelie-verde', 1820460],
+  ])
+})
+
 test('mantém a soma das três contas e vincula as duas partidas ao comprovante', async () => {
   const ids = ['atlas', 'nova-rota', 'atelie-verde']
   const antes = await Promise.all(ids.map(saldo))

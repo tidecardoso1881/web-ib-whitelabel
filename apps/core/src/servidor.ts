@@ -38,6 +38,7 @@ async function corpo(req: IncomingMessage): Promise<unknown> {
 async function executar(req: IncomingMessage, repo: RepositorioCore) {
   const [caminho, consulta] = (req.url ?? '').split('?', 2)
   if (req.method === 'GET') {
+    if (caminho === '/core/admin/contas') return repo.listarContas()
     const rota = /^\/core\/contas\/([^/]+)(\/lancamentos)?$/.exec(caminho)
     if (rota) {
       const id = validar(z.string().min(1).max(150), rota[1])

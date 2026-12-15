@@ -19,6 +19,7 @@ import {
 import { hoje, semente } from './semente.ts'
 
 export interface RepositorioCore {
+  listarContas(): Promise<ContaCore[]>
   conta(id: string): Promise<ContaCore>
   lancamentos(id: string, periodo: PeriodoCore): Promise<LancamentoCore[]>
   transferir(entrada: TransferenciaCore): Promise<ComprovanteCore>
@@ -102,6 +103,7 @@ export function repositorioLocal(pasta = join(import.meta.dirname, '../.dados'))
     return operacao
   }
   return {
+    listarContas: () => serializar(async () => (await ler()).contas),
     conta: (id) => serializar(async () => buscar(await ler(), id)),
     lancamentos: (id, { de, ate }) =>
       serializar(async () => {
