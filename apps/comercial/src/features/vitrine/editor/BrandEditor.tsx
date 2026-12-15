@@ -1,4 +1,6 @@
-import { useEffect, type MouseEvent } from 'react'
+import { useEffect, useState, type MouseEvent } from 'react'
+import { Spinner } from '@ib/ui/ui/Spinner'
+import { idDoEditor, salvarMarca } from './marcaCms'
 import { Link } from 'react-router'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { AppBackground } from '@ib/ui/brand/AppBackground'
@@ -81,9 +83,28 @@ function AcoesDeSeguir({ loggedIn }: { loggedIn: boolean }) {
   const faltando = imagensFaltando(brand)
   const bloqueado = faltando.length > 0
 
-  function barrar(evento: MouseEvent<HTMLAnchorElement>) {
-    if (!bloqueado) return
+  const [salvando, setSalvando] = useState(false)
+  const simulado = import.meta.env.VITE_SERVICOS === 'simulado'
+  const id = simulado ? null : idDoEditor()
+  const busca = id ? `?marca=${id}` : ''
+
+  async function seguir(evento: MouseEvent<HTMLAnchorElement>) {
+    if (!bloqueado && simulado) return
     evento.preventDefault()
+    if (salvando) return
+    if (!bloqueado) {
+      const destino = evento.currentTarget.pathname
+      setSalvando(true)
+      try {
+        const salvo = await salvarMarca(brand)
+        window.location.assign(`${destino}?marca=${salvo}`)
+      } catch {
+        toast({ title: 'Não foi possível salvar sua marca. Tente de novo.', tone: 'erro' })
+      } finally {
+        setSalvando(false)
+      }
+      return
+    }
     toast({ title: mensagemImagensFaltando(faltando), tone: 'erro' })
     // Falta algum logo: vai ao grupo "Importar logo". Só falta a imagem do login: vai a "Importar imagem".
     const soFaltaImagem = faltando.every((nome) => nome === 'imagem do login')
@@ -97,10 +118,10 @@ function AcoesDeSeguir({ loggedIn }: { loggedIn: boolean }) {
       {/* Quem veio do banco (já entrou) volta direto; o login continua a um clique. */}
       {loggedIn && (
         <a
-          href="/entrar"
-          aria-disabled={bloqueado || undefined}
+          href={`/entrar${busca}`}
+          aria-disabled={bloqueado || salvando || undefined}
           aria-describedby={bloqueado ? 'seguir-ajuda' : undefined}
-          onClick={barrar}
+          onClick={seguir}
           className={`self-center text-button text-content-secondary underline-offset-4 hover:text-content hover:underline ${seguirClasse}`}
         >
           Ver o login
@@ -108,14 +129,15 @@ function AcoesDeSeguir({ loggedIn }: { loggedIn: boolean }) {
       )}
       <div className="flex flex-col items-end gap-1">
         <a
-          href={loggedIn ? '/banco' : '/entrar'}
-          aria-disabled={bloqueado || undefined}
+          href={`${loggedIn ? '/banco' : '/entrar'}${busca}`}
+          aria-disabled={bloqueado || salvando || undefined}
+          aria-busy={salvando}
           aria-describedby={bloqueado ? 'seguir-ajuda' : undefined}
-          onClick={barrar}
+          onClick={seguir}
           className={`inline-flex h-control-md items-center gap-2.5 rounded-md bg-brand-fill px-5 text-button text-on-brand ${seguirClasse}`}
         >
-          {loggedIn ? 'Voltar ao meu banco' : 'Ver meu banco'}
-          <ArrowRight aria-hidden className="size-5" />
+          {salvando ? 'Salvando…' : loggedIn ? 'Voltar ao meu banco' : 'Ver meu banco'}
+          {salvando ? <Spinner label={null} /> : <ArrowRight aria-hidden className="size-5" />}
         </a>
         {bloqueado && (
           <p id="seguir-ajuda" className="text-detail text-content-secondary">
