@@ -29,6 +29,40 @@ test('lista contas em reais e possui controles acessíveis', async () => {
   expect(await axeViolations(container)).toEqual([])
 })
 
+test('pede confirmação e permite atualizar a lista após conflito com cancelamento', async () => {
+  const usuario = userEvent.setup()
+  const { container, requisicao } = abrir()
+  await screen.findByRole('table')
+  requisicao
+    .mockResolvedValueOnce(
+      Response.json([
+        {
+          id: 'teste',
+          nossoNumero: '001',
+          conta: 'atlas',
+          pagador: 'Mercado Vale Azul',
+          vencimento: '2026-12-15',
+          valorCentavos: 10005,
+          status: 'aberto',
+        },
+      ]),
+    )
+    .mockResolvedValueOnce(Response.json([conta]))
+    .mockResolvedValueOnce(Response.json({ erro: 'boleto_cancelado' }, { status: 409 }))
+    .mockResolvedValueOnce(Response.json([]))
+    .mockResolvedValueOnce(Response.json([conta]))
+  await usuario.click(screen.getByRole('tab', { name: 'Boletos' }))
+  expect(await screen.findByRole('table')).toHaveTextContent('15/12/2026')
+  expect(await axeViolations(container)).toEqual([])
+  await usuario.click(screen.getByRole('button', { name: 'Compensar boleto 001' }))
+  expect(screen.getByRole('alertdialog')).toHaveTextContent('R$ 100,05')
+  expect(requisicao).toHaveBeenCalledTimes(3)
+  await usuario.click(screen.getByRole('button', { name: 'Confirmar compensação' }))
+  expect(await screen.findByRole('alert')).toHaveTextContent('boleto foi cancelado')
+  await usuario.click(screen.getByRole('button', { name: 'Tentar de novo' }))
+  expect(await screen.findByText('Nenhum boleto em aberto.')).toBeVisible()
+})
+
 async function revisar(debito = false) {
   const usuario = userEvent.setup()
   await screen.findByRole('table')

@@ -16,6 +16,8 @@ import { Toaster } from '@ib/ui/feedback/Toaster'
 import { useToast } from '@ib/ui/feedback/toastContext'
 import { ConfirmDialog } from '@ib/ui/overlays/ConfirmDialog'
 import { AjusteSaldo } from './AjusteSaldo'
+import { Tabs } from '@ib/ui/controls/Tabs'
+import { Boletos } from './Boletos'
 import { aplicar, listarContas } from './admin'
 
 const coluna = columnsFor<ContaCore>()
@@ -43,7 +45,15 @@ export function Retaguarda() {
         </div>
       </header>
       <Toaster>
-        <Contas />
+        <main className="mx-auto max-w-6xl px-2 py-8 lg:px-6">
+          <Tabs
+            label="Retaguarda"
+            items={[
+              { value: 'contas', label: 'Contas', content: <Contas /> },
+              { value: 'boletos', label: 'Boletos', content: <Boletos /> },
+            ]}
+          />
+        </main>
       </Toaster>
     </SinergiaScope>
   )
@@ -100,7 +110,7 @@ function Contas() {
   }
   const busca = filtro?.trim().toLocaleLowerCase('pt-BR')
   return (
-    <main className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-8">
+    <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between gap-4">
         <h1 className="text-page-title">Contas</h1>
         <Button variant="secondary" icon={RotateCcw} onClick={() => setAcao('restaurar')}>
@@ -182,8 +192,8 @@ function Contas() {
       >
         {restaurar ? (
           <p>
-            Os saldos e extratos de todas as contas voltarão ao estado inicial. Os ajustes e as
-            transferências serão apagados.
+            Os saldos, extratos e boletos voltarão ao estado inicial. Os ajustes, transferências e
+            compensações serão apagados.
           </p>
         ) : (
           acao && (
@@ -205,6 +215,6 @@ function Contas() {
           )
         )}
       </ConfirmDialog>
-    </main>
+    </div>
   )
 }
