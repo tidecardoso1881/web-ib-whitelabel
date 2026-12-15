@@ -6,10 +6,10 @@ import { ChipGroup } from '@ib/ui/controls/ChipGroup'
 import { CopyButton } from '@ib/ui/data/CopyButton'
 import { Money } from '@ib/ui/data/Money'
 import { EmptyState } from '@ib/ui/feedback/EmptyState'
-import type { Canal, Curto, DadosConta, LimiteLado, Movimento, Periodo } from '@/demo/conta'
+import type { DadosConta, Movimento } from '../HomePage'
 import { cn } from '@ib/ui/lib/cn'
 import { devolverPixPath } from '@/features/pix/routes'
-import type { Lancamento } from '@/servicos'
+
 import type { Span } from '../layout'
 import {
   Bars,
@@ -26,8 +26,13 @@ import {
   Tag,
 } from './parts'
 
+type Canal = Movimento['canal']
+type Periodo = keyof DadosConta['extrato']
+type Curto = keyof DadosConta['resumoSaidas']
+type LimiteLado = DadosConta['limites']['tipos']['Pix']['pj']
+
 export interface WidgetProps {
-  dados: DadosConta & { movimentosFuturos: Lancamento[] }
+  dados: DadosConta
   h: Span
   w: Span
 }
