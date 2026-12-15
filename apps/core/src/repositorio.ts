@@ -15,7 +15,7 @@ import {
   type AjusteCore,
   type TransferenciaCore,
   type ComprovanteCore,
-} from '../../../packages/contratos/src/core-contas.ts'
+} from '@ib/contratos/core-contas'
 import { hoje, semente } from './semente.ts'
 
 export interface RepositorioCore {

@@ -1,4 +1,4 @@
-import type { ContaCore, LancamentoCore } from '../../../packages/contratos/src/core-contas.ts'
+import type { ContaCore, LancamentoCore } from '@ib/contratos/core-contas'
 
 export function hoje() {
   return new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Sao_Paulo' }).format(new Date())

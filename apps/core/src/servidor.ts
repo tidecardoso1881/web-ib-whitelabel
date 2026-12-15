@@ -4,7 +4,7 @@ import {
   ajusteCoreSchema,
   periodoCoreSchema,
   transferenciaCoreSchema,
-} from '../../../packages/contratos/src/core-contas.ts'
+} from '@ib/contratos/core-contas'
 import { ErroCore, repositorioLocal, type RepositorioCore } from './repositorio.ts'
 
 function invalida() {

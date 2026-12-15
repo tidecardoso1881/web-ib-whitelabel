@@ -6,7 +6,7 @@ import {
   contaCoreSchema,
   lancamentoCoreSchema,
   comprovanteCoreSchema,
-} from '../../../packages/contratos/src/core-contas.ts'
+} from '@ib/contratos/core-contas'
 import { repositorioLocal } from './repositorio.ts'
 import { criarServidor } from './servidor.ts'
 
