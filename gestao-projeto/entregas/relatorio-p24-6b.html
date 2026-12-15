@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>P24-6b · Compensação de boletos</title>
+    <style>
+      body { font: 1rem/1.6 system-ui; max-width: 65ch; margin: 4rem auto; padding: 0 1.5rem }
+      li { margin-bottom: 1rem }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p>Retaguarda · P24-6b</p>
+      <h1>Compensação de boletos</h1>
+      <p>Com os dados iniciais, a compensação de R$ 1.250,35 eleva o saldo da Atlas de R$ 248.930,15 para R$ 250.180,50.</p>
+      <h2>O que conferir</h2>
+      <ol>
+        <li>Abra a <a href="http://localhost:5176/retaguarda">retaguarda</a> e confira o saldo da conta 12345-6 em Contas.</li>
+        <li>Em Boletos, localize o número 000101-2 entre os quatro boletos em aberto. Selecione Compensar, confira o pagador Mercado Vale Azul e cancele. A linha deve permanecer na tabela.</li>
+        <li>Repita a operação e confirme. Confira os três boletos restantes e o novo saldo em Contas. Recarregue a página para verificar que o crédito permanece.</li>
+        <li>Para repetir a demonstração, use Restaurar dados de exemplo. A restauração apaga ajustes, transferências e compensações de todas as contas.</li>
+      </ol>
+      <h2>Registro no core</h2>
+      <p>O core grava o boleto compensado, o saldo e o lançamento de Cobrança juntos. Duas confirmações do mesmo boleto geram um único crédito. Um boleto cancelado retorna HTTP 409.</p>
+    </main>
+  </body>
+</html>
