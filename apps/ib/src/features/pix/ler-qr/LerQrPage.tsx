@@ -1,3 +1,6 @@
+import { servicos } from '@/servicos'
+import { useMutacao } from '@/servicos/react'
+import { ConsultaEstado } from '@ib/ui/feedback/ConsultaEstado'
 import { Camera, CameraOff, QrCode, ScanLine } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link } from 'react-router'
@@ -6,7 +9,7 @@ import { Money } from '@ib/ui/data/Money'
 import { Alert } from '@ib/ui/feedback/Alert'
 import { FileDrop } from '@ib/ui/fields/FileDrop'
 import { TextField } from '@ib/ui/fields/TextField'
-import { registrarEnvio, type PixTransacao } from '@/demo/pix'
+import type { PixTransacao } from '@ib/contratos/pix'
 import { PixCard, pixLinkButton } from '../components/PixCard'
 import { usePixAuthorize } from '../components/PixAuthorize'
 import { PixPageHeader } from '../components/PixPageHeader'
@@ -261,10 +264,12 @@ function Revisar({
   onVoltar: () => void
   onPago: (t: PixTransacao) => void
 }) {
-  const { account, dados } = usePixConta()
+  const pagamento = useMutacao(servicos.pix.pagar)
+  const { account, dados, consulta } = usePixConta()
   const auth = usePixAuthorize()
   const [valorTxt, setValorTxt] = useState('')
   const [erro, setErro] = useState<string>()
+  if (!dados && (consulta.carregando || consulta.erro)) return <ConsultaEstado {...consulta} />
   if (!account || !dados) return null
 
   const cobranca = cobrancaDoQr(qr, dados.cobrancas)
@@ -283,15 +288,20 @@ function Revisar({
     setErro(undefined)
     const valor = validar()
     if (valor === null) return
-    auth.ask(() =>
-      onPago(
-        registrarEnvio(account.id, {
-          contraparte: qr.nome,
-          valor,
-          descricao: qr.descricao,
-        }),
-      ),
-    )
+    auth.ask(async () => {
+      try {
+        onPago(
+          await pagamento.executar({
+            conta: account.id,
+            destino: { via: 'codigo', payload: qr.payload },
+            valor,
+            descricao: qr.descricao,
+          }),
+        )
+      } catch (erro) {
+        setErro(erro instanceof Error ? erro.message : 'Não foi possível pagar o Pix.')
+      }
+    })
   }
 
   return (
@@ -348,7 +358,7 @@ function Revisar({
           </p>
         </PixCard>
         <div className="flex flex-wrap gap-3">
-          <Button type="submit" disabled={auth.busy}>
+          <Button type="submit" disabled={auth.busy || pagamento.executando}>
             Pagar
           </Button>
           <Button variant="secondary" onClick={onVoltar}>

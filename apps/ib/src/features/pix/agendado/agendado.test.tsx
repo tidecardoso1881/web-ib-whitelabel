@@ -113,10 +113,10 @@ describe('E6 Pix · H6.9 regras do agendamento', () => {
     expect(ativos(dados, now)).toEqual([])
   })
 
-  it('editar sem data final apaga a que havia', () => {
+  it('editar sem data final apaga a que havia', async () => {
     const a = readPix(atlas.id)!.agendamentos.find((x) => x.recorrencia === 'mensal')!
-    atualizarAgendamento(atlas.id, a.id, { ate: '2030-01-01', descricao: 'x' })
-    atualizarAgendamento(atlas.id, a.id, { ate: undefined, descricao: undefined })
+    await atualizarAgendamento(atlas.id, a.id, { ate: '2030-01-01', descricao: 'x' })
+    await atualizarAgendamento(atlas.id, a.id, { ate: undefined, descricao: undefined })
     const salvo = readPix(atlas.id)!.agendamentos.find((x) => x.id === a.id)!
     expect(salvo.ate).toBeUndefined()
     expect(salvo.descricao).toBeUndefined()
@@ -149,21 +149,21 @@ describe('E6 Pix · H6.9 regras do agendamento', () => {
     expect(maskValor('abc')).toBe('')
   })
 
-  it('editar e pular envio gravam e voltam após recarregar', () => {
+  it('editar e pular envio gravam e voltam após recarregar', async () => {
     const a = readPix(atlas.id)!.agendamentos.find((x) => x.recorrencia === 'mensal')!
-    atualizarAgendamento(atlas.id, a.id, { valor: 10.005, descricao: '' })
+    await atualizarAgendamento(atlas.id, a.id, { valor: 10.005, descricao: '' })
     let salvo = readPix(atlas.id)!.agendamentos.find((x) => x.id === a.id)!
     expect(salvo.valor).toBe(10.01)
     expect(salvo.descricao).toBeUndefined()
 
-    expect(pularEnvio(atlas.id, a.id)).toEqual({ seguinte: proximaData(a.data, 'mensal') })
+    expect(await pularEnvio(atlas.id, a.id)).toEqual({ seguinte: proximaData(a.data, 'mensal') })
     salvo = readPix(atlas.id)!.agendamentos.find((x) => x.id === a.id)!
     expect(salvo.data).toBe(proximaData(a.data, 'mensal'))
     expect(salvo.status).toBe('ativo')
 
     // Último envio da recorrência: pular cancela tudo.
-    atualizarAgendamento(atlas.id, a.id, { ate: salvo.data })
-    expect(pularEnvio(atlas.id, a.id)).toEqual({ seguinte: null })
+    await atualizarAgendamento(atlas.id, a.id, { ate: salvo.data })
+    expect(await pularEnvio(atlas.id, a.id)).toEqual({ seguinte: null })
     expect(readPix(atlas.id)!.agendamentos.find((x) => x.id === a.id)!.status).toBe('cancelado')
   })
 })

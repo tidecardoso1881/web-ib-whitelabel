@@ -8,9 +8,6 @@ const contratos = resolve(src, '../../../packages/contratos/src')
 const demo = resolve(src, 'demo')
 const features = resolve(src, 'features')
 
-// As exceções são a Home legada e o Pix até a migração integral dos seus widgets e fluxos.
-const excecoes = ['home', 'pix'].map((area) => resolve(features, area) + sep)
-
 const imports = /\b(?:from\s*|import\s*(?:\(\s*)?|require\s*\(\s*)['"]([^'"]+)['"]/g
 
 async function arquivos(pasta: string) {
@@ -30,10 +27,8 @@ function caminhoDe(origem: string, importacao: string) {
 }
 
 describe('Fronteira da camada de serviços', () => {
-  it('P00c-e impede imports diretos dos dados da demo fora das áreas legadas', async () => {
-    const fontes = (await arquivos(features)).filter(
-      (arquivo) => !excecoes.some((excecao) => arquivo.startsWith(excecao)),
-    )
+  it('P00c-e impede imports diretos dos dados da demo nas telas', async () => {
+    const fontes = (await arquivos(features)).filter((arquivo) => !/\.test\.tsx?$/.test(arquivo))
     const resultados = await Promise.all(
       fontes.map(async (arquivo) =>
         (await dependencias(arquivo))

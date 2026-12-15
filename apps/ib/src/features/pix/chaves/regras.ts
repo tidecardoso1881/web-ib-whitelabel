@@ -1,5 +1,5 @@
-import type { DemoAccount } from '@/demo/usuarios'
-import type { PixChave } from '@/demo/pix'
+import type { DemoAccount } from '@/servicos'
+import type { PixChave } from '@ib/contratos/pix'
 import {
   CHAVE_LABEL,
   formatChave,

@@ -5,7 +5,7 @@ import { DataTable } from '@ib/ui/data/DataTable'
 import { columnsFor } from '@ib/ui/data/tableSetup'
 import { Badge } from '@ib/ui/feedback/Badge'
 import { Modal } from '@ib/ui/overlays/Modal'
-import type { PixCobranca } from '@/demo/pix'
+import type { PixCobranca } from '@ib/contratos/pix'
 import { PixCard } from '../components/PixCard'
 import {
   dataCurta,

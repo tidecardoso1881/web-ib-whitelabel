@@ -4,7 +4,7 @@ import { Button } from '@ib/ui/actions/Button'
 import { Money } from '@ib/ui/data/Money'
 import { Badge } from '@ib/ui/feedback/Badge'
 import { useToast } from '@ib/ui/feedback/toastContext'
-import type { PixCobranca } from '@/demo/pix'
+import type { PixCobranca } from '@ib/contratos/pix'
 import { PixQrCode } from '../components/PixQrCode'
 import {
   baixarQrCode,

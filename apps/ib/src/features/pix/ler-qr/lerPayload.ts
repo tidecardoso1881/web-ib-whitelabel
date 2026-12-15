@@ -1,4 +1,4 @@
-import type { PixCobranca } from '@/demo/pix'
+import type { PixCobranca } from '@ib/contratos/pix'
 import { parseBrCode } from '../lib/brcode'
 import { detectChaveTipo, formatChave, isValidChave, type ChaveTipo } from '../lib/chave'
 

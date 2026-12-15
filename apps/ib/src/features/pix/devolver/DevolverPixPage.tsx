@@ -1,3 +1,4 @@
+import { ConsultaEstado } from '@ib/ui/feedback/ConsultaEstado'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { Button } from '@ib/ui/actions/Button'
@@ -9,9 +10,9 @@ import { EmptyState } from '@ib/ui/feedback/EmptyState'
 import { useToast } from '@ib/ui/feedback/toastContext'
 import { Select } from '@ib/ui/fields/Select'
 import { TextField } from '@ib/ui/fields/TextField'
-import { dadosDaConta } from '@/demo/conta'
-import { registrarDevolucao, valorDisponivelDevolucao, type PixTransacao } from '@/demo/pix'
-import { excedeAlcada, servicos } from '@/servicos'
+import type { PixTransacao } from '@ib/contratos/pix'
+import { useMutacao } from '@/servicos/react'
+import { ErroServico, excedeAlcada, servicos } from '@/servicos'
 import { maskValor, parseValor, valorParaCampo } from '../agendado/agenda'
 import { usePixAuthorize } from '../components/PixAuthorize'
 import { pixLinkButton } from '../components/PixCard'
@@ -48,9 +49,10 @@ const TRILHA = [
  */
 export function DevolverPixPage() {
   const { id = '' } = useParams()
-  const { account, dados } = usePixConta()
+  const { account, dados, consulta } = usePixConta()
   const toast = useToast()
   const auth = usePixAuthorize()
+  const devolverPix = useMutacao(servicos.pix.devolver)
   const [parte, setParte] = useState<Parte>('total')
   const [valor, setValor] = useState('')
   const [motivo, setMotivo] = useState('')
@@ -62,6 +64,7 @@ export function DevolverPixPage() {
   const ocultar = useHideValues()
 
   const cabecalho = <PixPageHeader title="Devolver Pix" crumbs={TRILHA} />
+  if (!dados && (consulta.carregando || consulta.erro)) return <ConsultaEstado {...consulta} />
   if (!account || !dados)
     return (
       <>
@@ -72,9 +75,7 @@ export function DevolverPixPage() {
 
   // O Pix recebido pode vir do extrato do Pix ou de um movimento da Home (ex.: "m2").
   const doExtrato = dados.transacoes.find((t) => t.id === id && t.direcao === 'recebido')
-  const daHome = dadosDaConta(account).movimentos.find(
-    (m) => m.id === id && m.canal === 'Pix' && m.tipo.startsWith('Pix recebido'),
-  )
+  const daHome = dados.recebidosHome.find((m) => m.id === id)
   const recebido: Recebido | undefined = doExtrato
     ? { ...doExtrato, quando: dataHoraBR(doExtrato.data) }
     : daHome && {
@@ -83,7 +84,7 @@ export function DevolverPixPage() {
         valor: Math.abs(daHome.valor),
         quando: daHome.dia === 'hoje' ? 'Hoje' : 'Ontem',
       }
-  const disponivel = valorDisponivelDevolucao(account.id, id)
+  const disponivel = dados.disponiveis[id] ?? 0
   const voltar = (
     <Link to={PIX_FEATURES.extrato.path} className={pixLinkButton}>
       Voltar ao Extrato Pix
@@ -193,20 +194,20 @@ export function DevolverPixPage() {
         setParaAprovacao(true)
         return
       }
-      const devolucao = registrarDevolucao(conta, recebido!.id, quanto, motivoFinal)
-      if (!devolucao) {
-        toast({
-          title: 'Não foi possível devolver',
-          description: 'O valor disponível mudou. Abra o Pix de novo pelo Extrato Pix.',
-          tone: 'erro',
-        })
-        return
-      }
+      const devolucao = await devolverPix.executar({
+        conta,
+        transacaoId: id,
+        valor: quanto,
+        motivo: motivoFinal,
+      })
       setFeita(devolucao)
-    } catch {
+    } catch (erro) {
       toast({
         title: 'Não foi possível devolver',
-        description: 'Tente de novo em instantes.',
+        description:
+          erro instanceof ErroServico && erro.codigo === 'limite'
+            ? 'O valor disponível mudou. Abra o Pix de novo pelo Extrato Pix.'
+            : 'Tente de novo em instantes.',
         tone: 'erro',
       })
     }
@@ -304,7 +305,9 @@ export function DevolverPixPage() {
           />
         )}
         <div className="flex flex-wrap gap-3">
-          <Button onClick={confirmar}>Devolver Pix</Button>
+          <Button loading={devolverPix.executando} onClick={confirmar}>
+            Devolver Pix
+          </Button>
           {voltar}
         </div>
       </section>

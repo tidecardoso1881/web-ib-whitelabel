@@ -1,3 +1,4 @@
+import { ConsultaEstado } from '@ib/ui/feedback/ConsultaEstado'
 import { format, isToday, isYesterday } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
 import {
@@ -88,7 +89,7 @@ function baixarCsv(linhas: PixLinha[]) {
  * abas, filtro de período, busca por nome ou chave, comprovante e "Devolver" nos recebidos.
  */
 export function ExtratoPixPage() {
-  const { account, dados } = usePixConta()
+  const { account, dados, consulta } = usePixConta()
   const toast = useToast()
   const [aba, setAba] = useState<PixAba>('todos')
   const [periodo, setPeriodo] = useState<Period>(periodoPadrao)
@@ -96,12 +97,10 @@ export function ExtratoPixPage() {
   const [busca, setBusca] = useState('')
   const [filtrando, setFiltrando] = useState(false)
 
-  const todas = useMemo(
-    () => (account && dados ? linhasDoExtrato(account.id, dados) : []),
-    [account, dados],
-  )
+  const todas = useMemo(() => (dados ? linhasDoExtrato(dados) : []), [dados])
   const filtradas = useMemo(() => filtrar(todas, { periodo, busca }), [todas, periodo, busca])
 
+  if (!dados && (consulta.carregando || consulta.erro)) return <ConsultaEstado {...consulta} />
   if (!account || !dados)
     return <EmptyState kind="erro" title="Não foi possível abrir o Pix desta conta." />
 
