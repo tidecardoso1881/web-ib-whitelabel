@@ -1,5 +1,7 @@
 import { once } from 'node:events'
-import { mkdir, mkdtemp, rm } from 'node:fs/promises'
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { boletoCoreSchema } from '@ib/contratos/core-boletos'
+import { semente } from './semente.ts'
 import { join } from 'node:path'
 import { afterEach, beforeEach, expect, test } from 'vitest'
 import {
@@ -66,6 +68,48 @@ async function saldo(id = 'atlas') {
 async function extrato(id = 'atlas', filtro = '') {
   return lancamentoCoreSchema.array().parse(await enviar('/contas/' + id + '/lancamentos' + filtro))
 }
+
+const abertos = async () =>
+  boletoCoreSchema.array().parse(await enviar('/admin/boletos?status=aberto'))
+
+test('compensa uma vez mesmo com pedidos simultâneos e após reiniciar o core', async () => {
+  const lista = await abertos()
+  expect(lista).toHaveLength(4)
+  expect(new Set(lista.map((b) => b.conta))).toEqual(new Set(['atlas', 'nova-rota']))
+  const boleto = lista[0]
+  const anterior = await saldo(boleto.conta)
+  const rota = '/admin/boletos/' + boleto.id + '/compensar'
+  const resultado = { ...boleto, status: 'compensado' }
+  expect(await Promise.all([enviar(rota, {}), enviar(rota, {})])).toEqual([resultado, resultado])
+  await parar()
+  await iniciar()
+  expect(await enviar(rota, {})).toEqual(resultado)
+  expect(await abertos()).toEqual(lista.slice(1))
+  expect(await saldo(boleto.conta)).toBe(anterior + boleto.valorCentavos)
+  const creditos = (await extrato(boleto.conta)).filter((m) => m.canal === 'Cobrança')
+  expect(creditos).toHaveLength(1)
+  expect(creditos[0]).toMatchObject({
+    valor: boleto.valorCentavos,
+    contraparte: boleto.pagador,
+    origem: { id: boleto.id },
+  })
+  await enviar('/admin/semente', {})
+  expect(await abertos()).toHaveLength(4)
+  expect(await saldo(boleto.conta)).toBe(anterior)
+})
+
+test('recusa boleto cancelado, id desconhecido, valor enviado e filtro inválido', async () => {
+  const estado = semente()
+  const boleto = estado.boletos[0]
+  boleto.status = 'cancelado'
+  await writeFile(join(pasta, 'core.json'), JSON.stringify(estado))
+  await enviar('/admin/boletos/' + boleto.id + '/compensar', {}, 409)
+  await enviar('/admin/boletos/inexistente/compensar', {}, 404)
+  await enviar('/admin/boletos/' + estado.boletos[1].id + '/compensar', { valorCentavos: 1 }, 400)
+  await enviar('/admin/boletos?status=outro', undefined, 400)
+  expect(await abertos()).toEqual(estado.boletos.slice(1))
+  expect(await enviar('/admin/contas')).toEqual(estado.contas)
+})
 
 test('lista as contas administrativas com os saldos atuais em centavos', async () => {
   await enviar('/admin/ajustes', ajuste)

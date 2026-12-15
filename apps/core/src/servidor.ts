@@ -1,5 +1,6 @@
 import { createServer, type IncomingMessage } from 'node:http'
 import { z } from 'zod'
+import { boletoCoreSchema } from '@ib/contratos/core-boletos'
 import {
   ajusteCoreSchema,
   periodoCoreSchema,
@@ -39,6 +40,12 @@ async function executar(req: IncomingMessage, repo: RepositorioCore) {
   const [caminho, consulta] = (req.url ?? '').split('?', 2)
   if (req.method === 'GET') {
     if (caminho === '/core/admin/contas') return repo.listarContas()
+    if (caminho === '/core/admin/boletos') {
+      const filtros = z.strictObject({ status: boletoCoreSchema.shape.status.optional() })
+      return repo.listarBoletos(
+        validar(filtros, Object.fromEntries(new URLSearchParams(consulta))).status,
+      )
+    }
     const rota = /^\/core\/contas\/([^/]+)(\/lancamentos)?$/.exec(caminho)
     if (rota) {
       const id = validar(z.string().min(1).max(150), rota[1])
@@ -48,6 +55,11 @@ async function executar(req: IncomingMessage, repo: RepositorioCore) {
     }
   }
   if (req.method === 'POST') {
+    const boleto = /^\/core\/admin\/boletos\/([^/]+)\/compensar$/.exec(caminho)
+    if (boleto) {
+      validar(z.strictObject({}), await corpo(req))
+      return repo.compensar(validar(boletoCoreSchema.shape.id, boleto[1]))
+    }
     switch (caminho) {
       case '/core/transferencias':
         return repo.transferir(validar(transferenciaCoreSchema, await corpo(req)))
