@@ -84,7 +84,9 @@ export function criarServidor(core: ClienteCore) {
 }
 
 export function iniciarBff(porta = 5173) {
-  const core = clienteHttp(process.env.CORE_URL ?? 'http://127.0.0.1:' + (porta + 9))
+  const core = clienteHttp(
+    process.env.CORE_URL ?? 'http://127.0.0.1:' + (process.env.CORE_PORT ?? porta + 9),
+  )
   return criarServidor(core).listen(Number(process.env.BFF_PORT ?? porta + 10), '127.0.0.1')
 }
 
