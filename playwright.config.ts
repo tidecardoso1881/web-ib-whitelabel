@@ -6,7 +6,7 @@ import type { Opcoes } from './e2e/support/fixtures'
  * critérios das histórias (Dado / Quando / Então). Rodam em 4 combinações:
  * computador e tablet, cada um no tema Escuro e no Claro. Convenção em e2e/README.md.
  */
-const PORT = 4173
+const PORT = Number(process.env.PW_PORT ?? 4173)
 const CI = !!process.env.CI
 
 // Fora do CI dá para apontar para um Chromium já instalado (ex.: /opt/pw-browsers/chromium).
@@ -22,11 +22,20 @@ const tablet = {
 
 export default defineConfig<Opcoes>({
   testDir: './e2e',
+  tsconfig: './tsconfig.e2e.json',
   fullyParallel: true,
   forbidOnly: CI,
   retries: CI ? 1 : 0,
   workers: CI ? 2 : undefined,
-  reporter: CI ? [['list'], ['html', { open: 'never' }], ['github']] : [['list']],
+  // No CI, o JSON alimenta o resumo curto comentado no PR (scripts/ci/resumo-e2e.mjs).
+  reporter: CI
+    ? [
+        ['list'],
+        ['html', { open: 'never' }],
+        ['github'],
+        ['json', { outputFile: 'test-results/resultado-e2e.json' }],
+      ]
+    : [['list']],
   use: {
     baseURL: `http://localhost:${PORT}`,
     locale: 'pt-BR',
@@ -41,10 +50,10 @@ export default defineConfig<Opcoes>({
     { name: 'tablet-escuro', use: { ...tablet, tema: 'dark', dispositivo: 'tablet' } },
     { name: 'tablet-claro', use: { ...tablet, tema: 'light', dispositivo: 'tablet' } },
   ],
-  // Testa o build de produção, o mesmo que vai para a vitrine.
+  // Faz o build dos dois apps e testa pelo encaminhamento do Comercial.
   webServer: {
-    command: `npm run build && npx vite preview --port ${PORT} --strictPort`,
-    url: `http://localhost:${PORT}`,
+    command: `npm run build && npm run preview -- --port ${PORT} --strictPort`,
+    url: `http://localhost:${PORT}/montar`,
     reuseExistingServer: !CI,
     timeout: 180_000,
     // Liga a página de administração de recursos (P00b) só no build dos testes.

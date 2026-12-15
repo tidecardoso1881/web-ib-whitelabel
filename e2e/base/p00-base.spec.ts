@@ -27,7 +27,7 @@ async function carregarOperacoes(page: Page) {
     const resultado = await build({
       configFile: false,
       define: { 'process.env.NODE_ENV': '"production"' },
-      resolve: { alias: { '@': fileURLToPath(new URL('../../src', import.meta.url)) } },
+      resolve: { alias: { '@': fileURLToPath(new URL('../../apps/ib/src', import.meta.url)) } },
       logLevel: 'error',
       build: {
         write: false,

@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { gerarCodigoConvenio } from '../../src/features/transferencias/pagar/comum/codigoPagamento'
+import { gerarCodigoConvenio } from '@/features/transferencias/pagar/comum/codigoPagamento'
 import {
   entrarDireto,
   expect,
@@ -302,21 +302,14 @@ test.describe('H7.5 Pagar contas e tributos', () => {
     await semRolagemLateral(page)
     // O avatar da moldura tem um defeito registrado no E3 (WCAG 2.5.3).
     const ignorar = ['label-content-name-mismatch']
-    // Sem o mouse em cima de um botão: o hover do botão ghost no tema Claro tem contraste baixo (componente).
-    await page.mouse.move(0, 0)
     expect(await violacoesDeAcessibilidade(page, ignorar)).toEqual([])
     await page.getByRole('textbox', { name: campo }).fill('123')
     await page.getByRole('textbox', { name: campo }).blur()
-    // Com erro na tela vale a mesma exceção de contraste do texto de erro (Field, tema Claro).
-    await page.mouse.move(0, 0)
-    expect(await violacoesDeAcessibilidade(page, [...ignorar, 'color-contrast'])).toEqual([])
+    expect(await violacoesDeAcessibilidade(page, ignorar)).toEqual([])
     await page.getByRole('radio', { name: /Preencher DARF/ }).click()
     await continuar(page)
     await semRolagemLateral(page)
-    // O texto de erro dos campos (text-danger do componente Field) tem contraste baixo no tema Claro:
-    // defeito do componente compartilhado, registrado na Entrega do P04; aqui só este passo ignora o contraste.
-    await page.mouse.move(0, 0)
-    expect(await violacoesDeAcessibilidade(page, [...ignorar, 'color-contrast'])).toEqual([])
+    expect(await violacoesDeAcessibilidade(page, ignorar)).toEqual([])
     await preencherDarf(page, {
       receita: '2089',
       periodo: '102026',
@@ -325,8 +318,6 @@ test.describe('H7.5 Pagar contas e tributos', () => {
     })
     await continuar(page)
     await semRolagemLateral(page)
-    // Sem o mouse em cima de um botão: o hover do botão ghost no tema Claro tem contraste baixo (componente).
-    await page.mouse.move(0, 0)
     expect(await violacoesDeAcessibilidade(page, ignorar)).toEqual([])
   })
 

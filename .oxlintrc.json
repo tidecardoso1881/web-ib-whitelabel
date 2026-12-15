@@ -7,8 +7,48 @@
   },
   "overrides": [
     {
-      "files": ["src/features/**/*"],
-      "excludeFiles": ["src/features/pix/**/*", "src/features/home/**/*"],
+      "files": ["packages/tema/**/*"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "react",
+                  "react/*",
+                  "react-dom",
+                  "react-dom/*",
+                  "react-router",
+                  "react-router/*"
+                ],
+                "message": "O pacote @ib/tema não usa React."
+              },
+              {
+                "group": ["@/*"],
+                "message": "O pacote @ib/tema não importa do app. Receba o que precisar por parâmetro."
+              }
+            ]
+          }
+        ],
+        "no-restricted-globals": [
+          "error",
+          { "name": "window", "message": "O pacote @ib/tema não usa o navegador (DOM)." },
+          { "name": "document", "message": "O pacote @ib/tema não usa o navegador (DOM)." },
+          { "name": "localStorage", "message": "Receba o armazenamento por parâmetro." },
+          { "name": "sessionStorage", "message": "Receba o armazenamento por parâmetro." },
+          { "name": "navigator", "message": "O pacote @ib/tema não usa o navegador (DOM)." },
+          { "name": "location", "message": "O pacote @ib/tema não usa o navegador (DOM)." },
+          { "name": "history", "message": "O pacote @ib/tema não usa o navegador (DOM)." },
+          { "name": "Image", "message": "O pacote @ib/tema não usa o navegador (DOM)." },
+          { "name": "HTMLElement", "message": "O pacote @ib/tema não usa o navegador (DOM)." },
+          { "name": "Element", "message": "O pacote @ib/tema não usa o navegador (DOM)." }
+        ]
+      }
+    },
+    {
+      "files": ["apps/ib/src/features/**/*"],
+      "excludeFiles": ["apps/ib/src/features/pix/**/*", "apps/ib/src/features/home/**/*"],
       "rules": {
         "no-restricted-imports": [
           "error",

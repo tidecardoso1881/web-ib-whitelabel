@@ -1,7 +1,6 @@
 import type { Page } from '@playwright/test'
 import { wcagContrast } from 'culori'
-import { encodeBrand } from '../../src/theme/brand/share'
-import { parseBrand } from '../../src/theme/brand/schema'
+import { encodeBrand, parseBrand } from '@ib/tema'
 import { entrarDireto, expect, semRolagemLateral, test } from '../support/fixtures'
 
 const fill = '#3cc8c1'
@@ -170,6 +169,7 @@ test('P15-f links do cabeçalho e do menu administrador abrem as páginas', asyn
   await expect(page).toHaveURL(/\/componentes$/)
   await navigation(page).getByRole('link', { name: 'Início' }).click()
   await expect(page).toHaveURL(/\/$/)
+  await expect(page.getByRole('heading', { name: /monte o internet banking/i })).toBeVisible()
 
   await page.goto('/banco')
   await avatar.click()
@@ -177,4 +177,5 @@ test('P15-f links do cabeçalho e do menu administrador abrem as páginas', asyn
   await expect(page).toHaveURL(/\/tema$/)
   await navigation(page).getByRole('link', { name: 'Início' }).click()
   await expect(page).toHaveURL(/\/$/)
+  await expect(page.getByRole('heading', { name: /monte o internet banking/i })).toBeVisible()
 })

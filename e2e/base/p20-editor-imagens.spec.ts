@@ -86,6 +86,11 @@ test.describe('P20 Monte seu banco: imagens obrigatórias', () => {
     await expect(page.getByText(/Falta/)).toHaveCount(0)
     await seguir(page).click()
     await expect(page).toHaveURL(/\/entrar$/)
+    await expect(page.getByRole('heading', { name: 'Acesse sua conta' })).toBeVisible()
+    await expect(page.getByRole('img', { name: 'Logo do seu banco' })).toHaveAttribute(
+      'src',
+      'data:image/png;base64,' + PNG,
+    )
   })
 
   test('P20-c "Remover os logos" volta a bloquear', async ({ page }) => {

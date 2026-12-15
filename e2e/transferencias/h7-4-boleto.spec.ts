@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test'
 import {
   gerarCodigoConvenio,
   gerarLinhaBoleto,
-} from '../../src/features/transferencias/pagar/comum/codigoPagamento'
+} from '@/features/transferencias/pagar/comum/codigoPagamento'
 import {
   digitarToken,
   entrarDireto,

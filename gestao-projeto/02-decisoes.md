@@ -4,18 +4,53 @@ Mais recentes no topo. "Tide" = decidido pelo Tide; "proposta aceita" = recomend
 
 ## 14/12/2026
 
-### Monorepo com cinco projetos e um pacote de componentes (Tide)
+### CI mais econômico: automações 1 a 4 (Tide)
 
-- **O quê.** O repositório vira um monorepo com cinco projetos: **Comercial** (Monte seu banco, só a degustação), **Internet banking**, **CMS** (configuração por cliente), **BFF** e **App**. Os componentes compartilhados viram um pacote próprio, usado pelos projetos.
-- **Quando.** Só depois que os cartões em andamento terminarem (prévia do portal P18/P18b e a correção da Cobrança P23/P23b). Nada muda na estrutura antes disso.
-- **Ordem.**
-  1. Mover o projeto atual para dentro do monorepo sem mudar o comportamento.
-  2. Extrair os componentes compartilhados para o pacote.
-  3. Separar o Comercial do Internet banking.
-  4. Criar o CMS.
-  5. Por último, o BFF e o App.
-- **A prévia do Comercial não carrega o Internet banking (Tide).** O Comercial terá telas de prévia próprias, montadas com os componentes compartilhados e dados fictícios. Ele nunca embute nem carrega o IB. A prévia atual por iframe do portal (P18/P18b) é provisória e sai na separação do Comercial.
-- **Por quê.** Cada produto evolui e é publicado separado, e o App e o BFF reaproveitam os contratos de serviço e os componentes sem copiar código.
+- **PR só de documentação ou de testes unitários não roda testes de navegador.**
+- **PR roda os testes de navegador só da área alterada** (e de quem usa o código dela, mais a varredura e a regressão). Mudança em arquivo comum roda tudo.
+- **O envio para `develop` e `main` e os PRs para `main` rodam sempre a bateria completa.**
+- **Guarda do repositório limpo no CI:** PR com arquivo de processo fica vermelho.
+- **Resumo dos testes comentado no PR**, para o agente não ler o log inteiro.
+- Detalhes e as outras 7 automações propostas: [licoes-aprendidas.md](licoes-aprendidas.md).
+
+### Arquitetura atualizada: oito projetos (Tide)
+
+- **Retaguarda com BFF próprio.** Novo projeto `apps/bff-retaguarda`: confere o crachá de operador e chama a API de administração do core. A retaguarda não fala direto com o core (substitui o item da decisão abaixo).
+- **Core e BFFs em Node com TypeScript**, com contrato do core em OpenAPI e as regras de dinheiro (centavos inteiros, validação de entrada, transações, idempotência, lançamentos imutáveis).
+- **Ferramentas confirmadas:** npm workspaces e app em React Native com Expo.
+- Desenho e estado de cada passo: [arquitetura.md](arquitetura.md).
+
+### Monorepo com sete projetos e pacotes compartilhados (Tide)
+
+Desenho completo: artefato "Arquitetura do monorepo" (14/12). Começa só depois dos cartões em andamento (P18/P18b, P23/P23b e P23c).
+
+- **Projetos em `apps/`.**
+  - **comercial**: landing e Monte seu banco, com prévia própria.
+  - **ib**: o Internet Banking.
+  - **cms**: cadastro de cada cliente (logo, nome, cores, imagens, layout do login).
+  - **bff**: porta única do IB e do app. Guarda só sessão e cache, nunca dados de negócio.
+  - **core**: core bancário simulado, único dono do banco de dados. Contas, saldos e lançamentos; transferência debita uma conta e credita outra.
+  - **retaguarda**: sistema dos operadores (clientes, contas, ajuste de saldo, simulação de eventos como compensação de boleto). Fala direto com o core por uma API de administração com permissão de operador, sem passar pelo BFF dos clientes.
+  - **app**: aplicativo de celular.
+- **Pacotes em `packages/`.** `ui` (design system, componentes e catálogo), `tema` (paleta, contraste, claro e escuro) e `contratos` (o que o BFF promete entregar). Pacotes só usam uns aos outros, nunca um projeto de `apps/`.
+- **Fronteiras (checagem automática no CI a partir do passo 3).**
+  - Comercial e IB não se usam em nenhum sentido.
+  - A marca do cliente sempre vem do CMS.
+  - Até o CMS, Comercial e IB rodam na mesma origem por encaminhamento do servidor do Comercial.
+  - Só o BFF e a retaguarda falam com o core.
+  - O app usa tema, contratos e BFF, não os componentes web.
+- **A prévia do Comercial não carrega o IB (Tide).** O Comercial terá telas de prévia próprias, montadas com os componentes compartilhados e dados fictícios. Ele nunca embute nem carrega o IB. A prévia atual por iframe do portal (P18/P18b) é provisória e sai no passo 3.
+- **Banco de dados (Tide).** Supabase (PostgreSQL), pertence ao core. Sem regras dentro do banco (nem funções nem gatilhos): as regras ficam no código do core. O acesso automático do navegador ao banco fica desligado e a chave fica só no core.
+- **Ordem da migração.**
+  1. Mover o projeto atual para `apps/ib` sem mudar nada; todos os testes verdes.
+  2. Extrair `ui`, `tema` e `contratos` para `packages/`.
+  3. Separar o Comercial do IB, com prévia própria, e ligar a checagem de fronteiras.
+  4. Criar o CMS; a marca sai do navegador.
+  5. Core simulado e BFF juntos (o core primeiro).
+  6. Retaguarda.
+  7. App.
+- **Ferramentas (propostas).** npm workspaces (Turborepo só se os testes ficarem lentos); Node com TypeScript no BFF e no core; React Native com Expo no app.
+- **Por quê.** Cada produto evolui e é publicado separado, e o IB pode um dia ser vendido sozinho (SaaS ou código) sem desmontar nada. Em aberto: SaaS ou entrega de código.
 
 ## 12/12/2026
 

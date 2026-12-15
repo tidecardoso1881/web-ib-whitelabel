@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-14 · CI mais econômico
+
+- PR só de documentação ou de testes unitários não roda os testes de navegador; PR de uma tela roda só a área dela; `develop` e `main` continuam com a bateria completa.
+- O CI barra PR com arquivo de processo (repositório limpo) e comenta no PR um resumo curto dos testes de navegador.
+
+## 2026-12-14 · Lições aprendidas e economia de tokens
+
+- Novo [licoes-aprendidas.md](licoes-aprendidas.md): o que funcionou e o que custou caro de 11 a 14/12, guia de economia de tokens para o orquestrador e os devs, e 11 automações propostas com esforço e economia estimada (aguardam o ok do Tide).
+
+## 2026-12-14 · Arquitetura do monorepo documentada
+
+- README da raiz reescrito: estrutura `apps/` e `packages/`, o que cada projeto faz e em que passo está, como rodar, regras de fronteira e fluxo de branches (main, develop, feature).
+- Novo [arquitetura.md](arquitetura.md) com os diagramas (quem usa o quê, caminho dos dados), a ordem da migração e as decisões.
+
 ## 2026-12-14 · Release: IB completo aprovado
 
 - O Tide aprovou na tela todas as telas de P03 a P16 (e as correções b, c e d). Tudo foi para a main (PR 76).
