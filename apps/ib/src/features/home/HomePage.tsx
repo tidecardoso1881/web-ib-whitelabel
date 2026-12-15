@@ -16,7 +16,7 @@ import {
 } from '@dnd-kit/sortable'
 import { LayoutDashboard, Plus, RotateCcw } from 'lucide-react'
 import { format, isToday, isYesterday, subDays } from 'date-fns'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useBlocker } from 'react-router'
 import { Button } from '@ib/ui/actions/Button'
 import { PageHeader } from '@ib/ui/navigation/PageHeader'
@@ -26,11 +26,9 @@ import { Skeleton, SkeletonGroup } from '@ib/ui/feedback/Skeleton'
 import { useToast } from '@ib/ui/feedback/toastContext'
 import { ConfirmDialog } from '@ib/ui/overlays/ConfirmDialog'
 import { Sheet } from '@ib/ui/overlays/Sheet'
-import { dadosDaConta, type Movimento } from '@/demo/conta'
-import { valorDisponivelDevolucao } from '@/demo/pix'
 import { cn } from '@ib/ui/lib/cn'
 import { isPortalPreview } from '@/lib/portalPreview'
-import { demoUser, findAccount, servicos } from '@/servicos'
+import { assinar, demoUser, servicos } from '@/servicos'
 import { useConsulta, useSession } from '@/servicos/react'
 import { useBrand } from '@ib/ui/theme/BrandContext'
 import { brandKeyOf, layoutKey, move, WIDGET_IDS, type WidgetId } from './layout'
@@ -60,8 +58,26 @@ async function consultarExtrato(conta: string) {
   return { semana, quinzena, mes, futuros }
 }
 
+export interface Movimento {
+  id: string
+  dia: 'hoje' | 'ontem'
+  canal: 'Pix' | 'TED' | 'TEF' | 'Pagamentos'
+  tipo: string
+  contraparte: string
+  valor: number
+  acao?: 'comprovante' | 'devolver'
+}
+
+export type DadosConta = NonNullable<ReturnType<typeof useDadosHome>['dados']>
+
 function useDadosHome(conta: string | null | undefined) {
-  const contaAtual = findAccount(conta)
+  const widgets = useConsulta(
+    conta ? ['home', conta] : null,
+    () => servicos.home.widgets({ conta: conta ?? '' }),
+    [conta],
+  )
+  const atualizarWidgets = widgets.recarregar
+  useEffect(() => assinar('pix', atualizarWidgets), [atualizarWidgets])
   const extrato = useConsulta(
     conta ? ['lancamentos', conta] : null,
     () => consultarExtrato(conta ?? ''),
@@ -84,10 +100,13 @@ function useDadosHome(conta: string | null | undefined) {
     () => servicos.multicontas.consolidado({ usuario }),
     [usuario],
   )
-  const falha = [extrato, aprovacoes, limites, multicontas].find((consulta) => consulta.erro)
+  const falha = [widgets, extrato, aprovacoes, limites, multicontas].find(
+    (consulta) => consulta.erro,
+  )
   const estado = {
     erro: falha?.erro ?? null,
     recarregar: () => {
+      widgets.recarregar()
       extrato.recarregar()
       aprovacoes.recarregar()
       limites.recarregar()
@@ -96,19 +115,30 @@ function useDadosHome(conta: string | null | undefined) {
     carregando:
       !falha &&
       !!conta &&
-      (extrato.carregando || aprovacoes.carregando || limites.carregando || multicontas.carregando),
+      (widgets.carregando ||
+        extrato.carregando ||
+        aprovacoes.carregando ||
+        limites.carregando ||
+        multicontas.carregando),
   }
-  if (!contaAtual || !extrato.dados || !aprovacoes.dados || !limites.dados || !multicontas.dados)
+  if (
+    !conta ||
+    !widgets.dados ||
+    !extrato.dados ||
+    !aprovacoes.dados ||
+    !limites.dados ||
+    !multicontas.dados
+  )
     return { ...estado, dados: null }
 
+  const { devolviveis, ...complementos } = widgets.dados
   const movimentos = extrato.dados.semana.itens.flatMap((l): Movimento[] => {
     const data = new Date(l.data.length === 10 ? `${l.data}T00:00:00` : l.data)
     const hoje = isToday(data)
     if (!hoje && !isYesterday(data)) return []
     const canal =
       l.canal === 'Pix' || l.canal === 'TED' || l.canal === 'TEF' ? l.canal : 'Pagamentos'
-    const devolvivel =
-      canal === 'Pix' && l.valor > 0 && valorDisponivelDevolucao(contaAtual.id, l.id) > 0
+    const devolvivel = canal === 'Pix' && l.valor > 0 && devolviveis.includes(l.id)
     return [
       {
         id: l.id,
@@ -136,14 +166,14 @@ function useDadosHome(conta: string | null | undefined) {
   return {
     ...estado,
     dados: {
-      ...dadosDaConta(contaAtual),
+      ...complementos,
       extrato: { '7': semana, '15': quinzena, '30': mes, futuros },
       movimentos,
       movimentosFuturos: futuros.itens,
       aprovacoes: grupos.filter((g) => g.pendentes > 0),
       limites: limites.dados,
       multicontas: {
-        ...dadosDaConta(contaAtual).multicontas,
+        ...complementos.multicontas,
         saldoTotal: multicontas.dados.saldoTotal,
         contas: multicontas.dados.quantidadeContas,
         agendadas: multicontas.dados.quantidadeAgendada,

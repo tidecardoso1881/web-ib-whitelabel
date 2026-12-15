@@ -8,7 +8,7 @@ import { Combobox } from '@ib/ui/fields/Combobox'
 import { TextField } from '@ib/ui/fields/TextField'
 import { Alert } from '@ib/ui/feedback/Alert'
 import { Sheet } from '@ib/ui/overlays/Sheet'
-import type { PixAgendamento, PixDados, PixRecorrencia } from '@/demo/pix'
+import type { PixAgendamento, PixDados, PixRecorrencia } from '@ib/contratos/pix'
 import { chaveResumo, detectChaveTipo, formatChave, normalizeChave } from '../lib/chave'
 import {
   RECORRENCIA_LABEL,
