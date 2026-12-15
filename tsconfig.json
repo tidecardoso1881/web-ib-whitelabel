@@ -6,6 +6,7 @@
     { "path": "./packages/ui" },
     { "path": "./apps/ib" },
     { "path": "./apps/comercial" },
+    { "path": "./apps/cms" },
     { "path": "./tsconfig.e2e.json" }
   ]
 }

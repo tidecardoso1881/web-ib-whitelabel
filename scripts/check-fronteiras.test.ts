@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { checkSource } from './check-fronteiras.mjs'
 
 const workspaces = [
+  { pasta: 'apps/cms', nome: '@ib/cms', dependencias: {} },
   { pasta: 'apps/ib', nome: '@ib/ib', dependencias: {} },
   { pasta: 'apps/core', nome: '@ib/core', dependencias: {} },
   { pasta: 'apps/comercial', nome: 'comercial', dependencias: {} },
@@ -13,6 +14,8 @@ const workspaces = [
 
 describe('check-fronteiras', () => {
   it.each([
+    ['apps/cms', "import { createClient } from '@supabase/supabase-js'", 'supabase-core'],
+    ['apps/cms', "import '@ib/ib'", 'app-app'],
     ['packages/tema', "import '@/config'", 'alias-app'],
     ['packages/ui', "import { a } from '@ib/ib/config'", 'pacote-app'],
     ['packages/ui', "export * as config from '../../../apps/ib/src/config'", 'pacote-app'],
