@@ -3,9 +3,11 @@ import { once } from 'node:events'
 import { fileURLToPath } from 'node:url'
 import { build, createServer, preview } from 'vite'
 import { criarServidor } from '../apps/cms/src/servidor.ts'
+import { criarServidor as criarCore } from '../apps/core/src/servidor.ts'
 
 const raiz = new URL('../', import.meta.url)
 const ib = { root: fileURLToPath(new URL('apps/ib/', raiz)), base: '/__ib/' }
+const retaguarda = { root: fileURLToPath(new URL('apps/retaguarda/', raiz)), base: '/retaguarda/' }
 const comercial = { root: fileURLToPath(new URL('apps/comercial/', raiz)) }
 const { values, positionals } = parseArgs({
   allowPositionals: true,
@@ -16,6 +18,7 @@ const [modo] = positionals
 if (modo === 'build') {
   await build(ib)
   await build(comercial)
+  await build(retaguarda)
 } else {
   if (modo !== 'dev' && modo !== 'preview') throw new Error('Use dev, preview ou build.')
   const port = Number(values.port ?? (modo === 'dev' ? 5173 : 4173))
@@ -24,13 +27,24 @@ if (modo === 'build') {
 
   const interna = { host: '127.0.0.1', port: portaIb, strictPort: true }
   const portaCms = Number(process.env.CMS_PORT ?? port + 8)
+  const portaCore = Number(process.env.CORE_PORT ?? port + 9)
+  const portaRetaguarda = port + 10
   const entrada = {
     host: values.host ?? 'localhost',
     port,
     strictPort: true,
-    proxy: { '/api/cms/': 'http://127.0.0.1:' + portaCms },
+    proxy: {
+      '^/core/admin/': 'http://127.0.0.1:' + portaCore,
+      '^/retaguarda(?:/|\\?|$)': {
+        target: 'http://127.0.0.1:' + portaRetaguarda,
+        ws: true,
+        rewrite: (path) => path.replace(/^\/retaguarda(?=\?|$)/, '/retaguarda/'),
+      },
+      '/api/cms/': 'http://127.0.0.1:' + portaCms,
+    },
     cors: false,
   }
+  const core = criarCore()
   const cms = criarServidor()
   const servidores = []
 
@@ -54,6 +68,7 @@ if (modo === 'build') {
   }
 
   async function fechar() {
+    core.close()
     cms.close()
     await Promise.all(servidores.map((servidor) => servidor.close()))
   }
@@ -61,6 +76,9 @@ if (modo === 'build') {
   try {
     cms.listen(portaCms, '127.0.0.1')
     await once(cms, 'listening')
+    core.listen(portaCore, '127.0.0.1')
+    await once(core, 'listening')
+    await subir(retaguarda, { ...interna, port: portaRetaguarda })
     await subir(ib, interna)
     const servidor = await subir(comercial, entrada)
     servidor.printUrls()
