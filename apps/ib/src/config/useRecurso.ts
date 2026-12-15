@@ -1,4 +1,3 @@
-import { isPortalPreview } from '@/lib/portalPreview'
 import { recursoDaRota, recursoPorId, type Recurso, type RecursoId } from './recursos'
 import { lerBloqueados, useBloqueados } from './recursosStore'
 
@@ -7,8 +6,6 @@ export function recursoLiberado(
   id: RecursoId,
   bloqueados: readonly RecursoId[] = lerBloqueados(),
 ): boolean {
-  // A prévia tem o próprio recorte de telas. O admin controla seu acesso pelo recurso da vitrine.
-  if (isPortalPreview && id !== 'vitrine.previa-portal') return true
   let atual: Recurso | undefined = recursoPorId(id)
   while (atual) {
     if (bloqueados.includes(atual.id)) return false

@@ -10,8 +10,6 @@ import { areaFromPath, areaPath, findArea } from './areas'
 import { Footer } from './Footer'
 import { Topbar } from './Topbar'
 import { ContatoLauncher } from '@ib/ui/contato'
-import { PreviewOutlet } from '@/features/vitrine/previa/PreviewOutlet'
-import { isPortalPreview } from '@/lib/portalPreview'
 
 /**
  * Moldura do banco (E3): menu lateral, topo, a área atual e o rodapé. No computador o menu
@@ -76,14 +74,8 @@ export function PortalLayout() {
         <Topbar onOpenMenu={drawer ? () => setExpanded(true) : undefined} />
         <main id="conteudo" className="flex flex-1 flex-col px-6 py-6">
           <Toaster position="top">
-            {isPortalPreview ? (
-              <PreviewOutlet />
-            ) : (
-              <>
-                <Outlet />
-                <ContatoLauncher />
-              </>
-            )}
+            <Outlet />
+            <ContatoLauncher />
           </Toaster>
         </main>
         <Footer />

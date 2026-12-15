@@ -5,7 +5,7 @@ const areas = ['Início', 'Pix', 'Transferências e pagamentos', 'Crédito', 'Aj
 const aviso = 'Na prévia é só para olhar'
 
 function previa(page: Page) {
-  return page.frameLocator('iframe[title="Prévia do portal"]')
+  return page.getByRole('region', { name: 'Prévia do portal', exact: true })
 }
 
 function menu(page: Page) {
@@ -23,13 +23,12 @@ test('P18-a o editor exibe a Home, o cabeçalho e o rodapé do portal', async ({
   await page.goto('/montar')
   const portal = previa(page)
   await expect(menu(page)).toBeVisible()
-  await expect(portal.getByRole('banner')).toContainText('Saldo disponível')
+  await expect(portal.locator('header').first()).toContainText('Saldo disponível')
   await expect(portal.getByRole('heading', { name: /Olá, Marina/ })).toBeVisible()
   await expect(portal.getByRole('heading', { name: 'Extrato', exact: true })).toBeVisible()
-  await expect(portal.getByRole('contentinfo')).toContainText('Avalie o internet banking')
-  const size = await portal
-    .locator('html')
-    .evaluate(() => ({ width: innerWidth, height: innerHeight }))
+  await expect(portal.locator('footer')).toContainText('Avalie o internet banking')
+  await expect(page.locator('iframe')).toHaveCount(0)
+  const size = await portal.evaluate((el) => ({ width: el.clientWidth, height: el.clientHeight }))
   expect(size).toEqual({ width: 1440, height: 900 })
   await semRolagemLateral(page)
 })
@@ -38,7 +37,7 @@ test('P18b-a o menu abre somente as cinco áreas do recorte, na ordem', async ({
   await page.addInitScript(() => localStorage.setItem('ib:recursos-perfil', 'comercial'))
   await page.goto('/montar')
   const portal = previa(page)
-  const main = portal.getByRole('main')
+  const main = portal.getByRole('region', { name: 'Conteúdo da prévia' })
   await expect(menu(page).getByRole('list').getByRole('listitem')).toHaveText(areas)
   for (const name of areas.slice(1)) {
     await menu(page).getByRole('button', { name, exact: true }).click()
@@ -58,7 +57,7 @@ test('P18b-a o menu abre somente as cinco áreas do recorte, na ordem', async ({
 
 test('P18b-b Pix só oferece Receber Pix e Transferências só oferece TED', async ({ page }) => {
   await page.goto('/montar')
-  const main = previa(page).getByRole('main')
+  const main = previa(page).getByRole('region', { name: 'Conteúdo da prévia' })
   await menu(page).getByRole('button', { name: 'Pix', exact: true }).click()
   const atalhosPix = main.getByRole('navigation', { name: 'Atalhos do Pix' }).getByRole('button')
   await expect(atalhosPix).toHaveText(['Receber Pix'])
@@ -84,9 +83,9 @@ test('P18b-b Pix só oferece Receber Pix e Transferências só oferece TED', asy
 })
 
 test('P18b-c bloqueia ações na Home, no Pix, na TED, no Crédito e na Ajuda', async ({ page }) => {
-  await page.goto('/previa/portal')
-  const lateral = page.getByRole('navigation', { name: 'Menu principal' })
-  const main = page.getByRole('main')
+  await page.goto('/montar')
+  const lateral = menu(page)
+  const main = previa(page).getByRole('region', { name: 'Conteúdo da prévia' })
   const antes = await armazenamento(page)
   const confiraAviso = async () => {
     await expect(main.getByText(aviso, { exact: true })).toBeVisible()
@@ -144,7 +143,7 @@ test('P18b-c bloqueia ações na Home, no Pix, na TED, no Crédito e na Ajuda', 
 test('P18-c cor, logo, fundo, fonte e tema mudam no mesmo documento', async ({ page }) => {
   await page.goto('/montar')
   const portal = previa(page)
-  const html = portal.locator('html')
+  const html = portal
   await expect(menu(page)).toBeVisible()
   await html.evaluate((element) => element.setAttribute('data-documento-original', 'sim'))
 
@@ -179,11 +178,15 @@ test('P18-c cor, logo, fundo, fonte e tema mudam no mesmo documento', async ({ p
 })
 
 test('P18-d a prévia abre sem login e preserva chaves e valores do navegador', async ({ page }) => {
+  const pedidos: string[] = []
+  page.on('request', (r) => {
+    if (/^\/(?:__ib|previa)(?:\/|$)/.test(new URL(r.url()).pathname)) pedidos.push(r.url())
+  })
   await page.goto('/')
   const antes = await armazenamento(page)
-  await page.goto('/previa/portal')
+  await page.goto('/montar')
   await expect(page.getByRole('heading', { name: /Olá, Marina/ })).toBeVisible()
-  const lateral = page.getByRole('navigation', { name: 'Menu principal' })
+  const lateral = menu(page)
   for (const name of [...areas.slice(1), 'Início']) {
     await lateral.getByRole('button', { name, exact: true }).click()
     await expect(lateral.getByRole('button', { name, exact: true })).toHaveAttribute(
@@ -199,6 +202,8 @@ test('P18-d a prévia abre sem login e preserva chaves e valores do navegador', 
   await menu(page).getByRole('button', { name: 'Pix', exact: true }).click()
   await expect(previa(page).getByRole('heading', { name: 'Pix', exact: true })).toBeVisible()
   expect(await armazenamento(page)).toEqual(noEditor)
+  expect(pedidos).toEqual([])
+  await expect(page).toHaveURL(/\/montar$/)
 })
 
 test('P18-f o fundo preserva a área aberta e o editor passa no axe', async ({ page }) => {
