@@ -21,6 +21,7 @@
     "./limites": "./src/limites.ts",
     "./linksPagamento": "./src/linksPagamento.ts",
     "./lotes": "./src/lotes.ts",
+    "./marcas": "./src/marcas.ts",
     "./multicontas": "./src/multicontas.ts",
     "./notificacoes": "./src/notificacoes.ts",
     "./pagamentos": "./src/pagamentos.ts",

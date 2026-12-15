@@ -2,6 +2,10 @@ import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
   test: {
-    projects: ['./apps/ib/vitest.config.ts', './apps/comercial/vitest.config.ts'],
+    projects: [
+      './apps/ib/vitest.config.ts',
+      './apps/comercial/vitest.config.ts',
+      './apps/cms/vitest.config.ts',
+    ],
   },
 })
