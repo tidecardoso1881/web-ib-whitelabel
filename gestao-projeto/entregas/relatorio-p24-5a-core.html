@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="pt-BR">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>P24-5a · Core bancário simulado</title>
+  <style>
+    body { max-width: 68ch; margin: 3rem auto; padding: 0 1rem; font: 1.1rem/1.55 system-ui; color-scheme: light dark; }
+    li { margin-block: 1rem; }
+    code { overflow-wrap: anywhere; }
+  </style>
+  <main>
+    <h1>Core bancário simulado</h1>
+    <p>P24-5a · O portal continua usando os dados do navegador. A integração com o servidor entra no P24-5b.</p>
+    <h2>Como conferir</h2>
+    <ol>
+      <li>Na raiz, execute <code>node apps/core/src/servidor.ts</code>. O servidor escuta em 127.0.0.1 na porta definida por <code>CORE_PORT</code> ou nove acima de <code>PORT</code> (5182 por padrão).</li>
+      <li>Abra a <a href="http://127.0.0.1:5182/core/contas/atlas">conta Atlas</a> e o <a href="http://127.0.0.1:5182/core/contas/atlas/lancamentos">extrato</a>. Na base inicial, os lançamentos somam 24.893.015 centavos (R$ 248.930,15).</li>
+      <li>Em outro terminal, execute <code>npx vitest run --config apps/core/vitest.config.ts</code>. Os testes usam arquivos temporários e verificam os dois extratos, a soma dos saldos, requisições simultâneas, repetição após reinício, erros, ajustes e restauração.</li>
+    </ol>
+    <h2>Dados locais</h2>
+    <p>Use uma instância por arquivo. O core salva os dados em <code>apps/core/.dados/core.json</code>. Repetir uma transferência com a mesma chave devolve o comprovante original. Alterar os dados com a mesma chave gera erro 409.</p>
+    <p><strong>Atenção.</strong> Um POST em <code>/core/admin/semente</code> substitui os dados locais pelas três contas iniciais e apaga as chaves usadas.</p>
+  </main>
+</html>
