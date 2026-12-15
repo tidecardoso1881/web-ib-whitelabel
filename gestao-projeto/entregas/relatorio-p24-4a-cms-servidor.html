@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>P24-4a · Marcas por cliente no CMS</title>
+    <style>
+      body { margin: 3rem auto; padding: 0 1.25rem; max-width: 48rem; font: 1rem/1.55 system-ui, sans-serif; }
+      li + li { margin-top: 0.5rem; }
+      code { overflow-wrap: anywhere; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>P24-4a · Marcas por cliente no CMS</h1>
+      <p>O CMS guarda cada marca com um identificador próprio. Esta entrega mantém as telas atuais.
+      A ligação do editor com a API faz parte do P24-4b.</p>
+      <h2>Como conferir</h2>
+      <ol>
+        <li>Com <code>npm run dev</code>, abra <code>/montar</code> e confira a prévia do portal.</li>
+        <li>Na mesma origem, envie um POST para <code>/api/cms/marcas</code> com
+          <code>Content-Type: application/json</code> e o corpo
+          <code>{"marca":{"name":"Lago","colors":{"primary":"#125489"}}}</code>.
+          A resposta 201 traz o identificador e as datas.</li>
+        <li>Abra <code>/api/cms/marcas/ID</code> no navegador com o identificador recebido.
+          Confira o nome e a cor. Reinicie o servidor e recarregue a página para conferir a persistência.</li>
+        <li>Envie um PUT ao mesmo endereço com outro nome e a mesma cor. Recarregue a página.
+          O nome muda e o identificador e a data de criação permanecem.</li>
+      </ol>
+      <h2>Limites da demonstração</h2>
+      <p>O repositório usa uma instância local e grava em <code>apps/cms/.dados/marcas.json</code>.
+      O endereço permite consultar e editar a marca a quem tiver o identificador. Use dados fictícios.</p>
+      <p>O CMS aceita até 8 MB por pedido e 2 MB por imagem. O editor mantém o limite de 1 MB por envio.
+      O servidor recusa SVG com conteúdo ativo, recursos externos ou elementos fora do conjunto estático aceito.</p>
+      <h2>Validação</h2>
+      <p>Build e verificação de fronteiras aprovados. Passaram 754 testes unitários, incluindo 13 do CMS.
+      No Playwright, 1.686 passaram e 14 foram pulados, sem falhas. A verificação de marca ficou
+      sem termos configurados.</p>
+      <p>Na porta 5174, o GET devolveu o registro criado pelo POST no preview.
+      O servidor de desenvolvimento recuperou o mesmo registro após reiniciar e bloqueou
+      o acesso direto ao arquivo de dados com HTTP 403.</p>
+    </main>
+  </body>
+</html>
