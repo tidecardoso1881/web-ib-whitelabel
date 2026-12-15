@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-BR">
+  <meta charset="utf-8">
+  <title>P24-5b · Contas e TEF no BFF</title>
+  <main>
+    <h1>P24-5b · Contas e TEF no BFF</h1>
+    <p>As telas continuam no simulado até o P24-5c. Esta entrega permite conferir a API local.</p>
+    <h2>Como conferir</h2>
+    <ol>
+      <li>Na raiz, execute <code>node apps/core/src/servidor.ts</code> e
+        <code>node apps/bff/src/servidor.ts</code> em terminais separados.
+        Com a porta base 5174 em <code>PORT</code>, o core usa 5183 e o BFF usa 5184.
+        Sem configuração, as portas são 5182 e 5183, respectivamente.</li>
+      <li>Consulte <code>GET /api/contas</code> no BFF com <code>X-Sessao: usuario-demo</code>.
+        Confira as três empresas. Com <code>usuario-atlas</code>, só aparece Atlas.
+        Sem sessão, a resposta é 401. Outra conta com a sessão restrita retorna 403.</li>
+      <li>Confira <code>GET /api/contas/atlas/saldo</code>. Na semente, o saldo é R$ 248.930,15.</li>
+      <li>Execute <code>npx vitest run --project bff</code> para conferir a TEF imediata,
+        os dois lançamentos, o detalhe, os filtros e os erros sem alterar a base local.</li>
+    </ol>
+    <p>Na integração HTTP com uma cópia temporária da semente, uma TEF de R$ 12,34 deixou
+      R$ 248.917,81 na Atlas e R$ 1.082.430,24 na Nova Rota. Repetir o pedido com o mesmo
+      identificador manteve os saldos. O teste de saldo insuficiente retornou 422.</p>
+    <p>O cabeçalho usa o <code>userId</code> da sessão de demonstração. Rotas pendentes
+      retornam 501. O Playwright aprovou 84 cenários de Extrato e TEF no IB simulado.</p>
+  </main>
+</html>
