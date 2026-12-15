@@ -108,6 +108,7 @@ const dadosAgendamentoSchema = z.object({
   documento: identificadorSchema.optional(),
   valor: valorPixSchema,
   data: z.iso.date(),
+  diaDoMes: z.number().int().min(1).max(31).optional(),
   recorrencia: z.enum(['unica', 'semanal', 'mensal']),
   ate: z.iso.date().optional(),
   descricao: mensagemSchema,
@@ -126,7 +127,11 @@ export const agendarPixSchema = contaSchema.extend({ agendamento: dadosAgendamen
 export const atualizarAgendamentoPixSchema = idAgendamentoSchema.extend({
   alteracoes: dadosAgendamentoSchema
     .partial()
-    .extend({ ate: z.iso.date().nullable().optional() })
+    .extend({
+      ate: z.iso.date().nullable().optional(),
+      descricao: mensagemSchema.nullable(),
+      diaDoMes: dadosAgendamentoSchema.shape.diaDoMes.nullable(),
+    })
     .refine((alteracoes) => Object.values(alteracoes).some((valor) => valor !== undefined)),
 })
 export const cancelarAgendamentoPixSchema = idAgendamentoSchema
@@ -143,7 +148,54 @@ export type PixCobranca = z.infer<typeof pixCobrancaSchema>
 export type PixTransacao = z.infer<typeof pixTransacaoSchema>
 export type PixAgendamento = z.infer<typeof pixAgendamentoSchema>
 
+const contatoSchema = z.object({
+  id: identificadorSchema,
+  nome: textoSchema,
+  documento: identificadorSchema,
+  chave: dadosChaveSchema.nullable(),
+  bancario: bancarioSchema.nullable(),
+  envios: z.number().int().nonnegative(),
+})
+const ladoSchema = z.object({ total: z.number(), disponivel: z.number() })
+const pontoSchema = z.object({ rotulo: textoSchema, entradas: z.number(), saidas: z.number() })
+const periodoSchema = z.enum(['1D', '1S', '1M', '3M', '6M', '1A'])
+const totalSchema = z.object({ qtd: z.number().int(), valor: z.number() })
+const recebidoHomeSchema = z.object({
+  id: identificadorSchema,
+  dia: z.enum(['hoje', 'ontem']),
+  contraparte: textoSchema,
+  valor: z.number(),
+})
+export const painelPixSchema = z.object({
+  chaves: listaChavesPixSchema,
+  contatos: z.array(contatoSchema),
+  transacoes: z.array(pixTransacaoSchema),
+  agendamentos: z.array(pixAgendamentoSchema),
+  cobrancas: z.array(pixCobrancaSchema),
+  limites: z.object({ periodo: textoSchema, faixa: textoSchema, pj: ladoSchema, pf: ladoSchema }),
+  aprovacoesPendentes: z.number().int().nonnegative(),
+  recebidosHome: z.array(recebidoHomeSchema),
+  disponiveis: z.record(identificadorSchema, z.number().nonnegative()),
+  resumo: z.object({ recebidos: totalSchema, enviados: totalSchema, agendados: totalSchema }),
+  fluxos: z.record(
+    periodoSchema,
+    z.object({
+      pontos: z.array(pontoSchema).min(2),
+      entradas: z.number(),
+      saidas: z.number(),
+      saldo: z.number(),
+    }),
+  ),
+})
+export type PixDados = z.infer<typeof painelPixSchema>
+export type PixContato = z.infer<typeof contatoSchema>
+export type PixPeriodo = z.infer<typeof periodoSchema>
+export type PixFluxoPonto = z.infer<typeof pontoSchema>
+export type PixRecorrencia = PixAgendamento['recorrencia']
+
 export interface PixServico {
+  /** GET /contas/{conta}/pix/painel */
+  painel(entrada: z.infer<typeof contaSchema>): Promise<PixDados>
   /** GET /contas/{conta}/pix/chaves */
   listarChaves(entrada: z.infer<typeof contaSchema>): Promise<PixChave[]>
   /** POST /contas/{conta}/pix/chaves */
@@ -180,4 +232,68 @@ export interface PixServico {
   ): Promise<z.infer<typeof disponivelDevolucaoPixSchema>>
   /** POST /contas/{conta}/pix/transacoes/{transacaoId}/devolucoes */
   devolver(entrada: z.infer<typeof devolverPixSchema>): Promise<PixTransacao>
+}
+
+// Complementos da Home que ainda não estão no razão, limites, aprovações ou multicontas.
+const linhaSchema = z.object({ rotulo: textoSchema, valor: z.number() })
+const linhasSchema = z.array(linhaSchema)
+const porPeriodoSchema = z.record(z.enum(['7', '15', '30']), linhasSchema)
+const posicaoSchema = totalSchema.extend({ data: textoSchema })
+const boletosSchema = z.array(
+  z.object({
+    id: identificadorSchema,
+    beneficiario: textoSchema,
+    vencimento: textoSchema,
+    valor: z.number(),
+  }),
+)
+export const widgetsHomeSchema = z.object({
+  cobranca: z
+    .object({
+      periodos: z.record(
+        z.enum(['7', '15', '30', 'total']),
+        z.object({
+          emitidas: z.number(),
+          pagos: z.number(),
+          vencidos: z.number(),
+          aVencer: z.number(),
+        }),
+      ),
+      indices: z.object({ liquidez: z.number(), ticketMedio: z.number(), pmrDias: z.number() }),
+      inadimplencia: z.array(z.object({ rotulo: textoSchema, pct: z.number() })),
+      carteira: z.object({
+        anterior: posicaoSchema,
+        linhas: z.array(totalSchema.extend({ rotulo: textoSchema })),
+        atual: posicaoSchema,
+      }),
+    })
+    .nullable(),
+  transferencias: z.array(
+    z.object({
+      id: identificadorSchema,
+      canal: z.enum(['Pix', 'TED', 'TEF']),
+      para: textoSchema,
+      valor: z.number(),
+    }),
+  ),
+  resumoSaidas: porPeriodoSchema,
+  resumoPagamentos: porPeriodoSchema,
+  dda: z.object({ aVencer: boletosSchema, vencidos: boletosSchema }),
+  multicontas: z.object({
+    semana: z
+      .array(z.object({ dia: textoSchema, entradas: z.number(), saidas: z.number() }))
+      .min(2),
+    proximas: porPeriodoSchema,
+  }),
+  pix: z.object({
+    cnpj: textoSchema,
+    chaves: z.array(z.object({ tipo: textoSchema, valor: textoSchema })),
+    qrcodes: z.array(z.object({ id: identificadorSchema, tipo: textoSchema, valor: z.number() })),
+    resumo: z.record(z.enum(['7', '15', '30', '60']), linhasSchema),
+  }),
+  devolviveis: z.array(identificadorSchema),
+})
+export interface HomeServico {
+  /** GET /contas/{conta}/home/widgets */
+  widgets(entrada: z.infer<typeof contaSchema>): Promise<z.infer<typeof widgetsHomeSchema>>
 }

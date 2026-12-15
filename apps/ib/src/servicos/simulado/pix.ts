@@ -1,3 +1,6 @@
+import { dadosDaConta as dadosHome } from '@/demo/conta'
+import { lerAprovacoes } from '@/demo/aprovacoes'
+import { periodoConfiguradoDosLimites } from './limites'
 import { saldoAtual } from '@/demo/lancamentos'
 import { cabeNoLimite, lerLimites } from '@/demo/limites'
 import {
@@ -6,6 +9,8 @@ import {
   atualizarAgendamento,
   cancelarAgendamento,
   criarCobranca,
+  fluxoPix,
+  resumoPix,
   readPix,
   registrarDevolucao,
   registrarEnvio,
@@ -30,6 +35,7 @@ import {
   listaChavesPixSchema,
   listarAgendadosPixSchema,
   listarCobrancasPixSchema,
+  painelPixSchema,
   pagarPixSchema,
   paginaAgendadosPixSchema,
   paginaCobrancasPixSchema,
@@ -58,8 +64,12 @@ function contrapartePagamento(
 ): { contraparte: string; contatoId?: string } {
   if (destino.via === 'chave') {
     const { tipo, valor } = destino.chave
-    if (!isValidChave(tipo, valor)) throw new ErroServico('validacao', 'Chave Pix inválida.')
     const contato = consultarChave(tipo, valor, contatos)
+    const cadastrada = contatos.some(
+      (c) => c.id === contato.contatoId && c.chave?.tipo === tipo && c.chave.valor === valor,
+    )
+    if (!cadastrada && !isValidChave(tipo, valor))
+      throw new ErroServico('validacao', 'Chave Pix inválida.')
     return { contraparte: contato.nome, contatoId: contato.contatoId }
   }
 
@@ -106,7 +116,14 @@ function validarAgendamento(conta: string, agendamento: DadosAgendamento, atual?
     )
   }
   if (chave && (chave.tipo !== atual?.chave?.tipo || chave.valor !== atual.chave?.valor)) {
-    if (!isValidChave(chave.tipo, chave.valor)) {
+    // Alguns contatos fictícios têm CNPJ sem dígitos verificadores válidos.
+    const cadastrada = dadosDaConta(conta).contatos.some(
+      (c) =>
+        c.nome === agendamento.contatoNome &&
+        c.chave?.tipo === chave.tipo &&
+        c.chave.valor === chave.valor,
+    )
+    if (!cadastrada && !isValidChave(chave.tipo, chave.valor)) {
       throw new ErroServico('validacao', 'Chave Pix inválida.')
     }
   }
@@ -120,13 +137,44 @@ function validarAgendamento(conta: string, agendamento: DadosAgendamento, atual?
   if (valor > total) throw new ErroServico('limite', 'Valor acima do limite da conta para Pix.')
 }
 
-function obterAgendamento(conta: string, id: string) {
+function obterAgendamento(conta: string, id: string): PixAgendamento {
   const agendamento = dadosDaConta(conta).agendamentos.find((item) => item.id === id)
   if (!agendamento) throw new ErroServico('nao-encontrado', 'Agendamento não encontrado.')
   return agendamento
 }
 
+function painel({ conta }: { conta: string }) {
+  const dados = dadosDaConta(conta)
+  const recebidosHome = dadosHome(exigirConta(conta)).movimentos.filter(
+    (m) => m.canal === 'Pix' && m.tipo.startsWith('Pix recebido'),
+  )
+  const recebidos = [...recebidosHome, ...dados.transacoes.filter((t) => t.direcao === 'recebido')]
+  return {
+    ...dados,
+    limites: { ...dados.limites, faixa: periodoConfiguradoDosLimites(conta) },
+    aprovacoesPendentes: lerAprovacoes(conta).filter((p) => p.status === 'pendente').length,
+    recebidosHome,
+    disponiveis: Object.fromEntries(
+      recebidos.map(({ id }) => [id, valorDisponivelDevolucao(conta, id)]),
+    ),
+    resumo: resumoPix(dados, '1M'),
+    fluxos: {
+      '1D': fluxoPix('1D', conta),
+      '1S': fluxoPix('1S', conta),
+      '1M': fluxoPix('1M', conta),
+      '3M': fluxoPix('3M', conta),
+      '6M': fluxoPix('6M', conta),
+      '1A': fluxoPix('1A', conta),
+    },
+  }
+}
+
+export function painelInicial(conta: string) {
+  return painelPixSchema.safeParse(painel({ conta })).data
+}
+
 export const pixSimulado: PixServico = {
+  painel: (entrada) => executarSimulado('pix', contaSchema, painelPixSchema, entrada, painel),
   listarChaves: (entrada) =>
     executarSimulado(
       'pix',
@@ -244,10 +292,15 @@ export const pixSimulado: PixServico = {
         if (atual.status !== 'ativo') {
           throw new ErroServico('validacao', 'O agendamento já foi cancelado.')
         }
-        const { ate, ...campos } = alteracoes
+        const { ate, descricao, diaDoMes, ...campos } = alteracoes
         const novosDados = {
           ...atual,
           ...campos,
+          descricao: descricao === null ? undefined : (descricao ?? atual.descricao),
+          diaDoMes:
+            diaDoMes === null || (campos.recorrencia && campos.recorrencia !== 'mensal')
+              ? undefined
+              : (diaDoMes ?? atual.diaDoMes),
           ate: campos.recorrencia === 'unica' || ate === null ? undefined : (ate ?? atual.ate),
         }
         const validado = agendarPixSchema.safeParse({ conta, agendamento: novosDados })
