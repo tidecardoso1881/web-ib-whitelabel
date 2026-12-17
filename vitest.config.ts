@@ -9,6 +9,7 @@ export default defineConfig({
       './apps/core/vitest.config.ts',
       './apps/bff/vitest.config.ts',
       './apps/app/vitest.config.ts',
+      './apps/retaguarda/vitest.config.ts',
     ],
   },
 })
