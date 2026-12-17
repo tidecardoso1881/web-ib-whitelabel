@@ -1,7 +1,4 @@
 import { spawn } from 'node:child_process'
-import { once } from 'node:events'
-import { criarServidor } from '../../apps/core/src/servidor.ts'
-import { repositorioLocal } from '../../apps/core/src/repositorio.ts'
 import { entrarDireto, expect, test } from '../support/fixtures'
 
 test('P24-5c saldo, ajuste e TEF nos extratos das duas contas', async ({
@@ -11,19 +8,13 @@ test('P24-5c saldo, ajuste e TEF nos extratos das duas contas', async ({
 }, info) => {
   test.setTimeout(120_000)
   // Cada projeto recebe uma semente própria. Não altera a demonstração de quem roda o teste.
-  const core = criarServidor(repositorioLocal(info.outputPath('core')))
-  core.listen(0, '127.0.0.1')
-  await once(core, 'listening')
-  const endereco = core.address()
-  if (!endereco || typeof endereco === 'string') throw new Error('Core sem porta local')
-  const coreUrl = 'http://127.0.0.1:' + endereco.port
   const porta = Number(new URL(baseURL ?? '').port) + 100 + 20 * info.parallelIndex
   const url = 'http://127.0.0.1:' + porta
   const servidor = spawn(
     process.execPath,
     ['scripts/servir-apps.mjs', 'dev', '--port', String(porta), '--host', '127.0.0.1'],
     {
-      env: { ...process.env, CORE_URL: coreUrl, VITE_SERVICOS: 'api', VITE_MODO_ADMIN: 'false' },
+      env: { ...process.env, CORE_DADOS: info.outputPath('core'), VITE_MODO_ADMIN: 'false' },
       stdio: ['ignore', 'ignore', 'inherit'],
       windowsHide: true,
     },
@@ -44,17 +35,21 @@ test('P24-5c saldo, ajuste e TEF nos extratos das duas contas', async ({
     const saldo = page.locator('header').getByText(/R\$/).first()
     await entrarDireto(page, url + '/banco')
     await expect(saldo).toContainText('248.930,15', { timeout: 30000 })
-    const ajuste = await request.post(coreUrl + '/core/admin/ajustes', {
-      data: {
-        conta: 'atlas',
-        tipo: 'credito',
-        valorCentavos: 1000,
-        motivo: 'Conferência do saldo',
-      },
-    })
-    expect(ajuste.ok()).toBe(true)
+    await page.screenshot({ path: info.outputPath('inicial.png') })
+    const painel = await page.context().newPage()
+    await painel.goto(url + '/retaguarda')
+    await painel.getByRole('combobox').click()
+    await painel.getByRole('option', { name: /Atlas/ }).click()
+    await painel.getByLabel('Valor', { exact: true }).fill('10,00')
+    await painel.getByLabel('Motivo').fill('Conferência do saldo')
+    await painel.getByRole('button', { name: 'Revisar ajuste' }).click()
+    await painel.getByRole('button', { name: 'Confirmar ajuste' }).click()
+    await expect(painel.getByRole('row').filter({ hasText: 'Atlas' })).toContainText('248.940,15')
+    await painel.screenshot({ path: info.outputPath('retaguarda.png'), fullPage: true })
+    await painel.close()
     await page.reload()
     await expect(saldo).toContainText('248.940,15')
+    await page.screenshot({ path: info.outputPath('ajuste.png') })
     await page.goto(url + '/banco/extrato')
     await expect(page.getByRole('row').filter({ hasText: 'Ajuste a crédito' })).toContainText(
       '10,00',
@@ -88,8 +83,8 @@ test('P24-5c saldo, ajuste e TEF nos extratos das duas contas', async ({
     const credito = page.getByRole('row').filter({ hasText: 'TEF recebida' })
     await expect(credito).toContainText('Atlas')
     await expect(credito).toContainText('91,23')
+    await page.screenshot({ path: info.outputPath('destino.png') })
   } finally {
     servidor.kill()
-    core.close()
   }
 })
