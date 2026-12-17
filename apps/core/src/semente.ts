@@ -1,7 +1,35 @@
+import type { BoletoCore } from '@ib/contratos/core-boletos'
 import type { ContaCore, LancamentoCore } from '@ib/contratos/core-contas'
 
 export function hoje() {
   return new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Sao_Paulo' }).format(new Date())
+}
+
+export function boletosIniciais(): BoletoCore[] {
+  const base = Date.parse(hoje())
+  function boleto(
+    conta: string,
+    nossoNumero: string,
+    pagador: string,
+    valorCentavos: number,
+    dias: number,
+  ): BoletoCore {
+    return {
+      id: conta + '-' + nossoNumero,
+      conta,
+      nossoNumero,
+      pagador,
+      valorCentavos,
+      vencimento: new Date(base + dias * 86_400_000).toISOString().slice(0, 10),
+      status: 'aberto',
+    }
+  }
+  return [
+    boleto('atlas', '000101-2', 'Mercado Vale Azul', 125035, 0),
+    boleto('nova-rota', '000102-0', 'Papelaria Lua Nova', 84390, 1),
+    boleto('atlas', '000103-9', 'Empório das Brisas', 289900, 3),
+    boleto('nova-rota', '000104-7', 'Tecidos Serra Clara', 372048, 5),
+  ]
 }
 
 export function semente() {
@@ -64,5 +92,5 @@ export function semente() {
       status: 'efetivado',
     },
   ])
-  return { contas, lancamentos, comprovantes: [] }
+  return { contas, lancamentos, comprovantes: [], boletos: boletosIniciais() }
 }
