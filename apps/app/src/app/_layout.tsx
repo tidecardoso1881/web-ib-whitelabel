@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import type { ContaBancaria } from '@ib/contratos/contas'
 import { Sessao } from '../sessao'
-import { useTema } from '../tema'
+import { useTema } from '../ui/tema'
 
 export default function Layout() {
   const [conta, definir] = useState<ContaBancaria | null>(null)
