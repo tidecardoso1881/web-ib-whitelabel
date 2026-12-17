@@ -9,6 +9,7 @@
     { "path": "./apps/cms" },
     { "path": "./apps/core" },
     { "path": "./apps/bff" },
+    { "path": "./apps/app" },
     { "path": "./tsconfig.e2e.json" }
   ]
 }

@@ -1,0 +1,10 @@
+{
+  "expo": {
+    "name": "Conta PJ",
+    "slug": "conta-pj",
+    "scheme": "contapj",
+    "userInterfaceStyle": "automatic",
+    "plugins": ["expo-router"],
+    "web": { "bundler": "metro" }
+  }
+}
