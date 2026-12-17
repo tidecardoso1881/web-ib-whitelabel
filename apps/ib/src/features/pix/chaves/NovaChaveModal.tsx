@@ -4,10 +4,11 @@ import { Button } from '@ib/ui/actions/Button'
 import { RadioGroup } from '@ib/ui/controls/RadioGroup'
 import { TextField } from '@ib/ui/fields/TextField'
 import { Modal } from '@ib/ui/overlays/Modal'
-import type { PixChave } from '@/demo/pix'
-import type { DemoAccount } from '@/demo/usuarios'
+import type { PixChave } from '@ib/contratos/pix'
+import type { DemoAccount } from '@/servicos'
 import { CHAVE_LABEL, maskCelular, type ChaveTipo } from '../lib/chave'
 import {
+  type TipoCadastro,
   TIPOS_CADASTRO,
   TIPOS_PORTABILIDADE,
   gerarChaveAleatoria,
@@ -53,16 +54,18 @@ export function NovaChaveModal({
   account: DemoAccount
   chaves: PixChave[]
   /** Chave validada (com máscara), pronta para confirmar. */
-  onContinue: (input: { tipo: ChaveTipo; valor: string }) => void
+  onContinue: (input: { tipo: TipoCadastro; valor: string }) => void
 }) {
   const tipos = modo === 'cadastro' ? TIPOS_CADASTRO : TIPOS_PORTABILIDADE
-  const [tipo, setTipo] = useState<ChaveTipo>('email')
+  const [tipo, setTipo] = useState<TipoCadastro>('email')
   const [valor, setValor] = useState('')
   const [erro, setErro] = useState<string>()
   const t = TEXTO[modo]
 
   const mudarTipo = (novo: string) => {
-    setTipo(novo as ChaveTipo)
+    const opcao = tipos.find((t) => t === novo)
+    if (!opcao) return
+    setTipo(opcao)
     setValor('')
     setErro(undefined)
   }

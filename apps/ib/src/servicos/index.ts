@@ -17,7 +17,8 @@ import { linksPagamentoSimulado } from './simulado/linksPagamento'
 import { lotesSimulado } from './simulado/lotes'
 import { multicontasSimulado } from './simulado/multicontas'
 import { notificacoesSimulado } from './simulado/notificacoes'
-import { pixSimulado } from './simulado/pix'
+import { homeSimulado } from './simulado/home'
+import { painelInicial, pixSimulado } from './simulado/pix'
 import { tarifasSimulado } from './simulado/tarifas'
 import { pagamentosSimulado } from './simulado/pagamentos'
 import { transferenciasSimulado } from './simulado/transferencias'
@@ -40,11 +41,16 @@ export const servicos = {
   lotes: escolherImplementacao(lotesSimulado),
   multicontas: escolherImplementacao(multicontasSimulado),
   notificacoes: escolherImplementacao(notificacoesSimulado),
+  home: escolherImplementacao(homeSimulado),
   pix: escolherImplementacao(pixSimulado),
   tarifas: escolherImplementacao(tarifasSimulado),
   pagamentos: escolherImplementacao(pagamentosSimulado),
   transferencias: escolherImplementacao(transferenciasSimulado),
   usuario: escolherImplementacao(usuarioSimulado),
+}
+
+export function dadosIniciaisPix(conta: string) {
+  return modoServicos() === 'simulado' ? painelInicial(conta) : undefined
 }
 
 export type DominioServico = keyof typeof servicos

@@ -3,7 +3,7 @@ import { useState, type ReactNode } from 'react'
 import { ChipGroup } from '@ib/ui/controls/ChipGroup'
 import { formatBRL, Money } from '@ib/ui/data/Money'
 import { useHideValues } from '@ib/ui/data/hideValues'
-import { fluxoPix, type PixFluxoPonto, type PixPeriodo } from '@/demo/pix'
+import type { PixFluxoPonto, PixPeriodo, PixDados } from '@ib/contratos/pix'
 import { cn } from '@ib/ui/lib/cn'
 import { PixCard } from '../components/PixCard'
 
@@ -62,9 +62,9 @@ const maior = (pontos: PixFluxoPonto[]) =>
  * Fluxo de caixa do Pix (protótipo do Tide, 12/12): duas linhas suaves, entradas e saídas,
  * com eixo em reais abreviados, uma guia tracejada por ponto e o ponto escolhido destacado.
  */
-export function FluxoCard({ accountId }: { accountId: string }) {
+export function FluxoCard({ fluxos }: { fluxos: PixDados['fluxos'] }) {
   const [periodo, setPeriodo] = useState<PixPeriodo>('1S')
-  const f = fluxoPix(periodo, accountId)
+  const f = fluxos[periodo]
   const [escolhido, setEscolhido] = useState<number | null>(null)
   const sel = escolhido !== null && escolhido < f.pontos.length ? escolhido : maior(f.pontos)
 

@@ -50,6 +50,16 @@ afterEach(() => {
 })
 
 describe('E6 Pix · H6.1 Tela inicial', () => {
+  it('P28 mantém os dados iniciais e permite repetir uma consulta que falhou', async () => {
+    localStorage.setItem('ib:servicos-falha', 'pix')
+    render(<App />)
+    expect(screen.getByRole('heading', { level: 1, name: 'Pix' })).toBeInTheDocument()
+    const repetir = await screen.findByRole('button', { name: 'Tentar de novo' })
+    localStorage.removeItem('ib:servicos-falha')
+    await userEvent.click(repetir)
+    expect(await screen.findByRole('heading', { level: 1, name: 'Pix' })).toBeInTheDocument()
+  })
+
   it('H6.1-a mostra atalhos, enviar, chaves, contatos, fluxo, resumo, aprovações e limites', async () => {
     const { container } = render(<App />)
     expect(screen.getByRole('heading', { level: 1, name: 'Pix' })).toBeInTheDocument()

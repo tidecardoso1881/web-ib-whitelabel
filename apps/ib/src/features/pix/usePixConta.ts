@@ -1,10 +1,20 @@
-import { usePixDadosLegado, useSession } from '@/servicos/react'
-import { findAccount } from '@/demo/usuarios'
+import { useEffect, useMemo } from 'react'
+import { useConsulta, useSession } from '@/servicos/react'
+import { assinar, dadosIniciaisPix, findAccount, servicos } from '@/servicos'
 
-/** Conta escolhida e os dados do Pix dela. Toda tela do Pix começa por aqui. */
+/** A projeção local preenche só a primeira leitura, até a consulta da mesma conta resolver. */
 export function usePixConta() {
-  const session = useSession()
-  const account = findAccount(session?.accountId)
-  const dados = usePixDadosLegado(account?.id)
-  return { account, dados }
+  const account = findAccount(useSession()?.accountId)
+  const conta = account?.id
+  const iniciais = useMemo(() => (conta ? dadosIniciaisPix(conta) : undefined), [conta])
+  const consulta = useConsulta(
+    conta ? ['pix', conta] : null,
+    () => servicos.pix.painel({ conta: conta ?? '' }),
+    [conta],
+  )
+  const { recarregar } = consulta
+  useEffect(() => assinar('limites', recarregar), [recarregar])
+  useEffect(() => assinar('aprovacoes', recarregar), [recarregar])
+  const dados = consulta.carregando ? iniciais : consulta.dados
+  return { account, dados, consulta }
 }

@@ -5,7 +5,7 @@ import { Money } from '@ib/ui/data/Money'
 import { Badge } from '@ib/ui/feedback/Badge'
 import { ConfirmDialog } from '@ib/ui/overlays/ConfirmDialog'
 import { DetailItem, DetailSection, Sheet } from '@ib/ui/overlays/Sheet'
-import type { PixAgendamento } from '@/demo/pix'
+import type { PixAgendamento } from '@ib/contratos/pix'
 import { chaveResumo } from '../lib/chave'
 import {
   RECORRENCIA_LABEL,

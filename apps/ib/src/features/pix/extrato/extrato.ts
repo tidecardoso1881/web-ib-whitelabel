@@ -1,6 +1,6 @@
 import { format } from 'date-fns'
 import type { Period } from '@ib/ui/data/dates'
-import { valorDisponivelDevolucao, type PixDados } from '@/demo/pix'
+import type { PixDados } from '@ib/contratos/pix'
 import { ativos, enviosDe } from '../agendado/agenda'
 import { CHAVE_LABEL } from '../lib/chave'
 
@@ -53,7 +53,7 @@ const semAcento = (texto: string) => texto.normalize('NFD').replace(/[̀-ͯ]/g, 
 export const dia = (iso: string) => format(new Date(iso), 'yyyy-MM-dd')
 
 /** Linhas do extrato: Pix realizados e agendamentos ativos (cancelados saem). */
-export function linhasDoExtrato(accountId: string, dados: PixDados): PixLinha[] {
+export function linhasDoExtrato(dados: PixDados): PixLinha[] {
   const chaveDe = new Map(
     dados.contatos.map((c) => [
       c.nome,
@@ -72,7 +72,7 @@ export function linhasDoExtrato(accountId: string, dados: PixDados): PixLinha[] 
       valor: t.direcao === 'recebido' ? t.valor : -t.valor,
       recorrente: false,
       realizado: true,
-      devolvivel: tipo === 'recebido' ? valorDisponivelDevolucao(accountId, t.id) : 0,
+      devolvivel: tipo === 'recebido' ? (dados.disponiveis[t.id] ?? 0) : 0,
       busca: semAcento(
         [t.contraparte, chaveDe.get(t.contraparte), t.descricao, t.endToEndId]
           .filter(Boolean)
