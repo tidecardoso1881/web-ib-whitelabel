@@ -16,9 +16,13 @@ import {
   type TransferenciaCore,
   type ComprovanteCore,
 } from '@ib/contratos/core-contas'
-import { hoje, semente } from './semente.ts'
+import { boletoCoreSchema, type BoletoCore } from '@ib/contratos/core-boletos'
+import { boletosIniciais, hoje, semente } from './semente.ts'
 
 export interface RepositorioCore {
+  listarBoletos(status?: BoletoCore['status']): Promise<BoletoCore[]>
+  compensar(id: string): Promise<BoletoCore>
+  listarContas(): Promise<ContaCore[]>
   conta(id: string): Promise<ContaCore>
   lancamentos(id: string, periodo: PeriodoCore): Promise<LancamentoCore[]>
   transferir(entrada: TransferenciaCore): Promise<ComprovanteCore>
@@ -37,6 +41,7 @@ export class ErroCore extends Error {
 }
 
 const estadoSchema = z.object({
+  boletos: boletoCoreSchema.array().default(boletosIniciais),
   contas: contaCoreSchema.array(),
   lancamentos: lancamentoCoreSchema.array(),
   comprovantes: comprovanteCoreSchema.array(),
@@ -102,6 +107,33 @@ export function repositorioLocal(pasta = join(import.meta.dirname, '../.dados'))
     return operacao
   }
   return {
+    listarContas: () => serializar(async () => (await ler()).contas),
+    listarBoletos: (status) =>
+      serializar(async () => {
+        const { boletos } = await ler()
+        return status ? boletos.filter((boleto) => boleto.status === status) : boletos
+      }),
+    compensar: (id) =>
+      serializar(async () => {
+        const estado = await ler()
+        const boleto = estado.boletos.find((item) => item.id === id)
+        if (!boleto) throw new ErroCore(404, 'boleto_inexistente', 'Boleto não encontrado.')
+        if (boleto.status === 'cancelado')
+          throw new ErroCore(409, 'boleto_cancelado', 'Boleto cancelado.')
+        if (boleto.status === 'compensado') return boleto
+        registrar(estado, buscar(estado, boleto.conta), {
+          data: hoje(),
+          canal: 'Cobrança',
+          tipo: 'Boleto compensado',
+          contraparte: boleto.pagador,
+          descricao: 'Boleto ' + boleto.nossoNumero,
+          valor: boleto.valorCentavos,
+          origem: { modulo: 'cobranca', id },
+        })
+        boleto.status = 'compensado'
+        await salvar(estado)
+        return boleto
+      }),
     conta: (id) => serializar(async () => buscar(await ler(), id)),
     lancamentos: (id, { de, ate }) =>
       serializar(async () => {
