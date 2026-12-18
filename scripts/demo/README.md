@@ -3,12 +3,12 @@
 Na raiz do repositório, com Node 24 e as dependências do projeto instaladas, execute
 
 ```sh
-node scripts/demo/iniciar.mjs
+npm run demo
 ```
 
 Abra [o índice](http://localhost:5400) quando aparecer a mensagem de disponibilidade.
 Use Ctrl+C para encerrar. Se alguma porta estiver ocupada, libere a porta indicada e repita o comando.
-O atalho `npm run demo` será adicionado pelo orquestrador.
+Atalho: `npm run demo`.
 
 | Porta | Serviço                                                    |
 | ----- | ---------------------------------------------------------- |
