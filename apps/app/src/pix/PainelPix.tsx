@@ -3,7 +3,8 @@ import { useState, useEffect } from 'react'
 import { router } from 'expo-router'
 import { Platform, Pressable, Share, Text, View } from 'react-native'
 import type { Lancamento } from '@ib/contratos/lancamentos'
-import { cliente } from '../servicos/bff'
+import { cliente } from '../servicos/cliente'
+import { FaixaDemo } from '../servicos/FaixaDemo'
 import {
   CartaoAtalho,
   FaixaAtalhos,
@@ -135,71 +136,74 @@ export function PainelPix() {
     return () => {
       ativo = false
     }
-  }, [conta.id, tentativa])
+  }, [conta.id, conta.saldo, tentativa])
   return (
-    <Tela painel>
-      {/* A faixa vai até a borda da tela (anula a margem da página) e o nome com espaço quebra em
+    <>
+      <FaixaDemo />
+      <Tela painel>
+        {/* A faixa vai até a borda da tela (anula a margem da página) e o nome com espaço quebra em
           duas linhas: assim "Pix automático" aparece inteiro em 375 pt, sem ficar cortado. */}
-      <View style={{ marginHorizontal: -s.pagina.paddingHorizontal }}>
-        <FaixaAtalhos>
-          {[
-            ['↗', 'Enviar'],
-            ['↙', 'Receber'],
-            ['⟳', 'Pix automático'],
-            ['⚿', 'Chaves'],
-            ['☷', 'Limites'],
-          ].map(([icone, rotulo]) => (
-            <CartaoAtalho
-              key={rotulo}
-              icone={icone}
-              rotulo={rotulo.replace(' ', '\n')}
-              aoTocar={() => (rotulo === 'Enviar' ? router.push('/transferir') : abrir(rotulo))}
-            />
-          ))}
-        </FaixaAtalhos>
-      </View>
-      <Busca painel />
-      {itens ? (
-        <Estatisticas itens={itens} />
-      ) : erro ? (
-        <BotaoSecundario
-          titulo="Tentar carregar lançamentos novamente"
-          aoTocar={() => {
-            falhou(false)
-            repetir(tentativa + 1)
-          }}
-        />
-      ) : (
-        <Text style={s.detalhe}>Carregando lançamentos…</Text>
-      )}
-      <View style={s.grupo}>
-        <Text style={s.titulo}>Minhas chaves</Text>
-        <Chaves />
-        <BotaoPrimario titulo="Ir para Minhas chaves" aoTocar={() => abrir('Chaves')} />
-      </View>
-      {itens && <Estatisticas itens={itens} resumo />}
-      <View style={s.resumo}>
-        <LinhaLista
-          titulo="Aprovações pendentes"
-          subtitulo="1 Pix aguarda aprovação"
-          aoTocar={() => abrir('Aprovações')}
-        />
-      </View>
-      <BottomSheet aberto={!!painel} titulo={painel} aoFechar={() => abrir('')}>
-        {(painel === 'Chaves' || painel === 'Receber') && <Chaves />}
-        {painel === 'Limites' && (
-          <LinhaLista titulo="Por Pix simulado" valor={limitePix} oculto={oculto} />
-        )}
-        {painel === 'Pix automático' && <Text style={s.texto}>Nenhuma autorização ativa.</Text>}
-        {painel === 'Aprovações' && (
-          <LinhaLista
-            titulo="Nova Rota"
-            subtitulo="Aguardando aprovação"
-            valor={325}
-            oculto={oculto}
+        <View style={{ marginHorizontal: -s.pagina.paddingHorizontal }}>
+          <FaixaAtalhos>
+            {[
+              ['↗', 'Enviar'],
+              ['↙', 'Receber'],
+              ['⟳', 'Pix automático'],
+              ['⚿', 'Chaves'],
+              ['☷', 'Limites'],
+            ].map(([icone, rotulo]) => (
+              <CartaoAtalho
+                key={rotulo}
+                icone={icone}
+                rotulo={rotulo.replace(' ', '\n')}
+                aoTocar={() => (rotulo === 'Enviar' ? router.push('/transferir') : abrir(rotulo))}
+              />
+            ))}
+          </FaixaAtalhos>
+        </View>
+        <Busca painel />
+        {itens ? (
+          <Estatisticas itens={itens} />
+        ) : erro ? (
+          <BotaoSecundario
+            titulo="Tentar carregar lançamentos novamente"
+            aoTocar={() => {
+              falhou(false)
+              repetir(tentativa + 1)
+            }}
           />
+        ) : (
+          <Text style={s.detalhe}>Carregando lançamentos…</Text>
         )}
-      </BottomSheet>
-    </Tela>
+        <View style={s.grupo}>
+          <Text style={s.titulo}>Minhas chaves</Text>
+          <Chaves />
+          <BotaoPrimario titulo="Ir para Minhas chaves" aoTocar={() => abrir('Chaves')} />
+        </View>
+        {itens && <Estatisticas itens={itens} resumo />}
+        <View style={s.resumo}>
+          <LinhaLista
+            titulo="Aprovações pendentes"
+            subtitulo="1 Pix aguarda aprovação"
+            aoTocar={() => abrir('Aprovações')}
+          />
+        </View>
+        <BottomSheet aberto={!!painel} titulo={painel} aoFechar={() => abrir('')}>
+          {(painel === 'Chaves' || painel === 'Receber') && <Chaves />}
+          {painel === 'Limites' && (
+            <LinhaLista titulo="Por Pix simulado" valor={limitePix} oculto={oculto} />
+          )}
+          {painel === 'Pix automático' && <Text style={s.texto}>Nenhuma autorização ativa.</Text>}
+          {painel === 'Aprovações' && (
+            <LinhaLista
+              titulo="Nova Rota"
+              subtitulo="Aguardando aprovação"
+              valor={325}
+              oculto={oculto}
+            />
+          )}
+        </BottomSheet>
+      </Tela>
+    </>
   )
 }

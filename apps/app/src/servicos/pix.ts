@@ -4,6 +4,8 @@ import {
   confirmarTransferenciaSchema,
   resultadoTransferenciaSchema,
 } from '@ib/contratos/transferencias'
+import { modoDemo } from './cliente'
+import { demo } from './demo'
 async function requisitar(caminho: string, corpo?: unknown) {
   const url = process.env.EXPO_PUBLIC_BFF_URL
   if (!url) throw new Error('BFF indisponível.')
@@ -16,6 +18,7 @@ async function requisitar(caminho: string, corpo?: unknown) {
   return resposta.json()
 }
 export async function listarContas() {
+  if (modoDemo) return demo().listarContas()
   return listaContasSchema.parse(await requisitar('')).itens
 }
 export async function transferir(
@@ -43,7 +46,21 @@ export async function transferir(
       tipoConta: 'corrente',
     },
   })
+  if (modoDemo) return demo().transferir(pedido)
   return resultadoTransferenciaSchema.parse(
     await requisitar('/' + encodeURIComponent(conta) + '/transferencias', pedido),
   )
+}
+/**
+ * Envia um Pix no modo demonstração: debita o saldo em memória e grava o lançamento no extrato.
+ * Fora dele devolve `undefined` e o Pix segue simulado, sem mexer no saldo.
+ */
+export async function enviarPix(
+  conta: string,
+  nome: string,
+  valor: number,
+  data: string,
+  id: string,
+) {
+  return modoDemo ? demo().enviarPix(conta, nome, valor, data, id) : undefined
 }
