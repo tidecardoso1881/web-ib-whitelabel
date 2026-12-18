@@ -30,6 +30,16 @@ Com Node 24 e as dependências instaladas por `npm ci`, execute os comandos da r
    npx.cmd vitest run --project app
    ```
 
+## Início
+
+A tela Início segue os frames de `.figma-cache/app/home`, com a marca e as cores vindas de `@ib/tema`.
+
+- `src/inicio/` guarda os componentes, os estilos e a lógica da Início, fora de `src/app/` porque todo arquivo de `app/` vira rota.
+- As rotas ficam em `src/app/inicio.tsx` (a Início) e em `src/app/inicio/` (`trocar-conta`, `filtrar-contas` e `qr-code`). Elas não ficam num grupo `(inicio)`: ao entrar, o layout cai na primeira rota livre pela ordem do Expo Router, que põe os grupos na frente, e a Início deixaria de ser a primeira tela. Sem conta, cada rota nova volta para a entrada.
+- O saldo e as movimentações vêm do BFF. Os resumos de transações e de cobrança, as aprovações, os avisos e o token são simulados em `src/servicos/resumos.ts`, que muda os valores por conta e por período. `src/servicos/contas.ts` lista as contas do usuário no BFF.
+- Pix, Transferir, Pagar, Cobrar, Aprovações, Ajuda e o pedido de cartão ainda não têm tela: abrem um aviso. O leitor de QR code é só uma ilustração e nunca abre a câmera. O token é de demonstração e não vale para operações reais.
+- Os gráficos são desenhados com `View`, porque o app não tem biblioteca de SVG.
+
 ## Dispositivo
 
 Defina `EXPO_PUBLIC_BFF_URL` com a URL absoluta do BFF acessível pelo dispositivo, incluindo o caminho `/api`. O servidor local escuta apenas em loopback. Em um emulador Android, use `adb reverse tcp:5241 tcp:5241` e `http://127.0.0.1:5241/api`. Execute `npm.cmd run start -w @ib/app` e escolha a plataforma. Use apenas dados fictícios.
