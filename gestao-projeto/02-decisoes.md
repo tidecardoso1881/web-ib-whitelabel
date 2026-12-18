@@ -4,6 +4,103 @@ Mais recentes no topo. "Tide" = decidido pelo Tide; "proposta aceita" = recomend
 
 ## 18/12/2026
 
+### E14: proposta do arquiteto (ADR-001, aguarda o Tide)
+
+Proposta técnica completa em [ADR-001 · Multi-tenant e autorização](arquitetura/ADR-001-multitenant-e-autorizacao.md). Em resumo:
+
+- **Dados.** O core guarda parceiro → empresa → conta. A pessoa (CPF) fica separada do **vínculo** pessoa-conta; o vínculo carrega o tipo de perfil, as permissões e a alçada. Toda tabela tem a coluna do parceiro e toda consulta passa por um repositório que exige o parceiro.
+- **Parceiro.** No web, o BFF descobre o parceiro pelo endereço e prende a sessão a ele. No app, o parceiro vem embutido e só vale junto com o login daquele parceiro.
+- **Autorização.** O BFF decide em toda rota e recusa o que não estiver mapeado; o core confere de novo as escritas. O front recebe as permissões por `GET /api/sessao` e só esconde: **o servidor sempre recusa.**
+- **Catálogo** segue o protótipo do Figma e vira o contrato `packages/contratos/src/permissoes.ts`, usado por web, app, BFF e core.
+- **Migração** em 8 etapas (M0 a M7), cada uma um cartão, com os 4 perfis de hoje convertidos para Master e Operador.
+- **Achados de segurança no código atual** (entram na migração): quem executa a ação vem do corpo do pedido em Gestão de acessos (`executadoPor`, `usuario`); o CMS grava marcas sem crachá; a retaguarda chama a administração do core direto, sem crachá.
+
+### E14: divergências entre o Figma e o E14 (o arquiteto seguiu o Figma)
+
+A captura do Figma de 18/12 (Gestão de acessos) chegou depois do E14. Onde os dois diferem, a ADR segue o Figma, como pediu o cartão. O po-conta ajusta as histórias quando o Tide confirmar (QA.3).
+
+- **Perfis.** O E14 fala em perfis nomeados e editáveis (Administrador, Aprovador, Operador, Consulta), dados a vários usuários (RN-13, RN-17, H14.7). O Figma não tem perfil nomeado: há dois **tipos**, **Master** (tudo, sem matriz) e **Operador** (só o marcado na matriz), e a permissão é **por usuário**. Efeito: a Q14.1 vira "quem pode criar Master e dar permissões" (no Figma, só o Master) e a Q14.2 vira "modelos de permissão" opcionais, copiados para o usuário (ver QA.3).
+- **Níveis.** O E14 cita visualizar, editar, somente leitura, aprovar e administrar (H14.7.d). O Figma tem **Visualizar** (é o somente leitura), **Incluir, alterar e excluir**, **Alterar** (só Limites) e **Aprovar**. Não há "administrar": Gestão de acessos é só do Master. A Q14.3 fica respondida pelo Figma (opção C), com a granularidade da QA.2.
+- **Emissão de cobrança** tem só "Incluir" no Figma, sem "Visualizar", o que contraria a RN-16 (não se age sobre o que não se vê). Ver QA.7.
+- **O Figma mostra o que o E14 não tem:** mais situações de usuário (Em análise, Aguardando biometria, Excluído, Cancelado, Reprovado), novo usuário em 2 passos com documento e horário de acesso geral e por usuário. O modelo da ADR já reserva lugar para o horário; as situações ficam com o po-conta.
+
+### E14: perguntas do arquiteto ao Tide (em aberto)
+
+Para aceitar tudo, responda "ok, recomendações do arquiteto". Para mudar uma, responda com o número e a letra (por exemplo, "QA.1 C"). Nada é construído antes da resposta; a M0 (contrato) depende da QA.2 e da QA.3.
+
+Resumo:
+
+- **QA.1 · Isolamento entre parceiros no banco.** Recomendação: B, filtro no core agora e políticas de linha no Postgres quando o core for para o Supabase.
+- **QA.2 · Granularidade das permissões.** Recomendação: C, guardar por item e mostrar por área.
+- **QA.3 · Seguir o Figma (Master e Operador, permissão por usuário) em vez de perfis nomeados?** Recomendação: A, seguir o Figma.
+- **QA.4 · Como a permissão chega ao front.** Recomendação: B, sessão no servidor e `GET /api/sessao`.
+- **QA.5 · Botão de ação sem permissão: some ou fica desabilitado?** Recomendação: A, some.
+- **QA.6 · Funcionalidades que o Figma não lista.** Recomendação: A, como na ADR.
+- **QA.7 · Emissão de cobrança com "Incluir" sem "Visualizar".** Recomendação: A, Emissão ganha Visualizar.
+- **QA.8 · Core em Node ou C#.** Recomendação: A, Node agora, porta aberta para C#.
+
+#### QA.1 Isolamento entre parceiros no banco
+
+- **A. Só no código do core.** Toda tabela tem a coluna do parceiro e o core só consulta por um repositório que exige o parceiro.
+- **B. A agora e, quando o core for para o Supabase, políticas de linha no Postgres** como segunda trava. Pede uma exceção à decisão de 14/12 ("sem regras dentro do banco"): as políticas e a proibição de editar ou apagar a trilha são controle de acesso, não regra de negócio.
+- **C. Um banco ou esquema por parceiro.**
+
+**Recomendação: B.** A é o que dá para fazer hoje (o core ainda guarda em arquivo); a segunda trava custa pouco quando o Postgres chegar e segura um filtro esquecido. C multiplica migração e custo e não combina com o mesmo CPF em vários parceiros.
+
+#### QA.2 Granularidade das permissões
+
+- **A. Por área**, como a tela principal do Figma (PIX, TED, TEF e pagamentos; Extrato; Limites; Emissão; Gestão de cobrança; Tarifas).
+- **B. Por item**, como a variante detalhada do Figma (Pix, TED, TEF, Pagamentos, DDA, CNAB, Planilhas, Favorecidos, Crédito).
+- **C. Guardar por item e mostrar por área** na primeira tela: marcar a área marca todos os itens dela.
+
+**Recomendação: C.** A tela fica igual à principal do Figma, e a versão detalhada pode entrar depois sem migrar dados.
+
+#### QA.3 Perfis: seguir o Figma?
+
+- **A. Seguir o Figma.** Cada usuário é Master ou Operador; o Operador tem a sua matriz. Mais tarde, "modelos de permissão" com nome preenchem a matriz de um usuário novo, por cópia.
+- **B. Perfis nomeados e editáveis, como o E14** (Administrador, Aprovador e outros), dados a vários usuários.
+
+**Recomendação: A.** É o que o protótipo mostra e o que o Tide pediu para seguir; os modelos copiados atendem a ideia da Q14.2 B sem ligação viva entre usuários.
+
+#### QA.4 Como a permissão chega ao front
+
+- **A. Dentro de um token assinado** que o front lê.
+- **B. Sessão guardada no servidor** (cookie protegido no web, token opaco no app) e `GET /api/sessao` com as permissões.
+
+**Recomendação: B.** Tirar uma permissão vale na próxima ação (Q14.10 A), o segredo nunca fica legível pelo navegador, e o BFF já existe para guardar sessão. Custo: uma chamada a mais ao entrar e ao trocar de conta.
+
+#### QA.5 Botão de ação sem permissão
+
+- **A. Some**, como o item do menu.
+- **B. Fica desabilitado**, com explicação ao passar o mouse.
+
+**Recomendação: A.** Mesma regra do menu, menos texto para escrever e testar. O design pode pedir B em telas onde o botão sumido confunda.
+
+#### QA.6 Funcionalidades que o Figma não lista
+
+O IB já tem Aprovações, Cartões, Crédito, Multicontas e Tours, fora da matriz do Figma.
+
+- **A.** Aprovações é a ação "Aprovar" das outras funcionalidades (a fila mostra só o que a pessoa pode aprovar); Cartões e Crédito viram itens da matriz; Multicontas e Tours ficam no mínimo de todos (Q14.8 B).
+- **B.** Todas viram itens da matriz.
+
+**Recomendação: A.** Evita uma permissão "Aprovações" que contradiga as permissões de aprovar de cada área.
+
+#### QA.7 Emissão de cobrança
+
+No Figma, Emissão tem só "Incluir".
+
+- **A. Emissão ganha "Visualizar"**, e "Incluir" passa a exigir "Visualizar", como em todas as outras (RN-16).
+- **B. Exatamente como o Figma:** emitir sem ver a tela de emissão.
+
+**Recomendação: A.** Incluir sem ver não tem como funcionar na tela, e uma exceção na regra abre espaço para erro no servidor.
+
+#### QA.8 Core em Node ou C# (pauta aberta)
+
+- **A. Node com TypeScript agora,** com o contrato do core em OpenAPI para trocar depois, como decidido em 14/12.
+- **B. C# já,** reescrevendo o core atual.
+
+**Recomendação: A.** Mesma linguagem do resto (custo e contratação), o core já roda, e ele usa o catálogo e a função de permissão do contrato direto. C# ganha em cálculo pesado e tem o tipo decimal nativo, mas pede um segundo time e uma segunda implementação da regra de permissão. **Muda algo no E14?** Pouco: quem decide é o BFF, em TypeScript. Para não travar uma troca futura, o catálogo é escrito como dado puro e a regra de permissão ganha uma tabela de casos de teste que qualquer implementação roda.
+
 ### E14 Acessos e multi-tenant: o que o Tide decidiu (Tide)
 
 Épico estrutural aprovado. Definição em [E14](produto/epicos/E14-acessos-e-multitenant.md); prioridade e etapas no [roadmap](01-roadmap.md).
