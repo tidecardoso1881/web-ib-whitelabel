@@ -23,15 +23,33 @@ São regras que o pedido do Tide não cobre e que o PM assumiu para poder escrev
 - **S4. Perfil e alçada valem por conta.** A mesma pessoa pode ser Administrador numa conta e Consulta em outra. Por quê: o usuário e o perfil ficam "em cada conta" (RN-10).
 - **S5. O servidor também recusa.** Esconder o item e bloquear a rota na tela não bastam: o BFF recusa toda consulta e operação sem permissão, no web e no app. Por quê: um perfil só de tela é enfeite, e a regra pede que a rota seja bloqueada de verdade (RN-21). O arquiteto confirma o desenho.
 
+### E14: matriz de permissões, decisões do PM a partir do protótipo (valem até o Tide corrigir)
+
+Base: protótipo do Figma web "Gestão de acessos" (capturado em 18/12/2026) e as regras do Tide. Matriz completa, tela a tela, em [matriz-de-permissoes.md](produto/conta/matriz-de-permissoes.md); regras RN-29 a RN-42 no [E14](produto/epicos/E14-acessos-e-multitenant.md). O PM decidiu pelo padrão de mercado e **só levou ao Tide as quatro dúvidas reais abaixo (Q14.13 a Q14.16)**.
+
+- **Dois tipos de acesso e matriz por usuário.** Master (tudo, sem matriz) e Operador (só o que estiver marcado). Os 4 perfis fixos do código saem; a migração é Administrador → Master, os demais → Operador com a matriz equivalente. Por quê: é o que o protótipo mostra e o que o Tide descreveu (RN-29, RN-30, RN-17).
+- **Seis linhas e quatro permissões, como no protótipo.** Transacional, Extrato, Limites, Cobrança › Emissão, Cobrança › Gestão e Tarifas; Visualizar, Incluir/alterar/excluir, Alterar (só Limites) e Aprovar (RN-31).
+- **Botões de ação ficam ocultos, não desabilitados.** O Tide aceitou as duas formas. Por quê: coerente com "o item some" e evita botão cinza sem explicação. Rota só de ação (por exemplo, pagar com Pix) é bloqueada com Visualizar; tela mista (lista mais ação) abre em leitura (RN-33).
+- **Exportar, baixar, copiar e compartilhar o que já se vê são leitura.** Por quê: o Tide diz que quem só visualiza "vê extrato e consultas".
+- **Cobrança › Emissão só tem Incluir, sem Visualizar** (protótipo). Quem só emite não vê painel, boletos, pagadores nem links; é segregação de funções de propósito (RN-37). É a única exceção à regra "não se age sobre o que não se vê".
+- **DDA é de Transacional**, mesmo com a rota sob Cobrança no código (a variante detalhada do protótipo o põe em Transferências e pagamentos).
+- **"Aprovações" não é uma linha da matriz.** O item aparece para quem tem Aprovar em Transacional ou em Cobrança › Gestão (e o Master), e cada aba mostra só o que a pessoa aprova (RN-35).
+- **Gestão de acessos é só do Master**, porque o Operador não tem essa linha. Antes havia "administrar" na matriz; ele some (RN-29, RN-40).
+- **Telas fora do protótipo ficam só com o Master** enquanto o Tide não responde a Q14.15. Por quê: "Operador só o que estiver marcado". Itens do mínimo de todos (Início, Meu perfil, Segurança, Notificações, Ajuda, Trocar de conta, Encerrar sessão) ficam fora da matriz, como a recomendação da Q14.8.
+- **Tentativa recusada pelo servidor é registrada** (quem, quando, qual operação) no histórico de segurança da conta. Por quê: padrão de mercado para detectar uso indevido (RN-39).
+- **Acesso mínimo e LGPD.** Dar a cada pessoa só o que a função exige segue o princípio da necessidade e as medidas de segurança da LGPD (Lei 13.709/2018, art. 6º, III e VII, e art. 46). Consulta em 18/12/2026; **verificar** a redação do art. 46 no texto compilado do Planalto antes de citar em documento externo.
+
 ### E14: perguntas ao Tide (em aberto)
 
 Cada pergunta tem opções e a recomendação do PM. Para aceitar tudo, responda "ok, recomendações". Para mudar uma, responda com o número e a letra (por exemplo, "Q14.2 A"). Enquanto não houver resposta, a proposta do PM é o arquiteto desenhar pela recomendação, sem construir nada antes da sua resposta.
 
+**Atualização de 18/12/2026 (matriz de permissões).** O protótipo **respondeu a Q14.3** e **tirou o objeto das Q14.1 e Q14.2** (não há perfis nomeados; a permissão é por usuário e quem edita é o Master da conta). Entram as **Q14.13 a Q14.16**, as únicas dúvidas reais da matriz.
+
 Resumo, com o que cada resposta destrava:
 
-- **Q14.1 · Quem cria e edita perfis: Sinergia, parceiro ou empresa?** Recomendação: C, em camadas; a empresa edita os seus e o parceiro limita depois. Destrava: modelo do arquiteto e F14.4.
-- **Q14.2 · Perfis padrão: por parceiro ou por empresa?** Recomendação: B, modelos copiados para cada empresa nova. Destrava: modelo do arquiteto, H14.2 e H14.7.
-- **Q14.3 · Quais são os níveis de permissão e em que granularidade?** Recomendação: B com granularidade por área. **Só fecha depois da captura do Figma.** Destrava: F14.4 e F14.5.
+- **Q14.1 · Quem cria e edita perfis: Sinergia, parceiro ou empresa?** **Perde o objeto por ora** (sem perfis nomeados, o Master da conta edita a matriz de cada usuário). Volta se o Tide quiser perfis-modelo. A recomendação original (C, em camadas) vale para esse dia.
+- **Q14.2 · Perfis padrão: por parceiro ou por empresa?** **Perde o objeto por ora**, pelo mesmo motivo. A recomendação original (B, cópia por empresa) vale se perfis-modelo entrarem.
+- **Q14.3 · Quais são os níveis de permissão e em que granularidade?** **Respondida pelo protótipo:** opção C, que na prática é a B com granularidade por área: Visualizar; Incluir, alterar e excluir; Alterar (só em Limites); Aprovar. Detalhe na matriz.
 - **Q14.4 · A alçada de valor é do perfil ou do usuário?** Recomendação: A, do usuário, por conta, como hoje. Destrava: H14.9.
 - **Q14.5 · CPF em vários parceiros: o que vê ao entrar? Senha e token?** Recomendação: A, só as contas do parceiro do endereço, com credenciais por parceiro. Destrava: modelo do arquiteto e H14.6.
 - **Q14.6 · A Sinergia acessa dados dos parceiros? Com que trilha?** Recomendação: B, leitura com motivo e trilha visível ao parceiro. Destrava: modelo do arquiteto e H14.14.
@@ -41,8 +59,14 @@ Resumo, com o que cada resposta destrava:
 - **Q14.10 · Mudança de permissão com a pessoa dentro: quando vale?** Recomendação: A, na próxima ação. Destrava: H14.11.
 - **Q14.11 · Parceiro ou empresa suspensos: o que acontece?** Recomendação: A, ninguém entra e os dados ficam. Destrava: H14.1 e H14.5.
 - **Q14.12 · Como o app identifica o parceiro?** Recomendação: decidir quando o app entrar em fila; tende a A. Não bloqueia o web. Destrava: H14.12.
+- **Q14.13 · Transacional é uma linha ou oito itens (PIX, TED, TEF, Pagamentos, DDA, CNAB, Planilhas e Favorecidos)?** Recomendação: C, uma linha agora com as telas já etiquetadas para dividir depois. Destrava: F14.4 e a matriz.
+- **Q14.14 · O saldo é parte do Extrato?** Recomendação: B, vê o saldo quem tem Visualizar em Extrato ou em Transacional. Destrava: H14.15.
+- **Q14.15 · Cartões, Crédito, Multicontas, Dados cadastrais e Documentos: só Master ou entram na matriz?** Recomendação: A, só Master por enquanto. Destrava: F14.5 e os POs de Cartões e Crédito (em espera).
+- **Q14.16 · O Master aprova a própria operação e altera a própria matriz e alçada?** Recomendação: A, não: o Master segue as mesmas travas. Destrava: H14.8, H14.16 e RN-38.
 
 #### Q14.1 Quem cria e edita perfis?
+
+> **Atualização de 18/12/2026:** o protótipo não tem perfis nomeados; a permissão é por usuário e quem a edita é o Master da conta. A pergunta perde o objeto por ora e volta se o Tide quiser perfis-modelo.
 
 Hoje há 4 perfis fixos. O Tide quer permissão de verdade, o que pede perfis editáveis. A pergunta é quem muda.
 
@@ -54,6 +78,8 @@ Hoje há 4 perfis fixos. O Tide quer permissão de verdade, o que pede perfis ed
 
 #### Q14.2 Perfis padrão: por parceiro ou por empresa?
 
+> **Atualização de 18/12/2026:** sem perfis nomeados no protótipo, a empresa nova nasce com o primeiro usuário Master e sem perfis de partida. A pergunta perde o objeto por ora.
+
 Toda empresa nova precisa nascer com perfis (hoje, Administrador, Aprovador, Operador e Consulta).
 
 - **A. Por parceiro, compartilhados.** O parceiro mantém um conjunto; todas as suas empresas usam o mesmo, e mudar um perfil muda para todas.
@@ -63,6 +89,8 @@ Toda empresa nova precisa nascer com perfis (hoje, Administrador, Aprovador, Ope
 **Recomendação: B.** Cada empresa muda sem afetar as outras, e uma mudança no modelo não mexe nas permissões de empresas em produção sem aviso. Custo: corrigir um modelo não corrige quem já copiou.
 
 #### Q14.3 Níveis de permissão e granularidade
+
+> **Respondida em 18/12/2026 pelo protótipo (opção C, que na prática é a B com granularidade por área):** Visualizar (somente leitura); Incluir, alterar e excluir; Alterar (só em Limites); Aprovar. Seis linhas: Transacional, Extrato, Limites, Cobrança › Emissão, Cobrança › Gestão e Tarifas. Veja a [matriz](produto/conta/matriz-de-permissoes.md). O que ficou de fora do protótipo é a Q14.13 e a Q14.15.
 
 O Tide citou "visualizar, editar e somente leitura" como exemplos. Hoje a matriz tem consultar, incluir, aprovar e administrar, em 8 áreas. "Visualizar" e "somente leitura" parecem se sobrepor. **A captura da tela "Gestão de acessos" do Figma deve confirmar os tipos; esta pergunta só fecha depois dela.**
 
@@ -125,7 +153,7 @@ O Tide disse que a Sinergia é dona da retaguarda. Falta saber se os parceiros t
 Duas partes.
 
 - **(a) Há funcionalidades que toda pessoa sempre tem, qualquer perfil?** A: nenhuma, tudo é configurável. B: um mínimo fixo (Início, Meu perfil, Segurança, Notificações, Ajuda, Trocar de conta e Encerrar sessão), o resto é configurável.
-- **(b) A conta pode ficar sem ninguém que administre acessos?** A: pode (a retaguarda resolve). B: não; o banco recusa bloquear, trocar o perfil ou tirar a permissão do último administrador.
+- **(b) A conta pode ficar sem ninguém que administre acessos?** (Com o protótipo, quem administra acessos é o Master.) A: pode (a retaguarda resolve). B: não; o banco recusa bloquear, trocar o perfil ou tirar a permissão do último administrador.
 
 **Recomendação: B nas duas.** Sem o mínimo, a pessoa pode ficar presa, sem como sair ou trocar de conta. E (b) amplia a regra que já existe de que ninguém bloqueia a si mesmo (H12.2.f).
 
@@ -162,6 +190,46 @@ O web identifica o parceiro pelo subdomínio; o app não tem endereço. **Não b
 - **C. Um app único que descobre o parceiro pelo CPF.** Só combina com a resposta B da Q14.5.
 
 **Recomendação: decidir quando o app entrar em fila.** Para marca branca de verdade, A é o que o parceiro espera (app na loja com o nome dele), mas custa uma publicação por parceiro; B é mais barato de manter.
+
+#### Q14.13 Transacional: uma linha ou oito itens?
+
+O protótipo tem duas versões. A **matriz principal** tem uma linha só, "PIX, TED, TEF e pagamentos", com Visualizar, Incluir/alterar/excluir e Aprovar (o texto de ajuda de Visualizar cita o painel Pix, o painel de Transferências e pagamentos, QR Codes, chaves e favorecidos). A **variante detalhada** (o modal "Novo usuário" em Dados cadastrais, provavelmente anterior) tem uma permissão para cada item: PIX, TED, TEF, Pagamentos, DDA, CNAB, Planilhas e Favorecidos, e CNAB e Planilhas só com Visualizar.
+
+- **A. Uma linha** (matriz principal). Quem executa Pix também executa TED, TEF e pagamentos.
+- **B. Oito itens** (variante detalhada). Dá para liberar só Pix, ou só pagamentos. A matriz fica longa, e CNAB e Planilhas só com Visualizar impediriam enviar lote, o que parece incoerente.
+- **C. Uma linha agora, com cada tela já etiquetada com a subárea** (PIX, TED, TEF, pagamentos, DDA, favorecidos, planilhas). Se o Tide quiser dividir depois, não se refaz nada.
+
+**Recomendação: C.** A matriz principal é a mais recente e a mais coerente; dividir depois custa pouco se as telas já levarem a etiqueta. O risco de A e C é a mesma pessoa mexer em todas as modalidades; ele é reduzido pelos Limites por tipo (Pix, TED, TEF, Pagamentos) e pela alçada. Se o Tide quiser separar já, a resposta é B, e a matriz vira oito linhas com Visualizar e Incluir.
+
+#### Q14.14 O saldo é parte do Extrato?
+
+Hoje o saldo aparece no topo de toda tela e no Extrato. O Tide disse que com só Visualizar a pessoa "vê saldo, extrato e consultas", mas não disse de qual linha o saldo depende.
+
+- **A. Saldo é do Extrato.** Vê o saldo só quem tem Visualizar em Extrato. Quem só paga Pix (Transacional) não vê o saldo.
+- **B. Extrato ou Transacional.** Vê o saldo quem tem Visualizar em Extrato **ou** em Transacional. Quem só tem Cobrança, Limites ou Tarifas não vê.
+- **C. Todos veem o saldo** (entra no mínimo de todos).
+
+**Recomendação: B.** Quem executa um pagamento precisa saber se há saldo; negar o saldo a ele geraria erro de "saldo insuficiente" sem explicação. Quem só emite boleto ou consulta tarifas não precisa dele, e mostrá-lo a todos vai contra a mínima necessidade de acesso (LGPD, Lei 13.709/2018, art. 6º, III; consulta em 18/12/2026, **verificar** a redação). Sem a permissão, o campo some do topo, sem "Saldo indisponível" (o texto e o desenho são do design). Vale também para o saldo de cada conta em Multicontas.
+
+#### Q14.15 Áreas do IB que o protótipo não tem na matriz
+
+O IB tem telas sem linha na matriz do protótipo: **Cartões, Crédito, Multicontas, Dados cadastrais e Documentos** (e Gestão de acessos, que o protótipo põe só no Master). Crédito aparece na variante detalhada do protótipo como um grupo de permissões, mas não na matriz principal. As pendências de Crédito (contratação acima de R$ 50.000,00) entram hoje na fila de Aprovações.
+
+- **A. Só Master por enquanto.** O Operador não vê nenhuma delas, como manda "Operador só o que estiver marcado". Cada PO (Cartões e Crédito estão em espera) propõe a linha quando for ativado.
+- **B. Linhas novas na matriz agora:** por exemplo, Cartões (Visualizar e Incluir), Crédito (Visualizar, Incluir e Aprovar), Multicontas (Visualizar) e Dados cadastrais (Visualizar).
+- **C. Leitura aberta a todos** em Multicontas e Dados cadastrais; o resto só Master.
+
+**Recomendação: A.** Segue a regra do Tide ao pé da letra, não inventa permissão que o protótipo não tem e não bloqueia nada: o Master vê tudo. Pesa a favor: Dados cadastrais traz dados pessoais dos representantes legais, e crédito e cartão movimentam dinheiro e limite. Efeito para o Operador: não vê Cartões, Crédito, Multicontas, o cartão da empresa e o cartão Multicontas da Home; "Trocar de conta" continua no menu do avatar. Se o Tide preferir B, o PM escreve as linhas com o PO de cada área.
+
+#### Q14.16 O Master aprova a própria operação e altera a própria matriz e alçada?
+
+O Tide disse que o Master "pode tudo, inclusive criar e editar usuários e aprovar". O E9 já manda que quem opera não seja quem aprova, e a H12.2.f já impede o usuário de se bloquear.
+
+- **A. Master com as mesmas travas.** Não aprova o que ele mesmo iniciou; aprova só dentro da alçada cadastrada; não altera a própria matriz, tipo de acesso nem alçada (outro Master faz); a conta nunca fica sem Master.
+- **B. Master sem travas.** Aprova o que iniciou, sem alçada, e edita a si mesmo.
+- **C. Meio-termo.** Não aprova o que iniciou, mas pode editar a própria alçada, com registro.
+
+**Recomendação: A.** É o padrão de mercado em banco PJ (controle por quatro olhos e segregação de funções) e é o que o E9 já diz; "pode tudo" vale para o que cabe nas travas. Referência normativa: a segregação de funções é prática de controles internos das instituições (Resolução CMN nº 4.968/2021; consulta em 18/12/2026). **Verificar** o artigo e a vigência: a pesquisa apontou que o item de segregação foi tratado depois pela Resolução Conjunta MF/CMN nº 18/2025 (efeitos a partir de 01/01/2026), o que não foi confirmado na fonte oficial (bcb.gov.br). Efeito de A: empresa com um só Master não aprova as próprias operações acima da alçada; ela precisa de um segundo Master ou de um Operador com Aprovar. Caso de empresa de uma pessoa só: o PM propõe tratar na abertura da empresa, com o po-seguranca (em espera) opinando quando for ativado.
 
 ### E14: decisão do PM sobre a ordem de entrada (proposta)
 
