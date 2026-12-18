@@ -1,9 +1,10 @@
 # Épicos da fase 4
 
-13 épicos em 4 ondas. Cada épico tem um arquivo com objetivo, telas do Figma, features e histórias.
+13 épicos em 4 ondas, mais o E14, épico estrutural fora das ondas. Cada épico tem um arquivo com objetivo, telas do Figma, features e histórias.
 
 - **Onda 1** está detalhada: cada história tem critérios de aceite **Dado / Quando / Então**, que o Tide confere na tela, e uma spec técnica (SDD) em [`../sdd/`](../sdd/README.md).
 - **Ondas 2 a 4** têm as features e as histórias; os critérios Dado/Quando/Então e as SDDs são escritos quando o épico começar, porque é aí que o Tide decide o detalhe.
+- **E14** já tem as histórias no formato 3C (Cartão, Conversa e Confirmação, com critérios Dado/Quando/Então) e as regras de negócio RN-xx. As perguntas que dependem do Tide estão em [`../../02-decisoes.md`](../../02-decisoes.md); a SDD vem depois do cartão do arquiteto.
 
 Tamanho: **P** até 3 features, **M** de 4 a 6, **G** 7 ou mais.
 
@@ -22,6 +23,7 @@ Tamanho: **P** até 3 features, **M** de 4 a 6, **G** 7 ou mais.
 | 4    | [E10 Cartões](E10-cartoes.md)                                | M    | Cartão                                                                                            | Planejado           |
 | 4    | [E11 Crédito](E11-credito.md)                                | G    | Crédito                                                                                           | Planejado           |
 | 4    | [E12 Conta e configurações](E12-conta-e-configuracoes.md)    | G    | Limites, Acessos, Perfil, Dados, Segurança, Documentos, Notificações, Tarifas, Ajuda, Multicontas | Planejado           |
+| —    | [E14 Acessos e multi-tenant](E14-acessos-e-multitenant.md)   | M    | Gestão de acessos (captura em andamento); telas novas serão do design                             | Em definição        |
 
 Ficam de fora por enquanto: o Chat (só esboço no Figma) e as seções marcadas como antigas ("OLD").
 
@@ -54,3 +56,6 @@ Regra do Tide: cada tela funciona em **desktop** (1920, 1440, 1366 px) e **table
 - **Usuário:** quem opera a conta da empresa no banco simulado.
 - **Aprovador:** usuário com alçada para aprovar operações.
 - **Comercial:** quem do time do Tide apresenta a vitrine ao vivo.
+- **Operador da Sinergia:** quem trabalha na retaguarda (E14).
+- **Administrador da conta:** usuário que gerencia perfis e usuários da conta (E14).
+- **Parceiro:** a empresa que contratou a Sinergia para virar banco (E14).

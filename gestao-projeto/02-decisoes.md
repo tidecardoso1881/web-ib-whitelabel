@@ -2,6 +2,172 @@
 
 Mais recentes no topo. "Tide" = decidido pelo Tide; "proposta aceita" = recomendação aprovada pelo Tide.
 
+## 18/12/2026
+
+### E14 Acessos e multi-tenant: o que o Tide decidiu (Tide)
+
+Épico estrutural aprovado. Definição em [E14](produto/epicos/E14-acessos-e-multitenant.md); prioridade e etapas no [roadmap](01-roadmap.md).
+
+- **Hierarquia.** A Sinergia vende a solução e é dona da retaguarda. Dentro dela ficam os **parceiros** (empresas que querem virar banco). Dentro de cada parceiro, as **empresas** com suas **contas**. Em cada conta, **usuários** com **perfis**.
+- **Um mesmo CPF** pode acessar várias contas, inclusive em parceiros diferentes, e escolhe a conta ao entrar.
+- **Cada parceiro é identificado pelo subdomínio** (parceiro.sinergia.com.br) e o CMS carrega a marca dele.
+- **Permissão por funcionalidade.** Cada perfil tem, por funcionalidade, níveis como visualizar, editar e somente leitura. Se o perfil não pode visualizar, por exemplo, Pix, **o item some do menu e a rota é bloqueada**. Vale no IB web e no app.
+
+### E14: suposições do PM (valem até o Tide corrigir)
+
+São regras que o pedido do Tide não cobre e que o PM assumiu para poder escrever as histórias. Cada uma é fácil de reverter.
+
+- **S1. Mesmo CNPJ em dois parceiros são dois cadastros independentes.** Por quê: as empresas ficam "dentro de cada parceiro" e um parceiro não pode ver o outro (RN-02, RN-05).
+- **S2. A permissão vem antes do cadeado da vitrine.** Sem permissão, o item some, sem cadeado. Com permissão e recurso bloqueado na demonstração, continua o cadeado. Por quê: o cadeado é recurso de demonstração comercial, a permissão é regra do banco (RN-22).
+- **S3. "Some do menu" vale em todos os pontos de entrada** da funcionalidade: menu lateral, menu do avatar, atalhos, cartões da Home, busca, links, avisos com destino e tours. Por quê: esconder só o menu deixaria o Pix aparecendo na Home (RN-23).
+- **S4. Perfil e alçada valem por conta.** A mesma pessoa pode ser Administrador numa conta e Consulta em outra. Por quê: o usuário e o perfil ficam "em cada conta" (RN-10).
+- **S5. O servidor também recusa.** Esconder o item e bloquear a rota na tela não bastam: o BFF recusa toda consulta e operação sem permissão, no web e no app. Por quê: um perfil só de tela é enfeite, e a regra pede que a rota seja bloqueada de verdade (RN-21). O arquiteto confirma o desenho.
+
+### E14: perguntas ao Tide (em aberto)
+
+Cada pergunta tem opções e a recomendação do PM. Para aceitar tudo, responda "ok, recomendações". Para mudar uma, responda com o número e a letra (por exemplo, "Q14.2 A"). Enquanto não houver resposta, a proposta do PM é o arquiteto desenhar pela recomendação, sem construir nada antes da sua resposta.
+
+Resumo, com o que cada resposta destrava:
+
+- **Q14.1 · Quem cria e edita perfis: Sinergia, parceiro ou empresa?** Recomendação: C, em camadas; a empresa edita os seus e o parceiro limita depois. Destrava: modelo do arquiteto e F14.4.
+- **Q14.2 · Perfis padrão: por parceiro ou por empresa?** Recomendação: B, modelos copiados para cada empresa nova. Destrava: modelo do arquiteto, H14.2 e H14.7.
+- **Q14.3 · Quais são os níveis de permissão e em que granularidade?** Recomendação: B com granularidade por área. **Só fecha depois da captura do Figma.** Destrava: F14.4 e F14.5.
+- **Q14.4 · A alçada de valor é do perfil ou do usuário?** Recomendação: A, do usuário, por conta, como hoje. Destrava: H14.9.
+- **Q14.5 · CPF em vários parceiros: o que vê ao entrar? Senha e token?** Recomendação: A, só as contas do parceiro do endereço, com credenciais por parceiro. Destrava: modelo do arquiteto e H14.6.
+- **Q14.6 · A Sinergia acessa dados dos parceiros? Com que trilha?** Recomendação: B, leitura com motivo e trilha visível ao parceiro. Destrava: modelo do arquiteto e H14.14.
+- **Q14.7 · Quem opera a retaguarda e quem cadastra empresas e contas?** Recomendação: A na primeira entrega, desenhado para B. Destrava: modelo do arquiteto e F14.1.
+- **Q14.8 · Há acessos mínimos de todos? A conta pode ficar sem administrador?** Recomendação: B nas duas, mínimo fixo e nunca sem administrador. Destrava: H14.8 e H14.10.
+- **Q14.9 · Endereço do parceiro: só subdomínio ou domínio próprio?** Recomendação: A agora, B depois. Destrava: DNS, certificado e F14.2.
+- **Q14.10 · Mudança de permissão com a pessoa dentro: quando vale?** Recomendação: A, na próxima ação. Destrava: H14.11.
+- **Q14.11 · Parceiro ou empresa suspensos: o que acontece?** Recomendação: A, ninguém entra e os dados ficam. Destrava: H14.1 e H14.5.
+- **Q14.12 · Como o app identifica o parceiro?** Recomendação: decidir quando o app entrar em fila; tende a A. Não bloqueia o web. Destrava: H14.12.
+
+#### Q14.1 Quem cria e edita perfis?
+
+Hoje há 4 perfis fixos. O Tide quer permissão de verdade, o que pede perfis editáveis. A pergunta é quem muda.
+
+- **A. Só a Sinergia.** Catálogo único de perfis, igual para todos os parceiros. Ninguém mais edita.
+- **B. Sinergia e parceiro.** A Sinergia define as funcionalidades e os perfis-modelo; o parceiro ajusta os perfis que oferece às suas empresas; a empresa só escolhe entre eles.
+- **C. Em camadas até a empresa.** A Sinergia define as funcionalidades e os modelos; o parceiro limita o que suas empresas podem receber; o administrador de cada empresa cria e edita os perfis da própria empresa dentro desse limite.
+
+**Recomendação: C, em duas etapas.** Primeiro a empresa edita os seus perfis (é o que o dia a dia pede); o limite do parceiro entra depois. Quem conhece as funções do time é a empresa; o parceiro só precisa dizer o que vende; a Sinergia fica com o catálogo. Cada nível só concede o que recebeu do de cima.
+
+#### Q14.2 Perfis padrão: por parceiro ou por empresa?
+
+Toda empresa nova precisa nascer com perfis (hoje, Administrador, Aprovador, Operador e Consulta).
+
+- **A. Por parceiro, compartilhados.** O parceiro mantém um conjunto; todas as suas empresas usam o mesmo, e mudar um perfil muda para todas.
+- **B. Por empresa, por cópia.** Há perfis-modelo (da Sinergia e, se a Q14.1 permitir, do parceiro). Ao criar a empresa, o banco copia os modelos para ela; depois cada empresa edita só os seus. Mudar o modelo não altera empresas já criadas.
+- **C. Sem perfis de partida.** A empresa começa vazia e monta os seus.
+
+**Recomendação: B.** Cada empresa muda sem afetar as outras, e uma mudança no modelo não mexe nas permissões de empresas em produção sem aviso. Custo: corrigir um modelo não corrige quem já copiou.
+
+#### Q14.3 Níveis de permissão e granularidade
+
+O Tide citou "visualizar, editar e somente leitura" como exemplos. Hoje a matriz tem consultar, incluir, aprovar e administrar, em 8 áreas. "Visualizar" e "somente leitura" parecem se sobrepor. **A captura da tela "Gestão de acessos" do Figma deve confirmar os tipos; esta pergunta só fecha depois dela.**
+
+Níveis:
+
+- **A. Escala única por funcionalidade:** Sem acesso, Somente leitura, Editar. Aprovar e administrar viram funcionalidades próprias.
+- **B. Ações independentes:** Visualizar é a chave-mestra (sem ela, o item some e a rota bloqueia); sobre ela vêm Editar ou incluir, Aprovar e Administrar. "Somente leitura" é ter só Visualizar.
+- **C. Exatamente o que o Figma mostrar,** mesmo que difira de A e B.
+
+Granularidade:
+
+- **G1. Por área do menu** (Pix, Cobrança, Extrato...). As 8 de hoje, mais as que faltam na matriz (Crédito, Tarifas e Multicontas, por exemplo).
+- **G2. Por tela dentro da área** (Pix › Pagar, Pix › Chaves).
+
+**Recomendação: B com G1,** com as telas filhas herdando a área (RN-15). Preserva a matriz de hoje (consultar vira visualizar) e deixa G2 para onde fizer sentido. Reavaliar com a captura.
+
+#### Q14.4 A alçada é do perfil ou do usuário?
+
+Hoje a alçada é do usuário, em R$ (H12.2.b), e Aprovações e as filas já a usam.
+
+- **A. No usuário.** Cada pessoa tem o seu valor, por conta. O perfil só diz se ela pode aprovar.
+- **B. No perfil.** O perfil traz o teto ("Aprovador até R$ 10 mil"); todos do perfil têm o mesmo.
+- **C. Nos dois.** O perfil traz um teto máximo e o usuário recebe um valor até esse teto.
+
+**Recomendação: A.** É como o banco funciona hoje, evita criar um perfil para cada faixa de valor, e o teto por perfil (C) pode ser somado depois se algum parceiro pedir. Em qualquer opção, a alçada só vale para quem tem permissão de aprovar (RN-20).
+
+#### Q14.5 CPF em vários parceiros: o que vê ao entrar?
+
+O Tide disse que o mesmo CPF acessa contas de parceiros diferentes e escolhe a conta ao entrar. Falta dizer **por onde** entra e o que a lista mostra.
+
+- **A. Por parceiro.** A pessoa entra pelo subdomínio de um parceiro e vê só as contas dele. Para as de outro parceiro, entra pelo subdomínio do outro.
+- **B. Lista única.** Entra por qualquer subdomínio e vê as contas de todos os parceiros; ao escolher uma de outro parceiro, é levada ao subdomínio dele, com a marca dele.
+
+E a segunda parte: **senha e token** são da pessoa (um CPF, um conjunto, vale em todos os parceiros) ou de cada parceiro?
+
+**Recomendação: A, com senha e token por parceiro.** Um banco não deve mostrar, na sua marca, que a pessoa tem conta em outro banco (são concorrentes em potencial e é dado pessoal), e uma senha vazada ou trocada num parceiro não afeta o outro. A parte de credenciais é a recomendação de menor certeza: o po-seguranca deve opinar quando for ativado. Se o Tide quiser uma "central" com um único login para tudo, a resposta é B.
+
+#### Q14.6 A Sinergia acessa dados dos parceiros? Com que trilha?
+
+Hoje a retaguarda ajusta saldo e simula a compensação de boleto, mas só em dados simulados.
+
+- **A. Não.** A Sinergia só cadastra o parceiro e vê números agregados; empresas, contas e usuários não ficam visíveis.
+- **B. Só leitura, com motivo.** O operador abre a empresa ou conta de um parceiro em leitura, informando o motivo (por exemplo, um chamado). O registro (quem, quando, qual conta, motivo) fica visível ao parceiro.
+- **C. Leitura e operação, com trilha.** Como B, e o operador também pode operar (ajustar saldo, simular eventos), tudo registrado.
+
+**Recomendação: B para a plataforma real; C só no ambiente de demonstração,** que é onde a retaguarda de hoje opera. Por quê: sigilo bancário e LGPD (a validar com o jurídico), e o parceiro precisa poder mostrar ao seu cliente quem viu os dados.
+
+#### Q14.7 Quem opera a retaguarda e quem cadastra empresas e contas?
+
+O Tide disse que a Sinergia é dona da retaguarda. Falta saber se os parceiros também têm operadores.
+
+- **A. Só a Sinergia opera,** para todos os parceiros e empresas.
+- **B. Uma retaguarda, duas visões.** Operadores da Sinergia veem todos os parceiros; operadores do parceiro veem só o seu e cadastram as empresas, contas e usuários dele.
+- **C. Uma retaguarda por parceiro.**
+
+**Recomendação: A na primeira entrega, com o desenho já pronto para B** (cada operador pertence a um nível da hierarquia). C duplica sistema e manutenção. As permissões dos operadores ficam numa lista fixa e curta no começo; o editor de perfis serve a eles depois.
+
+#### Q14.8 Acessos mínimos e conta sem administrador
+
+Duas partes.
+
+- **(a) Há funcionalidades que toda pessoa sempre tem, qualquer perfil?** A: nenhuma, tudo é configurável. B: um mínimo fixo (Início, Meu perfil, Segurança, Notificações, Ajuda, Trocar de conta e Encerrar sessão), o resto é configurável.
+- **(b) A conta pode ficar sem ninguém que administre acessos?** A: pode (a retaguarda resolve). B: não; o banco recusa bloquear, trocar o perfil ou tirar a permissão do último administrador.
+
+**Recomendação: B nas duas.** Sem o mínimo, a pessoa pode ficar presa, sem como sair ou trocar de conta. E (b) amplia a regra que já existe de que ninguém bloqueia a si mesmo (H12.2.f).
+
+#### Q14.9 Endereço do parceiro
+
+- **A. Só subdomínio da Sinergia** (parceiro.sinergia.com.br), com nomes reservados e fixo depois de publicado.
+- **B. Subdomínio e, depois, domínio próprio opcional** (por exemplo, banco.parceiro.com.br).
+- **C. Domínio próprio do parceiro desde o início.**
+
+**Recomendação: A agora, B como evolução.** O arquiteto desenha a ligação parceiro e endereço já pensando em B. C exige certificado e DNS de cada parceiro antes do primeiro cliente.
+
+#### Q14.10 Mudança de permissão com a pessoa dentro do banco
+
+- **A. Na próxima ação.** Quem já está dentro passa a ter a permissão nova na próxima navegação ou operação, sem sair.
+- **B. No próximo login.**
+- **C. Imediato ao tirar, no próximo login ao dar.**
+
+**Recomendação: A.** Tirar um acesso e a pessoa seguir usando até sair é um furo. O mesmo vale para bloquear um usuário.
+
+#### Q14.11 Parceiro ou empresa suspensos
+
+- **A. Ninguém entra.** Login recusado e sessões abertas encerradas; dados e contas mantidos; reativar devolve tudo.
+- **B. Só leitura.** Entra e consulta, mas não opera.
+- **C. Só impede novos logins,** sem encerrar sessões abertas.
+
+**Recomendação: A,** para parceiro e para empresa. É o mais simples de explicar e testar. Encerrar ou arquivar um parceiro fica fora do E14.
+
+#### Q14.12 Como o app identifica o parceiro?
+
+O web identifica o parceiro pelo subdomínio; o app não tem endereço. **Não bloqueia o web.**
+
+- **A. Um app por parceiro.** Cada banco publica o seu, com a marca e o parceiro embutidos.
+- **B. Um app único da Sinergia.** A pessoa informa o banco (código ou nome) no primeiro acesso e o app carrega a marca do CMS.
+- **C. Um app único que descobre o parceiro pelo CPF.** Só combina com a resposta B da Q14.5.
+
+**Recomendação: decidir quando o app entrar em fila.** Para marca branca de verdade, A é o que o parceiro espera (app na loja com o nome dele), mas custa uma publicação por parceiro; B é mais barato de manter.
+
+### E14: decisão do PM sobre a ordem de entrada (proposta)
+
+- **Primeiro o parceiro, depois a pessoa, depois o que ela pode** (hierarquia e marca, escolha de conta, permissão no servidor, menu e rotas). Motivo, critérios e etapas no [roadmap](01-roadmap.md).
+- **A regra no servidor entra antes de esconder o menu.** Esconder sem recusar no servidor seria só enfeite.
+
 ## 14/12/2026
 
 ### CI mais econômico: automações 1 a 4 (Tide)
