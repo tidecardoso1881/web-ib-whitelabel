@@ -51,3 +51,66 @@ Atualizado a cada entrega. Situações: **Finalizado** (tela ok do Tide), **Parc
 | 2    | Base do IB completo         | Finalizado            | Base (P00), recursos bloqueáveis (P00b), camada de serviços (P00c) e organizar atalhos (P00e) aprovados pelo Tide em 12/12. [Relatório](entregas/relatorio-p00b-recursos.html)                              |
 | 2    | Design system Sinergia      | Finalizado            | Páginas Componentes e Tokens e marca sempre na identidade Sinergia (P15). [Relatório](entregas/relatorio-p15-paginas-sinergia.html) Aprovado na tela pelo Tide em 14/12.                                    |
 | 4    | Tours guiados               | Finalizado            | Botão Demonstração com tours de Pix, Cobrança e Extrato (P16, P16b). Varredura de navegação da demo (P17) sem defeitos. [Relatório](entregas/relatorio-p16-tours.html) Aprovado na tela pelo Tide em 14/12. |
+
+## Pix no app (E6, canal app)
+
+Ordem definida pelo PM em 18/12/2026, a partir dos quatro protótipos do app. O que cada feature cobre e a tela de referência estão no [E06 · Pix no app](produto/epicos/E06-pix.md#pix-no-app). **Situação: nenhuma feature começou.** O `apps/app` ainda não existe (passo 7 da [arquitetura](arquitetura.md)) e há perguntas abertas ao Tide em [02-decisoes.md](02-decisoes.md#pix-no-app-perguntas-abertas-ao-tide).
+
+### Critérios
+
+- **Valor:** quanto da rotina de mover dinheiro da empresa a feature cobre. Alto: enviar ou receber. Médio: acompanhar, organizar ou facilitar o que já se faz. Baixo: caminho alternativo.
+- **Risco:** dinheiro saindo da conta, regra ainda sem resposta, protótipo incompleto ou contrato novo. Alto, médio ou baixo.
+- **Dependência:** o que precisa estar pronto ou respondido antes: outra feature, protótipo do Design ou pergunta ao Tide (Q1 a Q7).
+- **Esforço:** P, M ou G. Estimativa do PM, que o dev confirma.
+- **Desempate:** vem primeiro o que destrava outras features e o que já tem protótipo.
+
+### Ordem
+
+Quatro etapas. O marco da etapa 1 é enviar um Pix por chave pelo app, do painel ao comprovante. Os códigos F6.A1 a F6.A11 seguem esta ordem; se ela mudar, os códigos ficam. "Design" em "Depende de" quer dizer protótipo ainda a entregar ou confirmar.
+
+| Etapa | Feature                                | Valor | Risco | Esforço | Depende de           |
+| ----- | -------------------------------------- | ----- | ----- | ------- | -------------------- |
+| 1     | F6.A1 Painel Pix                       | Alto  | Baixo | M       | Base do app; Q1, Q6  |
+| 1     | F6.A2 Transferir (escolha e contatos)  | Alto  | Baixo | P       | F6.A1                |
+| 1     | F6.A3 Enviar Pix por chave             | Alto  | Médio | M       | F6.A2; Q5            |
+| 1     | F6.A4 Valor, confirmação e comprovante | Alto  | Alto  | M       | F6.A3; Q2            |
+| 2     | F6.A5 Pix copia e cola                 | Alto  | Alto  | M       | F6.A4; Q3            |
+| 2     | F6.A6 Receber Pix (cobrar com QR Code) | Alto  | Baixo | M       | F6.A1; Design        |
+| 2     | F6.A7 Ler QR Code com a câmera         | Médio | Médio | M       | F6.A5; Design        |
+| 3     | F6.A8 Fluxo de caixa Pix               | Médio | Médio | G       | F6.A1; Q4; Q7        |
+| 3     | F6.A9 Pix agendado                     | Médio | Médio | M       | F6.A4, F6.A5; Design |
+| 3     | F6.A10 Minhas chaves (gestão)          | Médio | Médio | M       | F6.A1, F6.A4; Design |
+| 4     | F6.A11 Enviar Pix por agência e conta  | Baixo | Baixo | P       | F6.A4; Design        |
+
+### Por que nesta ordem
+
+1. **F6.A1 Painel Pix.** É a entrada do Pix, e todos os caminhos partem dele. Tem protótipo e o contrato do painel já existe. Na primeira entrega ele traz atalhos, busca de favorecido, chaves, resumo e o cartão de aprovações; o gráfico sai para F6.A8.
+2. **F6.A2 Transferir.** Porta de entrada do envio. A busca e os contatos recorrentes já têm dados nos contratos e o esforço é pequeno. A tela é a mesma de TEF e TED (E07), então a história é uma só.
+3. **F6.A3 Enviar por chave.** É o caminho principal do protótipo: as outras formas de enviar aparecem em "Você também pode usar". Risco médio porque move dinheiro e porque o "Salvar como favorecido" não tem resposta (Q5).
+4. **F6.A4 Valor, confirmação e comprovante.** Sem ela, F6.A3 não envia nada, por isso fica na etapa 1 apesar do risco alto (segurança do envio). A história de confirmação espera a Q2.
+5. **F6.A5 Copia e cola.** Além da chave, é o único jeito de enviar com tela em PNG. O risco é alto: o protótipo traz vencimento, multa, juros e abatimento, que o web não trata (Q3). Vem depois do envio por chave e só avança com a resposta.
+6. **F6.A6 Receber.** Capacidade nova (cobrar) com risco baixo, porque gera um código e não tira dinheiro da conta. Fica depois dos envios porque os protótipos giram em torno de enviar e ainda não há tela. Depende de a conta ter uma chave ativa.
+7. **F6.A7 Ler QR Code.** É conveniência sobre F6.A5, pois leva à mesma tela: colar o código já paga. A câmera acrescenta a permissão do aparelho e o caso sem permissão, e ainda não tem PNG.
+8. **F6.A8 Fluxo de caixa.** Informa, não move dinheiro. O esforço é grande (gráfico no celular) e os períodos do protótipo não batem com o contrato (Q4). Fica depois de enviar e receber, mesmo sendo um bloco de destaque no protótipo (Q7).
+9. **F6.A9 Pix agendado.** O resumo já mostra a quantidade de agendados e "Pagar quando" parece criar um agendamento (Q3); quem agenda precisa de um lugar para ver e cancelar. Recomendação de sequência: a data futura em F6.A5 só é liberada junto com F6.A9.
+10. **F6.A10 Minhas chaves.** O painel já mostra, copia e compartilha as chaves. Cadastrar, excluir e portabilidade já existem no web, dependem da confirmação (Q2) e não têm tela no app.
+11. **F6.A11 Agência e conta.** É o caminho alternativo a F6.A3, com mais campos e sem PNG. Entra quando o envio por chave estiver validado, reaproveitando F6.A4.
+
+### O que pode mudar a ordem
+
+- **Q1:** se o app só começa depois do BFF, mudam as datas, não a ordem.
+- **Q2:** se a confirmação for por biometria ou senha do aparelho, muda o esforço de F6.A4, não a posição.
+- **Q3:** se o app não tratar Pix com vencimento, F6.A5 encolhe para código com valor fixo, como no web, e o risco cai.
+- **Q4 e Q7:** se o Tide quiser o gráfico já, F6.A8 sobe para a etapa 1 e a etapa fica maior (esforço G).
+- **Q5 e Q6:** mexem no escopo de F6.A3 e de F6.A1, não na ordem.
+
+### Riscos do conjunto
+
+- **Base do app inexistente:** nada é construído antes da base (login, cabeçalho, navegação, tema) e da resposta da Q1.
+- **Protótipos parciais:** só mostram o começo dos fluxos. A etapa 1 depende de o Design entregar valor, comprovante e erros até segunda 21/12.
+- **Contrato:** o pagamento por código não tem vencimento, multa, juros nem abatimento; o painel não tem os períodos do protótipo; o favorecido só guarda banco, agência e conta. O PO lista as lacunas e o PM decide se ativa o PO de Plataforma.
+- **Tela Transferir compartilhada com o E07:** um PO e uma história, para não haver duas regras para a mesma tela.
+
+### Próximo passo
+
+O Design confirma até segunda 21/12. O PO de Transferências e Pagamentos escreve a etapa 1 até terça 22/12 e a etapa 2 até quarta 23/12. O PM valida antes de o dev receber. O detalhe está em "Próximos passos" do [E06 · Pix no app](produto/epicos/E06-pix.md#pix-no-app).

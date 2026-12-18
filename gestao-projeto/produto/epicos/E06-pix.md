@@ -1,10 +1,12 @@
 # E06 · Pix
 
-**Onda 2 · Tamanho G · SDD: [E06](../sdd/E06-pix.md) · Contrato dos agentes: [pix-contrato.md](../pix-contrato.md)**
+**Onda 2 · Tamanho G · Canais: web (IB) e app · SDD: [E06](../sdd/E06-pix.md) · Contrato dos agentes: [pix-contrato.md](../pix-contrato.md)**
 
 ## Objetivo
 
 Mostrar o Pix completo de uma empresa: enviar, pagar QR Code, cobrar, gerenciar chaves e agendar, a partir de uma tela inicial do Pix.
+
+O Pix tem dois canais. O **web** (IB) já foi construído: as seções "Telas do Figma", "Organização" e "Histórias" abaixo são dele, e o [roadmap](../../01-roadmap.md) tem a situação. O **app** (React Native, `apps/app`) está em planejamento e tem a sua seção, [Pix no app](#pix-no-app), no fim deste arquivo.
 
 ## Telas do Figma
 
@@ -16,12 +18,12 @@ O épico foi reorganizado nas **6 features** que o Tide definiu, uma por agente,
 
 | #    | Feature            | História | Agente | Situação        |
 | ---- | ------------------ | -------- | ------ | --------------- |
-| F6.1 | Tela inicial Pix   | H6.1     | 1      | Em construção   |
-| F6.2 | Pagar com Pix      | H6.2     | 2      | Aguardando base |
-| F6.3 | Ler QR Code        | H6.10    | 3      | Aguardando base |
-| F6.4 | Cobrar com QR Code | H6.5     | 4      | Aguardando base |
-| F6.5 | Minhas chaves      | H6.6     | 5      | Aguardando base |
-| F6.6 | Pix agendado       | H6.9     | 6      | Aguardando base |
+| F6.1 | Tela inicial Pix   | H6.1     | 1      | Finalizado      |
+| F6.2 | Pagar com Pix      | H6.2     | 2      | Finalizado      |
+| F6.3 | Ler QR Code        | H6.10    | 3      | Finalizado      |
+| F6.4 | Cobrar com QR Code | H6.5     | 4      | Finalizado      |
+| F6.5 | Minhas chaves      | H6.6     | 5      | Finalizado      |
+| F6.6 | Pix agendado       | H6.9     | 6      | Finalizado      |
 | —    | Extrato Pix        | H6.7     | —      | Rodada 2 (P02)  |
 | —    | Devolver Pix       | H6.8     | —      | Rodada 2 (P02)  |
 
@@ -144,3 +146,82 @@ Requisito para as próximas rodadas (Tide, 12/12): todo Pix agendado ativo apare
 - **d. Dado** uma devolução acima do limite Pix disponível, **quando** confirmo, **então** ela não é gravada e aparece o erro de limite; acima da alçada, ela vai para a fila de Aprovações ("Enviado para aprovação").
 - **e. Dado** "Ocultar valores", **quando** uso a tela de devolução, **então** a ajuda e o erro do valor não mostram o número.
 - **f. Dado** um Pix recebido que vem da Home (movimento antigo, como "m2"), **quando** clico em "Devolver", **então** abre a devolução dele.
+
+## Pix no app
+
+**Canal: app (React Native, `apps/app`) · PM, 18/12/2026 · Ordem e critérios: [roadmap](../../01-roadmap.md) · Perguntas ao Tide: [decisões](../../02-decisoes.md)**
+
+O app terá o Pix a partir de quatro telas de protótipo: painel Pix, Transferir, Pix por chave e Pix por QR Code e copia e cola. Esta seção diz quais features o app tem, de que tela cada uma parte e em que pé está. As histórias detalhadas são do PO.
+
+### Ponto de partida
+
+- **O app ainda não existe.** `apps/app` não está no repositório. Na [arquitetura](../../arquitetura.md) ele é o passo 7 ("não iniciado"), depois do core e do BFF (pergunta Q1).
+- **Os contratos de Pix já existem.** `packages/contratos` cobre painel, chaves, cobrança, pagamento, agendamento e devolução, e o app usa tema, contratos e BFF (não os componentes web). Faltam três coisas que o protótipo pede: Pix com vencimento (Q3), períodos do painel (Q4) e favorecido por chave (Q5).
+- **Os protótipos são parciais.** São quatro telas em PNG. O Figma do app tem mais páginas ("3. Transferir via dados bancários" e "4. QR Code") sem PNG no cache de imagens, e nenhuma tela mostra valor, confirmação ou comprovante.
+- **Regras que valem no app**, já decididas pelo Tide: Pix agendado não é Pix Automático; todo valor respeita "Ocultar valores"; dados fictícios; nada da marca do protótipo; o banco nasce neutro e a marca vem do CMS, com o tema do pacote `tema`. O PO parte das histórias do web e marca, regra por regra, o que muda no app.
+- **Regras ainda sem resposta para o app:** como o envio é confirmado (Q2) e o Pix com vencimento (Q3).
+
+### Features do app
+
+| Código | Feature                          | Tela de referência                  | Canal | Situação           |
+| ------ | -------------------------------- | ----------------------------------- | ----- | ------------------ |
+| F6.A1  | Painel Pix                       | 1 Painel Pix                        | App   | Protótipo recebido |
+| F6.A2  | Transferir (escolha e contatos)  | 2 Transferir escolha e contatos     | App   | Protótipo recebido |
+| F6.A3  | Enviar Pix por chave             | 3 Transferencia Pix por chave       | App   | Protótipo recebido |
+| F6.A4  | Valor, confirmação e comprovante | Nenhuma                             | App   | Sem protótipo      |
+| F6.A5  | Pix copia e cola                 | 4 Pix QR code e copia e cola        | App   | Protótipo parcial  |
+| F6.A6  | Receber Pix (cobrar com QR Code) | Nenhuma (atalho Receber do painel)  | App   | Sem protótipo      |
+| F6.A7  | Ler QR Code com a câmera         | Figma: 4. QR Code (sem PNG)         | App   | Figma sem PNG      |
+| F6.A8  | Fluxo de caixa Pix               | 1 Painel Pix (bloco Fluxo de caixa) | App   | Protótipo recebido |
+| F6.A9  | Pix agendado                     | Nenhuma (contagem no painel)        | App   | Sem protótipo      |
+| F6.A10 | Minhas chaves (gestão)           | 1 Painel Pix (bloco Minhas chaves)  | App   | Sem protótipo      |
+| F6.A11 | Enviar Pix por agência e conta   | Figma: 3. dados bancários (sem PNG) | App   | Figma sem PNG      |
+
+**Situação:** "Protótipo recebido" tem PNG e falta a história do PO. "Protótipo parcial" tem PNG, mas faltam passos ou há dúvida. "Figma sem PNG" é página que existe no Figma e não foi exportada. "Sem protótipo" é o que o Design ainda precisa desenhar. Nenhuma feature tem história escrita nem código.
+
+A numeração segue a prioridade de 18/12 (etapas e porquê no [roadmap](../../01-roadmap.md)). Se a ordem mudar, os códigos ficam. Os códigos das histórias são do PO; para não colidir com H6.1 a H6.10 do web, a sugestão é H6.A1, H6.A2 e assim por diante.
+
+### O que cada protótipo mostra
+
+- **1 Painel Pix:** dados da conta com saldo e "ocultar valores"; título "Pix" com voltar; faixa de atalhos que continua além da borda (Enviar, Receber, Pix automático, Chaves, Limites); "Enviar Pix" com busca de favorecido; "Fluxo de caixa Pix" com total, períodos (últimos 7 dias, 15, 30 e 60), entradas, saídas e gráfico de duas linhas; "Minhas chaves" com copiar e compartilhar em cada chave e "Ir para Minhas chaves"; "Resumo de transações" (Pix recebidos, enviados e agendados, com quantidade e valor, nos mesmos períodos); cartão de aprovações pendentes na categoria Pix; botão Início fixo no rodapé.
+- **2 Transferir escolha e contatos:** título "Transferir"; busca de favorecido por nome, CPF/CNPJ ou chave Pix; escolha do tipo (Pix, TEF ou TED); "Contatos recorrentes" com um aviso explicativo e, em cada contato, a etiqueta do tipo e a seta para transferir de novo.
+- **3 Transferencia Pix por chave:** "Transferência Pix" com Chave Pix (CPF/CNPJ, celular, e-mail ou aleatória), Nome/razão social (opcional), interruptor "Salvar como favorecido" e Continuar (desabilitado com o formulário vazio). Abaixo, "Você também pode usar": Pix copia e cola, Ler QR Code e Agência e conta. O saldo aparece oculto (`R$ *****`).
+- **4 Pix QR code e copia e cola:** "Transferência Pix" com "Código QR code" (o código), Beneficiário, Data de vencimento, Valor do título, Multa, Juros de mora, Abatimento, Valor a pagar, "Pagar quando" (Escolher data ou No vencimento) com a data, Valor e Continuar.
+
+### Próximos passos
+
+Quem faz o quê, nesta ordem: o Design confirma, o PO escreve, o PM valida e só então o dev recebe a etapa. O dev só começa quando houver a base do app e a resposta da Q1.
+
+**O que o PO de Transferências e Pagamentos escreve**
+
+1. **Etapa 1, até terça 22/12:** as histórias de F6.A1 a F6.A4, no padrão 3C (cartão, conversa e confirmação), com critérios Dado/Quando/Então e regras de negócio numeradas. Partir das histórias do web (H6.1 e H6.2) e do E07 (Transferir), marcando em cada regra se é "igual ao web" ou "muda no app".
+2. **Etapa 2, até quarta 23/12:** as histórias de F6.A5 a F6.A7, partindo de H6.2-c, H6.5 e H6.10. F6.A5 só fecha depois da resposta da Q3; sem a resposta, o PO entrega o que não depende dela e deixa a dúvida escrita na história.
+3. **Etapas 3 e 4 (F6.A8 a F6.A11):** não escrever agora. O PM chama quando a etapa 1 estiver validada.
+4. **Uma história só para a tela Transferir (F6.A2).** Ela serve ao Pix (E06) e a TEF e TED (E07), e o mesmo PO cuida dos dois épicos: escreve uma vez e o outro épico aponta para ela. O E06 descreve só o caminho Pix.
+5. **Tela de referência e canal em cada história**, pelo nome do PNG da tabela acima.
+6. **Lacunas de contrato:** o PO lista o que a história pede e `packages/contratos` não tem. Já vistas: vencimento, multa, juros e abatimento no pagamento por código; períodos de 7, 15, 30 e 60 dias no painel; favorecido por chave. O PM decide se ativa o PO de Plataforma.
+7. **Dúvida que não está no web nem no protótipo vira pergunta ao Tide, nunca regra.** O PO manda a pergunta ao PM. As abertas hoje são Q1 a Q7.
+
+**O que o Design confirma, até segunda 21/12**
+
+1. **Telas que faltam no cache:** exportar as páginas "3. Transferir via dados bancários" e "4. QR Code" do Figma do app, ou dizer que não existem.
+2. **Telas a desenhar para a etapa 1:** valor e mensagem opcional, revisão, comprovante e os estados de erro e vazio (chave inválida, sem favorecido, valor acima do saldo ou do limite). A tela de confirmação espera a Q2.
+3. **Exemplo do copia e cola:** título de R$ 1.235,00 com multa, juros e abatimento zerados e valor a pagar de R$ 1.000,00, e vencimento (10/03) depois da data escolhida (05/03). Confirmar se são só dados de exemplo e se o campo Valor é editável (a regra é do Tide, Q3).
+4. **Faixa de atalhos do painel:** ela é cortada no protótipo. Listar todos os atalhos e a ordem; quais existem no app é a Q6.
+5. **Componentes do app:** para cada um, o nome, os estados (normal, foco, erro, desabilitado, carregando e vazio) e o que sai do pacote `tema`. Os que aparecem nos protótipos: faixa de atalhos rolável, cartão de chave com copiar e compartilhar, busca arredondada, campo com linha inferior, botão principal (normal e desabilitado), chips de período, seletor de duas opções (Escolher data e No vencimento), interruptor, etiqueta de tipo (Pix, TEF e TED), aviso informativo, gráfico de duas linhas e botão Início fixo.
+6. **Temas e marca:** os PNG mostram um tema só. Confirmar o protótipo nos temas Escuro e Claro, com a marca vinda do CMS e contraste AA.
+7. **Texto do valor oculto:** o protótipo usa `R$ *****` e o web usa `R$ •••`. Dizer qual vale no app.
+
+**O que fica fora**
+
+- Pix por aproximação e MED: fora do escopo deste pedido.
+- Pix automático: produto do Bacen, diferente do Pix agendado. Como no web, a proposta é "Em breve" no app (Q6).
+- Limites e Aprovações como áreas: o painel só tem o ponto de entrada, e as áreas são de outros épicos (E12 e E9) (Q6).
+- Extrato Pix, Devolver Pix, Enviar por planilha, Favorecidos cadastrados e Organizar atalhos no app: sem protótipo (Q6).
+- TEF e TED: são do E07.
+- Histórias detalhadas e código: o PM só prioriza. As histórias são do PO e o código é do dev.
+- Mudanças de contrato, BFF e core: se aparecerem, vão para o PO de Plataforma.
+
+**Validação do PM:** quando as histórias de uma etapa chegarem, o PM confere o padrão 3C com Dado/Quando/Então, as regras numeradas, a tela de referência, o canal e se nenhuma regra foi inventada. Só depois a etapa segue ao dev.
+
+**Perguntas ao Tide**, abertas em [02-decisoes.md](../../02-decisoes.md#pix-no-app-perguntas-abertas-ao-tide): Q1 quando o app começa; Q2 como o app confirma um envio; Q3 se o app paga Pix com vencimento; Q4 períodos do painel; Q5 favorecido por chave; Q6 atalhos e áreas além dos protótipos; Q7 ordem do gráfico.

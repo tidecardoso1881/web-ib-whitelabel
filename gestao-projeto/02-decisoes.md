@@ -1,6 +1,36 @@
 # Registro de decisões
 
-Mais recentes no topo. "Tide" = decidido pelo Tide; "proposta aceita" = recomendação aprovada pelo Tide.
+Mais recentes no topo. "Tide" = decidido pelo Tide; "proposta aceita" = recomendação aprovada pelo Tide; "PM" = decisão de produto do PM dentro do que o Tide já definiu, que o Tide pode reverter; "pergunta aberta" = aguarda resposta do Tide.
+
+## 18/12/2026
+
+### Pix no app: ordem das features (PM)
+
+- **O E6 passa a ter dois canais.** O web continua como está. O app ganha 11 features (F6.A1 a F6.A11), listadas no [E06](produto/epicos/E06-pix.md#pix-no-app) com a tela de referência, o canal e a situação de cada uma. A numeração segue a prioridade de hoje; se a ordem mudar, os códigos ficam.
+- **Quatro etapas.** 1) painel, Transferir, envio por chave e confirmação com comprovante, o primeiro Pix de ponta a ponta; 2) copia e cola, Receber e Ler QR Code; 3) fluxo de caixa, Pix agendado e Minhas chaves; 4) agência e conta. Os critérios (valor, risco, dependência e esforço) e o porquê de cada posição estão no [roadmap](01-roadmap.md#pix-no-app-e6-canal-app).
+- **O gráfico do Fluxo de caixa fica na etapa 3**, apesar de ser um bloco de destaque do protótipo: informa e não move dinheiro, tem esforço grande no celular e os períodos do protótipo não batem com o contrato. O Tide pode subi-lo (Q7).
+- **A tela Transferir do app é uma só.** O PO de Transferências e Pagamentos escreve a história uma vez: o E06 descreve o caminho Pix e o E07, TEF e TED.
+- **Regras que o PO reaproveita do web no app** (já decididas pelo Tide): Pix agendado não é Pix Automático; todo valor respeita "Ocultar valores"; dados fictícios; nada da marca do protótipo; o app usa tema e contratos e a marca vem do CMS (decisões de 14/12). Cada regra que mudar no app é marcada na história.
+- **Pix por aproximação e MED ficam fora** do Pix no app nesta rodada (escopo do pedido).
+- **PO e Design trabalham já; o dev só começa depois da Q1.** Prazos: o Design confirma até segunda 21/12, o PO escreve a etapa 1 até terça 22/12 e a etapa 2 até quarta 23/12.
+
+### Pix no app: perguntas abertas ao Tide
+
+Pergunta aberta, sem regra inventada. A "sugestão do PM" não está decidida: vale só se o Tide concordar.
+
+**Q1. Quando o app começa e com que dados?** O `apps/app` ainda não existe. Na arquitetura, o app (passo 7) vem depois do core e do BFF (passos 5 e 6) e só usa tema, contratos e BFF. O Pix do app espera o BFF ou o app começa antes, com serviço simulado próprio, como o IB fez? **Trava:** o início do desenvolvimento, não o trabalho de PO e Design. **Sugestão do PM:** PO e Design seguem agora; o dev só começa quando houver a base do app e esta resposta.
+
+**Q2. Como o app confirma um envio?** No web, o Pix pede senha eletrônica de 6 dígitos e token. No app, a confirmação é a mesma, ou entra biometria ou a senha do aparelho? Nenhum protótipo mostra a confirmação. **Trava:** F6.A4 e tudo que usa a confirmação (envio por chave, copia e cola, QR Code, agência e conta, agendar e cancelar, chaves). **Sugestão do PM:** a história parte da regra do web e a marca como provisória até a resposta.
+
+**Q3. O app paga Pix com vencimento?** O protótipo do copia e cola traz data de vencimento, valor do título, multa, juros de mora, abatimento, valor a pagar e "Pagar quando" (Escolher data ou No vencimento), além de um campo Valor. O web só trata código com valor fixo, sem esses campos, e o valor do código não pode ser mudado. Quatro perguntas: (a) o app trata esses campos? (b) quem calcula multa, juros e abatimento? (c) "Pagar quando" cria um Pix agendado ou é outra coisa? (d) o campo Valor pode ser editado? O exemplo também não fecha: título de R$ 1.235,00, multa, juros e abatimento zerados e valor a pagar de R$ 1.000,00. É só dado de exemplo ou há um desconto? **Trava:** F6.A5 e, por consequência, F6.A7. **Sugestão do PM:** o PO escreve F6.A5 só depois da resposta, e a data futura só é liberada junto com o Pix agendado (F6.A9).
+
+**Q4. Quais períodos o painel do app usa?** O protótipo usa últimos 7 dias, 15, 30 e 60 no Fluxo de caixa e no Resumo de transações. O web usa 1D, 1S, 1M, 3M, 6M e 1A no fluxo, e o resumo do painel não tem período. A Home do web já usa 7, 15, 30 e 60 no cartão de Pix. O app segue o protótipo? **Trava:** F6.A8 e o bloco Resumo de F6.A1; a resposta muda o contrato do painel (PO de Plataforma). **Sugestão do PM:** seguir o protótipo, que foi desenhado para o celular.
+
+**Q5. O que "Salvar como favorecido" guarda numa transferência por chave?** O protótipo tem o interruptor. O contrato de favorecidos (E07) guarda banco, agência e conta, e uma chave Pix não tem esses dados. No web, "Favorecidos cadastrados" do Pix abre "Em breve" e os contatos recorrentes vêm do histórico de envios. Guardar uma chave como favorecido é regra nova. **Trava:** só o interruptor de F6.A3. **Sugestão do PM:** a primeira entrega de F6.A3 sai sem o interruptor, até haver resposta.
+
+**Q6. Quais atalhos e áreas o app terá além dos quatro protótipos?** O painel mostra os atalhos Pix automático e Limites e um cartão de Aprovações. O web tem ainda Enviar por planilha, Favorecidos cadastrados, Extrato Pix e Organizar atalhos, e a devolução nasce do Extrato; o app não desenha nenhum deles. No app, cada um abre "Em breve", abre a área própria (se o app tiver) ou fica fora? **Trava:** a lista de atalhos de F6.A1. **Sugestão do PM:** Pix automático e Limites "Em breve", como o web fez no início; Aprovações abre a área quando o app tiver uma; Extrato Pix, Devolver Pix, planilha, favorecidos e Organizar atalhos ficam fora até haver protótipo.
+
+**Q7. O gráfico do Fluxo de caixa pode esperar a etapa 3?** O PM o colocou depois de enviar, receber e agendar (ver acima). Concorda? **Se não:** F6.A8 sobe para a etapa 1 e a etapa fica maior (esforço G).
 
 ## 14/12/2026
 
