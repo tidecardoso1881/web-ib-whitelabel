@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Conferência de contraste · Console do CMS (protótipo)</title>
+    <script src="assets/tokens.js"></script>
+    <link rel="stylesheet" href="assets/cms.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brandmark" href="index.html"
+        ><span class="mark" aria-hidden="true">S</span
+        ><span>Sinergia Soft · Console do CMS</span></a
+      >
+      <a class="btn btn-ghost btn-sm" href="index.html">Voltar às opções</a>
+    </header>
+    <main class="wrap" id="conteudo">
+      <h1>Conferência de contraste (WCAG AA)</h1>
+      <p class="sec mt-8">
+        Esta página calcula, no seu navegador, o contraste dos tokens do console nos dois temas e
+        das marcas fictícias dos parceiros nas prévias. Texto precisa de 4,5:1; linhas de campo e
+        foco, de 3:1. Tudo sai de <span class="mono">assets/tokens.js</span> e
+        <span class="mono">assets/cor.js</span>, os mesmos arquivos que desenham o protótipo.
+      </p>
+      <div id="resumo" class="mt-16" role="status"></div>
+      <h2 class="mt-24">1 · Console (identidade Sinergia Soft)</h2>
+      <div id="console" class="col mt-16 gap-16"></div>
+      <h2 class="mt-24">2 · Prévias das marcas dos parceiros</h2>
+      <p class="sec mt-8">Pior par de cada marca e tema. Abra uma linha para ver todos os pares.</p>
+      <div id="marcas" class="mt-16"></div>
+      <h2 class="mt-24">3 · Limites encontrados no Design System</h2>
+      <p class="sec mt-8">
+        Não são erros do protótipo: são valores que já existem no produto e que o protótipo evita ou
+        corrige.
+      </p>
+      <div id="limites" class="mt-16"></div>
+    </main>
+    <script src="assets/cor.js"></script>
+    <script src="assets/base.js"></script>
+    <script src="assets/previa.js"></script>
+    <script>
+      ;(function () {
+        var C = window.Cor
+        var T = window.CmsTokens
+        var falhas = 0
+        var total = 0
+        function h2(n) {
+          return ('0' + n.toString(16)).slice(-2)
+        }
+        function resolve(v, base) {
+          v = String(v).trim()
+          var m = /^rgb\((\d+)\s+(\d+)\s+(\d+)\s*\/\s*([\d.]+)%\)$/.exec(v)
+          if (m) return C.over('#' + h2(+m[1]) + h2(+m[2]) + h2(+m[3]), +m[4] / 100, base)
+          if (/^#[0-9a-f]{8}$/i.test(v))
+            return C.over(v.slice(0, 7), parseInt(v.slice(7, 9), 16) / 255, base)
+          var cm = /^color-mix\(in srgb, (#[0-9a-f]{6}) (\d+)%, transparent\)$/i.exec(v)
+          if (cm) return C.over(cm[1], +cm[2] / 100, base)
+          return v
+        }
+        function fundos(t) {
+          var app = resolve(t['bg-app'], '#000000')
+          var fim = resolve(t['bg-app-end'], '#000000')
+          return {
+            fundo: app,
+            'fim do degradê': fim,
+            superfície: resolve(t['bg-surface'], app),
+            'superfície elevada': resolve(t['bg-surface-raised'], app),
+            'elevada no fim do degradê': resolve(t['bg-surface-raised'], fim),
+          }
+        }
+        function pares(t, tipo) {
+          var f = fundos(t)
+          var usos =
+            tipo === 'console'
+              ? {
+                  'content-primary': ['fundo', 'superfície', 'superfície elevada'],
+                  'content-secondary': ['fundo', 'superfície', 'superfície elevada'],
+                  'content-muted': ['fundo', 'superfície', 'superfície elevada'],
+                  'brand-primary': ['fundo', 'superfície', 'superfície elevada'],
+                  'content-danger': ['fundo', 'superfície'],
+                }
+              : {
+                  'content-primary': Object.keys(f),
+                  'content-secondary': Object.keys(f),
+                  'content-muted': Object.keys(f),
+                  'brand-primary': Object.keys(f),
+                  'content-danger': ['fundo', 'superfície'],
+                }
+          var out = []
+          Object.keys(usos).forEach(function (tk) {
+            usos[tk].forEach(function (b) {
+              out.push({
+                nome: tk + ' sobre ' + b,
+                min: 4.5,
+                r: C.ratio(resolve(t[tk], f[b]), f[b]),
+              })
+            })
+          })
+          out.push({
+            nome: 'content-on-brand sobre brand-fill (botão principal)',
+            min: 4.5,
+            r: C.ratio(t['content-on-brand'], t['brand-fill']),
+          })
+          var sub = resolve(t['brand-primary-subtle'], f['fundo'])
+          out.push({
+            nome: 'content-primary sobre brand-primary-subtle (item selecionado)',
+            min: 4.5,
+            r: C.ratio(resolve(t['content-primary'], sub), sub),
+          })
+          out.push({
+            nome: 'brand-primary sobre brand-primary-subtle (texto de marca no selecionado)',
+            min: 4.5,
+            r: C.ratio(t['brand-primary'], sub),
+          })
+          out.push({
+            nome: 'line-focus sobre fundo (foco)',
+            min: 3,
+            r: C.ratio(t['line-focus'], f['fundo']),
+          })
+          if (t['line-control']) {
+            ;['fundo', 'superfície', 'superfície elevada'].forEach(function (b) {
+              out.push({
+                nome: 'line-control sobre ' + b + ' (borda de campo)',
+                min: 3,
+                r: C.ratio(resolve(t['line-control'], f[b]), f[b]),
+              })
+            })
+          }
+          if (tipo === 'console') {
+            ;['danger', 'success', 'warning', 'attention', 'info'].forEach(function (n) {
+              var k = 'feedback-' + n
+              if (!t[k]) return
+              ;['fundo', 'superfície'].forEach(function (b) {
+                out.push({
+                  nome: k + ' sobre ' + b + ' (ponto, ícone e borda)',
+                  min: 3,
+                  r: C.ratio(t[k], f[b]),
+                })
+              })
+            })
+          }
+          return out
+        }
+        function tabela(lista) {
+          return (
+            '<div class="tbl-wrap"><table class="tbl"><caption class="sr-only">Pares de contraste</caption><thead><tr><th scope="col">Par</th><th scope="col">Mínimo</th><th scope="col">Contraste</th><th scope="col">Resultado</th></tr></thead><tbody>' +
+            lista
+              .map(function (p) {
+                total++
+                var ok = p.r >= p.min
+                if (!ok) falhas++
+                return (
+                  '<tr><td>' +
+                  p.nome +
+                  '</td><td>' +
+                  String(p.min).replace('.', ',') +
+                  ':1</td><td>' +
+                  Cms.razao(p.r) +
+                  '</td><td class="' +
+                  (ok ? 'ok' : 'fail') +
+                  '">' +
+                  (ok ? 'Passa ✓' : 'Abaixo do mínimo ✗') +
+                  '</td></tr>'
+                )
+              })
+              .join('') +
+            '</tbody></table></div>'
+          )
+        }
+        var cons = ['dark', 'light'].map(function (k) {
+          return (
+            '<section class="card pad-0"><div style="padding:16px 20px 0"><h3>Console · tema ' +
+            (k === 'dark' ? 'Escuro' : 'Claro') +
+            '</h3></div>' +
+            tabela(pares(T[k], 'console')) +
+            '</section>'
+          )
+        })
+        document.getElementById('console').innerHTML = cons.join('')
+
+        var linhas = []
+        Cms.PARCEIROS.forEach(function (p) {
+          var d = Cms.d(p.id)
+          var marcas = [['rascunho', d.marca]]
+          if (d.pub) marcas.push(['publicada', d.pub])
+          marcas.forEach(function (mm) {
+            ;['claro', 'escuro'].forEach(function (tema) {
+              var r = Cms.tokensDe(mm[1], tema)
+              var ps = pares(r.vars, 'marca').filter(function (x) {
+                return x.nome.indexOf('line-control') < 0
+              })
+              var pior = ps.reduce(function (a, b) {
+                return b.r / b.min < a.r / a.min ? b : a
+              })
+              var ok = pior.r >= pior.min
+              total += ps.length
+              ps.forEach(function (x) {
+                if (x.r < x.min) falhas++
+              })
+              linhas.push(
+                '<details class="card" style="margin-bottom:8px"><summary style="cursor:pointer;min-height:32px;display:flex;align-items:center;gap:12px;flex-wrap:wrap"><b>' +
+                  p.nome +
+                  '</b><span class="badge">' +
+                  mm[0] +
+                  '</span><span class="badge">' +
+                  tema +
+                  '</span>' +
+                  '<span class="' +
+                  (ok ? 'ok' : 'fail') +
+                  '">pior par ' +
+                  Cms.razao(pior.r) +
+                  (ok ? ' · passa ✓' : ' · abaixo ✗') +
+                  '</span></summary>' +
+                  '<div class="tbl-wrap mt-16"><table class="tbl"><caption class="sr-only">Pares da marca ' +
+                  p.nome +
+                  ', ' +
+                  mm[0] +
+                  ', tema ' +
+                  tema +
+                  '</caption><tbody>' +
+                  ps
+                    .map(function (x) {
+                      return (
+                        '<tr><td>' +
+                        x.nome +
+                        '</td><td>' +
+                        Cms.razao(x.r) +
+                        '</td><td class="' +
+                        (x.r >= x.min ? 'ok' : 'fail') +
+                        '">' +
+                        (x.r >= x.min ? 'Passa ✓' : 'Abaixo ✗') +
+                        '</td></tr>'
+                      )
+                    })
+                    .join('') +
+                  '</tbody></table></div>' +
+                  (r.avisos.length ? '<p class="hint mt-8">' + r.avisos.join(' ') + '</p>' : '') +
+                  '</details>',
+              )
+            })
+          })
+        })
+        document.getElementById('marcas').innerHTML = linhas.join('')
+
+        var app = resolve(T.dark['bg-app'], '#000000')
+        var fimVit = '#0d3b40'
+        var surfFim = C.over('#ffffff', 0.05, fimVit)
+        var raisedDark = C.over('#ffffff', 0.1, app)
+        var lineDark = C.over('#ffffff', 0.25, app)
+        var lim = [
+          [
+            'content-muted (#9e9e9e) sobre a superfície no fim do degradê da vitrine (#0d3b40)',
+            4.5,
+            C.ratio('#9e9e9e', surfFim),
+            'O console usa fundo sólido (#0b1220) em vez do degradê da vitrine por causa disto.',
+          ],
+          [
+            'content-danger (#f84b4b) sobre a superfície elevada, tema Escuro',
+            4.5,
+            C.ratio('#f84b4b', raisedDark),
+            'No protótipo, texto de erro só aparece sobre o fundo e a superfície simples.',
+          ],
+          [
+            'line-subtle (25% branco) como borda de campo, tema Escuro',
+            3,
+            C.ratio(lineDark, app),
+            'O protótipo propõe o token novo line-control (45% branco no Escuro, #6f8483 no Claro).',
+          ],
+        ]
+        document.getElementById('limites').innerHTML =
+          '<div class="tbl-wrap card pad-0"><table class="tbl"><caption class="sr-only">Limites encontrados</caption><thead><tr><th scope="col">Situação</th><th scope="col">Mínimo</th><th scope="col">Contraste</th><th scope="col">O que o protótipo faz</th></tr></thead><tbody>' +
+          lim
+            .map(function (l) {
+              return (
+                '<tr><td>' +
+                l[0] +
+                '</td><td>' +
+                String(l[1]).replace('.', ',') +
+                ':1</td><td class="' +
+                (l[2] >= l[1] ? 'ok' : 'fail') +
+                '">' +
+                Cms.razao(l[2]) +
+                '</td><td>' +
+                l[3] +
+                '</td></tr>'
+              )
+            })
+            .join('') +
+          '</tbody></table></div>'
+
+        document.getElementById('resumo').innerHTML =
+          '<div class="alert ' +
+          (falhas ? 'erro' : 'sucesso') +
+          '"><div><b>' +
+          total +
+          ' pares conferidos · ' +
+          (falhas ? falhas + ' abaixo do mínimo' : 'todos passam no AA') +
+          '.</b> A seção 3 lista de propósito valores do produto que não passam; eles não entram nos totais.</div></div>'
+      })()
+    </script>
+  </body>
+</html>

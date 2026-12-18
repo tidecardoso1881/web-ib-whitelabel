@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Console do CMS · protótipo das três navegações (E15)</title>
+    <script src="assets/tokens.js"></script>
+    <link rel="stylesheet" href="assets/cms.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brandmark" href="index.html"
+        ><span class="mark" aria-hidden="true">S</span
+        ><span>Sinergia Soft · Console do CMS</span></a
+      >
+      <span class="badge sens">Protótipo para escolher</span>
+      <span class="grow"></span>
+      <div class="seg" role="group" aria-label="Tema do console">
+        <button type="button" id="t-light" aria-pressed="false">Claro</button>
+        <button type="button" id="t-dark" aria-pressed="true">Escuro</button>
+      </div>
+    </header>
+
+    <main class="wrap" id="conteudo">
+      <h1>Como o operador e o parceiro vão navegar no console do CMS</h1>
+      <p class="sec mt-8" style="max-width: 760px">
+        Três opções de navegação do épico E15, com as <b>mesmas telas</b> para comparar de verdade:
+        lista de parceiros, editor de marca com pré-visualização ao lado (web e app, Claro e
+        Escuro), conteúdos, produtos e canais, e o fluxo de publicação com o histórico de versões.
+        Tudo é fictício: nenhum dado real e nenhuma marca do protótipo do Figma. Nada é salvo nem
+        enviado.
+      </p>
+
+      <section class="mt-24" aria-labelledby="h-op">
+        <h2 id="h-op">As três opções</h2>
+        <div class="grid-3 mt-16">
+          <article class="card opt-card">
+            <span class="badge sucesso pill-rec"
+              ><span class="dot"></span>Recomendada pelo PM (com o assistente da C)</span
+            >
+            <h3 style="font-size: 18px; line-height: 21px; font-weight: 500">
+              A · Por parceiro primeiro
+            </h3>
+            <p class="sec">
+              Escolhe o parceiro numa lista e entra no espaço dele. Menu por tipo dentro do
+              parceiro; barra fixa com nome, status e versão ativa.
+            </p>
+            <ul class="detail sec">
+              <li>Espelha Sinergia → parceiro</li>
+              <li>Mesma tela serve ao operador e ao admin do parceiro</li>
+              <li>Ação entre parceiros é repetitiva</li>
+            </ul>
+            <a class="btn btn-primary" href="opcao-a-por-parceiro.html">Abrir a opção A</a>
+          </article>
+          <article class="card opt-card">
+            <span class="badge pill-rec">Leitura e comparação (fase 3 no E15)</span>
+            <h3 style="font-size: 18px; line-height: 21px; font-weight: 500">
+              B · Por tipo de conteúdo primeiro
+            </h3>
+            <p class="sec">
+              Menu por tipo (Marca, Conteúdos, Produtos, Domínios, Publicações) e o parceiro vira um
+              filtro no alto de cada tela.
+            </p>
+            <ul class="detail sec">
+              <li>Ótima para comparar e agir em lote</li>
+              <li>Mais fácil errar de parceiro</li>
+              <li>Admin do parceiro vê tabela de uma linha</li>
+            </ul>
+            <a class="btn btn-primary" href="opcao-b-por-tipo.html">Abrir a opção B</a>
+          </article>
+          <article class="card opt-card">
+            <span class="badge pill-rec">Só na primeira configuração</span>
+            <h3 style="font-size: 18px; line-height: 21px; font-weight: 500">
+              C · Assistente em passos
+            </h3>
+            <p class="sec">
+              Trilha de 7 passos, como o Monte seu banco: Identidade, Cores e fonte, Login e fundo,
+              Conteúdos, Produtos e canais, Domínio, Revisar e publicar.
+            </p>
+            <ul class="detail sec">
+              <li>Ninguém esquece um passo</li>
+              <li>Ruim para trocar só um texto</li>
+              <li>Ordem rígida; pesado para o experiente</li>
+            </ul>
+            <a class="btn btn-primary" href="opcao-c-assistente.html">Abrir a opção C</a>
+          </article>
+        </div>
+      </section>
+
+      <section class="mt-24" aria-labelledby="h-tel">
+        <h2 id="h-tel">As mesmas telas, uma ao lado da outra</h2>
+        <p class="sec mt-8">
+          Cada link abre a tela já no Banco Aurora (fictício). Use "Ver como" no alto para trocar
+          entre operador da Sinergia e administrador do parceiro.
+        </p>
+        <div class="card pad-0 mt-16">
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <caption class="sr-only">
+                Telas por opção de navegação
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Tela</th>
+                  <th scope="col">A · Por parceiro</th>
+                  <th scope="col">B · Por tipo</th>
+                  <th scope="col">C · Assistente</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row" style="text-align: left">Lista de parceiros</th>
+                  <td><a href="opcao-a-por-parceiro.html#/parceiros">Abrir</a></td>
+                  <td>
+                    <a href="opcao-b-por-tipo.html#/parceiros">Abrir</a> ·
+                    <a href="opcao-b-por-tipo.html#/marca">visão comparativa</a>
+                  </td>
+                  <td><a href="opcao-c-assistente.html#/parceiros">Abrir</a></td>
+                </tr>
+                <tr>
+                  <th scope="row" style="text-align: left">
+                    Editor de marca com prévia (web e app, Claro e Escuro)
+                  </th>
+                  <td><a href="opcao-a-por-parceiro.html#/marca/aurora">Abrir</a></td>
+                  <td><a href="opcao-b-por-tipo.html#/marca/aurora">Abrir</a></td>
+                  <td><a href="opcao-c-assistente.html#/passo-1/aurora">Passos 1 a 3</a></td>
+                </tr>
+                <tr>
+                  <th scope="row" style="text-align: left">Conteúdos</th>
+                  <td><a href="opcao-a-por-parceiro.html#/conteudos/aurora">Abrir</a></td>
+                  <td><a href="opcao-b-por-tipo.html#/conteudos/aurora">Abrir</a></td>
+                  <td><a href="opcao-c-assistente.html#/passo-4/aurora">Passo 4</a></td>
+                </tr>
+                <tr>
+                  <th scope="row" style="text-align: left">Produtos e canais ligados</th>
+                  <td><a href="opcao-a-por-parceiro.html#/produtos/aurora">Abrir</a></td>
+                  <td>
+                    <a href="opcao-b-por-tipo.html#/produtos/aurora">Abrir</a> ·
+                    <a href="opcao-b-por-tipo.html#/produtos">visão em lote</a>
+                  </td>
+                  <td><a href="opcao-c-assistente.html#/passo-5/aurora">Passo 5</a></td>
+                </tr>
+                <tr>
+                  <th scope="row" style="text-align: left">
+                    Fluxo de publicação e histórico de versões
+                  </th>
+                  <td><a href="opcao-a-por-parceiro.html#/publicar/aurora">Abrir</a></td>
+                  <td><a href="opcao-b-por-tipo.html#/publicar/aurora">Abrir</a></td>
+                  <td><a href="opcao-c-assistente.html#/passo-7/aurora">Passo 7</a></td>
+                </tr>
+                <tr>
+                  <th scope="row" style="text-align: left">
+                    Parceiro novo, primeira configuração (Brisa Pay)
+                  </th>
+                  <td><a href="opcao-a-por-parceiro.html#/visao/brisapay">Visão geral</a></td>
+                  <td><a href="opcao-b-por-tipo.html#/marca/brisapay">Marca</a></td>
+                  <td><a href="opcao-c-assistente.html#/passo-3/brisapay">Passo 3 de 7</a></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="mt-24" aria-labelledby="h-roteiro">
+        <h2 id="h-roteiro">Roteiro de 3 minutos para o Tide</h2>
+        <ol style="max-width: 760px; line-height: 28px; padding-left: 20px">
+          <li>
+            Abra a <b>opção A</b>, escolha o Banco Aurora e vá em <b>Marca</b>. Troque a cor
+            principal e veja a prévia mudar; alterne <b>Claro</b> e <b>Escuro</b> e <b>App</b>.
+          </li>
+          <li>
+            Em <b>Publicações</b> (você entra como Operador da Sinergia) o rascunho já tem uma
+            mudança <b>sensível</b>: Cobrança recorrente, na web, passa de Oculto para Liberado.
+            Abra a prévia, verifique e peça revisão. O botão <b>Aprovar</b> fica apagado: quem pediu
+            não aprova.
+          </li>
+          <li>
+            Troque "Ver como" para <b>Outro operador da Sinergia</b>: Aprovar acende. Aprove,
+            publique e veja a v8 no histórico. Experimente "Voltar para esta versão".
+          </li>
+          <li>
+            Troque para <b>Administrador do parceiro</b>: em Produtos ele só pode ocultar, e em
+            Publicações não aprova item sensível.
+          </li>
+          <li>
+            Repita o caminho na <b>B</b> (use "Todos os parceiros" em Produtos) e na <b>C</b> (abra
+            Brisa Pay, no passo 3 de 7).
+          </li>
+        </ol>
+      </section>
+
+      <section class="mt-24" aria-labelledby="h-nota">
+        <h2 id="h-nota">O que ler antes de escolher</h2>
+        <ul style="max-width: 760px; line-height: 26px; padding-left: 20px">
+          <li>
+            O resumo com prós, contras, a recomendação e o que muda no Design System está em
+            <span class="mono">gestao-projeto/design/cms-admin-resumo.md</span>.
+          </li>
+          <li>
+            Conferência de contraste AA dos dois temas e das marcas das prévias:
+            <a href="contraste.html">abrir a página de contraste</a>.
+          </li>
+          <li>
+            O console usa sempre a identidade Sinergia Soft (RN-05); as cores do parceiro só
+            aparecem dentro das prévias.
+          </li>
+          <li>
+            Se o tema ou o "Ver como" não acompanhar de uma página para outra, escolha de novo:
+            alguns navegadores guardam essas escolhas por arquivo quando a página abre direto do
+            disco.
+          </li>
+        </ul>
+      </section>
+    </main>
+
+    <script>
+      ;(function () {
+        var l = document.getElementById('t-light')
+        var d = document.getElementById('t-dark')
+        function aplica(tema) {
+          document.documentElement.setAttribute('data-theme', tema)
+          l.setAttribute('aria-pressed', String(tema === 'light'))
+          d.setAttribute('aria-pressed', String(tema === 'dark'))
+          try {
+            window.localStorage.setItem('cms-tema', tema)
+          } catch (e) {
+            /* sem armazenamento: segue sem guardar */
+          }
+        }
+        l.addEventListener('click', function () {
+          aplica('light')
+        })
+        d.addEventListener('click', function () {
+          aplica('dark')
+        })
+        aplica(document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark')
+      })()
+    </script>
+  </body>
+</html>
