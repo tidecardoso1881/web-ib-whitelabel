@@ -150,10 +150,10 @@ export const ROTEIROS: readonly RoteiroTour[] = [
     passos: [
       {
         rota: '/banco/extrato',
-        alvo: 'extrato-saldo',
-        titulo: 'Saldo e período',
+        alvo: 'extrato-periodo',
+        titulo: 'Período do extrato',
         texto:
-          'No fim do mês, Marina confere o extrato da empresa. No alto estão o saldo atual da conta e o período que está sendo mostrado.',
+          'No fim do mês, Marina confere o extrato da empresa. Ela consulta o saldo no cabeçalho e escolhe aqui o período das movimentações.',
         lado: 'bottom',
       },
       {
