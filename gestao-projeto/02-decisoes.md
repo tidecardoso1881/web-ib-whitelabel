@@ -39,13 +39,47 @@ Base: protótipo do Figma web "Gestão de acessos" (capturado em 18/12/2026) e a
 - **Tentativa recusada pelo servidor é registrada** (quem, quando, qual operação) no histórico de segurança da conta. Por quê: padrão de mercado para detectar uso indevido (RN-39).
 - **Acesso mínimo e LGPD.** Dar a cada pessoa só o que a função exige segue o princípio da necessidade e as medidas de segurança da LGPD (Lei 13.709/2018, art. 6º, III e VII, e art. 46). Consulta em 18/12/2026; **verificar** a redação do art. 46 no texto compilado do Planalto antes de citar em documento externo.
 
-### E14: perguntas ao Tide (em aberto)
+### E14: as 12 perguntas respondidas pelo Tide em 18/12/2026 (Tide)
 
-Cada pergunta tem opções e a recomendação do PM. Para aceitar tudo, responda "ok, recomendações". Para mudar uma, responda com o número e a letra (por exemplo, "Q14.2 A"). Enquanto não houver resposta, a proposta do PM é o arquiteto desenhar pela recomendação, sem construir nada antes da sua resposta.
+Fonte: ligação das 18h37 às 19h15 (arquivo `handoff-retaguarda-E14-E15.md`) e respostas às 19h40, que valem sobre o arquivo. Texto completo, com a origem de cada decisão (Tide, aceito ou proposta), no [E14](produto/epicos/E14-acessos-e-multitenant.md), seção "Decisões do Tide de 18/12/2026".
+
+| Pergunta                               | Decisão (18/12/2026)                                                                                                                                             | Estado                                                |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| Q14.1 Quem cria e edita acessos        | A Sinergia cria o parceiro e abre as contas; o Master de cada conta cria usuários e dá permissões no IB.                                                         | Fechada                                               |
+| Q14.2 Perfis padrão                    | Sem perfis da empresa: perfil **por usuário**; sem cópia por empresa e sem "Reaplicar modelo" (substitui a escolha da ligação, 19h40).                           | Fechada                                               |
+| Q14.3 Níveis de permissão              | Caixas por área do menu: Visualizar, Incluir/alterar/excluir, Aprovar e, só em Limites, Alterar; Visualizar é a base.                                            | Fechada                                               |
+| Q14.4 Alçada                           | A conta define quantos aprovadores cada faixa exige; o valor de alçada é por usuário.                                                                            | Fechada                                               |
+| Q14.5 CPF em vários parceiros          | Identidade única (CPF, senha, token) com vínculos a parceiros; o domínio define o parceiro; só as contas dele.                                                   | Fechada                                               |
+| Q14.6 Sinergia e dados dos clientes    | Acesso total com log e motivo obrigatório; edita permissões no lugar do Master (com log).                                                                        | Fechada; visibilidade do log ao parceiro **[aberto]** |
+| Q14.7 Quem opera a retaguarda          | Só a Sinergia, retaguarda completa; a do parceiro será um recorte depois.                                                                                        | Fechada                                               |
+| Q14.8 Mínimo e conta sem administrador | Sempre pelo menos um Master; troca só pela Sinergia; sem permissão vê Meu perfil, Dados cadastrais, Sair e contato do Master.                                    | Fechada; resto do mínimo **[aberto]**                 |
+| Q14.9 Endereço do parceiro             | Campo domínio no cadastro; `*.localhost` em dev, subdomínio coringa na demo, domínio próprio depois.                                                             | Fechada                                               |
+| Q14.10 Mudança de permissão            | Vale no próximo login; botão "Encerrar todas as sessões" na retaguarda e no IB.                                                                                  | Fechada                                               |
+| Q14.11 Suspensão                       | Ninguém entra, dado só na retaguarda; parceiro suspenso mostra página de indisponibilidade sem login e **sem marca**; empresa suspensa bloqueia depois do login. | Fechada                                               |
+| Q14.12 App                             | Um app por parceiro nas lojas, código único, build por parceiro, pipeline, **Expo** com EAS Update.                                                              | Fechada                                               |
+
+Respostas de 19h40: (a) perfil por usuário; (b) nenhuma caixa marca outra sozinha, Emissão só Incluir, Tarifas só Visualizar; (c) Sinergia edita permissões no lugar do Master, com log; (d) motivo obrigatório; (e) página sem marca; (f) aprovadores em paralelo, reprovação reabre a mesma solicitação, papéis configuráveis; (g) painel de apps no Dashboard e aba "App nas lojas"; (h) Expo com EAS Update. Decisões extras X1 a X13 no E14. As perguntas D1 a D5 (CMS) são do E15, registradas no cartão P43.
+
+**Atualização do PM (18/12/2026):** o texto de proposta que aparece nas "Suposições do PM" acima fica valendo onde não conflita. Conflitos resolvidos pelo Tide: S4 (perfil e alçada por conta) continua valendo por vínculo; o "mínimo de todos" da matriz fica reduzido ao que o Tide listou (itens extras **[aberto]**); onde o texto acima diz "perfis" ou "subdomínio", leia "permissão por usuário" e "domínio".
+
+### E14: o que ainda está aberto
+
+- **Q14.13 a Q14.16** (abaixo): sem resposta do Tide; vale a recomendação do PM até ele responder.
+- **Mínimo de todos:** se Início, Segurança, Notificações, Ajuda e Trocar de conta entram além do que o Tide listou; e se "Dados cadastrais" é o cadastro da pessoa ou os dados da empresa.
+- **Permissões:** lista completa de áreas da matriz (o print está cortado); se o Alterar de Limites marca Visualizar sozinho (proposta: sim).
+- **Log da Sinergia:** se o parceiro vê o log de acesso aos dados dos clientes.
+- **Onboarding:** KYC e documentos exigidos, se a abertura passa por aprovação, quem são os usuários iniciais, o que a conta herda do parceiro.
+- **Gestão de contas:** tema Boletos registrados, lista de temas, significado de "Aprovadores" e de "Excluir", quais lotes pedem aprovação.
+- **Telas em prévia** da retaguarda (Onboarding, Ficha cadastral, Download, Logs, Parametrizações, Solicitações Gerais, Ajuda), a definir com o design; e o Figma da retaguarda, que o assistente não conseguiu abrir.
+- **App:** o checklist das contas de desenvolvedor de cada parceiro (Apple e Google) e o alerta de rejeição por e-mail (proposta) seguem para o arquiteto e o PO da retaguarda.
+
+### E14: perguntas ao Tide (histórico das opções; Q14.1 a Q14.12 respondidas, Q14.13 a Q14.16 em aberto)
+
+Cada pergunta tem opções e a recomendação do PM. **Atenção:** os textos de Q14.1 a Q14.12 abaixo são o histórico das opções; a decisão final é a da tabela acima. Para aceitar as quatro abertas, responda "ok, recomendações"; para mudar uma, responda com o número e a letra (por exemplo, "Q14.13 B").
 
 **Atualização de 18/12/2026 (matriz de permissões).** O protótipo **respondeu a Q14.3** e **tirou o objeto das Q14.1 e Q14.2** (não há perfis nomeados; a permissão é por usuário e quem edita é o Master da conta). Entram as **Q14.13 a Q14.16**, as únicas dúvidas reais da matriz.
 
-Resumo, com o que cada resposta destrava:
+Resumo das opções (Q14.1 a Q14.12: **respondidas em 18/12/2026**, a "Recomendação" de cada linha é só o histórico):
 
 - **Q14.1 · Quem cria e edita perfis: Sinergia, parceiro ou empresa?** **Perde o objeto por ora** (sem perfis nomeados, o Master da conta edita a matriz de cada usuário). Volta se o Tide quiser perfis-modelo. A recomendação original (C, em camadas) vale para esse dia.
 - **Q14.2 · Perfis padrão: por parceiro ou por empresa?** **Perde o objeto por ora**, pelo mesmo motivo. A recomendação original (B, cópia por empresa) vale se perfis-modelo entrarem.

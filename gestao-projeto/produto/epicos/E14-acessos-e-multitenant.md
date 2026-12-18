@@ -1,8 +1,8 @@
 # E14 · Acessos e multi-tenant
 
-**Épico estrutural · Tamanho M (6 features), com esforço alto: toca IB, app, retaguarda, CMS, BFF e core · Em definição**
+**Épico estrutural · Tamanho M (6 features), com esforço alto: toca IB, app, retaguarda, CMS, BFF e core · Em definição (decisões do Tide de 18/12/2026 registradas)**
 
-Aprovado pelo Tide em 18/12/2026. Este documento é de definição: não há código nem tela nova aqui. As perguntas que ainda dependem do Tide estão em [02-decisoes.md](../../02-decisoes.md), seção "E14: perguntas ao Tide" (Q14.1 a Q14.16).
+Aprovado pelo Tide em 18/12/2026. Este documento é de definição: não há código nem tela nova aqui. As Q14.1 a Q14.12 foram **respondidas pelo Tide em 18/12/2026** (seção "Decisões do Tide de 18/12/2026" abaixo; registro em [02-decisoes.md](../../02-decisoes.md)). Seguem em aberto só as Q14.13 a Q14.16 e os itens marcados **[aberto]**.
 
 **Atualizado em 18/12/2026 com o protótipo do Figma web ("Gestão de acessos") e as regras do Tide.** Onde o protótipo difere do que estava escrito aqui, vale o protótipo. A matriz completa, tela a tela, está em [matriz-de-permissoes.md](../conta/matriz-de-permissoes.md); as divergências com o código estão na seção "Divergências entre o código e o protótipo" deste documento.
 
@@ -11,8 +11,8 @@ Aprovado pelo Tide em 18/12/2026. Este documento é de definição: não há có
 Hoje o banco é uma conta de demonstração com perfis de enfeite. O E14 o transforma numa plataforma que atende vários parceiros ao mesmo tempo, com três mudanças:
 
 1. **Hierarquia real.** A Sinergia vende a solução. Dentro dela ficam os parceiros; dentro de cada parceiro, as empresas e as contas; em cada conta, os usuários com seus perfis.
-2. **Endereço e marca por parceiro.** Cada parceiro abre o banco pelo próprio subdomínio e vê a própria marca. Uma pessoa com várias contas escolhe a conta ao entrar.
-3. **Permissão que vale de verdade.** Cada usuário é Master (pode tudo) ou Operador (só o que estiver marcado numa matriz de quatro permissões: Visualizar, Incluir/alterar/excluir, Alterar e Aprovar). Sem acesso à área, o item some do menu, a rota é bloqueada e o servidor recusa, no IB web e no app. Só com Visualizar, a pessoa vê e não executa.
+2. **Endereço e marca por parceiro.** Cada parceiro abre o banco pelo próprio domínio (o domínio define o parceiro) e vê a própria marca. A pessoa tem uma identidade só (CPF, senha e token) com vínculos a vários parceiros; pelo domínio de um parceiro vê só as contas dele e escolhe a conta.
+3. **Permissão que vale de verdade.** O perfil de acesso é **por usuário** (não existe conjunto de perfis da empresa). Cada usuário é Master (pode tudo) ou Operador (só o que estiver marcado numa matriz de quatro permissões: Visualizar, Incluir/alterar/excluir, Alterar e Aprovar). Sem acesso à área, o item some do menu, a rota é bloqueada e o servidor recusa, no IB web e no app. Só com Visualizar, a pessoa vê e não executa.
 
 ## Por que agora
 
@@ -20,19 +20,84 @@ Hoje o banco é uma conta de demonstração com perfis de enfeite. O E14 o trans
 - **Risco.** Hoje um usuário "Consulta" chega a qualquer tela e executa qualquer operação, porque menu, rotas e serviços ignoram o perfil. Num banco de verdade isso não passa.
 - **Dependência.** Marca, contas, retaguarda e app precisam saber "de qual parceiro" e "o que esta pessoa pode". Quanto mais telas nascerem antes disso, mais retrabalho.
 
+## Decisões do Tide de 18/12/2026
+
+Fonte: ligação do Tide com o assistente (18h37 às 19h15) e o arquivo `handoff-retaguarda-E14-E15.md`, mais as respostas aos detalhes abertos às 19h40, que **valem sobre o arquivo**. As telas de Onboarding, Ficha cadastral, Download, Logs, Parametrizações, Solicitações Gerais e Ajuda da retaguarda são **prévia**: valem as regras, não o desenho.
+
+Marcas de origem: **Tide** (decidido por ele), **aceito** (sugestão que ele aceitou na ligação), **proposta** (do PM ou do assistente, sem fala dele; ponto de partida, não decisão), **[aberto]** (falta resposta).
+
+### Q14.1 a Q14.12
+
+| #                                               | Decisão final                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | Origem                                                                  |
+| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Q14.1 Quem cria e edita acessos                 | Em camadas. A Sinergia cria o parceiro e abre as contas, na retaguarda. O **Master de cada conta** cria os usuários e dá as permissões no IB (Gestão de acessos).                                                                                                                                                                                                                                                                                                             | Tide                                                                    |
+| Q14.2 Perfis padrão                             | **Sem perfis da empresa.** O perfil de acesso é **por usuário**; não há cópia de perfis por empresa nem "Reaplicar modelo" (na ligação o Tide chegou a escolher a cópia por empresa; a resposta a das 19h40 substitui).                                                                                                                                                                                                                                                       | Tide (19h40)                                                            |
+| Q14.3 Níveis de permissão                       | Caixas por área do menu: Visualizar, Incluir/alterar/excluir (uma caixa só), Aprovar e, só em Limites, Alterar. Visualizar é a base. Regras na [matriz](../conta/matriz-de-permissoes.md) e na RN-16.                                                                                                                                                                                                                                                                         | Tide                                                                    |
+| Q14.4 Alçada                                    | A **conta** define quantos aprovadores cada faixa de valor exige; **cada usuário** tem o seu valor de alçada na conta.                                                                                                                                                                                                                                                                                                                                                        | Tide (leitura em duas partes dita pelo assistente, sem objeção: aceito) |
+| Q14.5 CPF em vários parceiros                   | **Identidade única** (CPF, senha e token) com **vínculos** a parceiros. O **domínio** define o parceiro; a pessoa vê só as contas do parceiro daquele domínio e nunca uma lista de parceiros. A tela de troca de senha avisa que vale para todos os parceiros vinculados.                                                                                                                                                                                                     | Tide; aviso na troca de senha: aceito                                   |
+| Q14.6 Sinergia e dados dos clientes             | **Acesso total**, com **log** de todo acesso a dado de cliente (quem e por quê). **Motivo obrigatório** antes de abrir o dado. Dashboards agregados por parceiro livres. A Sinergia pode **editar permissões no lugar do Master**, com log. Se o log é visível ao parceiro: **[aberto]**.                                                                                                                                                                                     | Tide; log: aceito; motivo e edição: Tide (19h40, c e d)                 |
+| Q14.7 Quem opera a retaguarda                   | Só a Sinergia na primeira entrega, retaguarda completa. A do parceiro será um recorte dela depois (por isso filtro e coluna de parceiro em tudo).                                                                                                                                                                                                                                                                                                                             | Tide                                                                    |
+| Q14.8 Mínimo e conta sem administrador          | Conta sempre com **pelo menos um Master**; o IB impede remover ou bloquear o último. **A troca de Master é só pela Sinergia**, a pedido da empresa. Usuário sem permissão vê só Meu perfil, Dados cadastrais, Sair e o **contato do Master**.                                                                                                                                                                                                                                 | Tide                                                                    |
+| Q14.9 Endereço do parceiro                      | Campo **domínio** no cadastro do parceiro (core); o parceiro é resolvido pelo host. Dev: `parceiroN.localhost`. Demo: subdomínio coringa da Sinergia. Produção: domínio próprio depois, só configuração.                                                                                                                                                                                                                                                                      | Tide; desenho: aceito                                                   |
+| Q14.10 Mudança de permissão com a pessoa dentro | Vale no **próximo login**. Para o urgente, botão **"Encerrar todas as sessões"** na retaguarda (Usuários) e no IB (Gestão de acessos, para o Master).                                                                                                                                                                                                                                                                                                                         | Tide; botão: aceito                                                     |
+| Q14.11 Parceiro ou empresa suspensos            | Ninguém entra; dado guardado no core e visível só na retaguarda. Parceiro suspenso: o domínio mostra a **página de indisponibilidade, sem login**, e todas as sessões caem. Empresa suspensa: bloqueio **depois do login** (o CPF pode ter conta em outra empresa ativa). A página **não tem nenhuma marca**, só um símbolo de indisponibilidade.                                                                                                                             | Tide; desenho: aceito; sem marca: Tide (19h40, e)                       |
+| Q14.12 App                                      | **Um app por parceiro** nas lojas, **código único**, parceiro como configuração de build (ID do parceiro no build), pipeline que publica todos, conteúdo e configuração vindos do servidor e do CMS, publicação na conta de desenvolvedor de cada parceiro. Tecnologia **Expo**, com **atualização remota (EAS Update)** para mudanças pequenas. Mudança nativa, nova permissão ou biblioteca nativa exige versão nova nas lojas (nota técnica do arquivo, não fala do Tide). | Tide; Expo e EAS Update: Tide (19h40, h)                                |
+
+### Respostas do Tide às 19h40 (valem sobre o arquivo)
+
+| Item | Decisão                                                                                                                                                                                                                                                | Origem |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------ |
+| a    | Perfil de acesso **por usuário**, não por empresa. Substitui a Q14.2 do arquivo.                                                                                                                                                                       | Tide   |
+| b    | **Nenhuma caixa marca outra sozinha**, exceto a regra das áreas que têm Visualizar: marcar Incluir/alterar/excluir ou Aprovar marca Visualizar. Cobrança › Emissão tem só **Incluir**; Conta › Tarifas só **Visualizar**; nada mais nessas duas áreas. | Tide   |
+| c    | A Sinergia tem acesso total, inclusive para editar permissões no lugar do Master (com log).                                                                                                                                                            | Tide   |
+| d    | Motivo **obrigatório** antes de a Sinergia abrir dado de cliente.                                                                                                                                                                                      | Tide   |
+| e    | Página de indisponibilidade **sem marca**, só com um símbolo.                                                                                                                                                                                          | Tide   |
+| f    | Os aprovadores do workflow aprovam **em paralelo**; a reprovação **reabre a mesma solicitação**. Papéis (gerente comercial, diretores, CEO/COO) configuráveis.                                                                                         | Tide   |
+| g    | Painel de publicação dos apps: cartão no Dashboard da retaguarda e aba "App nas lojas" no cadastro do parceiro.                                                                                                                                        | Tide   |
+| h    | App continua em **Expo**, com atualização remota (EAS Update) para mudanças pequenas.                                                                                                                                                                  | Tide   |
+
+### Decisões extras (X1 a X13)
+
+| #   | Decisão                                                                                                                                                                                                                                                                        | Origem                                       |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------- |
+| X1  | Cadastro do parceiro na retaguarda fica em **Parametrizações**                                                                                                                                                                                                                 | Tide                                         |
+| X2  | Contas e usuários iniciais do parceiro entram pelo **Onboarding** da retaguarda                                                                                                                                                                                                | aceito                                       |
+| X3  | Gestão de contas ganha **coluna e filtro de Parceiro**                                                                                                                                                                                                                         | Tide                                         |
+| X4  | **Tarifário** fica dentro de Gestão de contas                                                                                                                                                                                                                                  | Tide                                         |
+| X5  | A permissão **mora no core**; a tela de Permissões existe no IB e na retaguarda                                                                                                                                                                                                | Tide                                         |
+| X6  | Retaguarda **sempre em tema claro**                                                                                                                                                                                                                                            | Tide                                         |
+| X7  | Usuário sem permissão vê só Meu perfil, Dados cadastrais, Sair e o contato do Master                                                                                                                                                                                           | Tide                                         |
+| X8  | Botão **Encerrar todas as sessões** (retaguarda > Usuários; IB > Gestão de acessos)                                                                                                                                                                                            | aceito                                       |
+| X9  | **Workflow de aprovação configurável** por tipo de mudança, com caixinhas por aprovador. Parceiro novo: diretor comercial, diretor operacional e CEO/COO, em paralelo. Dia a dia: o gerente comercial faz e o diretor comercial aprova. Reprovação reabre a mesma solicitação. | Tide; paralelo e reabertura: Tide (19h40, f) |
+| X10 | A retaguarda do parceiro (futura) é um **recorte** da retaguarda da Sinergia                                                                                                                                                                                                   | Tide                                         |
+| X11 | **Cadastro único do parceiro** na retaguarda; o CMS lê e edita só marca e conteúdo desse registro (E15)                                                                                                                                                                        | Tide (19h20)                                 |
+| X12 | App: o conjunto da Q14.12                                                                                                                                                                                                                                                      | Tide (19h25)                                 |
+| X13 | **Painel de publicação do app por parceiro**: versão, loja, status, motivo de rejeição e alerta de rejeição no sino; cartão no Dashboard e aba "App nas lojas" no parceiro                                                                                                     | aceito (19h29); lugar: Tide (19h40, g)       |
+
+As perguntas D1 a D5 (CMS) são do E15 e ficam no cartão P43.
+
+### Ainda em aberto (E14)
+
+- **[aberto]** Q14.13 (Transacional uma linha ou oito itens), Q14.14 (saldo), Q14.15 (Cartões, Crédito, Multicontas, Documentos) e Q14.16 (travas do Master). Valem as recomendações do PM em [02-decisoes.md](../../02-decisoes.md) até o Tide responder.
+- **[aberto]** Se "Dados cadastrais" do mínimo da X7 é o cadastro da própria pessoa ou os dados da empresa (a matriz hoje põe os da empresa só com o Master).
+- **[aberto]** Se o mínimo de todos inclui também Início, Segurança, Notificações, Ajuda e Trocar de conta (o Tide disse "e nada mais" depois de perfil, cadastro e sair).
+- **[aberto]** Lista completa de áreas da matriz (o print está cortado) e se o "Alterar" de Limites também marca Visualizar (proposta: sim, pela regra geral).
+- **[aberto]** Se o log de acesso da Sinergia é visível ao parceiro.
+- **[aberto]** Onboarding (KYC e documentos, aprovação da abertura, o que a conta herda do parceiro), Gestão de contas (tema Boletos registrados, o que "Excluir" faz), telas em prévia da retaguarda, Figma da retaguarda (o assistente não teve acesso).
+
 ## Hierarquia
 
 ```text
-Sinergia            vende a solução e é dona da retaguarda
-└── Parceiro        quer virar banco; endereço próprio (parceiro.sinergia.com.br); marca no CMS
-    └── Empresa     cliente PJ do parceiro
+Sinergia            vende a solução e é dona da retaguarda (acesso total, com log e motivo)
+└── Parceiro        quer virar banco; identificado pelo DOMÍNIO; marca no CMS; cadastro único na retaguarda
+    └── Empresa     cliente PJ do parceiro (cada conta tem pelo menos um Master)
         └── Conta   conta bancária da empresa
             └── Usuário   pessoa, identificada pelo CPF, com acesso a esta conta
                 └── Tipo de acesso   Master (tudo) ou Operador (só o que a matriz marcar)
                     └── Matriz de permissões   por área: Visualizar, Incluir/alterar/excluir, Alterar, Aprovar
 ```
 
-Um mesmo CPF aparece como usuário em várias contas, inclusive de parceiros diferentes. Em cada conta ele tem o seu tipo de acesso e a sua matriz.
+Um mesmo CPF é **uma identidade só** (CPF, senha e token) com **vínculos** a vários parceiros e contas. Em cada conta ele tem o seu tipo de acesso e a sua matriz: o perfil é por usuário, não por empresa. Pelo domínio de um parceiro a pessoa vê só as contas desse parceiro.
 
 ## Glossário
 
@@ -52,7 +117,8 @@ Os nomes abaixo valem em todo o épico. Neste épico "cliente" não é usado soz
 - **Funcionalidade.** Tela ou ação do banco, que pode ficar visível ou escondida. Exemplos: Pix, Pagar com Pix, Gestão de acessos. Cada funcionalidade é governada por uma área e uma permissão.
 - **Alçada.** Valor máximo, em reais, que a pessoa aprova sozinha. Onde ela mora (usuário ou matriz) é a Q14.4.
 - **Operador da Sinergia.** Pessoa que trabalha na retaguarda. Não é o "Operador" de uma conta.
-- **Subdomínio.** Parte do endereço que identifica o parceiro. Exemplo: `aurora`.
+- **Domínio (do parceiro).** Endereço de entrada que identifica o parceiro; campo do cadastro do parceiro no core. Dev: `parceiroN.localhost`; demo: subdomínio coringa da Sinergia; produção: domínio próprio depois. Exemplo: `aurora.sinergia.com.br`.
+- **Vínculo.** Ligação de uma identidade (CPF) a um parceiro e a uma conta, com tipo de acesso e matriz próprios.
 - **Cadeado da vitrine.** Bloqueio de demonstração comercial ("Disponível na versão completa"). **Não é permissão**: é outro mecanismo (RN-22).
 
 ## Origem das regras
@@ -91,27 +157,27 @@ Gestão de acessos, capturada em 18/12/2026 (Figma "BG - IB Home", seção "Gest
 - **F14.1 · Hierarquia e cadastro de parceiros na retaguarda** (H14.1 a H14.3)
   - PO responsável: po-retaguarda.
   - Canal: retaguarda web.
-  - Depende de: arquiteto (modelo de dados); Q14.7 e Q14.11.
+  - Depende de: arquiteto (modelo de dados). Q14.7 e Q14.11 respondidas em 18/12.
 - **F14.2 · Subdomínio e marca por parceiro** (H14.4 e H14.5)
   - PO responsável: po-whitelabel.
-  - Canal: IB web e CMS. O app depende da Q14.12.
-  - Depende de: arquiteto (endereço e CMS); Q14.9.
+  - Canal: IB web e CMS. App: um por parceiro, em Expo (Q14.12).
+  - Depende de: arquiteto (domínio e CMS). Q14.9 respondida em 18/12.
 - **F14.3 · Escolha de conta no login** (H14.6)
   - PO responsável: po-conta.
   - Canal: IB web e app.
-  - Depende de: F14.1; Q14.5.
+  - Depende de: F14.1. Q14.5 respondida em 18/12.
 - **F14.4 · Tipo de acesso e matriz de permissões por usuário** (H14.7 a H14.9)
   - PO responsável: po-conta.
   - Canal: IB web. O app lê o resultado.
-  - Depende de: Q14.4, Q14.13 e Q14.16. (O protótipo respondeu a Q14.3 e tirou o objeto das Q14.1 e Q14.2: veja a seção de divergências.)
+  - Depende de: Q14.13 e Q14.16 (abertas). Q14.1 a Q14.4 respondidas em 18/12 (perfil por usuário, sem perfis da empresa).
 - **F14.5 · Menu, rotas e servidor obedecem à permissão** (H14.10 a H14.12, H14.15 e H14.16)
   - PO responsável: po-conta (regra e telas); po-seguranca (em espera) revisa.
   - Canal: IB web e app.
-  - Depende de: F14.4; arquiteto (autorização no BFF); Q14.8, Q14.10, Q14.14 e Q14.15.
+  - Depende de: F14.4; arquiteto (autorização no BFF); Q14.14 e Q14.15 (abertas). Q14.8 e Q14.10 respondidas em 18/12.
 - **F14.6 · Auditoria** (H14.13 e H14.14)
   - PO responsável: po-seguranca (em espera, ativar com o E14) e po-retaguarda.
   - Canal: IB web e retaguarda.
-  - Depende de: Q14.6.
+  - Depende de: Q14.6 (respondida em 18/12; se o parceiro vê o log é **[aberto]**).
 
 PO do canal mobile (em espera): ativar quando o app entrar em fila. Até lá, os critérios do app ficam escritos (H14.12) e só são conferidos quando o app existir.
 
@@ -129,7 +195,7 @@ Cada história tem **Cartão** (quem quer o quê e para quê), **Conversa** (o q
 
 - Campos mínimos propostos: nome de exibição, razão social, CNPJ, subdomínio e situação (Ativo ou Suspenso). A lista final é do design e do arquiteto.
 - A marca (logo, cores, imagens e layout do login) fica no CMS. A retaguarda só liga o parceiro à marca dele.
-- Quem opera a retaguarda e com quais permissões: Q14.7. O que a suspensão faz com quem já está dentro: Q14.11.
+- O parceiro nasce no **cadastro único** da retaguarda, em Parametrizações, com **domínio**, canais, produtos e status (X1, X11), e passa pelo workflow de aprovação (X9). Só a Sinergia opera a retaguarda na primeira entrega (Q14.7). Suspender: ninguém entra, a página de indisponibilidade sem marca assume o domínio e as sessões caem (Q14.11).
 
 **Confirmação.**
 
@@ -138,7 +204,7 @@ Cada história tem **Cartão** (quem quer o quê e para quê), **Conversa** (o q
 - **c. Dado** um subdomínio já usado ou reservado, **quando** confirmo, **então** vejo o erro no campo e o parceiro não é criado. (RN-04)
 - **d. Dado** um subdomínio com maiúscula, acento, espaço ou símbolo, **quando** saio do campo, **então** vejo o erro e a regra de escrita. (RN-04)
 - **e. Dado** um parceiro cadastrado, **quando** edito o nome de exibição e confirmo, **então** a lista mostra o valor novo e a mudança vai para o histórico. (RN-25)
-- **f. Dado** um parceiro, **quando** o suspendo ou reativo, com confirmação, **então** a situação muda na lista e vai para o histórico. **(aguarda Q14.11)** para o efeito sobre quem já está dentro.
+- **f. Dado** um parceiro, **quando** o suspendo ou reativo, com confirmação, **então** a situação muda na lista e vai para o histórico; o domínio passa a mostrar a página de indisponibilidade sem login, todas as sessões caem e os dados ficam só na retaguarda (Q14.11).
 - **g. Dado** uma pessoa que não é operador da Sinergia (só se a Q14.7 liberar operadores de parceiro), **quando** abre a retaguarda, **então** não vê "Parceiros" e a rota é bloqueada. (RN-03)
 
 #### H14.2 Cadastrar empresas e contas dentro de um parceiro
@@ -188,8 +254,7 @@ Cada história tem **Cartão** (quem quer o quê e para quê), **Conversa** (o q
 **Conversa.**
 
 - A marca vem do CMS (logo, nome, cores, imagens, layout do login). A decisão de 14/12 já diz que a marca nunca vem do navegador.
-- Como o subdomínio vira o parceiro é decisão do arquiteto.
-- Endereço próprio do parceiro (banco.parceiro.com.br): Q14.9.
+- O domínio define o parceiro (Q14.9): campo no cadastro do parceiro; em dev `parceiroN.localhost`, na demo um subdomínio coringa da Sinergia, em produção o domínio próprio depois, só por configuração. Como o host vira o parceiro no BFF e no CMS é decisão do arquiteto.
 - O item "Editar marca" do menu do avatar é da vitrine. Com marca por parceiro ele deixa de valer ou passa a levar ao CMS; o po-whitelabel decide.
 
 **Confirmação.**
@@ -206,14 +271,14 @@ Cada história tem **Cartão** (quem quer o quê e para quê), **Conversa** (o q
 
 **Conversa.**
 
-- A página usa a marca neutra da Sinergia, nunca a de um parceiro.
-- O texto e o que acontece com um parceiro suspenso dependem da Q14.11. O texto final é do design.
+- A página **não tem nenhuma marca** (nem de parceiro nem da Sinergia): só um símbolo de indisponibilidade (Q14.11, resposta e).
+- Parceiro suspenso: o domínio mostra essa página, sem login. O texto final é do design.
 
 **Confirmação.**
 
-- **a. Dado** um subdomínio que não existe, **quando** abro o endereço, **então** vejo uma página neutra dizendo que o endereço não foi encontrado, sem marca de parceiro, sem formulário de login e sem lista de parceiros. (RN-07)
+- **a. Dado** um subdomínio que não existe, **quando** abro o endereço, **então** vejo uma página sem marca, com o símbolo de indisponibilidade, dizendo que o endereço não foi encontrado, sem formulário de login e sem lista de parceiros. (RN-07)
 - **b. Dado** essa página, **quando** leio o texto, **então** ele não revela quais parceiros existem. (RN-07, RN-05)
-- **c. Dado** um parceiro suspenso, **quando** abro o subdomínio dele, **então** vejo o aviso definido na Q14.11. **(aguarda Q14.11)**
+- **c. Dado** um parceiro suspenso, **quando** abro o subdomínio dele, **então** vejo a mesma página de indisponibilidade, sem login e sem marca. (RN-07)
 
 ### F14.3 · Escolha de conta no login
 
@@ -224,7 +289,8 @@ Cada história tem **Cartão** (quem quer o quê e para quê), **Conversa** (o q
 **Conversa.**
 
 - Estende a H2.3 (lista de contas depois do token). Hoje a lista vem de uma sessão fixa de demonstração.
-- **Escopo da lista (só as contas do parceiro do endereço, ou as de todos os parceiros) e senha e token por pessoa ou por parceiro: Q14.5.** Os critérios de a a f valem nas duas respostas.
+- **Decidido (Q14.5):** identidade única (CPF, senha e token) com vínculos a parceiros; o domínio define o parceiro; a lista traz **só as contas do parceiro do domínio**. Ninguém vê lista de parceiros.
+- Trocar a senha vale para todos os parceiros vinculados; a tela de troca avisa.
 - O design decide como mostrar o parceiro na lista, se for o caso.
 
 **Confirmação.**
@@ -235,7 +301,7 @@ Cada história tem **Cartão** (quem quer o quê e para quê), **Conversa** (o q
 - **d. Dado** que sou Master na conta 1 e Operador só com Visualizar em Extrato na conta 2, **quando** entro na conta 2, **então** vejo só o Extrato, e o que eu podia na conta 1 não vale aqui. (RN-10)
 - **e. Dado** que estou no portal, **quando** uso "Trocar de conta" e escolho outra, **então** menu e rotas passam a seguir o tipo de acesso e a matriz da conta nova, na hora, sem sair do banco. (RN-11)
 - **f. Dado** que estou bloqueado em uma das contas, **quando** passo pelo token, **então** essa conta não pode ser escolhida e as outras continuam disponíveis. (RN-12)
-- **g. Dado** um CPF com contas em dois parceiros, **quando** entro, **então** vejo o que a Q14.5 definir. **(aguarda Q14.5)** (RN-28)
+- **g. Dado** um CPF com contas em dois parceiros, **quando** entro, **então** vejo só as contas do parceiro do domínio por onde entrei, nunca as do outro. (RN-28)
 
 ### F14.4 · Tipo de acesso e matriz de permissões por usuário
 
@@ -253,7 +319,7 @@ Cada história tem **Cartão** (quem quer o quê e para quê), **Conversa** (o q
 **Confirmação.**
 
 - **a. Dado** um Master, **quando** abro "Novo usuário" e chego ao passo 2, **então** escolho o tipo de acesso; para Operador vejo a matriz com as linhas e as quatro permissões, e para Master não vejo matriz. (RN-29, RN-30, RN-31)
-- **b. Dado** um Operador, **quando** marco as permissões e confirmo com senha e token, **então** ele passa a ter só o que marquei, a mudança vale conforme a Q14.10 e o Histórico mostra quem, quando e o que mudou (de → para). (RN-30, RN-18, RN-25, RN-26)
+- **b. Dado** um Operador, **quando** marco as permissões e confirmo com senha e token, **então** ele passa a ter só o que marquei, a mudança vale no próximo login (Q14.10) e o Histórico mostra quem, quando e o que mudou (de → para). (RN-30, RN-18, RN-25, RN-26)
 - **c. Dado** a matriz, **quando** marco Incluir, Alterar ou Aprovar numa linha sem Visualizar, **então** o banco marca Visualizar junto e avisa. A exceção é Cobrança › Emissão, que só tem Incluir. (RN-16, RN-37)
 - **d. Dado** a matriz, **quando** olho a coluna "Alterar", **então** ela existe só na linha Limites; nas outras linhas a célula é "não se aplica". (RN-36)
 - **e. Dado** um Operador sem nenhuma permissão marcada, **quando** confirmo, **então** o banco avisa que ele terá só o mínimo de todos (Q14.8) e pede uma segunda confirmação. (RN-40)
@@ -269,7 +335,7 @@ Cada história tem **Cartão** (quem quer o quê e para quê), **Conversa** (o q
 
 - Estende a H12.2.b e c (novo usuário e editar). O protótipo traz status de usuário diferentes dos de hoje (Ativo, Inativo, Em análise, Aguardando biometria, Excluído, Cancelado e Reprovado), menu de ações por status, horário de acesso e novos campos do cadastro. **Isso não é da matriz:** o po-conta atualiza a H12.2 com o protótipo.
 - Se o CPF já é usuário de outra conta, o convite não revela nada sobre ele: só cria o acesso nesta conta (RN-05).
-- Conta com um único Master: Q14.8.
+- Conta com um único Master: o IB não deixa remover, bloquear nem mudar o tipo dele; **a troca de Master é só pela Sinergia**, na retaguarda, a pedido da empresa (Q14.8).
 - Ações sensíveis (novo usuário, ativar, inativar, excluir, cancelar e mudar a matriz) pedem senha eletrônica e token (RN-26).
 
 **Confirmação.**
@@ -279,8 +345,8 @@ Cada história tem **Cartão** (quem quer o quê e para quê), **Conversa** (o q
 - **c. Dado** um CPF que também é usuário em outro parceiro, **quando** o convido, **então** nenhuma tela mostra dado dele ou da outra conta. (RN-05)
 - **d. Dado** um usuário, **quando** troco o tipo de acesso ou a matriz e confirmo, **então** a lista mostra o tipo novo e o menu, as rotas e o servidor dele passam a seguir o novo. (RN-18)
 - **e. Dado** que sou o usuário logado, **quando** tento me inativar ou excluir, **então** a ação não é permitida. (RN-19; já vale na H12.2.f)
-- **f. Dado** que sou o único Master da conta, **quando** tento tirar meu acesso ou mudar meu tipo, **então** vejo o aviso definido na Q14.8. **(aguarda Q14.8)**
-- **g. Dado** que sou Master, **quando** tento mudar minha própria matriz, tipo ou alçada, **então** o resultado segue a Q14.16. **(aguarda Q14.16)** (RN-38)
+- **f. Dado** que sou o único Master da conta, **quando** tento tirar meu acesso ou mudar meu tipo, **então** o banco recusa e orienta a pedir a troca de Master à Sinergia. (RN-19)
+- **g. Dado** que sou Master, **quando** tento mudar minha própria matriz, tipo ou alçada, **então** o resultado segue a recomendação da Q14.16 (não pode). **(Q14.16 aberta)** (RN-38)
 
 #### H14.9 Definir a alçada de valor
 
@@ -288,7 +354,7 @@ Cada história tem **Cartão** (quem quer o quê e para quê), **Conversa** (o q
 
 **Conversa.**
 
-- Hoje a alçada é do usuário, em R$ (H12.2.b). A pergunta é se passa a ser de outro lugar: Q14.4. O protótipo capturado não mostra a alçada.
+- Decidido (Q14.4): a **conta** define quantos aprovadores cada faixa de valor exige; **cada usuário** tem o seu valor de alçada na conta. O protótipo de Gestão de acessos não mostra a alçada; o desenho é do design.
 - Os critérios de a a d valem em qualquer resposta.
 - Como o tipo de acesso e a matriz são por conta (RN-10), a alçada também.
 - **Ponto de atenção:** hoje só a cobrança lê a alçada do usuário; TED, TEF, pagamentos e devolução de Pix usam uma constante da demonstração e o envio de Pix não passa por alçada. A alçada por usuário valendo para todas as operações da linha Transacional é pedido ao arquiteto (veja "Dependências com o arquiteto").
@@ -299,7 +365,7 @@ Cada história tem **Cartão** (quem quer o quê e para quê), **Conversa** (o q
 - **b. Dado** um Operador com Aprovar, **quando** abre a fila, **então** vê e aprova só o que cabe na alçada dele e só nas áreas em que tem Aprovar. (RN-20, RN-35)
 - **c. Dado** um usuário sem Aprovar, **quando** tem alçada maior que zero, **então** mesmo assim ele não aprova. (RN-20)
 - **d. Dado** uma pessoa com alçadas diferentes em duas contas, **quando** uso cada conta, **então** vale a alçada da conta em uso. (RN-10)
-- **e. Dado** o lugar onde a alçada é editada (usuário, matriz ou os dois), **quando** a tela abre, **então** ele segue o que a Q14.4 decidir. **(aguarda Q14.4)**
+- **e. Dado** o lugar onde a alçada é editada (usuário, matriz ou os dois), **quando** a tela abre, **então** a alçada do usuário é editada na conta dele e as faixas de aprovadores são da conta. (RN-20)
 
 ### F14.5 · Menu, rotas e servidor obedecem à permissão
 
@@ -312,7 +378,7 @@ Cada história tem **Cartão** (quem quer o quê e para quê), **Conversa** (o q
 - Regra do Tide: sem acesso à área, o item **some**. Não fica apagado nem com cadeado.
 - "Some" vale em todo ponto de entrada da funcionalidade (suposição S3): menu lateral nos três modos, menu do avatar, atalhos, cartões da Home e a opção de organizá-los, busca, links, avisos com destino e tours. A Home e os pontos de entrada, item a item, estão na matriz.
 - Pix e Transferências e pagamentos são dois itens de menu da mesma linha da matriz (Transacional): somem juntos (Q14.13).
-- Itens que todos sempre têm (Início, Meu perfil, Segurança, Notificações, Ajuda, Trocar de conta e Encerrar sessão): Q14.8.
+- Mínimo de todos (Q14.8, X7): Meu perfil, Dados cadastrais, Sair e o contato do Master. Se Início, Segurança, Notificações, Ajuda e Trocar de conta também entram: **[aberto]**.
 - O cadeado da vitrine continua existindo e é outra coisa (RN-22).
 
 **Confirmação.**
@@ -325,7 +391,7 @@ Cada história tem **Cartão** (quem quer o quê e para quê), **Conversa** (o q
 - **f. Dado** que troco para uma conta onde posso ver Pix, **quando** a Home carrega, **então** o Pix volta ao menu. (RN-11)
 - **g. Dado** um Master, **quando** entro, **então** o menu está completo, como hoje. (RN-29)
 - **h. Dado** o menu completo, só com ícones ou em gaveta, **quando** o Operador não vê uma área, **então** ela falta nos três modos, sem buraco. (RN-14)
-- **i. Dado** um item que a Q14.8 definir como mínimo de todos, **quando** o Operador não tem nenhuma permissão sobre ele, **então** ele continua visível. **(aguarda Q14.8)** (RN-24)
+- **i. Dado** um item que a Q14.8 definir como mínimo de todos, **quando** o Operador não tem nenhuma permissão sobre ele, **então** ele continua visível (Meu perfil, Dados cadastrais, Sair e contato do Master). (RN-24)
 - **j. Dado** um Operador sem acesso a Cobrança, **quando** entro, **então** Cobrança some do menu e da Home, nenhuma busca, aviso ou link leva a ela, e a rota e a API continuam bloqueadas (H14.11). (RN-32)
 - **k. Dado** um Operador só com Incluir em Cobrança › Emissão, **quando** abro Cobrança, **então** vejo no menu só "Emitir boleto" e não vejo painel, gestão, instruções, pagadores nem link de pagamento. (RN-37)
 
@@ -346,7 +412,7 @@ Cada história tem **Cartão** (quem quer o quê e para quê), **Conversa** (o q
 - **b. Dado** esse aviso, **quando** o leio, **então** ele diz que falta permissão, e não que a tela não existe nem que é versão completa. (RN-22)
 - **c. Dado** o mesmo Operador, **quando** um pedido de consulta ou operação do Pix chega ao servidor por fora da tela, **então** é recusado como "sem permissão" e nenhum dado do Pix volta. (RN-21, RN-39)
 - **d. Dado** um Operador só com Visualizar em Cobrança › Gestão, **quando** um pedido para emitir boleto ou criar uma instrução chega ao servidor, **então** é recusado e nada é gravado. (RN-39)
-- **e. Dado** uma pessoa dentro do banco, **quando** a matriz ou o tipo dela muda, **então** a próxima ação já segue o novo, ou só o próximo login, conforme a Q14.10. **(aguarda Q14.10)**
+- **e. Dado** uma pessoa dentro do banco, **quando** a matriz ou o tipo dela muda, **então** a mudança só vale no **próximo login** (Q14.10); para valer na hora, o Master (ou a Sinergia) usa "Encerrar todas as sessões". (RN-18)
 - **f. Dado** um Operador, **quando** abro `/banco/conta/acessos`, **então** vejo o aviso de acesso negado. (RN-29, RN-40)
 - **g. Dado** um Operador sem acesso a Cobrança, **quando** um pedido de qualquer operação de cobrança chega ao servidor, **então** é recusado como "sem permissão". (RN-39)
 
@@ -358,7 +424,7 @@ Cada história tem **Cartão** (quem quer o quê e para quê), **Conversa** (o q
 
 - O app ainda não existe (passo 7 da arquitetura). Os critérios ficam escritos e são conferidos quando ele existir.
 - A regra e os dados de permissão vêm do mesmo servidor e do pacote de contratos. O app nunca decide sozinho.
-- Como o app descobre o parceiro (ele não tem subdomínio): Q14.12.
+- Como o app descobre o parceiro (Q14.12, decidida): um app por parceiro nas lojas, com o ID do parceiro embutido no build; código único, em Expo, com atualização remota (EAS Update) para mudanças pequenas.
 
 **Confirmação.**
 
@@ -433,13 +499,14 @@ Cada história tem **Cartão** (quem quer o quê e para quê), **Conversa** (o q
 
 **Conversa.**
 
-- **Rascunho: depende por inteiro da Q14.6.** Os critérios abaixo valem se a resposta for a recomendada (leitura com motivo e trilha visível ao parceiro). Se for outra, a história é reescrita.
+- Decidido (Q14.6): a Sinergia tem **acesso total**, com **log** de todo acesso a dado de cliente e **motivo obrigatório** antes de abrir o dado; pode **editar permissões no lugar do Master**, com log. Dashboards agregados por parceiro são livres.
+- **[aberto]** Se o parceiro vê esse log: o critério b abaixo era da opção B e o Tide não decidiu a visibilidade.
 
 **Confirmação.**
 
-- **a. Dado** um operador da Sinergia, **quando** abre uma empresa ou conta de um parceiro, **então** precisa informar o motivo antes de ver os dados. (RN-27)
-- **b. Dado** esse acesso, **quando** o parceiro abre o histórico dele, **então** vê quem da Sinergia, quando, qual conta e o motivo. (RN-27)
-- **c. Dado** um operador da Sinergia, **quando** tenta alterar dados de um parceiro, **então** o que é permitido segue a Q14.6. **(aguarda Q14.6)**
+- **a. Dado** um operador da Sinergia, **quando** abre uma empresa ou conta de um parceiro, **então** precisa informar o motivo (obrigatório) antes de ver os dados, e o acesso vai para Logs com quem, quando, qual conta e o motivo. (RN-27)
+- **b. Dado** esse acesso, **quando** o parceiro abre o histórico dele, **então** vê quem da Sinergia, quando, qual conta e o motivo. **[aberto]** (RN-27)
+- **c. Dado** um operador da Sinergia, **quando** tenta alterar dados de um parceiro, **então** pode, inclusive editar permissões no lugar do Master, e a ação vai para Logs com o motivo. (RN-27)
 
 ## Regras de negócio
 
@@ -450,37 +517,37 @@ Cada regra traz a origem (Tide, Existente, Proposta ou Pendente) e as histórias
 - **RN-01.** A hierarquia tem cinco níveis: Sinergia → parceiro → empresa → conta → usuário. Cada item pertence a um só item do nível acima. O usuário existe dentro de cada conta: a mesma pessoa tem um acesso, um tipo de acesso e uma matriz por conta. Origem: Tide. Histórias: H14.2.
 - **RN-02.** Uma empresa pertence a um só parceiro. O mesmo CNPJ em dois parceiros são dois cadastros independentes, sem ligação entre eles. Dentro do mesmo parceiro, o CNPJ não se repete. Origem: Proposta (S1). Histórias: H14.2.
 - **RN-03.** Só a Sinergia cadastra, edita e suspende parceiros, na retaguarda. Origem: Tide (a Sinergia é dona da retaguarda). Histórias: H14.1.
-- **RN-04.** O subdomínio do parceiro é único em toda a plataforma, escrito só com letras minúsculas sem acento, números e hífen (nunca no começo nem no fim), e não pode ser nome reservado (por exemplo: retaguarda, cms, api, www). Origem: Proposta (a lista de reservados fica para a SDD). Histórias: H14.1.
+- **RN-04.** O domínio do parceiro (hoje um subdomínio da Sinergia; em dev, `*.localhost`) é único em toda a plataforma, escrito só com letras minúsculas sem acento, números e hífen (nunca no começo nem no fim), e não pode ser nome reservado (por exemplo: retaguarda, cms, api, www). Origem: Proposta (a lista de reservados fica para a SDD). Histórias: H14.1.
 - **RN-05.** Os dados de um parceiro (empresas, contas, usuários, matrizes, históricos, marca) nunca aparecem para outro parceiro, nem em listas, buscas, avisos ou mensagens de erro. A recusa não revela se o item existe. A única exceção é a Sinergia (RN-27). Origem: Proposta (essencial no multi-tenant). Histórias: H14.2, H14.3, H14.4, H14.8, H14.13.
 
 ### Endereço e marca
 
 - **RN-06.** O subdomínio identifica o parceiro e a marca dele (logo, nome, cores, imagens e layout do login) vem do CMS, nunca do navegador. Origem: Tide e Existente (decisão de 14/12). Histórias: H14.4.
-- **RN-07.** Em endereço desconhecido ou de parceiro suspenso, aparece uma página neutra, sem marca de parceiro e sem login. Origem: Proposta (o texto do suspenso é a Q14.11). Histórias: H14.5.
+- **RN-07.** Em endereço desconhecido ou de parceiro suspenso, aparece uma página **sem nenhuma marca** (só um símbolo de indisponibilidade) e sem login. Origem: Tide (Q14.11, resposta e). Histórias: H14.5.
 
 ### Entrada e contas
 
-- **RN-08.** Um mesmo CPF pode ter acesso a várias contas, inclusive de parceiros diferentes, e escolhe a conta ao entrar. Origem: Tide. Histórias: H14.6.
+- **RN-08.** Um mesmo CPF é uma identidade só, com vínculos a vários parceiros e contas; pelo domínio de um parceiro escolhe entre as contas dele. Origem: Tide (Q14.5). Histórias: H14.6.
 - **RN-09.** O CPF com uma só conta entra direto, sem lista. Origem: Proposta. Histórias: H14.6.
 - **RN-10.** Tipo de acesso, matriz e alçada valem por conta: a mesma pessoa pode ser Master numa conta e Operador só com Visualizar em outra. Origem: Proposta (S4; decorre da hierarquia). Histórias: H14.6, H14.8, H14.9.
 - **RN-11.** Ao entrar ou trocar de conta, menu, rotas e permissões passam a seguir o tipo de acesso e a matriz da conta escolhida, na hora. Origem: Proposta. Histórias: H14.6, H14.10.
 - **RN-12.** Quem está bloqueado numa conta não pode escolher essa conta. As outras continuam disponíveis. Origem: Proposta (estende a H12.2.c). Histórias: H14.6.
-- **RN-28.** O escopo da lista de contas de um CPF com vários parceiros, e se senha e token são da pessoa ou de cada parceiro, seguem a resposta da Q14.5. Origem: Pendente (Q14.5). Histórias: H14.6.
+- **RN-28.** Senha e token são **únicos por usuário** e valem em todos os parceiros vinculados (a tela de troca avisa). O domínio define o parceiro e a lista traz só as contas dele. Origem: Tide (Q14.5). Histórias: H14.6.
 
 ### Tipos de acesso e permissões
 
 - **RN-13.** A matriz dá, por área, até quatro permissões: Visualizar, Incluir/alterar/excluir, Alterar (só em Limites) e Aprovar. As áreas e as telas de cada uma estão na matriz de permissões. Origem: Tide (protótipo; responde a Q14.3). Histórias: H14.7, H14.10.
 - **RN-14.** Sem acesso a uma funcionalidade, o item some do menu e a rota é bloqueada; o servidor também recusa (RN-21). Vale no IB web e no app. Origem: Tide. Histórias: H14.7, H14.10, H14.11, H14.12.
 - **RN-15.** Funcionalidade com telas filhas: sem acesso à funcionalidade, todas as filhas somem e ficam bloqueadas (Pix: Pagar, Cobrar, Ler QR Code, Chaves, Agendado, Extrato Pix e Devolver). Origem: Proposta (o registro da vitrine já liga filhos a pais). Histórias: H14.10, H14.11.
-- **RN-16.** Não se age sobre o que não se vê: Incluir, Alterar e Aprovar numa linha incluem Visualizar da mesma linha, e a matriz marca Visualizar junto. Única exceção: Cobrança › Emissão, que só tem Incluir (RN-37). Origem: Proposta. Histórias: H14.7, H14.10.
+- **RN-16.** Não se age sobre o que não se vê: Incluir, Alterar e Aprovar numa linha incluem Visualizar da mesma linha, e a matriz marca Visualizar junto. Vale só nas áreas que têm Visualizar; Emissão (só Incluir) e Tarifas (só Visualizar) não marcam nada (RN-37). Desmarcar Visualizar desmarca o resto da área (proposta). Origem: Tide (resposta b) e Proposta. Histórias: H14.7, H14.10.
 - **RN-17.** Os 4 perfis fixos (Administrador, Aprovador, Operador e Consulta) e a aba Perfis só de leitura saem. Ficam dois tipos de acesso (RN-29) e a matriz por usuário (RN-30). Na migração dos dados simulados, o Administrador vira Master e os outros viram Operador com a matriz equivalente à atual (`matrizDe`), conferida pelo po-conta. Origem: Existente, que muda no E14 (protótipo). Histórias: H14.7, H14.10.
-- **RN-18.** Mudança de tipo de acesso, de matriz, de alçada ou bloqueio vale para todas as sessões da pessoa e para o web e o app ao mesmo tempo. Quando passa a valer (próxima ação ou próximo login): Q14.10. Origem: Proposta. Histórias: H14.7, H14.8, H14.12.
-- **RN-19.** Proteções: o usuário logado não bloqueia nem exclui a si mesmo (Existente); a conta nunca fica sem Master (Proposta, Q14.8 e RN-38). Origem: Existente e Proposta. Histórias: H14.7, H14.8.
-- **RN-20.** Operação acima da alçada de quem a inicia vai para Aprovações, e quem opera não é quem aprova (Existente). A alçada só vale para quem tem Aprovar, e o Master também segue a alçada (Proposta, Q14.16). Onde a alçada é editada: Q14.4. Origem: Existente e Proposta. Histórias: H14.9.
-- **RN-24.** Existe um mínimo que toda pessoa mantém, qualquer tipo de acesso. A lista está na Q14.8. Origem: Pendente (Q14.8). Histórias: H14.10.
+- **RN-18.** Mudança de tipo de acesso, de matriz, de alçada ou bloqueio vale para todas as sessões da pessoa e para o web e o app ao mesmo tempo. Passa a valer no **próximo login**; o botão "Encerrar todas as sessões" (retaguarda e Gestão de acessos) cobre o urgente (Q14.10, X8). Origem: Tide. Histórias: H14.7, H14.8, H14.12.
+- **RN-19.** Proteções: o usuário logado não bloqueia nem exclui a si mesmo (Existente); a conta tem sempre pelo menos um Master e a troca de Master é só pela Sinergia (Tide, Q14.8). Origem: Existente e Tide. Histórias: H14.7, H14.8.
+- **RN-20.** Operação acima da alçada de quem a inicia vai para Aprovações, e quem opera não é quem aprova (Existente). A alçada só vale para quem tem Aprovar, e o Master também segue a alçada (Proposta, Q14.16). A conta define quantos aprovadores cada faixa de valor exige e cada usuário tem o seu valor de alçada (Tide, Q14.4). Origem: Existente, Tide e Proposta. Histórias: H14.9.
+- **RN-24.** Existe um mínimo que toda pessoa mantém, qualquer tipo de acesso. Segundo o Tide (Q14.8, X7): Meu perfil, Dados cadastrais, Sair e o contato do Master; o resto do mínimo proposto pelo PM está **[aberto]**. Origem: Tide. Histórias: H14.10.
 - **RN-29.** Em cada conta, cada usuário tem um de dois tipos de acesso. **Master:** acesso completo a todas as funcionalidades, inclusive criar e editar usuários e aprovar; não tem matriz; só ele acessa Gestão de acessos. **Operador:** só acessa o que estiver marcado na matriz dele. Origem: Tide. Histórias: H14.2, H14.7, H14.8, H14.10.
 - **RN-30.** A matriz do Operador é por usuário e por conta: preenchida no passo 2 do "Novo usuário" e editável pelo Master, com senha e token. Não há perfis nomeados reutilizáveis na primeira entrega (evolução possível). Origem: Tide (protótipo). Histórias: H14.7, H14.8.
-- **RN-31.** A matriz tem seis linhas e quatro permissões. Transacional (PIX, TED, TEF e pagamentos): Visualizar, Incluir/alterar/excluir e Aprovar. Extrato: Visualizar. Limites: Visualizar e Alterar. Cobrança › Emissão: só Incluir. Cobrança › Gestão: Visualizar, Incluir/alterar/excluir e Aprovar. Conta › Tarifas: Visualizar. Célula que o protótipo não tem é "não se aplica". Origem: Tide (protótipo). Histórias: H14.7.
+- **RN-31.** A matriz tem seis linhas e quatro permissões. Transacional (PIX, TED, TEF e pagamentos): Visualizar, Incluir/alterar/excluir e Aprovar. Extrato: Visualizar. Limites: Visualizar e Alterar. Cobrança › Emissão: **só Incluir**. Cobrança › Gestão: Visualizar, Incluir/alterar/excluir e Aprovar. Conta › Tarifas: **só Visualizar**. Nenhuma caixa marca outra sozinha, salvo a RN-16 nas áreas com Visualizar. Célula que o protótipo não tem é "não se aplica". Origem: Tide (protótipo e resposta b de 18/12). Histórias: H14.7.
 - **RN-32.** Operador sem acesso a uma área não vê nada dela: o item some do menu (lateral, avatar, atalhos), dos cartões da Home e de todo ponto de entrada (RN-23); a rota é bloqueada com o aviso de acesso negado (RN-22); e o servidor recusa (RN-39). Origem: Tide. Histórias: H14.10, H14.11.
 - **RN-33.** Com Visualizar e sem Incluir, o Operador vê a área (saldo, extrato e consultas, painéis, listas, comprovantes) e não executa: todo botão, campo ou atalho que cria, altera, exclui ou paga fica **oculto**, a rota de ação é bloqueada e o servidor recusa. Exportar, baixar, copiar e compartilhar o que ele já vê são leitura. Origem: Tide (regra) e Proposta (ocultar, e exportar como leitura). Histórias: H14.15.
 - **RN-34.** Incluir, alterar e excluir permite executar tudo o que a linha cobre (criar, editar, excluir, pagar, transferir, emitir), inclusive cancelar agendamentos e devolver Pix. Operação acima da alçada vai para Aprovações (RN-20). Ações sensíveis continuam pedindo senha e token (RN-26). Origem: Tide. Histórias: H14.15.
@@ -503,7 +570,7 @@ Cada regra traz a origem (Tide, Existente, Proposta ou Pendente) e as histórias
 
 - **RN-25.** Toda criação, edição, exclusão e suspensão de parceiro, empresa, conta, usuário, tipo de acesso e matriz grava quem, quando e o quê (antes e depois). Registros não se editam nem se apagam, e cada conta vê só os seus. Origem: Existente (Histórico da H12.2.e) e Proposta. Histórias: H14.1, H14.2, H14.7, H14.13.
 - **RN-26.** Mudar tipo de acesso, matriz ou alçada, e as ações sensíveis de usuário (novo usuário, ativar, inativar, excluir e cancelar), são operações sensíveis e pedem senha eletrônica e token, como no protótipo. Hoje só o convite pede; mudar perfil, alçada e bloquear não pedem. Origem: Tide (protótipo) e Existente. Histórias: H14.7, H14.8.
-- **RN-27.** O acesso da Sinergia aos dados dos parceiros, e a trilha dele, seguem a resposta da Q14.6. Origem: Pendente (Q14.6). Histórias: H14.14.
+- **RN-27.** O acesso da Sinergia aos dados dos parceiros, e a trilha dele, são: acesso total, com log e motivo obrigatório (Tide, Q14.6); se o parceiro vê o log é **[aberto]**. Origem: Tide. Histórias: H14.14.
 
 ## Divergências entre o código e o protótipo
 
@@ -512,7 +579,7 @@ Levantamento de 18/12/2026, comparando o código do IB (`apps/ib/src/`, `package
 | #   | Tema                         | Código hoje                                                                                                                                                                  | Protótipo                                                                                                                                                                                      | Decisão                                                                                                                                                                                              |
 | --- | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1   | Tipos de acesso              | 4 perfis fixos: Administrador, Aprovador, Operador, Consulta                                                                                                                 | 2 tipos: Master e Operador                                                                                                                                                                     | Protótipo (RN-29). Administrador vira Master; os outros viram Operador com a matriz equivalente (RN-17)                                                                                              |
-| 2   | Onde mora a matriz           | Por perfil, só leitura, na aba Perfis                                                                                                                                        | Por usuário, preenchida no cadastro; abas Usuários e Histórico de acessos (sem aba Perfis)                                                                                                     | Protótipo (RN-30). Perfis nomeados reutilizáveis ficam como evolução. **As Q14.1 e Q14.2 perdem o objeto por ora**                                                                                   |
+| 2   | Onde mora a matriz           | Por perfil, só leitura, na aba Perfis                                                                                                                                        | Por usuário, preenchida no cadastro; abas Usuários e Histórico de acessos (sem aba Perfis)                                                                                                     | Protótipo (RN-30). Perfis nomeados reutilizáveis ficam como evolução. **Confirmado pelo Tide em 18/12 (Q14.2, resposta a): perfil por usuário, sem perfis da empresa**                               |
 | 3   | Permissões                   | Consultar, incluir, aprovar, administrar                                                                                                                                     | Visualizar; Incluir, alterar e excluir; Alterar (só Limites); Aprovar                                                                                                                          | Protótipo (RN-13, RN-31). "Administrar" some: gestão de acessos passa a ser exclusiva do Master. **Responde a Q14.3** (níveis do Figma, granularidade por área)                                      |
 | 4   | Áreas da matriz              | 8: Extrato, Pix, Transferências e pagamentos, Cobrança, Aprovações, Cartões, Limites, Gestão de acessos                                                                      | 6 linhas: Transacional (PIX, TED, TEF e pagamentos), Extrato, Limites, Cobrança › Emissão, Cobrança › Gestão, Tarifas                                                                          | Protótipo. Pix e Transferências juntam-se; Cobrança se divide em duas; Aprovações vira a permissão Aprovar; Cartões e Gestão de acessos saem da matriz; Tarifas entra. O que ficou sem linha: Q14.15 |
 | 5   | Cobrança › Emissão           | Não há distinção                                                                                                                                                             | Só "Incluir", sem Visualizar                                                                                                                                                                   | Protótipo; é a única exceção à RN-16 (RN-37)                                                                                                                                                         |
@@ -550,7 +617,7 @@ O cartão seguinte é do arquiteto: modelo de dados e autorização técnica. O 
 - Cobrança da Sinergia aos parceiros (faturamento da plataforma).
 - Encerrar ou arquivar um parceiro (o E14 só suspende).
 - Entrada com login corporativo (SSO).
-- Domínio próprio do parceiro, enquanto a Q14.9 não decidir.
+- Domínio próprio do parceiro em produção: decidido como evolução (Q14.9), só configuração depois; não entra na primeira entrega.
 - Perfis nomeados reutilizáveis ("Financeiro", "Tesouraria"): o protótipo não os mostra; ficam como evolução depois da primeira entrega.
 - Horário de acesso da conta e por usuário (divergência 17): é do po-conta com o po-seguranca, fora da matriz.
 - Novo fluxo de status do usuário e novos campos do cadastro do protótipo (divergências 15 e 16): é do po-conta, na atualização da H12.2.

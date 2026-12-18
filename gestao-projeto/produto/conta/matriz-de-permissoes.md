@@ -1,6 +1,6 @@
 # Matriz de permissões do IB web
 
-**Documento de produto do E14 · Escrito pelo PM em 18/12/2026 · Em definição (aguarda as perguntas Q14.13 a Q14.16)**
+**Documento de produto do E14 · Escrito pelo PM em 18/12/2026 · Atualizado com as decisões do Tide de 18/12/2026 (19h40) · Em definição (aguarda só as perguntas Q14.13 a Q14.16)**
 
 Responde ao pedido do Tide de ter, para todo o IB, a matriz completa: área × permissão × tela e ação. Segue o protótipo do Figma web ("Gestão de acessos", capturado em 18/12/2026) e as regras do Tide. Onde o protótipo não diz, o PM decidiu pelo padrão de mercado e marcou a decisão. As regras estão no [E14](../epicos/E14-acessos-e-multitenant.md) (RN-13 a RN-42); as dúvidas que só o Tide resolve estão em [02-decisoes.md](../../02-decisoes.md), perguntas Q14.13 a Q14.16.
 
@@ -10,8 +10,13 @@ Os rótulos de botão entre aspas são os do IB hoje (levantamento de 18/12/2026
 
 ### Tipos de acesso
 
-- **Master:** pode tudo, inclusive criar e editar usuários e aprovar. Não tem matriz. É o único que acessa Gestão de acessos. Segue a segregação de funções (RN-38). (RN-29)
+O perfil de acesso é **por usuário** (em cada conta em que ele tem vínculo). Não existe conjunto de perfis da empresa para copiar ou reaplicar (Tide, 18/12, resposta a). Na tela de Permissões, o "Tipo de perfil" é Master ou Operador; a tela existe no IB e na retaguarda e grava no core (X5).
+
+- **Master:** pode tudo, inclusive criar e editar usuários e aprovar. Não tem matriz. É o único que acessa Gestão de acessos. Segue a segregação de funções (RN-38). A conta tem **sempre pelo menos um Master**; a troca de Master é **só pela Sinergia**, a pedido da empresa. (RN-29, Q14.8)
 - **Operador:** só o que estiver marcado na matriz dele. Tudo que não estiver marcado, ele não vê. (RN-29, RN-30)
+- **Sinergia (retaguarda):** acesso total, inclusive para editar as permissões de um usuário no lugar do Master, com log e motivo obrigatório. (Q14.6)
+- **Sem nenhuma permissão:** a pessoa vê só Meu perfil, Dados cadastrais, Sair e o contato do Master. (Q14.8, X7)
+- **Mudança de permissão** vale no próximo login; "Encerrar todas as sessões" (Gestão de acessos e retaguarda) cobre o urgente. (Q14.10)
 
 ### As quatro permissões (só o Operador)
 
@@ -34,6 +39,8 @@ Os rótulos de botão entre aspas são os do IB hoje (levantamento de 18/12/2026
 | Conta        | **Tarifas**                                   | sim |     n/a      | n/a | n/a |
 
 "n/a" é "não se aplica": a célula não existe na tela de permissões. Hoje, a matriz do código tem 4 colunas e 8 áreas; veja as divergências no E14.
+
+**Caixas avulsas (Tide, 18/12, resposta b).** Cobrança › Emissão tem **só Incluir**; Conta › Tarifas tem **só Visualizar**; não há mais nada nessas duas áreas. **Nenhuma caixa marca outra sozinha.** A única regra de marcação automática é a das áreas que têm Visualizar: marcar Incluir/alterar/excluir ou Aprovar marca Visualizar junto. **[aberto]** se o Alterar de Limites também marca Visualizar (proposta: sim, pela regra geral). Desmarcar Visualizar desmarca o resto da área e o item some do menu (proposta).
 
 ### Regras que valem em toda a matriz
 
@@ -59,33 +66,33 @@ Os rótulos de botão entre aspas são os do IB hoje (levantamento de 18/12/2026
 
 ## 3. Menu lateral
 
-| Item do menu                | Linha que governa                               | Aparece quando                           | Observação                                                                                  |
-| --------------------------- | ----------------------------------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------- |
-| Início                      | Mínimo de todos                                 | Sempre                                   | O conteúdo da Home segue a seção 4. Q14.8.                                                  |
-| Pix                         | Transacional                                    | V                                        | As telas filhas somem juntas (RN-15).                                                       |
-| Transferências e pagamentos | Transacional                                    | V                                        | Some junto com Pix: é a mesma linha (Q14.13).                                               |
-| Cobrança                    | Cobrança › Gestão e Emissão                     | V em Gestão **ou** I em Emissão          | Só com Emissão, o item abre direto em "Emitir boleto" e não mostra as outras telas (RN-37). |
-| Extrato                     | Extrato                                         | V                                        |                                                                                             |
-| Aprovações                  | Aprovar em Transacional ou em Cobrança › Gestão | P em alguma das duas linhas (e o Master) | Não é uma linha da matriz (RN-35).                                                          |
-| Cartões                     | Fora da matriz                                  | Só Master                                | Q14.15.                                                                                     |
-| Limites                     | Limites                                         | V                                        |                                                                                             |
-| Multicontas                 | Fora da matriz                                  | Só Master                                | Q14.15.                                                                                     |
-| Tarifas                     | Tarifas                                         | V                                        |                                                                                             |
-| Crédito                     | Fora da matriz                                  | Só Master                                | Q14.15.                                                                                     |
-| Ajuda                       | Mínimo de todos                                 | Sempre                                   | Q14.8.                                                                                      |
+| Item do menu                | Linha que governa                               | Aparece quando                           | Observação                                                                                                               |
+| --------------------------- | ----------------------------------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Início                      | Mínimo de todos **[aberto]**                    | Sempre (proposta)                        | O conteúdo da Home segue a seção 4. O Tide listou como mínimo só perfil, cadastro, sair e contato do Master (Q14.8, X7). |
+| Pix                         | Transacional                                    | V                                        | As telas filhas somem juntas (RN-15).                                                                                    |
+| Transferências e pagamentos | Transacional                                    | V                                        | Some junto com Pix: é a mesma linha (Q14.13).                                                                            |
+| Cobrança                    | Cobrança › Gestão e Emissão                     | V em Gestão **ou** I em Emissão          | Só com Emissão, o item abre direto em "Emitir boleto" e não mostra as outras telas (RN-37).                              |
+| Extrato                     | Extrato                                         | V                                        |                                                                                                                          |
+| Aprovações                  | Aprovar em Transacional ou em Cobrança › Gestão | P em alguma das duas linhas (e o Master) | Não é uma linha da matriz (RN-35).                                                                                       |
+| Cartões                     | Fora da matriz                                  | Só Master                                | Q14.15.                                                                                                                  |
+| Limites                     | Limites                                         | V                                        |                                                                                                                          |
+| Multicontas                 | Fora da matriz                                  | Só Master                                | Q14.15.                                                                                                                  |
+| Tarifas                     | Tarifas                                         | V                                        |                                                                                                                          |
+| Crédito                     | Fora da matriz                                  | Só Master                                | Q14.15.                                                                                                                  |
+| Ajuda                       | Mínimo de todos                                 | Sempre                                   | Q14.8.                                                                                                                   |
 
 Menu do avatar e topo da tela:
 
-| Item                                                                         | Aparece quando                                                                                                     |
-| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Meu perfil, Segurança, Notificações (sino), Trocar de conta, Encerrar sessão | Sempre (mínimo de todos, Q14.8)                                                                                    |
-| Dados cadastrais                                                             | Só Master (Q14.15)                                                                                                 |
-| Gestão de acessos                                                            | Só Master (RN-29)                                                                                                  |
-| Editar marca, Recursos da demonstração, Componentes, Tokens e marca          | Ferramentas de demonstração, fora da matriz. O po-whitelabel decide o que fazer com "Editar marca" no E14 (H14.4). |
-| Saldo no topo                                                                | Q14.14                                                                                                             |
-| Buscar no banco                                                              | Mostra só resultados de áreas que a pessoa pode ver (RN-23).                                                       |
-| Sino de notificações                                                         | Notificação com destino numa área sem acesso não aparece para a pessoa (RN-23).                                    |
-| Demonstração guiada (tours)                                                  | Só os tours de áreas que a pessoa pode ver (Pix, Cobrança, Extrato).                                               |
+| Item                                                                | Aparece quando                                                                                                                                                            |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Meu perfil, Dados cadastrais, Sair, contato do Master               | Sempre (mínimo de todos, decidido pelo Tide: Q14.8, X7). **[aberto]** se "Dados cadastrais" aqui é o cadastro da pessoa ou os dados da empresa (hoje a tela é da empresa) |
+| Segurança, Notificações (sino), Trocar de conta                     | Sempre, por proposta do PM. **[aberto]**: o Tide disse que o mínimo é só o item acima                                                                                     |
+| Gestão de acessos                                                   | Só Master (RN-29)                                                                                                                                                         |
+| Editar marca, Recursos da demonstração, Componentes, Tokens e marca | Ferramentas de demonstração, fora da matriz. O po-whitelabel decide o que fazer com "Editar marca" no E14 (H14.4).                                                        |
+| Saldo no topo                                                       | Q14.14                                                                                                                                                                    |
+| Buscar no banco                                                     | Mostra só resultados de áreas que a pessoa pode ver (RN-23).                                                                                                              |
+| Sino de notificações                                                | Notificação com destino numa área sem acesso não aparece para a pessoa (RN-23).                                                                                           |
+| Demonstração guiada (tours)                                         | Só os tours de áreas que a pessoa pode ver (Pix, Cobrança, Extrato).                                                                                                      |
 
 ## 4. Home: cartões
 
@@ -195,20 +202,20 @@ Aprovar em Cobrança › Gestão: aprova e reprova **instruções de boleto** e 
 
 Sem linha na matriz, o Operador não acessa; só o Master (RN-40, Q14.15). Os itens do "mínimo de todos" ficam visíveis a todos (Q14.8).
 
-| Tela e rota                                                                        | Quem acessa            | Ações e observações                                                                                                                                        |
-| ---------------------------------------------------------------------------------- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Cartões `/banco/cartoes` e `/banco/cartoes/cartao/:id`                             | Só Master (Q14.15)     | "Ajustar limite", "Confirmar novo limite", "Bloquear", "Desbloquear", "Cancelar cartão", "Pedir segunda via" (senha e token nas três primeiras)            |
-| Crédito `/banco/credito` (ofertas, simulação, contratação, assinaturas, contratos) | Só Master (Q14.15)     | "Comparar", "Contratar", "Confirmar contratação" (senha; acima de R$ 50.000 vai para Aprovações), "Assinar" (senha)                                        |
-| Multicontas `/banco/multicontas`                                                   | Só Master (Q14.15)     | "Acessar esta conta" troca a conta. Só lista contas em que a pessoa tem acesso, e o saldo de cada uma segue a Q14.14                                       |
-| Dados cadastrais `/banco/conta/dados`                                              | Só Master (Q14.15)     | "Solicitar alteração", "Enviar solicitação"                                                                                                                |
-| Documentos `/banco/conta/documentos`                                               | Só Master (Q14.15)     | Tela "Em construção"                                                                                                                                       |
-| Gestão de acessos `/banco/conta/acessos`                                           | Só Master (RN-29)      | Abas Usuários e Histórico de acessos; "Novo usuário", "Exportar relatório", "Filtros"; ativar, inativar, excluir e cancelar solicitação, com senha e token |
-| Meu perfil `/banco/conta/perfil`                                                   | Todos (mínimo)         | "Editar", "Salvar" (senha e token). Só edita o próprio perfil                                                                                              |
-| Segurança `/banco/conta/seguranca`                                                 | Todos (mínimo)         | "Trocar senha", "Remover" dispositivo, "Bloquear token", "Ativar novo token". Só da própria pessoa                                                         |
-| Notificações `/banco/conta/notificacoes`                                           | Todos (mínimo)         | "Marcar como lida", "Limpar". Não mostra notificação com destino em área sem acesso                                                                        |
-| Ajuda `/banco/ajuda`                                                               | Todos (mínimo)         | "Ajudou", "Não ajudou"                                                                                                                                     |
-| Início `/banco`                                                                    | Todos (mínimo)         | Conteúdo segue a seção 4                                                                                                                                   |
-| Tours `/banco/tours/...`                                                           | Quem vê a área do tour | Demonstração; Pix, Cobrança e Extrato                                                                                                                      |
+| Tela e rota                                                                        | Quem acessa                                                                                                        | Ações e observações                                                                                                                                        |
+| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cartões `/banco/cartoes` e `/banco/cartoes/cartao/:id`                             | Só Master (Q14.15)                                                                                                 | "Ajustar limite", "Confirmar novo limite", "Bloquear", "Desbloquear", "Cancelar cartão", "Pedir segunda via" (senha e token nas três primeiras)            |
+| Crédito `/banco/credito` (ofertas, simulação, contratação, assinaturas, contratos) | Só Master (Q14.15)                                                                                                 | "Comparar", "Contratar", "Confirmar contratação" (senha; acima de R$ 50.000 vai para Aprovações), "Assinar" (senha)                                        |
+| Multicontas `/banco/multicontas`                                                   | Só Master (Q14.15)                                                                                                 | "Acessar esta conta" troca a conta. Só lista contas em que a pessoa tem acesso, e o saldo de cada uma segue a Q14.14                                       |
+| Dados cadastrais `/banco/conta/dados`                                              | Todos (mínimo, X7; **[aberto]** se é o cadastro da pessoa ou os dados da empresa, que seguiriam só Master, Q14.15) | "Solicitar alteração", "Enviar solicitação"                                                                                                                |
+| Documentos `/banco/conta/documentos`                                               | Só Master (Q14.15)                                                                                                 | Tela "Em construção"                                                                                                                                       |
+| Gestão de acessos `/banco/conta/acessos`                                           | Só Master (RN-29)                                                                                                  | Abas Usuários e Histórico de acessos; "Novo usuário", "Exportar relatório", "Filtros"; ativar, inativar, excluir e cancelar solicitação, com senha e token |
+| Meu perfil `/banco/conta/perfil`                                                   | Todos (mínimo)                                                                                                     | "Editar", "Salvar" (senha e token). Só edita o próprio perfil                                                                                              |
+| Segurança `/banco/conta/seguranca`                                                 | Todos (mínimo)                                                                                                     | "Trocar senha", "Remover" dispositivo, "Bloquear token", "Ativar novo token". Só da própria pessoa                                                         |
+| Notificações `/banco/conta/notificacoes`                                           | Todos (mínimo)                                                                                                     | "Marcar como lida", "Limpar". Não mostra notificação com destino em área sem acesso                                                                        |
+| Ajuda `/banco/ajuda`                                                               | Todos (mínimo)                                                                                                     | "Ajudou", "Não ajudou"                                                                                                                                     |
+| Início `/banco`                                                                    | Todos (mínimo)                                                                                                     | Conteúdo segue a seção 4                                                                                                                                   |
+| Tours `/banco/tours/...`                                                           | Quem vê a área do tour                                                                                             | Demonstração; Pix, Cobrança e Extrato                                                                                                                      |
 
 ## 6. O que o servidor recusa (por operação)
 
@@ -234,7 +241,7 @@ Ponto para o arquiteto: `cobranca.acaoEmLote` hoje serve a Emissão e a Gestão.
 
 ## 8. Perguntas em aberto
 
-Estão em [02-decisoes.md](../../02-decisoes.md), com opções e recomendação:
+As Q14.1 a Q14.12 foram respondidas pelo Tide em 18/12/2026 (ver [E14](../epicos/E14-acessos-e-multitenant.md), seção "Decisões do Tide"). Seguem em aberto, em [02-decisoes.md](../../02-decisoes.md), com opções e recomendação:
 
 - **Q14.13** Transacional é uma linha ou oito itens (PIX, TED, TEF, Pagamentos, DDA, CNAB, Planilhas e Favorecidos)?
 - **Q14.14** O saldo é parte do Extrato?
