@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="pt-BR">
+  <meta charset="utf-8">
+  <title>P24-5c · Saldo, extrato e TEF no IB</title>
+  <main>
+    <h1>P24-5c · Saldo, extrato e TEF no IB</h1>
+    <p>Em desenvolvimento, o IB consulta as contas do core pelo BFF. A TEF imediata entre
+      contas próprias usa o mesmo saldo do extrato. Os demais serviços seguem simulados.</p>
+    <h2>Como conferir com a semente inicial</h2>
+    <ol>
+      <li>Execute <code>npm run dev</code> na raiz. O comando inicia o core, a retaguarda e o BFF
+        nas portas base mais nove, dez e onze, respectivamente. Entre na Atlas e confira o saldo
+        de R$ 248.930,15 no topo da página.</li>
+      <li>Registre um ajuste a crédito de R$ 10,00 na Atlas em <code>/retaguarda</code>. Recarregue a página
+        e confira R$ 248.940,15. Abra o Extrato e localize o ajuste.</li>
+      <li>Em Transferências, faça uma TEF de R$ 91,23 para a Nova Rota. Confirme com o token.
+        O saldo da Atlas passa para R$ 248.848,92.</li>
+      <li>Abra o Extrato da Atlas e confira a saída e o comprovante. Troque para a Nova Rota.
+        Confira o saldo de R$ 1.082.509,13 e a entrada de R$ 91,23 no Extrato.</li>
+    </ol>
+    <p>Para repetir em bases isoladas, execute <code>npx playwright test e2e/api</code>.
+      Cada projeto inicia o servidor da raiz com dados isolados e usa a sessão de demonstração do IB.
+      Uma resposta HTTP 501 ativa o simulado daquele método. Erros de acesso e falhas de
+      comunicação continuam visíveis.</p>
+  </main>
+</html>
