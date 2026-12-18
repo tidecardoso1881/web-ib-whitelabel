@@ -1,6 +1,6 @@
 # Épicos da fase 4
 
-13 épicos em 4 ondas. Cada épico tem um arquivo com objetivo, telas do Figma, features e histórias.
+13 épicos em 4 ondas, mais o E15 de plataforma (administração do CMS). Cada épico tem um arquivo com objetivo, telas do Figma, features e histórias.
 
 - **Onda 1** está detalhada: cada história tem critérios de aceite **Dado / Quando / Então**, que o Tide confere na tela, e uma spec técnica (SDD) em [`../sdd/`](../sdd/README.md).
 - **Ondas 2 a 4** têm as features e as histórias; os critérios Dado/Quando/Então e as SDDs são escritos quando o épico começar, porque é aí que o Tide decide o detalhe.
@@ -22,6 +22,7 @@ Tamanho: **P** até 3 features, **M** de 4 a 6, **G** 7 ou mais.
 | 4    | [E10 Cartões](E10-cartoes.md)                                | M    | Cartão                                                                                            | Planejado           |
 | 4    | [E11 Crédito](E11-credito.md)                                | G    | Crédito                                                                                           | Planejado           |
 | 4    | [E12 Conta e configurações](E12-conta-e-configuracoes.md)    | G    | Limites, Acessos, Perfil, Dados, Segurança, Documentos, Notificações, Tarifas, Ajuda, Multicontas | Planejado           |
+| Plat | [E15 Administração do CMS](E15-cms-administracao.md)         | G    | Sem tela no Figma; protótipo do design a seguir                                                   | Proposto (5 dúvidas) |
 
 Ficam de fora por enquanto: o Chat (só esboço no Figma) e as seções marcadas como antigas ("OLD").
 

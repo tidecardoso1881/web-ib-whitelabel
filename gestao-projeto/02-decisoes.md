@@ -1,6 +1,46 @@
 # Registro de decisões
 
-Mais recentes no topo. "Tide" = decidido pelo Tide; "proposta aceita" = recomendação aprovada pelo Tide.
+Mais recentes no topo. "Tide" = decidido pelo Tide; "proposta aceita" = recomendação aprovada pelo Tide; "proposta do PM" = recomendação que ainda espera o ok do Tide.
+
+## 18/12/2026
+
+### Parceiro, pacote de configuração e e-mail de teste (Tide, 18/12)
+
+- **O parceiro nasce na Retaguarda.** Como todo cliente vai para o core, o onboarding do parceiro (entrada, manutenção e exclusão) fica na Retaguarda, que gera o ID e cria o parceiro no core. O CMS só referencia esse ID.
+- **Pacote de configuração por e-mail.** No Comercial, o "Monte seu banco" mais o formulário, ao **Enviar**, geram um arquivo (JSON com a marca e as escolhas) e o mandam por e-mail. O operador baixa o arquivo e **importa** na Retaguarda e no CMS, que carregam o que o cliente definiu.
+- **Caixa de e-mail simulada no teste.** Hoje não há e-mail real nem página institucional. No ambiente de teste, o envio cai numa caixa local simulada, sem internet e sem custo, onde o Tide abre o e-mail, baixa o pacote e importa.
+- Features, histórias e regras (validação do pacote, parceiro que já existe, LGPD): [E15](produto/epicos/E15-cms-administracao.md).
+
+### E15 Administração do CMS: discovery e proposta do PM (aguarda o Tide)
+
+Decididas pelo PM com o padrão de mercado (fontes e datas no E15). Valem como proposta até o Tide dizer o contrário.
+
+- **Hierarquia Sinergia → parceiro → empresa → conta.** O CMS configura o nível do parceiro; empresa e conta herdam marca e produtos. → Evita configuração duplicada e espelha o contrato comercial.
+- **Um rascunho por parceiro, publicado em bloco, com versões imutáveis.** Desfazer move a versão ativa para outra e nunca apaga. → Marca, textos e produtos nunca ficam fora de sintonia; padrão de Sanity, Contentful e Storyblok.
+- **Itens sensíveis exigem uma segunda pessoa** e a regra vale no servidor, não só na tela. Quem pediu nunca aprova a própria mudança. → Segregação de funções, padrão em banco; o guia da própria Strapi recomenda reforçar por código.
+- **O parceiro nunca aprova item sensível; quem aprova é a Sinergia.** → A Sinergia responde pelo produto vendido; no mercado de BaaS o banco parceiro aprova mudanças de recursos e limites.
+- **Produtos em dois níveis.** A Sinergia define Liberado, Cadeado ou Oculto por recurso e canal; o parceiro só pode ocultar. O CMS decide o que aparece; limites, tarifas e regras de dinheiro seguem no core e na Retaguarda. → Mantém o dinheiro fora do CMS.
+- **Mudar o padrão da Sinergia não altera parceiros existentes.** O padrão é copiado na criação. → Padrão da Stripe Connect para marca herdada por contas novas.
+- **Importar o pacote nunca publica.** Cria o parceiro Em implantação e um rascunho no CMS. → O pacote vem de fora e pode estar errado ou alterado.
+- **Parceiro que já existe nunca é duplicado nem sobrescrito em silêncio.** Vira rascunho com as diferenças; os dados cadastrais mudam campo a campo. → Evita perder trabalho já aprovado.
+- **Pacote versionado (X.Y.Z), com resumo (hash), identificador único, no máximo 8 MB e imagens como o CMS aceita hoje.** → Importar duas vezes não duplica; arquivo alterado é recusado.
+- **LGPD no pedido.** Só o necessário; dois consentimentos separados (contato comercial e compartilhamento do pedido com o time); acesso ao pacote registrado; pedido sem contratação eliminado ou anonimizado em 12 meses (proposta, a rever com o jurídico); em produção o pacote vai por link com validade de 7 dias, não como anexo. → Minimização e prova do consentimento; e-mail não é canal seguro para dado pessoal.
+- **Console com segundo fator, sessão de 15 minutos e identidade sempre da Sinergia Soft** (a marca do parceiro só aparece nas prévias). → Console de banco é alvo de golpe; a regra da ferramenta de 11/12 vale aqui.
+- **Auditoria que só acrescenta, com guarda mínima de 5 anos (verificar).** → O padrão de 90 dias dos CMS de mercado não serve a um banco.
+- **Prévia no mesmo código de desenho do portal, com dados fictícios, web e app (moldura de celular enquanto o app não existir), em Claro e Escuro.** → Prévia "parecida" é a queixa mais comum em CMS.
+- **Marca da vitrine e console usam o mesmo editor.** O editor e as prévias saem do Comercial para os pacotes compartilhados. → Uma regra de cor ou de imagem vale para os dois.
+- **Exclusão de parceiro só quando nunca foi publicado e não tem empresa nem conta.** Os demais são encerrados, e o subdomínio fica reservado por 90 dias. → Banco não apaga histórico; evita sequestro de subdomínio.
+- **A verificar antes da produção:** enquadramento regulatório do parceiro e obrigações de PLD/FT (Circular BCB 3.978/2020); aplicação da Resolução CMN 4.893/2021 e do Voto 88/2025; guarda da auditoria; textos de consentimento; prazo de resposta ao titular; transferência internacional de dados.
+
+### Dúvidas ao Tide sobre o E15 (abertas)
+
+Sem resposta, o design prototipa a recomendação.
+
+- **D1. Navegação da tela.** Opções: **A** por parceiro primeiro; **B** por tipo de conteúdo primeiro; **C** assistente em passos, como o Monte seu banco. **Recomendação: A, com o assistente C só na primeira configuração do parceiro**; B só como visões de comparação na fase 3. → A espelha a hierarquia e protege contra editar o parceiro errado; C tira o medo de quem nunca usou um CMS.
+- **D2. Quem aprova uma publicação.** Opções: (a) segunda pessoa em tudo; (b) segunda pessoa só nos itens sensíveis (nome do banco, domínio, canais, produtos, textos legais e contatos oficiais); (c) quem edita publica sozinho. **Recomendação: (b).** → Equilibra segurança e velocidade; (a) trava avisos urgentes e (c) deixa o produto vendido sem controle.
+- **D3. Domínio do parceiro.** Opções: (a) só subdomínio da Sinergia na fase 1, domínio próprio na fase 3; (b) domínio próprio desde o início. **Recomendação: (a).** → Domínio próprio exige prova de posse por DNS e certificado, o que pesa o esforço e o risco da primeira entrega.
+- **D4. Onde mora a tela.** Opções: (a) tudo dentro da Retaguarda, com o admin do parceiro entrando nela; (b) console próprio do CMS para operador e parceiro, com o cadastro e a importação do parceiro na Retaguarda; (c) dois consoles de CMS, um para a Sinergia e outro para o parceiro. **Recomendação: (b).** → O parceiro nunca entra no sistema interno da Sinergia, e o operador passa de um ao outro com um clique.
+- **D5. Campos novos do formulário do Comercial.** Opções: (a) só o CNPJ a mais; (b) CNPJ obrigatório, mais subdomínio sugerido, canais e produtos de interesse opcionais; (c) tudo obrigatório. **Recomendação: (b).** → O CNPJ é o mínimo para criar o parceiro; os opcionais poupam retrabalho sem afastar o visitante.
 
 ## 14/12/2026
 
