@@ -5,6 +5,7 @@ import { marca, useTema, valorMonetario, BotaoPrimario, BotaoSecundario, LinhaLi
 import { usePix } from './usePix'
 import type { Contato } from './regras'
 import { dia } from '../formatar'
+import { modoDemo } from '../servicos/cliente'
 interface ComprovanteProps {
   alvo: Contato
   data: string
@@ -57,7 +58,9 @@ export function Comprovante({ alvo, data, valor, id, resultado, fechar }: Compro
             <LinhaLista titulo="Pagador" subtitulo={pagador} />
             <Text style={s.detalhe}>Identificador {id}</Text>
           </View>
-          <Text style={s.forte}>{marca.name} · Demonstração sem movimentação de saldo</Text>
+          <Text style={s.forte}>
+            {marca.name} · {modoDemo ? 'Demonstração' : 'Demonstração sem movimentação de saldo'}
+          </Text>
           {erro && (
             <Text accessibilityRole="alert" style={s.erro}>
               Não foi possível compartilhar neste dispositivo.

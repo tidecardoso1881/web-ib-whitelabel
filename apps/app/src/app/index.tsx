@@ -4,7 +4,6 @@ import { Botao } from '../Botao'
 import { useTema } from '../tema'
 import { useSessao } from '../sessao'
 import { cliente } from '../servicos/cliente'
-import { FaixaDemo } from '../servicos/FaixaDemo'
 
 export default function Entrar() {
   const s = useTema()
@@ -20,7 +19,6 @@ export default function Entrar() {
   }
   return (
     <>
-      <FaixaDemo />
       <ScrollView contentContainerStyle={s.pagina}>
         <View style={s.selo}>
           <Text style={[s.rotulo, s.inverso]}>CONTA PJ</Text>

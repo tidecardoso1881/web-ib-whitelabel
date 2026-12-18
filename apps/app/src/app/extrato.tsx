@@ -4,7 +4,6 @@ import { type ComponentRef, useEffect, useRef, useState } from 'react'
 import { Pressable, ScrollView, Text, View } from 'react-native'
 import { useSessao } from '../sessao'
 import { cliente } from '../servicos/cliente'
-import { FaixaDemo } from '../servicos/FaixaDemo'
 import {
   BotaoPrimario,
   BotaoSecundario,
@@ -104,7 +103,6 @@ export default function Extrato() {
   const lista = consolidado ? itens.filter((i) => i.status === 'efetivado') : itens
   return (
     <View style={s.tela}>
-      <FaixaDemo />
       <ScrollView ref={scroll} keyboardShouldPersistTaps="handled">
         <Cabecalho
           empresa={conta.razaoSocial}

@@ -4,7 +4,6 @@ import { router } from 'expo-router'
 import { Platform, Pressable, Share, Text, View } from 'react-native'
 import type { Lancamento } from '@ib/contratos/lancamentos'
 import { cliente } from '../servicos/cliente'
-import { FaixaDemo } from '../servicos/FaixaDemo'
 import {
   CartaoAtalho,
   FaixaAtalhos,
@@ -139,7 +138,6 @@ export function PainelPix() {
   }, [conta.id, conta.saldo, tentativa])
   return (
     <>
-      <FaixaDemo />
       <Tela painel>
         {/* A faixa vai até a borda da tela (anula a margem da página) e o nome com espaço quebra em
           duas linhas: assim "Pix automático" aparece inteiro em 375 pt, sem ficar cortado. */}
