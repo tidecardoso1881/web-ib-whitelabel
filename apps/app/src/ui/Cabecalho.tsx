@@ -21,8 +21,8 @@ export function Cabecalho({
 }: CabecalhoProps) {
   const s = useTema()
   return (
-    <View style={s.cabecalho}>
-      <Text style={[s.titulo, s.inverso]}>{marca.name}</Text>
+    <View style={[s.cabecalho, s.cabecalhoConta]}>
+      <Text style={[s.titulo, s.cabecalhoTexto]}>{marca.name}</Text>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`Trocar de conta, ${empresa}, ${conta}`}
@@ -30,26 +30,26 @@ export function Cabecalho({
         style={s.faixa}
       >
         <View style={s.flex}>
-          <Text style={[s.texto, s.inverso]}>{empresa}</Text>
-          <Text style={[s.detalhe, s.inverso]}>{conta}</Text>
+          <Text style={[s.texto, s.cabecalhoTexto]}>{empresa}</Text>
+          <Text style={[s.detalhe, s.cabecalhoDetalhe]}>{conta}</Text>
         </View>
-        <Text style={[s.icone, s.inverso]}>⇄</Text>
+        <Text style={[s.icone, s.cabecalhoDestaque]}>⇄</Text>
       </Pressable>
       <View style={s.faixa}>
         <View style={s.flex}>
-          <Text style={[s.detalhe, s.inverso]}>Saldo disponível</Text>
+          <Text style={[s.detalhe, s.cabecalhoDetalhe]}>Saldo disponível</Text>
           <View style={s.faixa}>
-            <Text style={s.saldo}>{valorMonetario(saldo, oculto)}</Text>
+            <Text style={[s.saldo, s.cabecalhoDestaque]}>{valorMonetario(saldo, oculto)}</Text>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={oculto ? 'Mostrar valores' : 'Ocultar valores'}
               onPress={aoAlternar}
               style={s.toque}
             >
-              <View style={s.olho}>
-                <View style={s.pupila} />
+              <View style={[s.olho, s.cabecalhoOlho]}>
+                <View style={[s.pupila, s.cabecalhoTraco]} />
               </View>
-              {oculto && <View style={s.risco} />}
+              {oculto && <View style={[s.risco, s.cabecalhoTraco]} />}
             </Pressable>
           </View>
         </View>
@@ -60,7 +60,7 @@ export function Cabecalho({
             style={s.toque}
             onPress={aoVerExtrato}
           >
-            <Text style={[s.detalhe, s.inverso]}>Ver extrato ›</Text>
+            <Text style={[s.detalhe, s.cabecalhoDetalhe]}>Ver extrato ›</Text>
           </Pressable>
         )}
       </View>

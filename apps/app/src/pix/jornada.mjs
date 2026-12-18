@@ -39,6 +39,28 @@ try {
         ),
       )
       expect(falhas).toEqual([])
+      // O cabeçalho da conta tem fundo claro no tema Claro e segue escuro no Escuro.
+      const luminancia = await p
+        .getByText('Saldo disponível', { exact: true })
+        .first()
+        .evaluate((el) => {
+          let atual = el
+          let cor = getComputedStyle(atual).backgroundColor
+          while (atual.parentElement && /, 0\)$|^transparent$/.test(cor)) {
+            atual = atual.parentElement
+            cor = getComputedStyle(atual).backgroundColor
+          }
+          const [r, g, b] = cor
+            .match(/[\d.]+/g)
+            .slice(0, 3)
+            .map((v) => {
+              const c = Number(v) / 255
+              return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+            })
+          return 0.2126 * r + 0.7152 * g + 0.0722 * b
+        })
+      if (colorScheme === 'light') expect(luminancia).toBeGreaterThan(0.8)
+      else expect(luminancia).toBeLessThan(0.2)
       expect(await p.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
       if (process.env.PRINTS)
         await p.screenshot({
