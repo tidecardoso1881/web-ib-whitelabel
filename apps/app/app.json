@@ -4,7 +4,17 @@
     "slug": "conta-pj",
     "scheme": "contapj",
     "userInterfaceStyle": "automatic",
-    "plugins": ["expo-router"],
-    "web": { "bundler": "metro" }
+    "plugins": [
+      "expo-router",
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Use o Face ID para confirmar transações com segurança."
+        }
+      ]
+    ],
+    "web": {
+      "bundler": "metro"
+    }
   }
 }
