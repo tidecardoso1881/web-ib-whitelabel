@@ -2,6 +2,10 @@
 
 Conta PJ em React Native com Expo Router. A sessão de demonstração usa a primeira conta autorizada pelo BFF e fica em memória até sair ou recarregar.
 
+## Credenciais fictícias
+
+Marina Duarte · CPF `123.456.789-09` · senha `48270536`. Toque em Entrar e, para cada dígito, escolha o par que o contém. O primeiro acesso simula a criação da senha e descarta os dados. A validação é local e a sessão continua usando o usuário de demonstração do BFF.
+
 ## Navegador
 
 Com Node 24 e as dependências instaladas por `npm ci`, execute os comandos da raiz em três terminais PowerShell. As portas abaixo pertencem ao codex-2.
