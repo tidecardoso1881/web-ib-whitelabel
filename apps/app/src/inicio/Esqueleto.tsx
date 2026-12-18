@@ -22,7 +22,7 @@ export function Esqueleto() {
       aria-busy
       style={e.raiz}
     >
-      <View style={s.cabecalho}>
+      <View style={[s.cabecalho, s.cabecalhoConta]}>
         <View style={e.coluna}>
           <View style={e.topo}>
             {marcaBloco(20 * u, 6 * u)}
