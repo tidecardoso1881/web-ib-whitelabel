@@ -11,9 +11,9 @@ Mais recentes no topo. "Tide" = decidido pelo Tide; "proposta aceita" = recomend
 - **Caixa de e-mail simulada no teste.** Hoje não há e-mail real nem página institucional. No ambiente de teste, o envio cai numa caixa local simulada, sem internet e sem custo, onde o Tide abre o e-mail, baixa o pacote e importa.
 - Features, histórias e regras (validação do pacote, parceiro que já existe, LGPD): [E15](produto/epicos/E15-cms-administracao.md).
 
-### E15 Administração do CMS: discovery e proposta do PM (aguarda o Tide)
+### E15 Administração do CMS: discovery e proposta do PM
 
-Decididas pelo PM com o padrão de mercado (fontes e datas no E15). Valem como proposta até o Tide dizer o contrário.
+Decididas pelo PM com o padrão de mercado (fontes e datas no E15). Valem como proposta até o Tide dizer o contrário. **As D1 a D5 foram respondidas pelo Tide em 18/12 (seção seguinte) e, onde divergem destas propostas (aprovação só de itens sensíveis; o parceiro aprova ou edita no console), vale a resposta do Tide.**
 
 - **Hierarquia Sinergia → parceiro → empresa → conta.** O CMS configura o nível do parceiro; empresa e conta herdam marca e produtos. → Evita configuração duplicada e espelha o contrato comercial.
 - **Um rascunho por parceiro, publicado em bloco, com versões imutáveis.** Desfazer move a versão ativa para outra e nunca apaga. → Marca, textos e produtos nunca ficam fora de sintonia; padrão de Sanity, Contentful e Storyblok.
@@ -32,15 +32,24 @@ Decididas pelo PM com o padrão de mercado (fontes e datas no E15). Valem como p
 - **Exclusão de parceiro só quando nunca foi publicado e não tem empresa nem conta.** Os demais são encerrados, e o subdomínio fica reservado por 90 dias. → Banco não apaga histórico; evita sequestro de subdomínio.
 - **A verificar antes da produção:** enquadramento regulatório do parceiro e obrigações de PLD/FT (Circular BCB 3.978/2020); aplicação da Resolução CMN 4.893/2021 e do Voto 88/2025; guarda da auditoria; textos de consentimento; prazo de resposta ao titular; transferência internacional de dados.
 
-### Dúvidas ao Tide sobre o E15 (abertas)
+### Dúvidas do E15 respondidas pelo Tide (18/12/2026, ligação das 18h37 às 19h15 e respostas das 19h40)
 
-Sem resposta, o design prototipa a recomendação.
+Fonte: `handoff-retaguarda-E14-E15.md` (seções 1.3, 2 e 5); onde divergem, vale a resposta das 19h40. Texto completo e origem de cada item no [E15](produto/epicos/E15-cms-administracao.md), seção "Decisões do Tide". Origem: **Tide**, **aceito** ou **proposta**.
 
-- **D1. Navegação da tela.** Opções: **A** por parceiro primeiro; **B** por tipo de conteúdo primeiro; **C** assistente em passos, como o Monte seu banco. **Recomendação: A, com o assistente C só na primeira configuração do parceiro**; B só como visões de comparação na fase 3. → A espelha a hierarquia e protege contra editar o parceiro errado; C tira o medo de quem nunca usou um CMS.
-- **D2. Quem aprova uma publicação.** Opções: (a) segunda pessoa em tudo; (b) segunda pessoa só nos itens sensíveis (nome do banco, domínio, canais, produtos, textos legais e contatos oficiais); (c) quem edita publica sozinho. **Recomendação: (b).** → Equilibra segurança e velocidade; (a) trava avisos urgentes e (c) deixa o produto vendido sem controle.
-- **D3. Domínio do parceiro.** Opções: (a) só subdomínio da Sinergia na fase 1, domínio próprio na fase 3; (b) domínio próprio desde o início. **Recomendação: (a).** → Domínio próprio exige prova de posse por DNS e certificado, o que pesa o esforço e o risco da primeira entrega.
-- **D4. Onde mora a tela.** Opções: (a) tudo dentro da Retaguarda, com o admin do parceiro entrando nela; (b) console próprio do CMS para operador e parceiro, com o cadastro e a importação do parceiro na Retaguarda; (c) dois consoles de CMS, um para a Sinergia e outro para o parceiro. **Recomendação: (b).** → O parceiro nunca entra no sistema interno da Sinergia, e o operador passa de um ao outro com um clique.
-- **D5. Campos novos do formulário do Comercial.** Opções: (a) só o CNPJ a mais; (b) CNPJ obrigatório, mais subdomínio sugerido, canais e produtos de interesse opcionais; (c) tudo obrigatório. **Recomendação: (b).** → O CNPJ é o mínimo para criar o parceiro; os opcionais poupam retrabalho sem afastar o visitante.
+- **D1 · respondida (18/12).** Parceiro primeiro. **Novo parceiro** (passos travados) e **Base de parceiros** (abas editáveis com prévia pequena do fundo). → Tide; abas, prévia e nomes aceitos.
+- **D2 · respondida (18/12).** Workflow de aprovação configurável, no core: parceiro novo = diretor comercial + diretor operacional + CEO/COO **em paralelo**; dia a dia = diretor comercial; gerente comercial faz; **reprovação reabre a mesma solicitação**; papéis configuráveis. → Tide (resposta f, 19h40, fecha paralelo, mesma solicitação e papéis).
+- **D3 · respondida (18/12).** Domínio igual à Q14.9: campo domínio no cadastro; `*.localhost` em dev; coringa da Sinergia na demo; domínio próprio depois. → Tide; aceito.
+- **D4 · respondida (18/12).** CMS é sistema à parte da Sinergia, com SSO a partir da retaguarda; o parceiro nunca acessa. → Tide.
+- **D5 · respondida (18/12).** Monte seu banco sem mudança; subdomínio, canais e produtos entram no cadastro do parceiro na retaguarda > Parametrizações. → Tide; pré-preenchimento é proposta.
+- **X11 · cadastro único (19h20).** Um só registro de parceiro, na retaguarda > Parametrizações; o CMS edita só marca e conteúdo. → Tide.
+- **Efeito sobre o que o PM tinha proposto:** a divisão "sensível exige segunda pessoa, comum publica direto" cai; os perfis de parceiro no CMS ficam suspensos (o parceiro não entra). Os POs reescrevem as histórias.
+
+### Abertos do CMS (E15)
+
+- **A1.** Onde se configura o workflow (quem aprova cada tipo de mudança). Proposta do PM: em Parametrizações. É o que sobrou do item 6 da seção 5 do handoff depois da resposta f.
+- **A2.** O aviso urgente continua publicando sem revisão ou passa pelo diretor comercial? (levantado pelo PM)
+- **A3.** Com o parceiro fora do CMS, quem edita Institucional, Ajuda e textos legais do parceiro: só o gerente comercial? (levantado pelo PM)
+- **A4.** Toda troca do dia a dia vai ao diretor comercial, ou há mudanças de rotina isentas? (levantado pelo PM)
 
 ## 14/12/2026
 

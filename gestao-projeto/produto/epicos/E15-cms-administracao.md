@@ -1,15 +1,41 @@
 # E15 · Administração do CMS
 
-**Plataforma · Tamanho G · Situação: proposta do PM, aguardando as 5 dúvidas do Tide (seção "Dúvidas para o Tide") · Próximo passo: protótipo do design**
+**Plataforma · Tamanho G · Situação: D1 a D5 e o workflow de aprovação decididos pelo Tide em 18/12/2026 (seção "Decisões do Tide"); resta 1 ponto em aberto do workflow e os reflexos listados em "Dúvidas em aberto" · Próximo passo: protótipo do design e revisão do arquiteto (ADR)**
 
 ## Em um minuto
 
-- **O que é.** A tela onde a Sinergia e cada parceiro cuidam da marca, dos textos, dos produtos, do domínio e dos canais (web e app) do banco que vendem. Nada vai ao ar direto: o caminho é **rascunho → pré-visualização → revisão → publicação**, com versões, histórico e desfazer.
-- **Quem usa.** O **operador da Sinergia** (todos os parceiros) e o **administrador do parceiro** (só o dele).
-- **Regra de ouro.** Ninguém publica sem ver a prévia; o que é sensível (nome do banco, domínio, produtos, textos legais) precisa de uma segunda pessoa; tudo fica no histórico e na auditoria.
+- **O que é.** O sistema **à parte, da Sinergia**, onde a equipe comercial da Sinergia cuida da marca e do conteúdo do banco de cada parceiro (web e app). **O parceiro nunca entra** (D4). Nada vai ao ar direto: o caminho é **rascunho → pré-visualização → aprovação no workflow → publicação**, com versões, histórico e desfazer.
+- **Quem usa.** A equipe da Sinergia: o **gerente comercial** faz; o **diretor comercial** (dia a dia) ou o **diretor comercial, o diretor operacional e o CEO/COO** (parceiro novo) aprovam. Quem acessa o CMS não é necessariamente quem acessa a retaguarda. Os perfis de parceiro da seção "Quem usa" estão **suspensos** pela D4.
+- **Regra de ouro.** Ninguém publica sem ver a prévia; toda mudança passa pelo workflow de aprovação (D2); tudo fica no histórico e na auditoria.
 - **Como o parceiro nasce.** Na **Retaguarda**, que gera o ID e cria o parceiro no core. O CMS só referencia esse ID. O visitante do Comercial monta a marca, preenche o formulário e clica em **Enviar**: sai um **pacote de configuração** (arquivo JSON) por e-mail. O operador baixa o pacote e **importa** na Retaguarda, que cria o parceiro e entrega a marca ao CMS como rascunho. No teste, o e-mail cai numa **caixa simulada** local.
-- **Navegação recomendada.** Estrutura **por parceiro primeiro**, com um **assistente em passos só na primeira configuração** (opções e comparação na seção "Navegação da tela").
-- **O que preciso de você.** 5 dúvidas, cada uma com opções e minha recomendação, no [registro de decisões](../../02-decisoes.md). Sem resposta, o design prototipa a recomendação.
+- **Navegação decidida.** **Parceiro primeiro**: "Novo parceiro" (passos travados) e "Base de parceiros" (abas editáveis com prévia pequena). Ver D1.
+- **Cadastro único.** O parceiro nasce e é mantido na retaguarda > Parametrizações; o CMS só edita marca e conteúdo desse mesmo registro (X11).
+- **O que ainda falta do Tide.** Só o que está em "Dúvidas em aberto". As decisões estão no [registro de decisões](../../02-decisoes.md).
+
+## Decisões do Tide (18/12/2026)
+
+Fonte: ligação do Tide de 18h37 às 19h15 (handoff `handoff-retaguarda-E14-E15.md`, seções 1.3, 2 e 5) e respostas dele às 19h40 sobre os detalhes abertos (**vale a resposta sobre o arquivo**). Origem de cada item: **Tide** (decidiu), **aceito** (sugestão do assistente que o Tide aceitou na ligação) ou **proposta** (sugestão sem fala do Tide: ponto de partida, não decisão). A fala do Tide é transcrição de voz e pode ter erro de reconhecimento.
+
+| #   | Decisão                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | Origem                                                                                                                                                                                                         |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D1  | **Parceiro primeiro.** Duas entradas no CMS. **Novo parceiro:** assistente em passos **travados** (não se segue sem terminar o anterior), na primeira configuração. **Base de parceiros:** lista dos existentes; ao abrir um, **abas editáveis** (cada passo vira uma aba) com **prévia pequena do fundo**. O CMS não precisa de telas de prévia grandes: cor e marca já são editadas ali.                                                                                                                                                                                                                              | Tide (parceiro primeiro; passo a passo travado). Aceito: abas editáveis com prévia pequena e os nomes "Novo parceiro" e "Base de parceiros". Parceiro novo parte de um botão próprio; existente parte da base. |
+| D2  | **Workflow de aprovação configurável por tipo de mudança, no core.** **Parceiro novo:** o gerente comercial cadastra; aprovam o **diretor comercial, o diretor operacional e o CEO/COO**, **em paralelo**. **Dia a dia** (CMS e cadastro): o gerente comercial faz e o **diretor comercial** aprova. A tela mostra **caixinhas por aprovador** ("falta fulano"); o item fica **Pendente** até o último aprovar. **Reprovação reabre a mesma solicitação** (não cria outra) e volta ao diretor comercial, que resolve com o gerente comercial. **Papéis** (gerente comercial, diretores, CEO/COO) são **configuráveis**. | Tide (workflow, papéis, aprovadores, caixinhas, pendência, volta ao diretor comercial). Tide, resposta f de 18/12: paralelo, reabre a mesma solicitação, papéis configuráveis.                                 |
+| D3  | **Domínio igual à Q14.9.** Campo **domínio** no cadastro do parceiro (core); o sistema acha o parceiro pelo host. Dev: `parceiroN.localhost`. Demo: subdomínio coringa da Sinergia. Produção futura: domínio próprio (só configuração). O parceiro nasce com subdomínio da Sinergia.                                                                                                                                                                                                                                                                                                                                    | Tide (Q14.9 e D3 "o domínio a gente já fechou"). Aceito: `*.localhost` e coringa.                                                                                                                              |
+| D4  | **CMS é um sistema à parte, da Sinergia**, com caminho e controle de acesso próprios. Na retaguarda há só um botão/link com **SSO** para quem tem os dois acessos. **O parceiro nunca acessa.** Motivo: quem acessa o CMS não é necessariamente quem acessa a retaguarda (dado sensível do parceiro).                                                                                                                                                                                                                                                                                                                   | Tide                                                                                                                                                                                                           |
+| D5  | **Monte seu banco sem mudança** (já envia CNPJ, telefone, CPF e outros contatos). **Subdomínio, canais (web, app) e produtos** são preenchidos no **cadastro do parceiro novo**, na retaguarda > Parametrizações. O pedido do Monte seu banco **pré-preenche** esse cadastro.                                                                                                                                                                                                                                                                                                                                           | Tide (sem mudança no formulário; dados vão para o cadastro do parceiro). Proposta: pré-preenchimento.                                                                                                          |
+| X11 | **Cadastro único do parceiro** na retaguarda > Parametrizações (dado do core). O CMS **não cria registro próprio**: lê e edita esse registro **só nos campos de marca e conteúdo** (cores, logo, textos, fundo, contatos exibidos no banco). Dados cadastrais e sensíveis ficam só na retaguarda.                                                                                                                                                                                                                                                                                                                       | Tide (19h20)                                                                                                                                                                                                   |
+| —   | **Ordem:** o parceiro é cadastrado e aprovado em Parametrizações; só então aparece no CMS, em "Novo parceiro" e depois em "Base de parceiros".                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | Proposta                                                                                                                                                                                                       |
+
+**Decisões vizinhas que tocam o CMS** (donos em outros épicos): o app é um por parceiro nas lojas, com código único e **conteúdo e configuração vindos do servidor e do CMS** (Q14.12, Tide); o app segue em **Expo**, com atualização remota (EAS Update) para mudanças pequenas (resposta h, Tide); parceiro suspenso mostra página de indisponibilidade **sem marca**, só um símbolo (resposta e, Tide); o painel de publicação dos apps fica num cartão do Dashboard e na aba "App nas lojas" do cadastro do parceiro, ambos na retaguarda (resposta g, Tide).
+
+**O que estas decisões mudam no texto deste épico** (o PO e o design devem ler as seções abaixo com estas trocas):
+
+- **Perfis do parceiro** (Administrador, Editor e Consulta do parceiro) e tudo que dependia deles (equipe do parceiro, convite, auditoria do parceiro, H15.20 "o parceiro oculta", propostas do parceiro nos textos legais) **ficam suspensos**: o parceiro não entra (D4). Quem editava como "admin do parceiro" passa a ser o **gerente comercial** da Sinergia. A reescrita das histórias é dos POs. **[aberto]**: se o parceiro terá algum dia acesso (hoje: nunca).
+- **Aprovação:** a divisão "sensível exige segunda pessoa; comum publica direto" (RN-21 a RN-23) é **substituída** pelo workflow da D2: no dia a dia **qualquer troca** passa pelo diretor comercial, e o parceiro novo pelos três aprovadores. **[aberto]**: se o aviso urgente (RN-26, publicação sem revisão) continua como exceção.
+- **Reprovação:** RN-25 e H15.28 passam a "reabre a mesma solicitação" (não "devolve ao rascunho" como outra).
+- **Onde o parceiro nasce:** o cadastro (e o "Novo parceiro" da retaguarda, H15.4 e H15.5) fica em **Parametrizações**; o pacote importado pré-preenche esse cadastro.
+- **Navegação:** a opção A com C da seção "Navegação da tela" vale, com os nomes "Novo parceiro" e "Base de parceiros". Não há lista de parceiros para o admin do parceiro (H15.2 c cai).
+- **Identidade da tela:** continua sempre Sinergia Soft (RN-05); a retaguarda, e as telas de cadastro dela, são sempre em tema claro (X6).
 
 ## Objetivo e valor
 
@@ -98,6 +124,8 @@ Pesquisa feita em **18/12/2026**, nas páginas de documentação oficial de cada
 
 ## Quem usa
 
+> **Superado em parte pela D4 e pela D2 (18/12/2026).** O parceiro não acessa o CMS: as linhas e colunas "parceiro" abaixo ficam **suspensas**. Os aprovadores são os papéis do workflow (diretor comercial, diretor operacional, CEO/COO) e quem faz é o gerente comercial. A tabela é a proposta anterior do PM; os POs a reescrevem.
+
 | Perfil                        | Escopo             | Para que serve                                                                                             | Fase |
 | ----------------------------- | ------------------ | ---------------------------------------------------------------------------------------------------------- | ---- |
 | Administrador Sinergia        | Todos os parceiros | Tudo do operador, mais gerir usuários da Sinergia, encerrar parceiro e reativar.                           | 1    |
@@ -170,7 +198,9 @@ Em palavras:
 
 ## Navegação da tela
 
-O design vai prototipar. Estas são as opções de estrutura, com a comparação e a recomendação.
+> **Decidido (D1, 18/12/2026):** parceiro primeiro, com "Novo parceiro" (passos travados) e "Base de parceiros" (abas editáveis com prévia pequena). O texto abaixo é o histórico da comparação.
+
+Estas eram as opções de estrutura, com a comparação e a recomendação.
 
 ### Opção A · Por parceiro primeiro
 
@@ -796,20 +826,22 @@ Próximos passos: o **design** prototipa o console (a navegação recomendada) e
 
 **A verificar antes da produção:** enquadramento regulatório do parceiro (instituição autorizada, correspondente ou outra) e suas obrigações; guarda mínima da auditoria; textos de consentimento e política de privacidade; prazo de resposta ao titular; transferência internacional; status da alteração da Resolução CMN 4.893.
 
-## Dúvidas para o Tide
+## Dúvidas em aberto
 
-Só o que é escolha de negócio. Cada uma, com opções e recomendação, está no [registro de decisões](../../02-decisoes.md) (18/12/2026). Sem resposta, o design prototipa a recomendação.
+D1 a D5 estão **decididas** (seção "Decisões do Tide", 18/12/2026; registro em [02-decisoes.md](../../02-decisoes.md)). Em aberto:
 
-| #   | Dúvida                                                                    | Recomendação do PM                                                                                                                                                  |
-| --- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| D1  | Qual navegação o design prototipa primeiro (A, B ou C)?                   | A por parceiro, com o assistente C só na primeira configuração.                                                                                                     |
-| D2  | Quem aprova uma publicação?                                               | Segunda pessoa só nos itens sensíveis (lista acima); itens comuns publicam direto, depois da prévia.                                                                |
-| D3  | O parceiro já nasce com domínio próprio ou só com subdomínio da Sinergia? | Só subdomínio na fase 1; domínio próprio na fase 3.                                                                                                                 |
-| D4  | Onde mora a tela? Dentro da Retaguarda, ou um console próprio do CMS?     | Console próprio do CMS (operador e parceiro entram nele); o cadastro e a importação do parceiro ficam na Retaguarda; o operador passa de um ao outro com um clique. |
-| D5  | Que campos o formulário do Comercial ganha?                               | Obrigatório só o CNPJ a mais; subdomínio sugerido, canais e produtos de interesse opcionais.                                                                        |
+| #   | Ponto                                                                                                                                                           | Origem                                                 |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| A1  | **Onde se configura o workflow** (quem aprova cada tipo de mudança): em Parametrizações? (proposta do PM: sim.)                                                 | Handoff, seção 5 item 6, o que a resposta f não fechou |
+| A2  | O **aviso urgente** (RN-26) continua publicando sem revisão, ou também passa pelo diretor comercial?                                                            | Levantado pelo PM ao aplicar a D2                      |
+| A3  | Com o parceiro fora do CMS (D4), **quem edita Institucional, Ajuda e textos legais** do parceiro: só o gerente comercial? E o parceiro só pede por outro canal? | Levantado pelo PM ao aplicar a D4                      |
+| A4  | **Quais mudanças do dia a dia** vão ao workflow: toda troca (leitura literal da fala do Tide) ou há mudanças de rotina isentas?                                 | Levantado pelo PM ao aplicar a D2                      |
+
+Regras de negócio que ainda são **proposta do PM** (não foram ditas pelo Tide): sessão de 15 minutos, bloqueio após 5 senhas erradas, guarda da auditoria de 5 anos (**verificar**), eliminação do pedido em 12 meses, e os demais números das RN.
 
 ## Como o Tide confere este épico
 
-- **a. Dado** o E15, **quando** o Tide lê "Em um minuto", "Quem usa", "O que se configura" e "Fluxo editorial", **então** entende quem usa, o que se configura e o caminho rascunho → pré-visualização → publicação.
+- **a. Dado** o E15, **quando** o Tide lê "Decisões do Tide", **então** vê D1 a D5, o workflow e o cadastro único como decididos, cada um com a origem (Tide, aceito ou proposta).
+- **a2. Dado** o E15, **quando** o Tide lê "Em um minuto", "O que se configura" e "Fluxo editorial", **então** entende quem usa, o que se configura e o caminho rascunho → pré-visualização → publicação, lendo com as trocas listadas em "Decisões do Tide".
 - **b. Dado** a seção "Navegação da tela", **quando** compara as opções A, B e C, **então** cada uma tem prós e contras, há a tabela de comparação e a recomendação (A com o assistente C na primeira vez).
 - **c. Dado** qualquer prática de mercado ou norma citada, **quando** o Tide confere, **então** encontra a fonte com o link e a data da consulta (18/12/2026) nas tabelas "O que o mercado faz" e "Normas consultadas"; o que não foi confirmado está marcado **verificar**.
