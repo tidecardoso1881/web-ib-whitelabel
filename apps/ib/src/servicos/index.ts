@@ -1,4 +1,5 @@
 import './web'
+import { obterMarca } from './marcas'
 import { escolherImplementacao } from './http'
 import { contasApi } from './api/contas'
 import { lancamentosApi } from './api/lancamentos'
@@ -39,6 +40,7 @@ export const servicos = {
   lancamentos: escolherImplementacao(lancamentosSimulado, lancamentosApi),
   limites: escolherImplementacao(limitesSimulado),
   linksPagamento: escolherImplementacao(linksPagamentoSimulado),
+  marcas: { obter: obterMarca },
   lotes: escolherImplementacao(lotesSimulado),
   multicontas: escolherImplementacao(multicontasSimulado),
   notificacoes: escolherImplementacao(notificacoesSimulado),
