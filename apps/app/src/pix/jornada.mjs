@@ -61,14 +61,36 @@ try {
     await p.goto('http://127.0.0.1:' + process.env.PW_PORT + '/pix')
     await p.addScriptTag({ content: axe.source })
     await tocar('Entrar')
+    // Em celular de 375 pt o atalho "Pix automático" aparece inteiro, sem corte na borda da faixa.
+    await p.setViewportSize({ width: 375, height: 844 })
+    const automatico = p
+      .getByRole('button', { name: /^Pix\s+automático$/ })
+      .filter({ visible: true })
+    await expect(automatico).toBeInViewport({ ratio: 0.99 })
+    await expect(p.getByText('Pix automático', { exact: true }).first()).toBeInViewport({
+      ratio: 0.99,
+    })
+    await p.setViewportSize({ width: 390, height: 844 })
     await verificar(1, 'Fluxo de caixa Pix')
+    // Gráfico de linhas: datas no eixo, "Entrada total" e "Saída total" e o resumo em texto.
+    await expect(p.getByText(/^\d{2}\/\d{2}$/)).toHaveCount(7)
+    await expect(p.getByText('Entrada total', { exact: true })).toBeVisible()
+    await expect(p.getByText('Saída total', { exact: true })).toBeVisible()
     for (const dias of [15, 30, 60, 7]) {
       const b = p.getByRole('button', { name: 'Últimos ' + dias + ' dias' }).first()
       await b.tap()
       await expect(b).toHaveText('Últimos ' + dias + ' dias')
+      const grafico = p.getByRole('img', {
+        name: new RegExp('^Fluxo de caixa Pix\\. Últimos ' + dias + ' dias'),
+      })
+      await expect(grafico).toBeVisible()
+      await expect(grafico).toHaveAccessibleName(/Entradas totais R\$.+Saídas totais R\$/)
+      await expect(p.getByText('Entrada total', { exact: true })).toBeVisible()
+      await expect(p.getByText('Saída total', { exact: true })).toBeVisible()
     }
     await tocar('Ocultar valores')
     await expect(p.getByText(/R\$\s*[\d]/)).toHaveCount(0)
+    await expect(p.getByRole('img', { name: /^Fluxo de caixa Pix/ })).toHaveCount(0)
     await tocar('Enviar')
     await verificar(2, 'Contatos recorrentes')
     await campo('Buscar favorecido').fill('Marina')
