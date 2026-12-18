@@ -1,4 +1,5 @@
 import './web'
+import { obterMarca } from './marcas'
 import { escolherImplementacao, modoServicos } from './http'
 import { assinar as assinarSimulado } from './simulado/assinaturas'
 import { acessosSimulado } from './simulado/acessos'
@@ -36,6 +37,7 @@ export const servicos = {
   lancamentos: escolherImplementacao(lancamentosSimulado),
   limites: escolherImplementacao(limitesSimulado),
   linksPagamento: escolherImplementacao(linksPagamentoSimulado),
+  marcas: { obter: obterMarca },
   lotes: escolherImplementacao(lotesSimulado),
   multicontas: escolherImplementacao(multicontasSimulado),
   notificacoes: escolherImplementacao(notificacoesSimulado),
