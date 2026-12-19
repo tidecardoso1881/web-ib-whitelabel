@@ -21,7 +21,8 @@
     "check:fronteiras": "node scripts/check-fronteiras.mjs",
     "check:repo": "npm run format:check && npm run lint && npm run check:brand && npm run check:fronteiras",
     "check": "npm run check:repo && tsc -b && npm test",
-    "prepare": "node scripts/setup-hooks.mjs"
+    "prepare": "node scripts/setup-hooks.mjs",
+    "demo": "node scripts/demo/iniciar.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.0",
