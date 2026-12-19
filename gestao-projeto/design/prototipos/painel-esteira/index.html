@@ -1,0 +1,2161 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Painel da esteira</title>
+    <style>
+      /* ============================================================================
+   Painel da esteira · protótipo estático (cartão P41-DESIGN-PAINEL-ESTEIRA)
+
+   Tokens: espelham packages/tema (deriveTokens, banco neutro/cinza) e
+   packages/ui/src/theme/theme.css. Toda cor, medida e tipografia sai de uma
+   variável deste bloco; o resto do CSS só usa var(...).
+   Tema: prefers-color-scheme (light-dark). Para conferir sem mudar o sistema:
+   ?tema=claro ou ?tema=escuro.
+   Itens marcados PROPOSTO ainda não existem no Design System (ver o resumo).
+   ========================================================================== */
+      :root {
+        color-scheme: light dark;
+
+        /* Cores do banco neutro: light-dark(claro, escuro) */
+        --ib-bg-app: light-dark(#ffffff, #111111);
+        --ib-bg-surface: light-dark(#f5f5f5, rgb(255 255 255 / 5%));
+        --ib-bg-surface-raised: light-dark(#e9e9e9, rgb(255 255 255 / 10%));
+        --ib-content-primary: light-dark(#1b1b1b, #ffffff);
+        --ib-content-secondary: light-dark(#585858, rgb(255 255 255 / 75%));
+        --ib-content-muted: light-dark(#646464, #929292);
+        --ib-content-danger: light-dark(#c0262d, #f84b4b);
+        --ib-content-on-light: #1b1b1b; /* texto sobre preenchimento de feedback */
+        --ib-content-on-brand: #1b1b1b;
+        --ib-brand-primary: light-dark(#595959, #b5b5b5);
+        --ib-brand-fill: #b5b5b5;
+        --ib-line-subtle: light-dark(#dedede, rgb(255 255 255 / 25%));
+        --ib-line-focus: var(--ib-brand-primary);
+
+        /* Feedback: iguais em todas as marcas e temas */
+        --ib-feedback-danger: #f84b4b;
+        --ib-feedback-warning: #e4c324;
+        --ib-feedback-info: #338de1;
+        /* PROPOSTO: warning legível como linha, borda e barra no tema claro (>= 3:1) */
+        --ib-feedback-warning-strong: light-dark(#8a7000, #e4c324);
+
+        /* Fundos translúcidos de estado (mesmo recurso do --shadow-glow do theme.css) */
+        --tint-danger: color-mix(in oklab, var(--ib-feedback-danger) 14%, transparent);
+        --tint-warning: color-mix(in oklab, var(--ib-feedback-warning) 16%, transparent);
+
+        /* Fontes e estilos de texto: tamanho / altura de linha / peso do theme.css */
+        --font-base: 'Roboto', system-ui, -apple-system, 'Segoe UI', sans-serif;
+        --font-mono: ui-monospace, 'Cascadia Code', Consolas, monospace;
+        --tx-page-title: 400 24px/30px var(--font-base);
+        --tx-section-title: 700 30px/35px var(--font-base);
+        --tx-subtitle: 500 18px/21px var(--font-base);
+        --tx-body: 400 16px/22px var(--font-base);
+        --tx-label: 700 14px/16px var(--font-base);
+        --tx-detail: 400 14px/16px var(--font-base);
+        --tx-detail-multi: 400 14px/20px var(--font-base); /* PROPOSTO: detail com entrelinha de texto corrido */
+        --tx-caption: 400 12px/14px var(--font-base);
+
+        /* Espaços (escala de 4 px do Tailwind) */
+        --space-1: 4px;
+        --space-2: 8px;
+        --space-2-5: 10px;
+        --space-3: 12px;
+        --space-4: 16px;
+        --space-5: 20px;
+        --space-6: 24px;
+        --space-7: 28px;
+        --space-8: 32px;
+        --space-10: 40px;
+        --space-12: 48px;
+
+        /* Raios, medidas aprovadas e contêiner */
+        --radius-sm: 3px;
+        --radius-md: 5px;
+        --radius-lg: 10px;
+        --radius-pill: 50px;
+        --spacing-row: 48px; /* área de toque dos links */
+        --container-dialog-xl: 960px; /* largura máxima de leitura (épicos, uso) */
+      }
+      :root[data-theme='light'] {
+        color-scheme: light;
+      }
+      :root[data-theme='dark'] {
+        color-scheme: dark;
+      }
+
+      /* ---------- Base ---------- */
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+      html {
+        background: var(--ib-bg-app);
+        color: var(--ib-content-primary);
+        font: var(--tx-body);
+        -webkit-text-size-adjust: 100%;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+      }
+      h1,
+      h2,
+      h3,
+      h4,
+      p,
+      ul,
+      dl,
+      dd {
+        margin: 0;
+      }
+      ul {
+        padding: 0;
+        list-style: none;
+      }
+      a {
+        color: var(--ib-content-primary);
+        text-underline-offset: 3px;
+      }
+      :focus-visible {
+        outline: 2px solid var(--ib-line-focus);
+        outline-offset: 2px;
+      }
+      .so-leitor {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      .sprite {
+        position: absolute;
+        width: 0;
+        height: 0;
+        overflow: hidden;
+      }
+      .ic {
+        width: 1em;
+        height: 1em;
+        flex: none;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .ic--info {
+        color: var(--ib-feedback-info);
+      }
+      .ic--muted {
+        color: var(--ib-content-muted);
+      }
+      .pular {
+        position: absolute;
+        left: var(--space-2);
+        top: var(--space-2);
+        z-index: 1;
+        padding: var(--space-2) var(--space-4);
+        border-radius: var(--radius-md);
+        background: var(--ib-bg-app);
+        border: 2px solid var(--ib-brand-primary);
+        transform: translateY(-300%);
+      }
+      .pular:focus {
+        transform: none;
+      }
+
+      .pagina {
+        max-width: 96rem;
+        margin-inline: auto;
+        padding-inline: var(--space-4);
+      }
+      @media (min-width: 48rem) {
+        .pagina {
+          padding-inline: var(--space-6);
+        }
+      }
+
+      /* ---------- Selo (Badge do DS) e selo forte (PROPOSTO) ---------- */
+      .chip {
+        display: inline-flex;
+        align-items: flex-start;
+        gap: var(--space-2);
+        min-height: var(--space-7);
+        padding: var(--space-1) var(--space-2-5);
+        border-radius: var(--radius-sm);
+        background: var(--ib-bg-surface-raised);
+        color: var(--ib-content-primary);
+        font: var(--tx-detail);
+      }
+      .chip > .ic {
+        margin-top: 1px;
+      }
+      .chip--forte {
+        font: var(--tx-label);
+        color: var(--ib-content-on-light);
+      }
+      .chip--forte .ic {
+        margin-top: 0;
+      }
+      .chip--danger {
+        background: var(--ib-feedback-danger);
+      }
+      .chip--warning {
+        background: var(--ib-feedback-warning);
+      }
+
+      /* ---------- Aviso (Alert do DS) ---------- */
+      .alerta {
+        display: flex;
+        align-items: flex-start;
+        gap: var(--space-3);
+        padding: var(--space-3) var(--space-4);
+        border-left: 4px solid var(--alerta-cor, var(--ib-feedback-info));
+        border-radius: var(--radius-md);
+        background: var(--ib-bg-surface);
+      }
+      .alerta > .ic {
+        margin-top: 2px;
+        font-size: var(--space-5);
+        color: var(--alerta-cor, var(--ib-feedback-info));
+      }
+      .alerta--atencao {
+        --alerta-cor: var(--ib-feedback-warning-strong);
+      }
+      .alerta--erro {
+        --alerta-cor: var(--ib-feedback-danger);
+      }
+      .alerta__titulo {
+        font: var(--tx-body);
+        font-weight: 500;
+      }
+      .alerta__corpo {
+        font: var(--tx-detail-multi);
+        color: var(--ib-content-secondary);
+        margin-top: var(--space-1);
+      }
+      .alerta__acao {
+        margin-top: var(--space-1);
+        font: var(--tx-detail);
+      }
+      .faixa {
+        padding-block: var(--space-3) 0;
+      }
+
+      /* ---------- Topo ---------- */
+      .topo {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-3) var(--space-4);
+        padding-block: var(--space-6) var(--space-4);
+      }
+      .topo h1 {
+        font: var(--tx-page-title);
+      }
+      .topo__sub {
+        font: var(--tx-detail);
+        color: var(--ib-content-secondary);
+        margin-top: var(--space-1);
+      }
+      .atalhos {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-2);
+        padding-bottom: var(--space-4);
+      }
+      .atalhos a {
+        display: inline-flex;
+        align-items: center;
+        min-height: var(--spacing-row);
+        padding-inline: var(--space-4);
+        border: 1px solid var(--ib-content-muted);
+        border-radius: var(--radius-pill);
+        font: var(--tx-label);
+        text-decoration: none;
+      }
+      @media (min-width: 80rem) {
+        .atalhos {
+          display: none;
+        }
+      }
+
+      /* ---------- Seções ---------- */
+      .sec {
+        margin-block: var(--space-8);
+      }
+      .sec__cab {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-2) var(--space-3);
+        margin-bottom: var(--space-4);
+      }
+      .sec__cab h2 {
+        font: var(--tx-subtitle);
+      }
+      .sec__sub {
+        font: var(--tx-detail);
+        color: var(--ib-content-secondary);
+      }
+      .carregando,
+      .vazio-txt {
+        font: var(--tx-body);
+        color: var(--ib-content-secondary);
+      }
+      .contador {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: var(--space-6);
+        padding: var(--space-1) var(--space-2);
+        border-radius: var(--radius-pill);
+        background: var(--ib-bg-surface-raised);
+        font: var(--tx-label);
+      }
+
+      /* ---------- 1. Precisa de você (o bloco mais visível) ---------- */
+      .precisa {
+        margin-top: var(--space-2);
+        margin-bottom: var(--space-8);
+        padding: var(--space-4);
+        border: 2px solid var(--ib-brand-primary);
+        border-radius: var(--radius-lg);
+        background: var(--ib-bg-surface-raised);
+      }
+      .precisa .sec__cab h2 {
+        font: var(--tx-section-title);
+      }
+      .precisa .contador {
+        min-width: var(--space-10);
+        padding-inline: var(--space-3);
+        background: var(--ib-brand-fill);
+        color: var(--ib-content-on-brand);
+        font: var(--tx-section-title);
+      }
+      .precisa--vazio {
+        border-color: var(--ib-line-subtle);
+      }
+      .precisa--vazio .contador {
+        background: var(--ib-bg-app);
+        color: var(--ib-content-primary);
+      }
+      .pedidos {
+        display: grid;
+        gap: var(--space-3);
+      }
+      .pedido {
+        display: grid;
+        gap: var(--space-2);
+        min-width: 0;
+        padding: var(--space-3) var(--space-4);
+        border: 1px solid var(--ib-line-subtle);
+        border-radius: var(--radius-md);
+        background: var(--ib-bg-app);
+        overflow-wrap: anywhere;
+      }
+      .pedido__topo {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-2);
+      }
+      .pedido__idade {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-1);
+        font: var(--tx-label);
+        color: var(--ib-content-secondary);
+      }
+      .pedido__titulo {
+        font: var(--tx-subtitle);
+      }
+      .pedido__onde {
+        font: var(--tx-detail-multi);
+        color: var(--ib-content-secondary);
+      }
+      .ok-vazio {
+        display: flex;
+        align-items: center;
+        gap: var(--space-3);
+        font: var(--tx-subtitle);
+      }
+      .ok-vazio .ic {
+        font-size: var(--space-6);
+      }
+      @media (min-width: 48rem) {
+        .precisa {
+          padding: var(--space-6);
+        }
+      }
+      @media (min-width: 64rem) {
+        .pedidos {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      /* ---------- 2. Agentes ---------- */
+      .grupo + .grupo {
+        margin-top: var(--space-6);
+      }
+      .grupo__titulo {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+        margin-bottom: var(--space-3);
+        font: var(--tx-label);
+        color: var(--ib-content-secondary);
+      }
+      .agentes-ativos {
+        display: grid;
+        gap: var(--space-3);
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+      }
+      .agentes-livres {
+        display: grid;
+        gap: var(--space-2);
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
+      }
+      .ag {
+        display: grid;
+        gap: var(--space-2);
+        align-content: start;
+        min-width: 0;
+        padding: var(--space-4);
+        border: 1px solid var(--ib-line-subtle);
+        border-radius: var(--radius-lg);
+        background: var(--ib-bg-surface);
+        overflow-wrap: anywhere;
+      }
+      .ag--livre {
+        gap: var(--space-1);
+        padding: var(--space-3);
+      }
+      .ag--bloqueado {
+        padding: calc(var(--space-4) - 1px);
+        border: 2px solid var(--ib-feedback-danger);
+        background: linear-gradient(var(--tint-danger), var(--tint-danger)), var(--ib-bg-surface);
+      }
+      .ag__topo {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-1) var(--space-2);
+      }
+      .ag__nome {
+        font: var(--tx-subtitle);
+      }
+      .ag--livre .ag__nome {
+        font: var(--tx-label);
+      }
+      .ag__papel,
+      .ag__modelo {
+        font: var(--tx-caption);
+        color: var(--ib-content-secondary);
+      }
+      .ag__sem {
+        font: var(--tx-detail);
+        color: var(--ib-content-muted);
+      }
+      .ag__motivo {
+        padding: var(--space-2) var(--space-3);
+        border-radius: var(--radius-md);
+        background: var(--ib-bg-app);
+        font: var(--tx-body);
+      }
+      .ag__cartao {
+        display: grid;
+        gap: var(--space-1);
+      }
+
+      .id {
+        font: var(--tx-caption);
+        font-family: var(--font-mono);
+        color: var(--ib-content-secondary);
+      }
+      .titulo {
+        font: var(--tx-detail-multi);
+      }
+      .meta {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: var(--space-1) var(--space-3);
+        font: var(--tx-detail);
+      }
+      .meta > div {
+        display: contents;
+      }
+      .meta dt {
+        color: var(--ib-content-secondary);
+      }
+
+      /* ---------- 3. Fluxo em 7 colunas ---------- */
+      .fluxo {
+        display: grid;
+        gap: var(--space-6);
+      }
+      @media (min-width: 40rem) {
+        .fluxo {
+          gap: var(--space-4);
+          grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+        }
+      }
+      @media (min-width: 80rem) {
+        .fluxo {
+          gap: var(--space-2);
+          grid-template-columns: repeat(7, minmax(0, 1fr));
+        }
+      }
+      .coluna {
+        min-width: 0;
+      }
+      .coluna__cab {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-1) var(--space-2);
+        margin-bottom: var(--space-3);
+        padding-bottom: var(--space-2);
+        border-bottom: 2px solid var(--ib-content-muted);
+      }
+      .coluna__cab h3 {
+        font: var(--tx-label);
+      }
+      .cartoes {
+        display: grid;
+        gap: var(--space-2);
+      }
+      .coluna__vazio {
+        font: var(--tx-detail);
+        color: var(--ib-content-muted);
+      }
+      .cartao {
+        display: grid;
+        gap: var(--space-2);
+        align-content: start;
+        min-width: 0;
+        padding: var(--space-3);
+        border: 1px solid var(--ib-line-subtle);
+        border-radius: var(--radius-md);
+        background: var(--ib-bg-surface);
+        overflow-wrap: anywhere;
+      }
+      .cartao--bloqueado {
+        padding: calc(var(--space-3) - 1px);
+        border: 2px solid var(--ib-feedback-danger);
+        background: linear-gradient(var(--tint-danger), var(--tint-danger)), var(--ib-bg-surface);
+      }
+      .cartao--aguardando {
+        padding: calc(var(--space-3) - 1px);
+        border: 2px dashed var(--ib-feedback-warning-strong);
+        background: linear-gradient(var(--tint-warning), var(--tint-warning)), var(--ib-bg-surface);
+      }
+      .cartao__marcas {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-1);
+      }
+      .cartao__agente {
+        display: flex;
+        align-items: center;
+        gap: var(--space-1);
+        font: var(--tx-label);
+      }
+      .cartao__agente--vazio {
+        font: var(--tx-detail);
+        color: var(--ib-content-muted);
+      }
+      .cartao__epico {
+        font: var(--tx-caption);
+        color: var(--ib-content-secondary);
+      }
+      .cartao .motivo {
+        font: var(--tx-detail-multi);
+      }
+      @media (max-width: 79.99rem) {
+        .cartao .titulo {
+          font: var(--tx-body);
+        }
+      } /* empilhado: texto de leitura de 16 px */
+      .fluxo-extra {
+        margin-top: var(--space-6);
+      }
+
+      /* ---------- 4 e 5. Épicos e uso do dia ---------- */
+      .epicos,
+      .uso {
+        max-width: var(--container-dialog-xl);
+      }
+      .epicos {
+        display: grid;
+        gap: var(--space-4);
+      }
+      .epico {
+        display: grid;
+        gap: var(--space-2);
+      }
+      .epico__cab {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: var(--space-1) var(--space-3);
+      }
+      .epico__nome {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: var(--space-2);
+        font: var(--tx-body);
+      }
+      .epico__num {
+        font: var(--tx-label);
+        color: var(--ib-content-secondary);
+      }
+      .barra {
+        position: relative;
+        height: var(--space-3);
+        border: 1px solid var(--ib-line-subtle);
+        border-radius: var(--radius-pill);
+        background: var(--ib-bg-surface-raised);
+        overflow: hidden;
+      }
+      .barra__cheio {
+        display: block;
+        height: 100%;
+        border-radius: var(--radius-pill);
+        background: var(--ib-brand-primary);
+      }
+      .barra--aviso .barra__cheio {
+        background: var(--ib-feedback-warning-strong);
+      }
+      .barra--estouro .barra__cheio {
+        background: var(--ib-content-danger);
+      }
+      .barra__marca {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background: var(--ib-content-primary);
+        outline: 1px solid var(--ib-bg-app);
+      }
+      .vazio-caixa {
+        max-width: var(--container-dialog-xl);
+        padding: var(--space-4);
+        border: 1px dashed var(--ib-content-muted);
+        border-radius: var(--radius-lg);
+      }
+      .vazio-caixa p + p {
+        margin-top: var(--space-1);
+        font: var(--tx-detail-multi);
+        color: var(--ib-content-secondary);
+      }
+      .uso {
+        display: grid;
+        gap: var(--space-3);
+        padding: var(--space-4);
+        border: 1px solid var(--ib-line-subtle);
+        border-radius: var(--radius-lg);
+        background: var(--ib-bg-surface);
+      }
+      .uso--aviso {
+        padding: calc(var(--space-4) - 1px);
+        border: 2px solid var(--ib-feedback-warning-strong);
+        background: linear-gradient(var(--tint-warning), var(--tint-warning)), var(--ib-bg-surface);
+      }
+      .uso--estouro {
+        padding: calc(var(--space-4) - 1px);
+        border: 2px solid var(--ib-feedback-danger);
+        background: linear-gradient(var(--tint-danger), var(--tint-danger)), var(--ib-bg-surface);
+      }
+      .uso__linha {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: var(--space-1) var(--space-4);
+      }
+      .uso__valor {
+        font: var(--tx-subtitle);
+      }
+      .uso__pct {
+        font: var(--tx-section-title);
+      }
+      .uso__nota {
+        font: var(--tx-detail-multi);
+        color: var(--ib-content-secondary);
+      }
+
+      /* ---------- 6. Rodapé ---------- */
+      .rodape {
+        display: grid;
+        gap: var(--space-3);
+        margin-block: var(--space-8) var(--space-10);
+        padding-top: var(--space-4);
+        border-top: 1px solid var(--ib-line-subtle);
+      }
+      .frescor {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-1) var(--space-3);
+        font: var(--tx-body);
+      }
+      .frescor__quando {
+        font: var(--tx-detail);
+        color: var(--ib-content-secondary);
+      }
+      .demo summary {
+        display: flex;
+        align-items: center;
+        min-height: var(--spacing-row);
+        font: var(--tx-label);
+        cursor: pointer;
+      }
+      .demo__lista {
+        display: grid;
+        gap: var(--space-1);
+        font: var(--tx-detail-multi);
+      }
+      .demo__lista li {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-1) var(--space-2);
+        min-height: var(--spacing-row);
+      }
+      .demo__nota {
+        margin-bottom: var(--space-2);
+        font: var(--tx-detail-multi);
+        color: var(--ib-content-secondary);
+      }
+    </style>
+  </head>
+  <body>
+    <svg class="sprite" aria-hidden="true" focusable="false">
+      <defs>
+        <symbol id="i-tela" viewBox="0 0 24 24">
+          <rect x="3" y="4" width="18" height="12" rx="2" />
+          <path d="M8 20h8M12 16v4" />
+        </symbol>
+        <symbol id="i-decisao" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7M12 17h.01" />
+        </symbol>
+        <symbol id="i-merge" viewBox="0 0 24 24">
+          <circle cx="6" cy="6" r="2.5" />
+          <circle cx="6" cy="18" r="2.5" />
+          <circle cx="18" cy="12" r="2.5" />
+          <path d="M6 8.5v7M8.5 6.5c5 0 7.5 2.5 7.5 5.5" />
+        </symbol>
+        <symbol id="i-acao" viewBox="0 0 24 24">
+          <rect x="4" y="4" width="16" height="16" rx="3" />
+          <path d="m8.5 12 2.5 2.5 4.5-5" />
+        </symbol>
+        <symbol id="i-relogio" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 7v5l3 2" />
+        </symbol>
+        <symbol id="i-ocupado" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9" />
+          <circle cx="12" cy="12" r="4" fill="currentColor" stroke="none" />
+        </symbol>
+        <symbol id="i-livre" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" /></symbol>
+        <symbol id="i-bloqueado" viewBox="0 0 24 24">
+          <path d="M8 3h8l5 5v8l-5 5H8l-5-5V8z" />
+          <path d="M8 12h8" />
+        </symbol>
+        <symbol id="i-ampulheta" viewBox="0 0 24 24">
+          <path d="M7 3h10M7 21h10M8 3v4l4 5-4 5v4M16 3v4l-4 5 4 5v4" />
+        </symbol>
+        <symbol id="i-alerta" viewBox="0 0 24 24">
+          <path d="M12 3 2.5 20h19z" />
+          <path d="M12 10v4.5M12 17.5h.01" />
+        </symbol>
+        <symbol id="i-ok" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9" />
+          <path d="m8 12 3 3 5-6" />
+        </symbol>
+        <symbol id="i-usuario" viewBox="0 0 24 24">
+          <circle cx="12" cy="8" r="4" />
+          <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" />
+        </symbol>
+        <symbol id="i-info" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 11v5M12 8h.01" />
+        </symbol>
+      </defs>
+    </svg>
+
+    <a class="pular" href="#principal">Ir para o conteúdo</a>
+
+    <div class="pagina">
+      <div id="faixa-demo" class="faixa" hidden></div>
+      <div id="faixa-erro" class="faixa" role="alert" hidden></div>
+
+      <header class="topo">
+        <div>
+          <h1>Painel da esteira</h1>
+          <p class="topo__sub">Acompanhamento do projeto, atualizado pelo despachante</p>
+        </div>
+        <p id="frescor-topo"></p>
+      </header>
+
+      <nav class="atalhos" aria-label="Seções da página">
+        <a href="#precisa">Precisa de você</a>
+        <a href="#agentes">Agentes</a>
+        <a href="#fluxo">Fluxo</a>
+        <a href="#epicos">Épicos</a>
+        <a href="#uso">Uso do dia</a>
+      </nav>
+
+      <noscript
+        ><p class="alerta alerta--erro">
+          Esta página precisa de JavaScript para mostrar o status.
+        </p></noscript
+      >
+
+      <main id="principal">
+        <section id="precisa" class="precisa" aria-labelledby="t-precisa">
+          <div class="sec__cab">
+            <h2 id="t-precisa">Precisa de você</h2>
+            <span class="contador" id="precisa-contador"></span>
+          </div>
+          <div id="precisa-corpo"><p class="carregando">Carregando…</p></div>
+        </section>
+
+        <section id="agentes" class="sec" aria-labelledby="t-agentes">
+          <div class="sec__cab">
+            <h2 id="t-agentes">Agentes agora</h2>
+            <p class="sec__sub" id="agentes-resumo"></p>
+          </div>
+          <div id="agentes-corpo"><p class="carregando">Carregando…</p></div>
+        </section>
+
+        <section id="fluxo" class="sec" aria-labelledby="t-fluxo">
+          <div class="sec__cab">
+            <h2 id="t-fluxo">Fluxo</h2>
+            <p class="sec__sub" id="fluxo-resumo"></p>
+          </div>
+          <div id="fluxo-corpo"><p class="carregando">Carregando…</p></div>
+        </section>
+
+        <section id="epicos" class="sec" aria-labelledby="t-epicos">
+          <div class="sec__cab"><h2 id="t-epicos">Épicos</h2></div>
+          <div id="epicos-corpo"><p class="carregando">Carregando…</p></div>
+        </section>
+
+        <section id="uso" class="sec" aria-labelledby="t-uso">
+          <div class="sec__cab"><h2 id="t-uso">Uso do dia</h2></div>
+          <div id="uso-corpo"><p class="carregando">Carregando…</p></div>
+        </section>
+      </main>
+
+      <footer class="rodape">
+        <div id="rodape-frescor"></div>
+        <details class="demo" id="rodape-demo"></details>
+      </footer>
+    </div>
+
+    <!-- Dados de exemplo: cópia de status-exemplo.json. O orquestrador remove este bloco ao ligar o arquivo real. -->
+    <script type="application/json" id="status-json">
+      {
+        "versao": 1,
+        "geradoEm": "2026-12-18T19:12:34.1946665Z",
+        "precisaDeVoce": [
+          {
+            "tipo": "tela",
+            "titulo": "Conferir Login, Home e Extrato do app (Pix volta corrigido)",
+            "onde": "1-login.png, 2-home.png, 3-extrato.png na biblioteca",
+            "desde": "2026-12-18"
+          },
+          {
+            "tipo": "decisao",
+            "titulo": "12 perguntas do épico de acessos e multi-tenant (E14)",
+            "onde": "gestao-projeto/02-decisoes.md, branch docs/pm-acessos-multitenant",
+            "desde": "2026-12-18"
+          },
+          {
+            "tipo": "decisao",
+            "titulo": "Perguntas do épico do CMS (E15)",
+            "onde": "gestao-projeto/02-decisoes.md, branch docs/pm-cms-admin",
+            "desde": "2026-12-18"
+          },
+          {
+            "tipo": "acao",
+            "titulo": "Listas do P27 e das melhorias da retaguarda (P24-6d)",
+            "onde": "estacionamento",
+            "desde": "2026-12-16"
+          }
+        ],
+        "agentes": [
+          {
+            "nome": "web-1",
+            "papel": "front-web",
+            "estado": "ocupado",
+            "executor": "codex",
+            "modelo": "padrão do Codex",
+            "cartao": "P38-WEB-EXTRATO-SEM-REDUNDANCIA",
+            "titulo": "tira do Extrato o cartão de saldo e período, que repetia informação",
+            "desde": "2026-12-18T19:11:26.6487268Z"
+          },
+          {
+            "nome": "web-2",
+            "papel": "front-web",
+            "estado": "livre",
+            "executor": "codex",
+            "modelo": "padrão do Codex",
+            "cartao": "",
+            "titulo": "",
+            "desde": ""
+          },
+          {
+            "nome": "mobile-1",
+            "papel": "front-mobile",
+            "estado": "ocupado",
+            "executor": "claude",
+            "modelo": "claude-sonnet-5-5",
+            "cartao": "P37-APP-MODO-DEMO",
+            "titulo": "modo demonstração com dados fictícios para o apk de teste",
+            "desde": "2026-12-18T19:01:30.3878773Z"
+          },
+          {
+            "nome": "backend-1",
+            "papel": "backend",
+            "estado": "livre",
+            "executor": "codex",
+            "modelo": "padrão do Codex",
+            "cartao": "",
+            "titulo": "",
+            "desde": ""
+          },
+          {
+            "nome": "backend-2",
+            "papel": "backend",
+            "estado": "livre",
+            "executor": "codex",
+            "modelo": "padrão do Codex",
+            "cartao": "",
+            "titulo": "",
+            "desde": ""
+          },
+          {
+            "nome": "backend-3",
+            "papel": "backend",
+            "estado": "livre",
+            "executor": "codex",
+            "modelo": "padrão do Codex",
+            "cartao": "",
+            "titulo": "",
+            "desde": ""
+          },
+          {
+            "nome": "pm",
+            "papel": "pm",
+            "estado": "livre",
+            "executor": "claude",
+            "modelo": "claude-sonnet-5-5",
+            "cartao": "",
+            "titulo": "",
+            "desde": ""
+          },
+          {
+            "nome": "design",
+            "papel": "design",
+            "estado": "ocupado",
+            "executor": "claude",
+            "modelo": "claude-sonnet-5-5",
+            "cartao": "P35-DESIGN-CMS-ADMIN",
+            "titulo": "protótipo da tela de administração do CMS",
+            "desde": "2026-12-18T19:11:26.6987893Z"
+          },
+          {
+            "nome": "arquiteto",
+            "papel": "arquiteto",
+            "estado": "ocupado",
+            "executor": "claude",
+            "modelo": "claude-opus-5-5",
+            "cartao": "P33-ARQ-ACESSOS-MULTITENANT",
+            "titulo": "ADR de multi-tenant e autorização por permissão",
+            "desde": "2026-12-18T19:11:26.6657945Z"
+          },
+          {
+            "nome": "qa",
+            "papel": "qa",
+            "estado": "livre",
+            "executor": "codex",
+            "modelo": "padrão do Codex",
+            "cartao": "",
+            "titulo": "",
+            "desde": ""
+          },
+          {
+            "nome": "doc",
+            "papel": "doc",
+            "estado": "livre",
+            "executor": "claude",
+            "modelo": "claude-sonnet-5-5",
+            "cartao": "",
+            "titulo": "",
+            "desde": ""
+          },
+          {
+            "nome": "po-pagamentos",
+            "papel": "po",
+            "estado": "livre",
+            "executor": "claude",
+            "modelo": "claude-sonnet-5-5",
+            "cartao": "",
+            "titulo": "",
+            "desde": ""
+          },
+          {
+            "nome": "po-conta",
+            "papel": "po",
+            "estado": "livre",
+            "executor": "claude",
+            "modelo": "claude-sonnet-5-5",
+            "cartao": "",
+            "titulo": "",
+            "desde": ""
+          },
+          {
+            "nome": "po-retaguarda",
+            "papel": "po",
+            "estado": "livre",
+            "executor": "claude",
+            "modelo": "claude-sonnet-5-5",
+            "cartao": "",
+            "titulo": "",
+            "desde": ""
+          },
+          {
+            "nome": "po-whitelabel",
+            "papel": "po",
+            "estado": "livre",
+            "executor": "claude",
+            "modelo": "claude-sonnet-5-5",
+            "cartao": "",
+            "titulo": "",
+            "desde": ""
+          }
+        ],
+        "cartoes": [
+          {
+            "id": "P33-PM-MATRIZ-PERMISSOES",
+            "titulo": "matriz de permissões do Operador por área, ação e tela",
+            "papel": "pm",
+            "epico": "",
+            "coluna": "produto",
+            "aguardando": false,
+            "bloqueado": false,
+            "agente": "",
+            "desde": ""
+          },
+          {
+            "id": "P35-ARQ-PACOTE-PARCEIRO",
+            "titulo": "ADR do onboarding de parceiro, pacote de configuração e e-mail simulado",
+            "papel": "arquiteto",
+            "epico": "",
+            "coluna": "produto",
+            "aguardando": false,
+            "bloqueado": false,
+            "agente": "",
+            "desde": ""
+          },
+          {
+            "id": "P39-APP-CABECALHO-CLARO",
+            "titulo": "cabeçalho da conta claro no tema Claro",
+            "papel": "front-mobile",
+            "epico": "",
+            "coluna": "pronto-para-dev",
+            "aguardando": false,
+            "bloqueado": false,
+            "agente": "",
+            "desde": ""
+          },
+          {
+            "id": "P40-APP-PIX-FIEL-AO-PROTOTIPO",
+            "titulo": "painel Pix igual ao protótipo",
+            "papel": "front-mobile",
+            "epico": "",
+            "coluna": "pronto-para-dev",
+            "aguardando": false,
+            "bloqueado": false,
+            "agente": "",
+            "desde": ""
+          },
+          {
+            "id": "P33-ARQ-ACESSOS-MULTITENANT",
+            "titulo": "ADR de multi-tenant e autorização por permissão",
+            "papel": "arquiteto",
+            "epico": "",
+            "coluna": "produto",
+            "aguardando": false,
+            "bloqueado": false,
+            "agente": "arquiteto",
+            "desde": "2026-12-18T19:11:26.6657945Z"
+          },
+          {
+            "id": "P35-DESIGN-CMS-ADMIN",
+            "titulo": "protótipo da tela de administração do CMS",
+            "papel": "design",
+            "epico": "",
+            "coluna": "produto",
+            "aguardando": false,
+            "bloqueado": false,
+            "agente": "design",
+            "desde": "2026-12-18T19:11:26.6987893Z"
+          },
+          {
+            "id": "P37-APP-MODO-DEMO",
+            "titulo": "modo demonstração com dados fictícios para o apk de teste",
+            "papel": "front-mobile",
+            "epico": "",
+            "coluna": "desenvolvimento",
+            "aguardando": false,
+            "bloqueado": false,
+            "agente": "mobile-1",
+            "desde": "2026-12-18T19:01:30.3878773Z"
+          },
+          {
+            "id": "P38-WEB-EXTRATO-SEM-REDUNDANCIA",
+            "titulo": "tira do Extrato o cartão de saldo e período, que repetia informação",
+            "papel": "front-web",
+            "epico": "",
+            "coluna": "desenvolvimento",
+            "aguardando": false,
+            "bloqueado": false,
+            "agente": "web-1",
+            "desde": "2026-12-18T19:11:26.6487268Z"
+          },
+          {
+            "id": "P28-TOPBAR-AVATAR",
+            "titulo": "nome acessível do avatar da Topbar inclui as iniciais visíveis",
+            "papel": "frontend",
+            "epico": "",
+            "coluna": "revisao",
+            "aguardando": false,
+            "bloqueado": false,
+            "agente": "",
+            "desde": "2026-12-18T14:37:46.9640577Z"
+          },
+          {
+            "id": "P30-DESIGN-PIX-APP",
+            "titulo": "confirma o protótipo do Pix no app e os componentes do Design System",
+            "papel": "design",
+            "epico": "",
+            "coluna": "revisao",
+            "aguardando": false,
+            "bloqueado": false,
+            "agente": "design",
+            "desde": "2026-12-18T17:01:32.5486151Z"
+          },
+          {
+            "id": "P30-PO-PIX-APP",
+            "titulo": "PO de Transferências e Pagamentos escreve as histórias do Pix no app",
+            "papel": "po",
+            "epico": "",
+            "coluna": "revisao",
+            "aguardando": false,
+            "bloqueado": false,
+            "agente": "po-pagamentos",
+            "desde": "2026-12-18T17:01:32.5446075Z"
+          },
+          {
+            "id": "P34-DOC-IB-PIX",
+            "titulo": "estrutura por produto e o Pix do Internet Banking",
+            "papel": "doc",
+            "epico": "",
+            "coluna": "revisao",
+            "aguardando": false,
+            "bloqueado": false,
+            "agente": "doc",
+            "desde": "2026-12-18T17:36:26.1144643Z"
+          },
+          {
+            "id": "P36-WEB-DEMO-LINKS",
+            "titulo": "sobe os produtos em portas fixas com índice e caixa de e-mail simulada",
+            "papel": "front-web",
+            "epico": "",
+            "coluna": "revisao",
+            "aguardando": false,
+            "bloqueado": false,
+            "agente": "web-1",
+            "desde": "2026-12-18T17:51:26.2599900Z"
+          },
+          {
+            "id": "P29-APP-EAS-APK",
+            "titulo": "configura o EAS para gerar o apk de teste e os builds de loja",
+            "papel": "front-mobile",
+            "epico": "",
+            "coluna": "develop",
+            "aguardando": false,
+            "bloqueado": false,
+            "agente": "",
+            "desde": "2026-12-18T16:28:03.7161613Z"
+          },
+          {
+            "id": "P30-PM-PIX-APP",
+            "titulo": "PM leva o épico do Pix ao app e prioriza as features",
+            "papel": "pm",
+            "epico": "",
+            "coluna": "develop",
+            "aguardando": false,
+            "bloqueado": false,
+            "agente": "",
+            "desde": "2026-12-18T16:42:07.7739175Z"
+          },
+          {
+            "id": "P31-APP-PIX-GRAFICO",
+            "titulo": "fluxo de caixa do Pix em gráfico de linhas e rótulo do Pix automático inteiro",
+            "papel": "front-mobile",
+            "epico": "",
+            "coluna": "develop",
+            "aguardando": false,
+            "bloqueado": false,
+            "agente": "",
+            "desde": "2026-12-18T16:56:30.9573547Z"
+          },
+          {
+            "id": "P33-PM-ACESSOS-MULTITENANT",
+            "titulo": "épico E14 de hierarquia multi-tenant e permissionamento real",
+            "papel": "pm",
+            "epico": "",
+            "coluna": "develop",
+            "aguardando": false,
+            "bloqueado": false,
+            "agente": "pm",
+            "desde": "2026-12-18T17:31:26.1097853Z"
+          },
+          {
+            "id": "P35-PM-CMS-ADMIN",
+            "titulo": "épico E15 da tela de administração do CMS",
+            "papel": "pm",
+            "epico": "",
+            "coluna": "develop",
+            "aguardando": false,
+            "bloqueado": false,
+            "agente": "pm",
+            "desde": "2026-12-18T17:51:26.2815585Z"
+          },
+          {
+            "id": "P32-APP-PIX-BIOMETRIA",
+            "titulo": "confirma o Pix com biometria e, sem ela, com senha de 6 dígitos e token",
+            "papel": "front-mobile",
+            "epico": "",
+            "coluna": "desenvolvimento",
+            "aguardando": false,
+            "bloqueado": true,
+            "agente": "mobile-1",
+            "desde": "2026-12-18T17:11:27.0528121Z"
+          }
+        ],
+        "epicos": [],
+        "uso": { "minutos": 71.5, "metaMinutos": 360, "percentual": 20, "aviso": false }
+      }
+    </script>
+
+    <script>
+      'use strict'
+
+      /* ============================================================================
+   1. ORIGEM DOS DADOS: o orquestrador troca SÓ esta função.
+      Hoje devolve o JSON embutido. Depois:
+        ZBook (tempo real):   const r = await fetch('status.json', { cache: 'no-store' }); return r.json();
+        Publicado no Claude:  mesma chamada, apontando para a cópia do arquivo.
+      Deve devolver (ou rejeitar com erro) o objeto do status. O resto da página não muda.
+   ========================================================================== */
+      async function carregarStatus() {
+        return JSON.parse(document.getElementById('status-json').textContent)
+      }
+
+      /* ============================================================================
+   2. CONFIGURAÇÃO
+   ========================================================================== */
+      const LIMITE_PARADO_MIN = 15 // passou disso sem atualizar: despachante parado
+      const LIMITE_USO_AVISO = 80 // % da meta do dia que acende o aviso
+      const INTERVALO_ATUALIZACAO_MS = 60000 // relê o status e refaz "há X min"
+
+      const MIN = 60000
+      const HORA = 60 * MIN
+      const DIA = 24 * HORA
+
+      const ORDEM_AGENTES = [
+        'pm',
+        'po-pagamentos',
+        'po-conta',
+        'po-retaguarda',
+        'po-whitelabel',
+        'design',
+        'arquiteto',
+        'web-1',
+        'web-2',
+        'mobile-1',
+        'backend-1',
+        'backend-2',
+        'backend-3',
+        'qa',
+        'doc',
+      ]
+      const PESO_ESTADO = { bloqueado: 0, ocupado: 1, livre: 2 }
+
+      /* As 7 etapas, na ordem do fluxo. "chave" é o valor de cartoes[].coluna; "apelidos" são variações aceitas. */
+      const COLUNAS = [
+        { chave: 'produto', nome: 'Produto', apelidos: [] },
+        { chave: 'pronto-para-dev', nome: 'Pronto para dev', apelidos: ['pronto'] },
+        { chave: 'desenvolvimento', nome: 'Desenvolvimento', apelidos: ['dev'] },
+        { chave: 'qa', nome: 'QA', apelidos: [] },
+        { chave: 'revisao', nome: 'Revisão', apelidos: [] },
+        {
+          chave: 'validacao',
+          nome: 'Validação do Tide',
+          apelidos: ['validacao-tide', 'validacao-do-tide'],
+        },
+        { chave: 'develop', nome: 'Develop', apelidos: [] },
+      ]
+
+      const TIPOS_PEDIDO = {
+        tela: { rotulo: 'Tela para validar', icone: 'tela' },
+        decisao: { rotulo: 'Decisão', icone: 'decisao' },
+        merge: { rotulo: 'Merge para liberar', icone: 'merge' },
+        acao: { rotulo: 'Ação', icone: 'acao' },
+      }
+
+      /* ============================================================================
+   3. UTILITÁRIOS
+   ========================================================================== */
+      let relogioFixo = null // só os cenários de demonstração mexem nisto
+      const agora = () => (relogioFixo === null ? Date.now() : relogioFixo)
+
+      const lista = (x) => (Array.isArray(x) ? x : [])
+      const semAcento = (s) =>
+        String(s == null ? '' : s)
+          .normalize('NFD')
+          .replace(/\p{M}/gu, '')
+          .toLowerCase()
+          .trim()
+      const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`
+      const fmtNum = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 })
+      const fmtHora = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' })
+      const fmtDiaHora = new Intl.DateTimeFormat('pt-BR', {
+        day: '2-digit',
+        month: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+      })
+
+      function h(tag, props, ...filhos) {
+        const el = document.createElement(tag)
+        for (const [k, v] of Object.entries(props || {})) {
+          if (v == null || v === false) continue
+          if (k === 'class') el.className = v
+          else el.setAttribute(k, v === true ? '' : String(v))
+        }
+        for (const f of filhos.flat(Infinity)) {
+          if (f == null || f === false) continue
+          el.append(f.nodeType ? f : document.createTextNode(String(f)))
+        }
+        return el
+      }
+
+      function icone(nome, classe) {
+        const ns = 'http://www.w3.org/2000/svg'
+        const svg = document.createElementNS(ns, 'svg')
+        svg.setAttribute('class', classe ? `ic ${classe}` : 'ic')
+        svg.setAttribute('aria-hidden', 'true')
+        svg.setAttribute('focusable', 'false')
+        const uso = document.createElementNS(ns, 'use')
+        uso.setAttribute('href', `#i-${nome}`)
+        svg.append(uso)
+        return svg
+      }
+
+      /* Deixa o texto quebrar depois de cada hífen (ids longos como P38-WEB-EXTRATO-SEM-REDUNDANCIA). */
+      function comQuebras(texto) {
+        const partes = String(texto == null ? '' : texto).split('-')
+        const nos = []
+        partes.forEach((parte, i) => {
+          if (i < partes.length - 1) nos.push(`${parte}-`, document.createElement('wbr'))
+          else nos.push(parte)
+        })
+        return nos
+      }
+
+      function colocar(id, ...nos) {
+        document.getElementById(id).replaceChildren(...nos.flat(Infinity).filter(Boolean))
+      }
+
+      function formatarIdade(ms) {
+        if (!(ms >= 0)) return ''
+        if (ms < MIN) return 'há menos de 1 min'
+        if (ms < HORA) return `há ${Math.floor(ms / MIN)} min`
+        if (ms < DIA) {
+          const hs = Math.floor(ms / HORA)
+          const m = Math.floor((ms % HORA) / MIN)
+          return m ? `há ${hs} h ${m} min` : `há ${hs} h`
+        }
+        const d = Math.floor(ms / DIA)
+        const hs = Math.floor((ms % DIA) / HORA)
+        return `há ${d} ${d === 1 ? 'dia' : 'dias'}${hs ? ` ${hs} h` : ''}`
+      }
+
+      const SO_DATA = /^\d{4}-\d{2}-\d{2}$/
+
+      function paraMs(valor) {
+        const s = String(valor == null ? '' : valor)
+        if (!s) return NaN
+        if (SO_DATA.test(s)) {
+          const [a, m, d] = s.split('-').map(Number)
+          return new Date(a, m - 1, d).getTime()
+        }
+        return Date.parse(s)
+      }
+
+      /* "desde" pode vir só com a data (2026-12-18) ou com data e hora (UTC). */
+      function idadeDe(valor) {
+        const ms = paraMs(valor)
+        if (Number.isNaN(ms)) return ''
+        if (SO_DATA.test(String(valor))) {
+          const hoje = new Date(agora())
+          const inicioHoje = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate()).getTime()
+          const dias = Math.round((inicioHoje - ms) / DIA)
+          return dias <= 0 ? 'hoje' : `há ${dias} ${dias === 1 ? 'dia' : 'dias'}`
+        }
+        return formatarIdade(Math.max(0, agora() - ms))
+      }
+
+      function momento(ms) {
+        const d = new Date(ms)
+        const mesmoDia = new Date(agora()).toDateString() === d.toDateString()
+        return (mesmoDia ? fmtHora : fmtDiaHora).format(d)
+      }
+
+      /* ============================================================================
+   4. PEÇAS REPETIDAS (selo, aviso, barra)
+   ========================================================================== */
+      /* tom: 'neutro' (selo do DS), 'danger' ou 'warning' (selo forte, texto escuro sobre a cor). */
+      function chip(tom, nomeIcone, texto, corIcone) {
+        const forte = tom === 'danger' || tom === 'warning'
+        return h(
+          'span',
+          { class: forte ? `chip chip--forte chip--${tom}` : 'chip' },
+          nomeIcone ? icone(nomeIcone, corIcone) : null,
+          texto,
+        )
+      }
+
+      function chipEstado(estado) {
+        if (estado === 'bloqueado') return chip('danger', 'bloqueado', 'Bloqueado')
+        if (estado === 'ocupado') return chip('neutro', 'ocupado', 'Ocupado', 'ic--info')
+        return chip('neutro', 'livre', 'Livre', 'ic--muted')
+      }
+
+      /* tom: 'info', 'atencao' ou 'erro'. */
+      function alerta(tom, titulo, corpo, acao) {
+        const nomeIcone = { info: 'info', atencao: 'alerta', erro: 'bloqueado' }[tom] || 'info'
+        return h(
+          'div',
+          { class: `alerta alerta--${tom}` },
+          icone(nomeIcone),
+          h(
+            'div',
+            null,
+            h('p', { class: 'alerta__titulo' }, titulo),
+            corpo ? h('p', { class: 'alerta__corpo' }, corpo) : null,
+            acao ? h('p', { class: 'alerta__acao' }, acao) : null,
+          ),
+        )
+      }
+
+      function barra(pct, rotulo, variante, marcaEm) {
+        const limitado = Math.min(100, Math.max(0, pct))
+        const cheio = h('span', { class: 'barra__cheio' })
+        cheio.style.width = `${limitado}%`
+        const el = h(
+          'div',
+          {
+            class: variante ? `barra barra--${variante}` : 'barra',
+            role: 'progressbar',
+            'aria-valuemin': '0',
+            'aria-valuemax': '100',
+            'aria-valuenow': String(Math.round(limitado)),
+            'aria-label': rotulo,
+          },
+          cheio,
+        )
+        if (marcaEm != null) {
+          const marca = h('span', { class: 'barra__marca' })
+          marca.style.left = `${marcaEm}%`
+          el.append(marca)
+        }
+        return el
+      }
+
+      /* ============================================================================
+   5. RENDERIZAÇÃO
+   ========================================================================== */
+      function estadoFrescor(status) {
+        const ms = Date.parse(status.geradoEm)
+        if (Number.isNaN(ms))
+          return { parado: true, ms: NaN, texto: 'Hora da última atualização desconhecida' }
+        const idade = Math.max(0, agora() - ms)
+        return {
+          parado: idade > LIMITE_PARADO_MIN * MIN,
+          ms,
+          texto: `Atualizado ${formatarIdade(idade)}`,
+        }
+      }
+
+      function renderFrescor(status) {
+        const f = estadoFrescor(status)
+        colocar(
+          'frescor-topo',
+          f.parado ? chip('warning', 'alerta', f.texto) : chip('neutro', 'relogio', f.texto),
+        )
+
+        const linha = h(
+          'p',
+          { class: 'frescor' },
+          f.parado ? chip('warning', 'alerta', f.texto) : chip('neutro', 'relogio', f.texto),
+          Number.isNaN(f.ms)
+            ? null
+            : h(
+                'span',
+                { class: 'frescor__quando' },
+                'Gerado em ',
+                h('time', { datetime: status.geradoEm }, fmtDiaHora.format(new Date(f.ms))),
+              ),
+        )
+        const aviso = f.parado
+          ? alerta(
+              'atencao',
+              'Despachante parado?',
+              `Os dados têm mais de ${LIMITE_PARADO_MIN} min. No ZBook, confira se o despachante está rodando. Na versão publicada, esse atraso é normal.`,
+            )
+          : null
+        colocar('rodape-frescor', h('div', { class: 'rodape__bloco' }, linha), aviso)
+      }
+
+      function renderPrecisa(status) {
+        const itens = lista(status.precisaDeVoce).slice()
+        const secao = document.getElementById('precisa')
+        secao.classList.toggle('precisa--vazio', itens.length === 0)
+        colocar(
+          'precisa-contador',
+          String(itens.length),
+          h(
+            'span',
+            { class: 'so-leitor' },
+            itens.length === 1 ? ' item esperando você' : ' itens esperando você',
+          ),
+        )
+
+        if (!itens.length) {
+          colocar(
+            'precisa-corpo',
+            h('p', { class: 'ok-vazio' }, icone('ok'), 'Nada esperando você'),
+          )
+          return
+        }
+        /* Mais antigo primeiro: é o que está esperando há mais tempo. */
+        const chaveData = (p) => {
+          const ms = paraMs(p.desde)
+          return Number.isNaN(ms) ? Infinity : ms
+        }
+        itens.sort((a, b) => chaveData(a) - chaveData(b))
+
+        colocar(
+          'precisa-corpo',
+          h(
+            'ul',
+            { class: 'pedidos' },
+            itens.map((p) => {
+              const chaveTipo = semAcento(p.tipo)
+              const tipo = Object.hasOwn(TIPOS_PEDIDO, chaveTipo)
+                ? TIPOS_PEDIDO[chaveTipo]
+                : { rotulo: p.tipo ? String(p.tipo) : 'Pendência', icone: 'acao' }
+              const idade = idadeDe(p.desde)
+              return h(
+                'li',
+                { class: 'pedido' },
+                h(
+                  'div',
+                  { class: 'pedido__topo' },
+                  chip('neutro', tipo.icone, tipo.rotulo),
+                  idade
+                    ? h(
+                        'span',
+                        { class: 'pedido__idade' },
+                        icone('relogio'),
+                        h(
+                          'time',
+                          Number.isNaN(paraMs(p.desde)) ? null : { datetime: p.desde },
+                          idade,
+                        ),
+                      )
+                    : null,
+                ),
+                h('p', { class: 'pedido__titulo' }, p.titulo),
+                p.onde ? h('p', { class: 'pedido__onde' }, 'Onde: ', p.onde) : null,
+              )
+            }),
+          ),
+        )
+      }
+
+      function estadoDe(agente) {
+        const e = semAcento(agente.estado)
+        if (Object.hasOwn(PESO_ESTADO, e)) return e
+        return agente.cartao ? 'ocupado' : 'livre'
+      }
+
+      function meta(rotulo, ...valor) {
+        return h('div', null, h('dt', null, rotulo), h('dd', null, valor))
+      }
+
+      function cartaoAgenteAtivo(a) {
+        const bloqueado = a.estadoN === 'bloqueado'
+        const ms = paraMs(a.desde)
+        return h(
+          'li',
+          { class: bloqueado ? 'ag ag--bloqueado' : 'ag' },
+          h(
+            'div',
+            { class: 'ag__topo' },
+            h('h4', { class: 'ag__nome' }, a.nome),
+            chipEstado(a.estadoN),
+          ),
+          a.papel ? h('p', { class: 'ag__papel' }, a.papel) : null,
+          bloqueado
+            ? h(
+                'p',
+                { class: 'ag__motivo' },
+                h('strong', null, 'Motivo: '),
+                a.motivo || 'não informado pelo despachante.',
+              )
+            : null,
+          a.cartao
+            ? h(
+                'div',
+                { class: 'ag__cartao' },
+                h('p', { class: 'id' }, comQuebras(a.cartao)),
+                a.titulo ? h('p', { class: 'titulo' }, a.titulo) : null,
+              )
+            : h('p', { class: 'ag__sem' }, 'Sem cartão'),
+          h(
+            'dl',
+            { class: 'meta' },
+            Number.isNaN(ms)
+              ? null
+              : meta(
+                  'Desde',
+                  h('time', { datetime: a.desde }, momento(ms)),
+                  ' · ',
+                  idadeDe(a.desde),
+                ),
+            meta('Modelo', a.modelo || '—'),
+          ),
+        )
+      }
+
+      function cartaoAgenteLivre(a) {
+        return h(
+          'li',
+          { class: 'ag ag--livre' },
+          h(
+            'div',
+            { class: 'ag__topo' },
+            h('h4', { class: 'ag__nome' }, a.nome),
+            chipEstado('livre'),
+          ),
+          h('p', { class: 'ag__modelo' }, a.modelo || '—'),
+        )
+      }
+
+      function renderAgentes(status) {
+        const indice = (nome) => {
+          const i = ORDEM_AGENTES.indexOf(nome)
+          return i === -1 ? ORDEM_AGENTES.length : i
+        }
+        const todos = lista(status.agentes)
+          .map((a) => ({ ...a, estadoN: estadoDe(a) }))
+          .sort(
+            (x, y) =>
+              PESO_ESTADO[x.estadoN] - PESO_ESTADO[y.estadoN] || indice(x.nome) - indice(y.nome),
+          )
+        const ativos = todos.filter((a) => a.estadoN !== 'livre')
+        const livres = todos.filter((a) => a.estadoN === 'livre')
+        const nBloq = todos.filter((a) => a.estadoN === 'bloqueado').length
+        const nOcup = todos.filter((a) => a.estadoN === 'ocupado').length
+
+        colocar(
+          'agentes-resumo',
+          [
+            plural(nBloq, 'bloqueado', 'bloqueados'),
+            plural(nOcup, 'ocupado', 'ocupados'),
+            plural(livres.length, 'livre', 'livres'),
+          ].join(' · '),
+        )
+
+        if (!todos.length) {
+          colocar('agentes-corpo', h('p', { class: 'vazio-txt' }, 'Nenhum agente no status.'))
+          return
+        }
+
+        colocar(
+          'agentes-corpo',
+          ativos.length
+            ? h(
+                'div',
+                { class: 'grupo' },
+                h(
+                  'h3',
+                  { class: 'grupo__titulo' },
+                  'Em trabalho ou bloqueados',
+                  h('span', { class: 'contador' }, String(ativos.length)),
+                ),
+                h('ul', { class: 'agentes-ativos' }, ativos.map(cartaoAgenteAtivo)),
+              )
+            : null,
+          livres.length
+            ? h(
+                'div',
+                { class: 'grupo' },
+                h(
+                  'h3',
+                  { class: 'grupo__titulo' },
+                  'Livres',
+                  h('span', { class: 'contador' }, String(livres.length)),
+                ),
+                h('ul', { class: 'agentes-livres' }, livres.map(cartaoAgenteLivre)),
+              )
+            : null,
+        )
+      }
+
+      const APELIDOS_COLUNA = new Map()
+      for (const c of COLUNAS) {
+        for (const nome of [c.chave, ...c.apelidos])
+          APELIDOS_COLUNA.set(semAcento(nome).replace(/[\s_]+/g, '-'), c.chave)
+      }
+      const chaveColuna = (valor) => {
+        const s = semAcento(valor).replace(/[\s_]+/g, '-')
+        return APELIDOS_COLUNA.get(s) || s
+      }
+
+      function cartaoFluxo(c) {
+        const marcas = []
+        if (c.bloqueado) marcas.push(chip('danger', 'bloqueado', 'Bloqueado'))
+        if (c.aguardando) marcas.push(chip('warning', 'ampulheta', 'Aguardando dependência'))
+        const classe = c.bloqueado
+          ? 'cartao cartao--bloqueado'
+          : c.aguardando
+            ? 'cartao cartao--aguardando'
+            : 'cartao'
+        return h(
+          'li',
+          { class: classe },
+          marcas.length ? h('div', { class: 'cartao__marcas' }, marcas) : null,
+          h('p', { class: 'id' }, comQuebras(c.id)),
+          h('p', { class: 'titulo' }, c.titulo),
+          c.bloqueado && c.motivo
+            ? h('p', { class: 'motivo' }, h('strong', null, 'Motivo: '), c.motivo)
+            : null,
+          c.agente
+            ? h('p', { class: 'cartao__agente' }, icone('usuario'), c.agente)
+            : h('p', { class: 'cartao__agente cartao__agente--vazio' }, 'Sem agente'),
+          c.epico ? h('p', { class: 'cartao__epico' }, `Épico ${c.epico}`) : null,
+        )
+      }
+
+      function renderFluxo(status) {
+        const porColuna = new Map(COLUNAS.map((c) => [c.chave, []]))
+        const semColuna = []
+        const cartoes = lista(status.cartoes)
+        for (const c of cartoes) (porColuna.get(chaveColuna(c.coluna)) || semColuna).push(c)
+        const peso = (c) => (c.bloqueado ? 0 : c.aguardando ? 1 : 2)
+
+        colocar(
+          'fluxo-resumo',
+          `${plural(cartoes.length, 'cartão', 'cartões')} em ${COLUNAS.length} etapas`,
+        )
+        colocar(
+          'fluxo-corpo',
+          h(
+            'div',
+            { class: 'fluxo' },
+            COLUNAS.map((col, i) => {
+              const cartoesDaColuna = porColuna
+                .get(col.chave)
+                .slice()
+                .sort((a, b) => peso(a) - peso(b))
+              const idTitulo = `t-coluna-${i}`
+              return h(
+                'section',
+                { class: 'coluna', 'aria-labelledby': idTitulo },
+                h(
+                  'div',
+                  { class: 'coluna__cab' },
+                  h('h3', { id: idTitulo }, col.nome),
+                  h(
+                    'span',
+                    { class: 'contador' },
+                    String(cartoesDaColuna.length),
+                    h(
+                      'span',
+                      { class: 'so-leitor' },
+                      cartoesDaColuna.length === 1 ? ' cartão' : ' cartões',
+                    ),
+                  ),
+                ),
+                cartoesDaColuna.length
+                  ? h('ul', { class: 'cartoes' }, cartoesDaColuna.map(cartaoFluxo))
+                  : h('p', { class: 'coluna__vazio' }, 'Nenhum cartão'),
+              )
+            }),
+          ),
+          semColuna.length
+            ? h(
+                'div',
+                { class: 'fluxo-extra' },
+                alerta(
+                  'atencao',
+                  `${plural(semColuna.length, 'cartão está', 'cartões estão')} numa coluna que a página não conhece`,
+                  'O despachante gravou uma coluna fora das 7 etapas. Confira o campo coluna.',
+                ),
+                h(
+                  'ul',
+                  { class: 'cartoes' },
+                  semColuna.map((c) =>
+                    h(
+                      'li',
+                      { class: 'cartao' },
+                      h('p', { class: 'id' }, comQuebras(c.id)),
+                      h('p', { class: 'titulo' }, c.titulo),
+                      h('p', { class: 'cartao__epico' }, `Coluna: ${c.coluna || '(vazia)'}`),
+                    ),
+                  ),
+                ),
+              )
+            : null,
+        )
+      }
+
+      /* Usa status.epicos; se vier vazio, soma pelos cartões que têm o campo epico (feito = coluna develop). */
+      function epicosDe(status) {
+        const dados = lista(status.epicos).filter((e) => e && Number(e.total) > 0)
+        if (dados.length) return dados
+        const mapa = new Map()
+        for (const c of lista(status.cartoes)) {
+          const id = String(c.epico == null ? '' : c.epico).trim()
+          if (!id) continue
+          const e = mapa.get(id) || { id, titulo: '', feitos: 0, total: 0 }
+          e.total += 1
+          if (chaveColuna(c.coluna) === 'develop') e.feitos += 1
+          mapa.set(id, e)
+        }
+        return [...mapa.values()]
+      }
+
+      function renderEpicos(status) {
+        const epicos = epicosDe(status)
+        if (!epicos.length) {
+          colocar(
+            'epicos-corpo',
+            h(
+              'div',
+              { class: 'vazio-caixa' },
+              h('p', null, 'Os cartões ainda não têm épico.'),
+              h(
+                'p',
+                null,
+                'Quando o PM preencher o épico nos cartões, uma barra por épico aparece aqui.',
+              ),
+            ),
+          )
+          return
+        }
+        colocar(
+          'epicos-corpo',
+          h(
+            'ul',
+            { class: 'epicos' },
+            epicos.map((e) => {
+              const total = Number(e.total) || 0
+              const feitos = Math.min(Number(e.feitos) || 0, total)
+              const pct = total ? Math.round((feitos / total) * 100) : 0
+              const nome = [e.id, e.titulo].filter(Boolean).join(' · ') || 'Épico sem nome'
+              return h(
+                'li',
+                { class: 'epico' },
+                h(
+                  'div',
+                  { class: 'epico__cab' },
+                  h('p', { class: 'epico__nome' }, nome),
+                  h(
+                    'p',
+                    { class: 'epico__num' },
+                    `${feitos} de ${total} · ${pct}%${pct === 100 ? ' · concluído' : ''}`,
+                  ),
+                ),
+                barra(pct, `${nome}: ${pct}% feito`),
+              )
+            }),
+          ),
+        )
+      }
+
+      function renderUso(status) {
+        const u = status.uso
+        if (!u || typeof u.minutos !== 'number' || !(u.metaMinutos > 0)) {
+          colocar('uso-corpo', h('p', { class: 'vazio-txt' }, 'Sem dados de uso do dia.'))
+          return
+        }
+        const pct =
+          typeof u.percentual === 'number'
+            ? u.percentual
+            : Math.round((u.minutos / u.metaMinutos) * 100)
+        const estouro = pct >= 100
+        const aviso = !estouro && (Boolean(u.aviso) || pct >= LIMITE_USO_AVISO)
+        const restam = u.metaMinutos - u.minutos
+        const classe = estouro ? 'uso uso--estouro' : aviso ? 'uso uso--aviso' : 'uso'
+        const variante = estouro ? 'estouro' : aviso ? 'aviso' : ''
+        colocar(
+          'uso-corpo',
+          h(
+            'div',
+            { class: classe },
+            estouro
+              ? chip('danger', 'alerta', 'Meta do dia ultrapassada')
+              : aviso
+                ? chip('warning', 'alerta', `Acima de ${LIMITE_USO_AVISO}% da meta`)
+                : null,
+            h(
+              'div',
+              { class: 'uso__linha' },
+              h(
+                'p',
+                { class: 'uso__valor' },
+                `${fmtNum.format(u.minutos)} min de ${fmtNum.format(u.metaMinutos)} min`,
+              ),
+              h('p', { class: 'uso__pct' }, `${pct}%`),
+            ),
+            barra(pct, `Uso do dia: ${pct}% da meta`, variante, LIMITE_USO_AVISO),
+            h(
+              'p',
+              { class: 'uso__nota' },
+              restam >= 0
+                ? `Restam ${fmtNum.format(restam)} min. `
+                : `Passou ${fmtNum.format(-restam)} min da meta. `,
+              `A marca na barra é ${LIMITE_USO_AVISO}% da meta (${fmtNum.format((u.metaMinutos * LIMITE_USO_AVISO) / 100)} min), onde o aviso acende.`,
+            ),
+          ),
+        )
+      }
+
+      function render(status) {
+        renderFrescor(status)
+        renderPrecisa(status)
+        renderAgentes(status)
+        renderFluxo(status)
+        renderEpicos(status)
+        renderUso(status)
+      }
+
+      /* ============================================================================
+   6. SÓ NO PROTÓTIPO: cenários de demonstração (?cenario=a,b) e tema (?tema=)
+      O orquestrador pode apagar toda esta seção junto com o JSON embutido.
+   ========================================================================== */
+      const CENARIOS = {
+        recente: {
+          descricao: 'dados de 3 min atrás: despachante em dia',
+          aplicar(s, ctx) {
+            ctx.relogio = Date.parse(s.geradoEm) + 3 * MIN
+          },
+        },
+        parado: {
+          descricao: 'dados de 47 min atrás: despachante parado',
+          aplicar(s, ctx) {
+            ctx.relogio = Date.parse(s.geradoEm) + 47 * MIN
+          },
+        },
+        bloqueado: {
+          descricao: 'um agente bloqueado, com o motivo',
+          aplicar(s) {
+            const ag = lista(s.agentes).find((a) => a.nome === 'mobile-1')
+            const cartao = lista(s.cartoes).find((c) => c.id === 'P32-APP-PIX-BIOMETRIA')
+            const motivo =
+              'Espera a resposta do Tide sobre como confirmar o Pix em aparelho sem biometria.'
+            if (ag)
+              Object.assign(ag, {
+                estado: 'bloqueado',
+                cartao: 'P32-APP-PIX-BIOMETRIA',
+                titulo: cartao ? cartao.titulo : ag.titulo,
+                desde: cartao ? cartao.desde : ag.desde,
+                motivo,
+              })
+            if (cartao) cartao.motivo = motivo
+          },
+        },
+        aguardando: {
+          descricao: 'cartões aguardando dependência',
+          aplicar(s) {
+            for (const id of ['P40-APP-PIX-FIEL-AO-PROTOTIPO', 'P39-APP-CABECALHO-CLARO']) {
+              const c = lista(s.cartoes).find((x) => x.id === id)
+              if (c) c.aguardando = true
+            }
+          },
+        },
+        vazio: {
+          descricao: 'nada esperando o Tide',
+          aplicar(s) {
+            s.precisaDeVoce = []
+          },
+        },
+        epicos: {
+          descricao: 'três épicos com barra de progresso',
+          aplicar(s) {
+            s.epicos = [
+              { id: 'E14', titulo: 'Acessos e multi-tenant', feitos: 3, total: 8 },
+              { id: 'E15', titulo: 'Administração do CMS', feitos: 1, total: 5 },
+              { id: 'E12', titulo: 'Épico de exemplo concluído', feitos: 6, total: 6 },
+            ]
+          },
+        },
+        'uso-alto': {
+          descricao: 'uso do dia em 87%, com aviso',
+          aplicar(s) {
+            s.uso = { minutos: 312, metaMinutos: 360, percentual: 87, aviso: true }
+          },
+        },
+        tudo: {
+          descricao: 'recente + bloqueado + aguardando + épicos + uso alto',
+          aplicar(s, ctx) {
+            for (const n of ['recente', 'bloqueado', 'aguardando', 'epicos', 'uso-alto'])
+              CENARIOS[n].aplicar(s, ctx)
+          },
+        },
+      }
+
+      const PARAMETROS = new URLSearchParams(location.search)
+      const CENARIOS_ATIVOS = (PARAMETROS.get('cenario') || '')
+        .split(',')
+        .map((n) => n.trim())
+        .filter((n) => Object.hasOwn(CENARIOS, n))
+      const TEMAS = { claro: 'light', escuro: 'dark' }
+      if (Object.hasOwn(TEMAS, PARAMETROS.get('tema') || ''))
+        document.documentElement.dataset.theme = TEMAS[PARAMETROS.get('tema')]
+
+      function aplicarCenarios(bruto) {
+        if (!CENARIOS_ATIVOS.length) {
+          relogioFixo = null
+          return bruto
+        }
+        const status = JSON.parse(JSON.stringify(bruto))
+        const ctx = { relogio: null }
+        for (const nome of CENARIOS_ATIVOS) CENARIOS[nome].aplicar(status, ctx)
+        relogioFixo = ctx.relogio
+        return status
+      }
+
+      function urlCom(mudancas) {
+        const p = new URLSearchParams(location.search)
+        for (const [k, v] of Object.entries(mudancas)) {
+          if (v) p.set(k, v)
+          else p.delete(k)
+        }
+        const texto = p.toString().replace(/%2C/g, ',')
+        return texto ? `?${texto}` : '?'
+      }
+
+      function renderDemo() {
+        const faixa = document.getElementById('faixa-demo')
+        faixa.hidden = CENARIOS_ATIVOS.length === 0
+        if (CENARIOS_ATIVOS.length) {
+          faixa.replaceChildren(
+            alerta(
+              'info',
+              `Cenário de demonstração: ${CENARIOS_ATIVOS.join(', ')}`,
+              'Os dados foram alterados só para conferir o visual. Nada disso vem do status.json real.',
+              h('a', { href: urlCom({ cenario: '' }) }, 'Voltar aos dados de exemplo'),
+            ),
+          )
+        }
+        const atual = PARAMETROS.get('tema') || ''
+        document.getElementById('rodape-demo').replaceChildren(
+          h('summary', null, 'Estados para conferência (só no protótipo)'),
+          h(
+            'p',
+            { class: 'demo__nota' },
+            'Cada link mostra a página com um estado diferente. Dá para juntar vários: ?cenario=bloqueado,aguardando.',
+          ),
+          h(
+            'ul',
+            { class: 'demo__lista' },
+            Object.entries(CENARIOS).map(([nome, c]) =>
+              h('li', null, h('a', { href: urlCom({ cenario: nome }) }, nome), `: ${c.descricao}`),
+            ),
+            h(
+              'li',
+              null,
+              'Tema: ',
+              h('a', { href: urlCom({ tema: '' }) }, atual ? 'automático' : 'automático (atual)'),
+              ' · ',
+              h('a', { href: urlCom({ tema: 'claro' }) }, 'claro'),
+              ' · ',
+              h('a', { href: urlCom({ tema: 'escuro' }) }, 'escuro'),
+            ),
+          ),
+        )
+      }
+
+      /* ============================================================================
+   7. PARTIDA E ATUALIZAÇÃO
+   ========================================================================== */
+      let ultimoStatus = null
+
+      function mostrarErro(mensagem) {
+        const faixa = document.getElementById('faixa-erro')
+        faixa.hidden = false
+        faixa.replaceChildren(alerta('erro', 'Não consegui ler o status', mensagem))
+      }
+
+      async function atualizar() {
+        try {
+          ultimoStatus = aplicarCenarios(await carregarStatus())
+          document.getElementById('faixa-erro').hidden = true
+        } catch (erro) {
+          if (ultimoStatus)
+            mostrarErro('Mostrando o último status que deu certo. Tento de novo em 1 min.')
+          else {
+            mostrarErro('Ainda não há nenhum status para mostrar. Tento de novo em 1 min.')
+            for (const id of [
+              'precisa-corpo',
+              'agentes-corpo',
+              'fluxo-corpo',
+              'epicos-corpo',
+              'uso-corpo',
+            ]) {
+              colocar(id, h('p', { class: 'vazio-txt' }, 'Sem dados.'))
+            }
+          }
+        }
+        if (ultimoStatus) render(ultimoStatus)
+      }
+
+      renderDemo()
+      atualizar()
+      setInterval(atualizar, INTERVALO_ATUALIZACAO_MS)
+    </script>
+  </body>
+</html>
