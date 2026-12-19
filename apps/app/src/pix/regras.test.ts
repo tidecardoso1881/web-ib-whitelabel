@@ -11,7 +11,9 @@ import {
   trecho,
   trechos,
   marcasEixo,
-  posicaoRotulo,
+  curvaSuave,
+  amostrarCurva,
+  saldoLiquido,
   tracos,
   resumoFluxo,
 } from './regras'
@@ -134,29 +136,88 @@ it('resume o gráfico em texto, com período e totais', () => {
   )
 })
 it.each([7, 15, 30, 60])(
-  'escolhe até 7 dias para o eixo, do primeiro ao último, em %i dias',
+  'eixo de %i dias: datas igualmente espaçadas, sem se tocar, a primeira no início',
   (n) => {
-    const marcas = marcasEixo(n, 300, 44)
-    expect(marcas).toHaveLength(7)
+    // 375 pt de tela: 375 - 2 x 20 de margem - 44 de rótulo, que sobra meio rótulo em cada ponta.
+    const largura = 375 - 40 - 44
+    const marcas = marcasEixo(n, largura, 44)
     expect(marcas[0]).toBe(0)
-    expect(marcas[6]).toBe(n - 1)
-    expect(new Set(marcas).size).toBe(7)
-    expect([...marcas].sort((a, b) => a - b)).toEqual(marcas)
+    expect(marcas.length).toBeLessThanOrEqual(7)
+    expect(marcas.length).toBeGreaterThan(1)
+    const passos = marcas.slice(1).map((m, i) => m - marcas[i])
+    expect(new Set(passos).size).toBe(1) // o mesmo passo entre todas
+    expect((passos[0] * largura) / (n - 1)).toBeGreaterThanOrEqual(44) // um rótulo não encosta no outro
+    expect(marcas.at(-1)).toBeLessThanOrEqual(n - 1)
   },
 )
 it('mostra todos os dias de 7 dias e menos marcas quando os rótulos não cabem', () => {
   expect(marcasEixo(7, 300, 44)).toEqual([0, 1, 2, 3, 4, 5, 6])
-  expect(marcasEixo(15, 300, 44)).toEqual([0, 2, 5, 7, 9, 12, 14])
-  expect(marcasEixo(30, 100, 44)).toEqual([0, 15, 29])
-  expect(marcasEixo(7, 20, 44)).toEqual([0, 6])
+  expect(marcasEixo(15, 300, 44)).toEqual([0, 3, 6, 9, 12])
+  expect(marcasEixo(30, 300, 44)).toEqual([0, 5, 10, 15, 20, 25])
+  expect(marcasEixo(60, 300, 44)).toEqual([0, 10, 20, 30, 40, 50])
+  expect(marcasEixo(30, 100, 44)).toEqual([0, 13, 26])
+  expect(marcasEixo(7, 20, 44)).toEqual([0])
   expect(marcasEixo(1, 300, 44)).toEqual([0])
   expect(marcasEixo(0, 300, 44)).toEqual([])
 })
-it('mantém o rótulo da data dentro do gráfico', () => {
-  expect(posicaoRotulo(0, 300, 44)).toBe(0)
-  expect(posicaoRotulo(150, 300, 44)).toBe(128)
-  expect(posicaoRotulo(300, 300, 44)).toBe(256)
-  expect(posicaoRotulo(10, 30, 44)).toBe(0)
+it('curva suave: passa pelos pontos, com controles a um terço e sem sair da faixa dos pontos', () => {
+  const pontos = [
+    { x: 0, y: 100 },
+    { x: 30, y: 40 },
+    { x: 60, y: 90 },
+    { x: 90, y: 90 },
+    { x: 120, y: 20 },
+  ]
+  const curva = curvaSuave(pontos)
+  expect(curva).toHaveLength(4)
+  curva.forEach((t, i) => {
+    expect(t.de).toEqual(pontos[i])
+    expect(t.ate).toEqual(pontos[i + 1])
+    expect(t.c1.x).toBeCloseTo(t.de.x + 10, 10)
+    expect(t.c2.x).toBeCloseTo(t.ate.x - 10, 10)
+    // Os controles ficam entre as alturas das duas pontas: sem estouro para fora da base ou do topo.
+    const [baixo, alto] = [Math.min(t.de.y, t.ate.y), Math.max(t.de.y, t.ate.y)]
+    for (const c of [t.c1, t.c2]) {
+      expect(c.y).toBeGreaterThanOrEqual(baixo - 1e-9)
+      expect(c.y).toBeLessThanOrEqual(alto + 1e-9)
+    }
+  })
+  // Pico em (30, 40): a inclinação ali é zero, então os dois controles vizinhos ficam na altura dele.
+  expect(curva[0].c2.y).toBeCloseTo(40, 10)
+  expect(curva[1].c1.y).toBeCloseTo(40, 10)
+  // Trecho reto (60 a 90): os controles ficam na mesma altura.
+  expect(curva[2].c1.y).toBeCloseTo(90, 10)
+  expect(curva[2].c2.y).toBeCloseTo(90, 10)
+  expect(curvaSuave([{ x: 0, y: 1 }])).toEqual([])
+})
+it('amostra a curva em pontos curtos que começam e terminam nos pontos originais', () => {
+  const pontos = [
+    { x: 0, y: 50 },
+    { x: 30, y: 10 },
+    { x: 60, y: 50 },
+  ]
+  const amostra = amostrarCurva(pontos, 3)
+  expect(amostra[0]).toEqual(pontos[0])
+  expect(amostra.at(-1)).toEqual(pontos[2])
+  expect(amostra).toHaveLength(21)
+  expect(amostra.some((p) => p.x === 30 && p.y === 10)).toBe(true)
+  for (const p of amostra) {
+    expect(p.y).toBeGreaterThanOrEqual(10 - 1e-9)
+    expect(p.y).toBeLessThanOrEqual(50 + 1e-9)
+  }
+  // É curva de verdade: o ponto a meio caminho fica fora da reta entre as pontas do trecho.
+  const meio = amostra[5]
+  expect(Math.abs(meio.y - (50 - (40 * meio.x) / 30))).toBeGreaterThan(0.5)
+  expect(amostrarCurva([{ x: 0, y: 1 }])).toEqual([{ x: 0, y: 1 }])
+})
+it('saldo líquido do período: entradas menos saídas, com sinal e sem erro de centavos', () => {
+  expect(saldoLiquido(35632.26, 27257.63)).toBe(8374.63)
+  expect(saldoLiquido(0.3, 0.1)).toBe(0.2)
+  expect(saldoLiquido(10, 25.5)).toBe(-15.5)
+  expect(saldoLiquido(0, 0)).toBe(0)
+  const f = fluxo([pix(100, '2026-01-07'), pix(-30.1, '2026-01-06')], 7, '2026-01-07')
+  expect(saldoLiquido(f.entradas, f.saidas)).toBe(f.saldo)
+  expect(f.saldo).toBe(69.9)
 })
 it('divide a linha vertical em traços que não passam da altura', () => {
   expect(tracos(20, 4, 4)).toEqual([

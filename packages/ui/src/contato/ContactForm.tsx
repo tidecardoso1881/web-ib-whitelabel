@@ -5,7 +5,7 @@ import { Alert } from '@ib/ui/feedback/Alert'
 import { TextField } from '@ib/ui/fields/TextField'
 import { errosDoLead, leadSchema, limites, type CampoComErro } from '@ib/contratos/lead'
 import { mascararTelefone } from './mascararTelefone'
-import { demoSender, type LeadSender } from './leadSender'
+import { senderPadrao, type LeadSender } from './leadSender'
 
 export const TEXTO_CONSENTIMENTO = 'Aceito ser contatado pela equipe sobre esta demonstração.'
 
@@ -14,7 +14,7 @@ type Erros = Partial<Record<CampoComErro, string>>
 /** Formulário "Quero o meu banco" (H13.2): valida, leva o foco ao erro e envia. */
 export function ContactForm({
   linkMarca,
-  sender = demoSender,
+  sender = senderPadrao(),
   onEnviado,
 }: {
   /** Link da marca montada pelo visitante; sem ele, o aviso "vai junto" não aparece. */

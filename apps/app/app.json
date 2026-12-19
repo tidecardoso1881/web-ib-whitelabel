@@ -14,7 +14,15 @@
     "ios": {
       "bundleIdentifier": "br.com.contapj.app"
     },
-    "plugins": ["expo-router"],
+    "plugins": [
+      "expo-router",
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Use o Face ID para confirmar transações com segurança."
+        }
+      ]
+    ],
     "web": {
       "bundler": "metro"
     },

@@ -39,6 +39,28 @@ try {
         ),
       )
       expect(falhas).toEqual([])
+      // O cabeçalho da conta tem fundo claro no tema Claro e segue escuro no Escuro.
+      const luminancia = await p
+        .getByText('Saldo disponível', { exact: true })
+        .first()
+        .evaluate((el) => {
+          let atual = el
+          let cor = getComputedStyle(atual).backgroundColor
+          while (atual.parentElement && /, 0\)$|^transparent$/.test(cor)) {
+            atual = atual.parentElement
+            cor = getComputedStyle(atual).backgroundColor
+          }
+          const [r, g, b] = cor
+            .match(/[\d.]+/g)
+            .slice(0, 3)
+            .map((v) => {
+              const c = Number(v) / 255
+              return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+            })
+          return 0.2126 * r + 0.7152 * g + 0.0722 * b
+        })
+      if (colorScheme === 'light') expect(luminancia).toBeGreaterThan(0.8)
+      else expect(luminancia).toBeLessThan(0.2)
       expect(await p.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
       if (process.env.PRINTS)
         await p.screenshot({
@@ -47,9 +69,18 @@ try {
         })
       await p.setViewportSize({ width: 390, height: 844 })
     }
+    const senha = campo('Senha eletrônica (6 dígitos)')
+    const token = campo('Token (6 dígitos)')
+    let envios = 0
+    p.on('request', (r) => {
+      if (r.method() === 'POST' && r.url().endsWith('/transferencias')) envios++
+    })
     async function confirmar(pix = false) {
       await tocar('Continuar')
-      await campo('Senha de demonstração (1234)').fill('1234')
+      // Na web não há biometria: o toque em Confirmar abre senha e token.
+      await tocar('Confirmar')
+      await senha.fill('246810')
+      await token.fill('135790')
       await tocar('Confirmar')
       if (pix) {
         await expect(p.getByRole('heading', { name: 'Comprovante de transferência' })).toBeVisible()
@@ -127,9 +158,33 @@ try {
     await tocar('TEF')
     await p.getByRole('button', { name: /Nova Rota Logística/ }).tap()
     await campo('Valor').fill('0,01')
+    await tocar('Continuar')
+    await tocar('Confirmar')
+    await expect(senha).toBeVisible()
+    await expect(botao('Confirmar')).toBeDisabled()
+    await senha.fill('24681')
+    await token.fill('135790')
+    await expect(botao('Confirmar')).toBeDisabled()
+    await senha.fill('246810')
+    await token.fill('13579')
+    await expect(botao('Confirmar')).toBeDisabled()
+    await senha.fill('111111')
+    await token.fill('135790')
+    await expect(botao('Confirmar')).toBeEnabled()
+    await tocar('Confirmar')
+    await expect(p.getByText('Senha ou token incorretos.')).toBeVisible()
+    await verificar(5, 'Senha eletrônica (6 dígitos)')
+    await senha.fill('246810')
+    await token.fill('111111')
+    await tocar('Confirmar')
+    await expect(p.getByText('Senha ou token incorretos.')).toBeVisible()
+    expect(envios).toBe(0)
+    await expect(botao('Voltar ao Pix')).toHaveCount(0)
+    await tocar('Cancelar')
     const resposta = p.waitForResponse((r) => r.url().endsWith('/transferencias'))
     await confirmar()
     expect((await resposta).ok()).toBe(true)
+    expect(envios).toBe(1)
     expect(erros).toEqual([])
     console.log(colorScheme, 'Pix por chave e QR Code')
     await p.close()

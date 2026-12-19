@@ -110,17 +110,80 @@ export function trechos(pontos: Ponto[]) {
   return pontos.slice(1).map((ponto, i) => trecho(pontos[i], ponto))
 }
 /**
- * Índices dos dias que levam data e linha vertical: no máximo `maximo`, espaçados igualmente,
- * sempre com o primeiro e o último dia, e só quantos rótulos de `rotulo` de largura couberem.
+ * Índices dos dias que levam data e linha vertical. O passo é constante, então as datas ficam
+ * igualmente espaçadas: o menor passo em que dois rótulos de `rotulo` de largura (centrados nos
+ * pontos de um gráfico de `largura`) não se tocam, com no máximo `maximo` datas. Começa sempre no
+ * primeiro dia; o último só entra quando o passo cai exatamente nele.
  */
 export function marcasEixo(total: number, largura: number, rotulo: number, maximo = 7) {
   if (total < 2) return total ? [0] : []
-  const quantas = Math.max(2, Math.min(total, maximo, Math.floor(largura / rotulo) + 1))
-  return Array.from({ length: quantas }, (_, i) => Math.round((i * (total - 1)) / (quantas - 1)))
+  const entre = largura / (total - 1) // distância entre dois dias vizinhos
+  const passo = Math.max(1, Math.ceil(rotulo / entre), Math.ceil((total - 1) / (maximo - 1)))
+  return Array.from({ length: Math.floor((total - 1) / passo) + 1 }, (_, i) => i * passo)
 }
-/** Posição da borda esquerda de um rótulo centrado em `x`, sem passar das bordas do gráfico. */
-export function posicaoRotulo(x: number, largura: number, rotulo: number) {
-  return Math.min(Math.max(x - rotulo / 2, 0), Math.max(0, largura - rotulo))
+/** Um trecho da curva: de `de` até `ate`, com dois pontos de controle de Bézier cúbica. */
+export interface TrechoCurva {
+  de: Ponto
+  c1: Ponto
+  c2: Ponto
+  ate: Ponto
+}
+/**
+ * Pontos de controle da curva suave que passa por todos os `pontos` (x crescente). As inclinações
+ * seguem o método monotônico (Fritsch-Carlson): a curva não passa acima do maior nem abaixo do
+ * menor ponto vizinho, então nunca sai da base nem do topo do gráfico.
+ */
+export function curvaSuave(pontos: Ponto[]): TrechoCurva[] {
+  const n = pontos.length
+  if (n < 2) return []
+  const dx = pontos.slice(1).map((p, i) => p.x - pontos[i].x)
+  const sec = pontos.slice(1).map((p, i) => (p.y - pontos[i].y) / dx[i])
+  const m = pontos.map((_, i) => {
+    if (i === 0) return sec[0]
+    if (i === n - 1) return sec[n - 2]
+    if (sec[i - 1] * sec[i] <= 0) return 0
+    const w1 = 2 * dx[i] + dx[i - 1]
+    const w2 = dx[i] + 2 * dx[i - 1]
+    return (w1 + w2) / (w1 / sec[i - 1] + w2 / sec[i])
+  })
+  for (let i = 0; i < n - 1; i++) {
+    if (sec[i] === 0) m[i] = m[i + 1] = 0
+    else {
+      const a = m[i] / sec[i]
+      const b = m[i + 1] / sec[i]
+      const r = Math.hypot(a, b)
+      if (r > 3) {
+        m[i] = (3 * a * sec[i]) / r
+        m[i + 1] = (3 * b * sec[i]) / r
+      }
+    }
+  }
+  return dx.map((w, i) => ({
+    de: pontos[i],
+    c1: { x: pontos[i].x + w / 3, y: pontos[i].y + (m[i] * w) / 3 },
+    c2: { x: pontos[i + 1].x - w / 3, y: pontos[i + 1].y - (m[i + 1] * w) / 3 },
+    ate: pontos[i + 1],
+  }))
+}
+/** Pontos sobre a curva, a cada `passo` pontos de largura no máximo, para desenhar com trechos curtos. */
+export function amostrarCurva(pontos: Ponto[], passo = 3): Ponto[] {
+  if (pontos.length < 2) return pontos
+  const lista: Ponto[] = [pontos[0]]
+  for (const { de, c1, c2, ate } of curvaSuave(pontos)) {
+    const partes = Math.max(1, Math.ceil((ate.x - de.x) / passo))
+    for (let i = 1; i <= partes; i++) {
+      const t = i / partes
+      const u = 1 - t
+      const f = (a: number, b: number, c: number, d: number) =>
+        u * u * u * a + 3 * u * u * t * b + 3 * u * t * t * c + t * t * t * d
+      lista.push({ x: f(de.x, c1.x, c2.x, ate.x), y: f(de.y, c1.y, c2.y, ate.y) })
+    }
+  }
+  return lista
+}
+/** Saldo líquido do período em reais, com sinal: entradas menos saídas, sem sobra de centavos. */
+export function saldoLiquido(entradas: number, saidas: number) {
+  return Math.round((entradas - saidas) * 100) / 100
 }
 /** Traços de uma linha vertical tracejada: onde cada um começa e quanto mede. */
 export function tracos(altura: number, traco: number, vao: number) {
