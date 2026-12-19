@@ -4,6 +4,13 @@ Mais recentes no topo. "Tide" = decidido pelo Tide; "proposta aceita" = recomend
 
 ## 19/12/2026
 
+### Respostas do Tide pelo painel (19/12)
+
+- **Alinhamento dos SDDs do core:** aprovadas as recomendações do arquiteto, com uma mudança: **o CMS não usa token, abre só com senha, porque é interno** (ajuste no SDD-B4, cartão P97).
+- **Regras de sessão e acesso do IB (web e app):** aprovadas as 7 recomendações (sessão de 10 min sem uso e 8 h no total; encerrar todas as sessões em até 10 s; permissão retirada vale no próximo login; bloqueio derruba as sessões na hora; quem só vê transações vê o extrato sem saldo; itens que todo usuário vê; contato do Master com nome e e-mail).
+- **Lista de ajustes finos do Monte seu banco e da retaguarda:** sai da fila; o Tide cria o backlog quando puder.
+- **Telas aprovadas e na develop:** cabeçalho claro do app (PR 137), Caixa de e-mail do formulário (PR 142) e Pix do app (PR 144).
+
 ### Transferência acima do limite e aprovação vencida (Tide, 19/12, painel)
 
 - **D4-03:** transferência acima do limite é recusada na hora, com a mensagem do limite. Hoje a demo manda para Aprovações; muda na construção do core.
