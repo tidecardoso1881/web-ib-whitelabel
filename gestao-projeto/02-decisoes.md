@@ -2,6 +2,17 @@
 
 Mais recentes no topo. "Tide" = decidido pelo Tide; "proposta aceita" = recomendação aprovada pelo Tide; "proposta do PM" = recomendação que ainda espera o ok do Tide.
 
+## 19/12/2026
+
+### Prioridade do core e regra do banco (Tide, 19/12)
+
+- **O core vem antes do visual.** A prioridade é a fundação do core (SDD-00, etapas F0 a F5), para o IB fazer simulações com dados reais de razão. As telas ficam para depois.
+- **Driver do Postgres: `pg`** (node-postgres), como recomendou a D-01 do SDD-00. Migrações com executor próprio, sem biblioteca de migração.
+- **Toda mudança no Supabase é migração versionada no repositório** (`apps/core/migracoes/`). Nada é criado à mão no painel do Supabase. Cada migração descreve papéis, privilégios e as políticas de linha (RLS) por parceiro.
+- **O revisor confere a regra do banco** em toda entrega que mexe em banco: migração versionada, privilégios e RLS conforme o SDD, e nenhum código lendo a conexão de produção.
+- **Nada é aplicado no Supabase sem o ok do Tide.** A chave do banco fica só no usuário do Tide no ZBook; os agentes testam contra um Postgres de teste e nunca usam a conexão do Supabase.
+- **Sem agente próprio para o Supabase.** O backend cuida do banco.
+
 ## 18/12/2026
 
 ### Parceiro, pacote de configuração e e-mail de teste (Tide, 18/12)
