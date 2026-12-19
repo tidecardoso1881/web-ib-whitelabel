@@ -4,6 +4,13 @@ Mais recentes no topo. "Tide" = decidido pelo Tide; "proposta aceita" = recomend
 
 ## 19/12/2026
 
+### Aceite, merge e quem é gargalo (Tide, 19/12)
+
+- **O aceite do Tide é só validação de tela.** Diff, CI, testes e merge na **develop** de cartões técnicos e de documentos ficam com o orquestrador, depois de conferir o diff e todos os checks verdes. Não esperam o Tide.
+- **Merge na `main` (produção) continua precisando do ok explícito do Tide.**
+- **"Precisa de você" no painel mostra só telas para validar e decisões**, sempre com a evidência pronta.
+- **Revisão em paralelo:** duas vagas de revisor, cada cartão independente segue sozinho, do mais antigo para o mais novo. O Tide é o único gargalo por desenho.
+
 ### Prioridade do core e regra do banco (Tide, 19/12)
 
 - **O core vem antes do visual.** A prioridade é a fundação do core (SDD-00, etapas F0 a F5), para o IB fazer simulações com dados reais de razão. As telas ficam para depois.
