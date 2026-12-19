@@ -108,7 +108,11 @@ Fonte das decisões: o arquivo `handoff-retaguarda-E14-E15.md` (jornadas da reta
 - **RN-19.14** Só parceiro **ativo** aparece no passo 1. Fonte: handoff, 4.2.
 - **RN-19.15** A conta não avança sem **ao menos um Master**. Se o CPF já existe, nasce só o vínculo novo, mantendo senha e token. Fonte: Tide, Q14.8 e Q14.5.
 - **RN-19.16** Cadastro de cliente PJ exige identificação e qualificação, inclusive de beneficiário final, **antes** de iniciar o relacionamento. Fonte: Circular BCB nº 3.978/2020 (conforme E15, consulta de 18/12/2026): **verificar** o texto consolidado e **se e como se aplica ao parceiro**, que depende do enquadramento regulatório dele.
+- **RN-19.39** (ajuste 05, cartão P105-PO-AJUSTE-05-OPERADOR-ATIVACAO; decisão de produto do Tide, 19/12/2026) **Quem registra a ativação na v1.** Na retaguarda da Sinergia, o **mesmo operador**, se estiver autorizado, pode conferir o cadastro e **registrar a ativação** da conta PJ. **Não há segunda aprovação obrigatória** no fluxo padrão da v1. Ao registrar, o sistema guarda **operador, data, decisão e referência às evidências**. Isso **não muda** o workflow de aprovação do parceiro (X9 / SDD-08).
+- **RN-19.40** (mesmo ajuste) **Salvar não é ativar.** Cadastro incompleto pode ficar salvo. Com validação aplicável pendente, ou com os poderes do Master não confirmados, a conta **não libera movimentação** (condições do pedido 01 / H19.3, cartão P105-PO-AJUSTE-01). Estando tudo conferido, o operador autorizado registra a ativação **sem segunda pessoa**.
+- **RN-19.41** (mesmo ajuste) Esta é uma decisão de **produto da v1**. **Não** deve ser apresentada como dispensa de exigência que possa se aplicar à operação real (regulatória ou do parceiro). Este texto também **não define documentos obrigatórios**.
 - **[aberto]** Documentos e checagens exigidos (KYC); se a abertura passa pelo workflow de aprovação; o que a conta herda do parceiro (perfil de tarifa, limite de aprovação, modelos de conta).
+- **Dúvida para o Tide (ajuste 05):** (1) Quais documentos e checagens tornam a conferência "completa"? **Recomendação:** o jurídico e o compliance do parceiro definem a lista, e a Sinergia só a configura. (2) Convém ter, desde já, um perfil de operador "autorizado a ativar" separado do operador comum? **Recomendação:** sim, como permissão própria, para saber quem pode registrar. (3) Quando a operação real ou o parceiro exigir segunda pessoa, a segunda aprovação deve ser opcional por parceiro? **Recomendação:** deixar para depois da v1, ligada ao workflow X9 / SDD-08, sem alterá-lo agora.
 
 **Confirmação.**
 
@@ -116,6 +120,11 @@ Fonte das decisões: o arquivo `handoff-retaguarda-E14-E15.md` (jornadas da reta
 - **b. Dado** uma empresa nova com CNPJ válido, **quando** avanço sem informar um Master, **então** vejo o erro e não consigo seguir. (RN-19.15)
 - **c. Dado** um Master com CPF que já é usuário de outro parceiro, **quando** concluo, **então** nasce só o vínculo novo e nenhum dado do outro parceiro aparece. (RN-19.15)
 - **d. Dado** a conta concluída, **quando** abro Gestão de contas, **então** ela aparece com o parceiro, e o Master recebe o convite no endereço do parceiro. (H14.2)
+- **e. Dado** um cadastro incompleto, **quando** salvo, **então** ele fica salvo, mas a conta não libera movimentação. (RN-19.40)
+- **f. Dado** uma validação aplicável pendente ou os poderes do Master não confirmados, **quando** tento registrar a ativação, **então** o sistema não deixa e mostra o que falta. (RN-19.40)
+- **g. Dado** tudo conferido e um operador autorizado, **quando** registro a ativação, **então** ela vale sem segunda pessoa e fica guardado o operador, a data, a decisão e a referência às evidências. (RN-19.39)
+- **h. Dado** um operador sem a autorização para ativar, **quando** abro a conta, **então** consigo conferir, mas não vejo a ação de registrar a ativação. (RN-19.39)
+- **i. Dado** a tela de ativação, **quando** a leio, **então** não há texto que diga que isso dispensa exigência da operação real. (RN-19.41)
 
 ### F19.4 · Ficha cadastral
 
