@@ -30,7 +30,7 @@ Exemplo: `E12345678202612181430a1B2c3D4e5F` (inventado).
 Fonte: Regulamento Pix, Cap. de liquidação; Manual do SPI. Consulta: 18/12/2026. Status: verificar.
 
 **RN-PIX-05 · Idempotência (decisão de produto).** Repetir o mesmo pedido (mesmo identificador de pedido do cliente) não pode gerar segundo débito. Vale para duplo clique, repetição de rede e reenvio do BFF.
-Fonte: decisão de produto. Consulta: n/a. Status: decisão de produto.
+Fonte: decisão de produto. Consulta: não se aplica (decisão de produto). Status: decisão de produto.
 
 **RN-PIX-06 · Quem pode usar.** Só conta ativa, não bloqueada e não encerrada pode enviar. Conta bloqueada por decisão judicial, por suspeita de fraude ou por PLD/FT pode receber ou não, conforme o tipo de bloqueio; a política é definida pela área de risco [aberto, ver D-03]. Mensagem de envio recusado por bloqueio: "Esta conta está bloqueada para enviar Pix. Fale com o banco.".
 Fonte: Regulamento Pix, obrigações do PSP; Res. BCB 238/2022 e correlatas. Consulta: 18/12/2026. Status: verificar.
@@ -95,7 +95,7 @@ Fonte: Manual Operacional do DICT (verificação e sincronização). Consulta: 1
 Fonte: Manual Operacional do DICT; Requisitos Mínimos para a Experiência do Usuário. Consulta: 18/12/2026. Status: verificar.
 
 **RN-PIX-22 · Chave em conta fechada ou titular falecido.** Chaves de contas encerradas são excluídas. Troca de titularidade exige novo registro. Tratamento de falecimento: segue a retaguarda [aberto, ver D-03].
-Consulta: 18/12/2026. Status: verificar.
+Fonte: Manual Operacional do DICT (exclusão de chave por encerramento de conta; capítulo exato: verificar); tratamento de falecimento é decisão de produto. Consulta: 18/12/2026. Status: verificar.
 
 ## 3. Envio de Pix
 
@@ -108,7 +108,7 @@ Fonte: Manual de Padrões para Iniciação do Pix. Consulta: 18/12/2026. Status:
 **RN-PIX-32 · Confirmação ao pagador antes de enviar.** O usuário vê, antes de confirmar: nome do recebedor, documento (mascarado quando CPF), instituição, valor, tarifa se houver, data e mensagem. Sem esses dados, o envio não é confirmado. Para chave, os dados vêm do DICT (RN-PIX-21); para QR, do código; para dados bancários, do que o usuário digitou.
 Fonte: Requisitos Mínimos para a Experiência do Usuário. Consulta: 18/12/2026. Status: verificar.
 
-**RN-PIX-33 · Autenticação da operação.** O envio exige senha eletrônica e token (demonstração: qualquer senha de 6 dígitos e token diferente de 000000, ver E06). Para PJ, a operação passa pela alçada e pela aprovação do E09 quando o valor ultrapassa a alçada do usuário. O Pix de PJ pendente de aprovação **não** debita nem reserva saldo (decisão de produto, vale reconfirmar com o E09) [aberto, ver D-07].
+**RN-PIX-33 · Autenticação da operação.** O envio exige autenticação forte conforme a política de segurança. Para PJ, a operação passa pela alçada e pela aprovação do E09 quando o valor ultrapassa a alçada do usuário. O Pix de PJ pendente de aprovação **não** debita nem reserva saldo (decisão de produto, vale reconfirmar com o E09) [aberto, ver D-07].
 Fonte: decisão de produto; Res. CMN 4.893 e Res. BCB 85 (segurança cibernética), mapeamento: verificar. Consulta: 18/12/2026. Status: decisão de produto.
 
 **RN-PIX-34 · Saldo.** O envio só ocorre com saldo disponível ≥ valor + tarifa. Falha: "Saldo insuficiente.". Cheque especial e limite de crédito só entram se o produto de crédito estiver ativo na conta e o parceiro permitir [aberto, ver D-08].
@@ -240,7 +240,7 @@ Fonte: Guia MED 4.1 (segundo a consulta). Consulta: 18/12/2026. Status: verifica
 **RN-PIX-84 · Recebedor.** Quem recebe uma notificação de MED vê o valor bloqueado, o motivo e o prazo e pode se defender, apresentando justificativa. A decisão final é do banco do recebedor conforme o Guia MED.
 Fonte: Guia MED. Consulta: 18/12/2026. Status: verificar.
 
-**RN-PIX-85 · Resultado.** Devolução total ou parcial ao pagador, ou liberação ao recebedor. Cada resultado vira lançamento próprio no extrato dos dois, com o EndToEndId original. O que for devolvido pelo MED **não** consome o limite de devolução de 90 dias (RN-PIX-70).
+**RN-PIX-85 · Resultado.** Devolução total ou parcial ao pagador, ou liberação ao recebedor. Cada resultado vira lançamento próprio no extrato dos dois, com o EndToEndId original. A soma de todas as devoluções do mesmo Pix, inclusive as do MED, **nunca** passa do valor original (RN-PIX-70). O prazo do MED é separado do prazo de 90 dias da devolução comum: uma devolução comum fora do prazo de 90 dias não impede um bloqueio e devolução pelo MED dentro do prazo próprio dele, desde que o saldo devolvível do Pix permita.
 Fonte: Guia MED; Regulamento Pix. Consulta: 18/12/2026. Status: verificar.
 
 ## 9. Pix Automático (cabe como regra, mas fora desta rodada)
@@ -249,7 +249,7 @@ Fonte: Guia MED; Regulamento Pix. Consulta: 18/12/2026. Status: verificar.
 Fonte: regulamentação do Pix Automático (resolução do Bacen e manual próprio; número exato: verificar). Consulta: 18/12/2026. Status: verificar. A consulta desta rodada não abriu a norma.
 
 **RN-PIX-91 · Escopo.** Fora da rodada atual. Quando entrar, as regras mínimas são: autorização com consentimento e valor ou teto definidos; limites; cancelamento pelo pagador a qualquer momento; aviso antes de cada cobrança; recusa de cobrança individual. O atalho "Pix automático" do IB mostra "Em breve".
-Status: fora do escopo; pedir ao PO detalhar quando o épico entrar [aberto, ver D-12].
+Fonte: a mesma da RN-PIX-90 (regulamentação do Pix Automático; número exato: verificar). Consulta: 18/12/2026. Status: fora do escopo; pedir ao PO detalhar quando o épico entrar [aberto, ver D-12].
 
 ## 10. Auditoria e retenção
 
