@@ -52,3 +52,11 @@ A configuração Vitest da raiz cobre apenas os apps. Rode a suíte da caixa sep
 ```sh
 npx vitest run --config scripts/demo/vitest.config.mjs
 ```
+
+## Atalhos para Windows
+
+A pasta `scripts/demo/atalhos` tem um arquivo `.cmd` por sistema (Índice, Comercial, CMS, Internet Banking, IB da Sinergia, Retaguarda e Caixa de e-mail). Com dois cliques, ele atualiza o código com `git pull`, instala as dependências quando o `package-lock.json` mudou, sobe o `npm run demo` numa janela separada (se ainda não estiver no ar) e abre a página no navegador. Feche a janela "Demonstracao IB" para encerrar.
+
+Para ter os atalhos na Área de Trabalho, dê dois cliques em `criar-atalhos-na-area-de-trabalho.cmd` uma vez.
+
+O "IB da Sinergia" abre o login com a marca Sinergia Soft do design system, gravada no CMS local da demo com o ID `sinergia-soft`. É um parceiro de demonstração: o endereço próprio de cada parceiro chega com o multi-tenant.
