@@ -22,6 +22,14 @@ function estilos(modo: ThemeMode) {
   const tinta = c['content-on-brand']
   const marcaFundo = c['brand-fill']
   const superficie = modo === 'dark' ? c['bg-app-end'] : c['bg-surface']
+  // Cabeçalho da conta (ui/Cabecalho.tsx). No Escuro é o bloco na cor da marca, com texto de
+  // contraste. No Claro é a superfície clara do tema, com o conteúdo do tema, e a marca entra só
+  // como destaque (saldo, ícones e filete); brand-primary já sai do tema com contraste AA.
+  const claro = modo === 'light'
+  const topoFundo = claro ? c['bg-surface'] : marcaFundo
+  const topoTexto = claro ? texto : tinta
+  const topoDetalhe = claro ? detalhe : tinta
+  const topoDestaque = claro ? c['brand-primary'] : tinta
   return StyleSheet.create({
     tela: { flex: 1, backgroundColor: fundo },
     pagina: {
@@ -55,6 +63,18 @@ function estilos(modo: ThemeMode) {
     },
     inverso: { color: tinta },
     saldo: { fontSize: 6 * u, fontWeight: '700', color: tinta },
+    // Somam-se a `cabecalho`, `titulo`, `texto`, `detalhe`, `icone`, `saldo`, `olho`, `pupila` e
+    // `risco`, que a Início também usa e que seguem como estão.
+    cabecalhoConta: {
+      backgroundColor: topoFundo,
+      borderBottomWidth: claro ? u / 2 : 0,
+      borderBottomColor: topoDestaque,
+    },
+    cabecalhoTexto: { color: topoTexto },
+    cabecalhoDetalhe: { color: topoDetalhe },
+    cabecalhoDestaque: { color: topoDestaque },
+    cabecalhoOlho: { borderColor: topoDestaque },
+    cabecalhoTraco: { backgroundColor: topoDestaque },
     icone: { fontSize: 6 * u, color: texto },
     toque: { minWidth: alvo, minHeight: alvo, alignItems: 'center', justifyContent: 'center' },
     botao: {

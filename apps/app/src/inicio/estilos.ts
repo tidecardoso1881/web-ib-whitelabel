@@ -16,6 +16,11 @@ function estilos(modo: ThemeMode) {
   const linha = modo === 'dark' ? c['brand-primary-subtle'] : c['line-subtle']
   const tinta = c['content-on-brand']
   const marcaFundo = c['brand-fill']
+  // Cabeçalho: no Claro, conteúdo do tema com a marca só de destaque; no Escuro, texto sobre o bloco da marca.
+  const claro = modo === 'light'
+  const topoDetalhe = claro ? detalhe : tinta
+  const topoDestaque = claro ? c['brand-primary'] : tinta
+  const topoSobreDestaque = claro ? c['bg-surface'] : marcaFundo
   const superficie = modo === 'dark' ? c['bg-app-end'] : c['bg-surface']
   const circulo = { width: 10 * u, height: 10 * u, borderRadius: 5 * u }
   const cartao = {
@@ -43,12 +48,17 @@ function estilos(modo: ThemeMode) {
     circulo: {
       ...circulo,
       borderWidth: 1.5,
-      borderColor: tinta,
+      borderColor: topoDestaque,
       alignItems: 'center',
       justifyContent: 'center',
     },
-    avatar: { ...circulo, backgroundColor: tinta, alignItems: 'center', justifyContent: 'center' },
-    avatarTexto: { color: marcaFundo, fontWeight: '700', fontSize: 14 },
+    avatar: {
+      ...circulo,
+      backgroundColor: topoDestaque,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    avatarTexto: { color: topoSobreDestaque, fontWeight: '700', fontSize: 14 },
     selo: {
       position: 'absolute',
       right: -u,
@@ -57,11 +67,11 @@ function estilos(modo: ThemeMode) {
       height: 4.5 * u,
       borderRadius: 2.5 * u,
       paddingHorizontal: 1,
-      backgroundColor: tinta,
+      backgroundColor: topoDestaque,
       alignItems: 'center',
       justifyContent: 'center',
     },
-    seloTexto: { color: marcaFundo, fontSize: 11, fontWeight: '700' },
+    seloTexto: { color: topoSobreDestaque, fontSize: 11, fontWeight: '700' },
     cupula: {
       width: 4 * u,
       height: 3.5 * u,
@@ -69,13 +79,19 @@ function estilos(modo: ThemeMode) {
       borderTopRightRadius: 2 * u,
       borderWidth: 1.5,
       borderBottomWidth: 0,
-      borderColor: tinta,
+      borderColor: topoDestaque,
     },
-    aba: { width: 5 * u, height: 1.5, borderRadius: 1, backgroundColor: tinta },
-    badalo: { width: 1.5 * u, height: 1, marginTop: 1, borderRadius: 1, backgroundColor: tinta },
-    dados: { fontSize: 12, lineHeight: 4 * u, fontWeight: '600', color: tinta },
-    saldoGrande: { fontSize: 6 * u, fontWeight: '700', color: tinta },
-    saldoCompacto: { fontSize: 4 * u, fontWeight: '700', color: tinta },
+    aba: { width: 5 * u, height: 1.5, borderRadius: 1, backgroundColor: topoDestaque },
+    badalo: {
+      width: 1.5 * u,
+      height: 1,
+      marginTop: 1,
+      borderRadius: 1,
+      backgroundColor: topoDestaque,
+    },
+    dados: { fontSize: 12, lineHeight: 4 * u, fontWeight: '600', color: topoDetalhe },
+    saldoGrande: { fontSize: 6 * u, fontWeight: '700', color: topoDestaque },
+    saldoCompacto: { fontSize: 4 * u, fontWeight: '700', color: topoDestaque },
     linhaSaldo: { flexDirection: 'row', alignItems: 'center', gap: 2 * u },
     verExtrato: { alignSelf: 'flex-end' },
     // Espaço no fim das telas rolantes para o botão flutuante não cobrir o último item.
@@ -240,7 +256,7 @@ function estilos(modo: ThemeMode) {
     varredura: { position: 'absolute', top: 0, bottom: 0, width: 2, backgroundColor: '#ffb020' },
     // Esqueleto
     bloco: { backgroundColor: superficie, borderRadius: 2 * u },
-    blocoMarca: { backgroundColor: tinta, opacity: 0.25, borderRadius: u },
+    blocoMarca: { backgroundColor: topoDetalhe, opacity: 0.25, borderRadius: u },
   })
 }
 const temas = { light: estilos('light'), dark: estilos('dark') }
