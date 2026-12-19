@@ -13,10 +13,9 @@ flowchart LR
     APP["App"]
     RET["Retaguarda (Sinergia)"]
     CMS["CMS"]
-    COM["Site Comercial"]
   end
   subgraph BFFs
-    BFF["BFF dos clientes<br/>(IB web, app e Comercial)"]
+    BFF["BFF dos clientes<br/>(IB web e app)"]
     BRET["BFF da retaguarda"]
     BCMS["Servidor do CMS"]
   end
@@ -36,7 +35,6 @@ flowchart LR
 
   IB --> BFF
   APP --> BFF
-  COM --> BFF
   RET --> BRET
   CMS --> BCMS
   BFF -- "token de serviço" --> CORE
@@ -47,6 +45,8 @@ flowchart LR
 ```
 
 Telas nunca falam com o core: só os BFFs falam, cada um com o seu token de serviço [SDD-00 §2.1]. O core não tem usuário final; quem age chega no cabeçalho `X-Ator`, posto pelo BFF a partir da sessão [SDD-00 §4.1, R-18].
+
+**O site Comercial não aparece aqui de propósito.** Ele é uma solução independente (Tide, 19/12): não fala com o core, com BFF nenhum, com o CMS, com o IB nem com a retaguarda, e usa só os componentes compartilhados (`@ib/ui`, `@ib/tema`). O pedido do Monte seu banco sai do servidor do próprio Comercial por e-mail à Sinergia, que o importa na retaguarda fora do Comercial [SDD-B2]. O core não tem rota, tabela, token nem ator do Comercial.
 
 ---
 
@@ -96,7 +96,7 @@ Cada módulo tem o seu SDD, com tabelas, rotas, regras, testes e etapas. Os SDD-
 
 **Logs e compliance** [SDD-10 §1, §3, §4]. Antes de abrir qualquer dado de cliente, a Sinergia informa **motivo e categoria**. Esse "acesso aberto" (`acesso_cliente`) vale por um prazo curto e cobre uma empresa, uma conta ou uma pessoa. O módulo fecha o catálogo de ações da trilha, classifica cada rota pelo dado que devolve (nenhum, agregado, lista, detalhe), registra as recusas, oferece a consulta e a exportação na tela Logs e o Histórico da conta no IB, e confere a integridade da trilha com âncora diária.
 
-**BFFs (fora do core, para referência).** BFF dos clientes [SDD-B1], BFF do Comercial [SDD-B2], BFF da retaguarda [SDD-B3] e servidor do CMS [SDD-B4]. Eles aplicam e repassam as regras do core; não inventam regra.
+**BFFs (fora do core, para referência).** BFF dos clientes [SDD-B1], BFF da retaguarda [SDD-B3] e servidor do CMS [SDD-B4]. Eles aplicam e repassam as regras do core; não inventam regra e não guardam dado próprio (Tide, 19/12). O SDD-B2 não descreve mais um BFF: descreve o servidor do próprio Comercial, que não fala com o core.
 
 ---
 
@@ -206,8 +206,8 @@ O SDD-00 (teste T-37) e o SDD-10 (seção 7) respondem `400 entrada_invalida`, c
 **Recomendação:** um código próprio, `motivo_obrigatorio`. Ele já está em quatro SDDs, e o BFF reconhece o caso sem ler `detalhes`. Entra no `codigoErroCoreSchema` na F0 ou na L0, e o SDD-00 (T-37) e o SDD-10 (seção 7) ganham errata. Decide: arquiteto (é contrato), com aviso ao Tide.
 
 **V-3. Dúvida: a numeração das migrações colide.**
-Os números se repetem: `0002` para o SDD-01 (identidade) e para o SDD-B2 (comercial); `0003` para o SDD-02 (permissões), o SDD-03 (contas) e o SDD-10 (compliance) [SDD-03 §3; SDD-01, SDD-02, SDD-10 e SDD-B2 nas etapas]. O SDD-06 deixa `00NN` e o SDD-B3 deixa `000N`. O SDD-04 e o SDD-05 dizem que "o executor confere a ordem" [SDD-04 §3.12; SDD-05 §3.15].
-**Recomendação:** o número **não** vem do SDD. Cada cartão de migração pega o próximo número livre na `develop` no momento do merge, e o executor de migrações recusa número repetido. A ordem esperada segue a tabela 4.2: fundação, identidade, permissões, compliance, contas, transferências, Pix, boleto, cobrança, workflow, parceiro, comercial, retaguarda. Decide: arquiteto.
+Os números se repetem: `0002` para o SDD-01 (identidade) e, na versão anterior, para o SDD-B2 (comercial, que **saiu do core** em 19/12 e não tem mais migração); `0003` para o SDD-02 (permissões), o SDD-03 (contas) e o SDD-10 (compliance) [SDD-03 §3; SDD-01, SDD-02 e SDD-10 nas etapas]. O SDD-06 deixa `00NN` e o SDD-B3 deixa `000N`. O SDD-04 e o SDD-05 dizem que "o executor confere a ordem" [SDD-04 §3.12; SDD-05 §3.15].
+**Recomendação:** o número **não** vem do SDD. Cada cartão de migração pega o próximo número livre na `develop` no momento do merge, e o executor de migrações recusa número repetido. A ordem esperada segue a tabela 4.2: fundação, identidade, permissões, compliance, contas, transferências, Pix, boleto, cobrança, workflow, parceiro, retaguarda (sem comercial: o Comercial não tem tabela no core). Decide: arquiteto.
 
 **V-4. Dúvida: operação acima do limite é recusada ou vai para Aprovações?**
 TED e TEF são **recusadas** (`422 limite_excedido`), porque "aprovar não aumenta limite" [SDD-04, Divergências; D4-03]. O Pix também recusa [SDD-05 §4.2]. Pagamento de boleto e DDA acima do limite por operação **vão para a fila**, seguindo a matriz 5.2 ("acima da alçada ou do limite vai para Aprovações") [SDD-06, teste TB-39]. Para o cliente, o mesmo limite se comporta de dois jeitos.
@@ -218,7 +218,7 @@ O SDD-00 recomenda segundo aprovador para ajuste e estorno acima de um valor [SD
 **Recomendação:** na v1, essas ações ficam **sem workflow**, protegidas pelo papel "operação financeira" com motivo e trilha. Numa v2, entram como tipos novos no catálogo do SDD-08 (`conta.encerrar`, `tarifario.alterar`, `ajuste.acima_do_teto`), sem mudar o motor. Decide: Tide.
 
 **V-6. Dúvida: quantos chamadores o core tem?**
-O SDD-00 fala de **dois** tokens, BFF e retaguarda [SDD-00 §2.1; R-21]. O SDD-08 acrescenta `CORE_TOKEN_CMS` [SDD-08 §4.2; D-03], e o SDD-09 acrescenta `CORE_TOKEN_PIPELINE` [SDD-09]. O Comercial usa o token do BFF dos clientes [SDD-B2].
+O SDD-00 fala de **dois** tokens, BFF e retaguarda [SDD-00 §2.1; R-21]. O SDD-08 acrescenta `CORE_TOKEN_CMS` [SDD-08 §4.2; D-03], e o SDD-09 acrescenta `CORE_TOKEN_PIPELINE` [SDD-09]. O Comercial **não tem token** e não chama o core (Tide, 19/12) [SDD-B2].
 **Recomendação:** um token por chamador (BFF, retaguarda, CMS, pipeline), cada um com a lista de rotas permitidas declarada em `rotasCoreV1`. O SDD-00 §2.1 e a R-21 ganham errata. Decide: arquiteto, com o ok do Tide para os dois tokens novos (são segredos de ambiente).
 
 **V-7. Dúvida: a tabela de feriados está definida duas vezes.**
