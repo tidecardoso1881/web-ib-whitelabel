@@ -186,7 +186,7 @@ Cada tema tem duas tabelas: a das quatro colunas e a de **quem fornece o quê**,
 
 | Quem fornece        | Hoje          | Alvo                                             | Fonte                 |
 | ------------------- | ------------- | ------------------------------------------------ | --------------------- |
-| Canal               | Sinergia      | Sinergia                                         | 02-decisoes, linha 21 |
+| Canal               | Sinergia      | Sinergia                                         | 02-decisoes, linha 60 |
 | Razão de referência | Arquivo JSON  | Core                                             | ESP §3                |
 | Conta               | Semente       | Core                                             | ESP §2                |
 | Liquidação          | Não se aplica | Conciliação com SPI e liquidantes: sem evidência | UML-Pix §5            |
