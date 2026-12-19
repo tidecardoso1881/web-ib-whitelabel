@@ -2,7 +2,7 @@
 
 **Situação:** proposta do arquiteto · **Data:** 19/12/2026 · **Cartão:** P77-ARQ-C4-COMPONENTES-BFF · **Épico:** CORE-TEC · **Fontes:** [SDD-B1](../sdd/SDD-B1-bff-ib.md), [SDD-B2](../sdd/SDD-B2-bff-comercial.md), [SDD-B3](../sdd/SDD-B3-bff-retaguarda.md), [SDD-B4](../sdd/SDD-B4-bff-cms.md), [SDD-00](../sdd/SDD-00-fundacao.md), [`arquitetura.md`](../../arquitetura.md) e o código de `apps/bff`, `apps/cms` e `apps/retaguarda`.
 
-Este documento é o nível 3 do C4 (componentes) para as quatro portas do core: o **BFF do IB** (web e app), o **BFF do Comercial**, o **BFF da Retaguarda** e o **BFF do CMS**. Para cada um, mostra **hoje** (o que o código faz) e o **alvo** (o que os SDDs pedem), sempre com os mesmos cinco componentes de base: **sessão**, **permissão**, **cliente do core**, **tradução de erro** e **rotas**. Não decide nada novo: onde as fontes divergem, o ponto está marcado como dúvida (`C-xx`, seção 7) com a recomendação.
+Este documento é o nível 3 do C4 (componentes) para as três portas do core: o **BFF do IB** (web e app), o **BFF da Retaguarda** e o **BFF do CMS**. **O Comercial não tem BFF nem porta no core** (Tide, 19/12: "Comercial NÃO está ligado ao Core, é independente"); a seção 4 só registra isso e aponta para o SDD-B2, que descreve o servidor próprio do Comercial. Para cada um, mostra **hoje** (o que o código faz) e o **alvo** (o que os SDDs pedem), sempre com os mesmos cinco componentes de base: **sessão**, **permissão**, **cliente do core**, **tradução de erro** e **rotas**. Não decide nada novo: onde as fontes divergem, o ponto está marcado como dúvida (`C-xx`, seção 7) com a recomendação.
 
 ## Como ler os diagramas
 
@@ -22,7 +22,7 @@ Cada diagrama tem, logo abaixo, uma **legenda em texto** com o que ele mostra e 
 
 ---
 
-## 1. Visão geral: as quatro portas (alvo)
+## 1. Visão geral: as três portas (alvo)
 
 ```mermaid
 flowchart LR
@@ -32,53 +32,48 @@ flowchart LR
 
   IBW["IB web"]:::ext
   APP["App React Native"]:::ext
-  COM["Site Comercial"]:::ext
   RET["Telas da retaguarda"]:::ext
   CMSW["Telas do CMS"]:::ext
   IDP["Provedor OIDC da Sinergia"]:::ext
-  MAIL["EnviadorDeEmail"]:::ext
   CORE["Core /core/v1<br/>Postgres no Supabase"]:::ext
 
-  subgraph PBFF["Processo apps/bff"]
-    B1["BFF do IB<br/>SDD-B1"]:::alvo
-    B2["BFF do Comercial<br/>módulo comercial, SDD-B2"]:::alvo
-  end
+  B1["BFF do IB e app<br/>apps/bff, SDD-B1"]:::alvo
   B3["BFF da Retaguarda<br/>apps/bff-retaguarda, SDD-B3"]:::alvo
   B4["BFF do CMS<br/>apps/cms, SDD-B4"]:::alvo
-  D1["⚠ C-01 quem fala com o core<br/>⚠ C-02 Comercial: módulo ou processo"]:::duvida
+  D1["⚠ C-01 quem fala com o core"]:::duvida
+
+  subgraph ISO["Fora dos BFFs · solução isolada"]
+    COM["Site Comercial + servidor próprio<br/>SDD-B2, só @ib/ui e @ib/tema"]:::ext
+  end
 
   IBW -- "cookie __Host-ib_sessao" --> B1
   APP -- "Bearer + X-Canal: app" --> B1
-  COM -- "anônimo + Idempotency-Key" --> B2
   RET -- "cookie __Host-rt_sessao" --> B3
   CMSW -- "cookie __Host-cms_sessao" --> B4
 
   B1 -- "CORE_TOKEN_BFF" --> CORE
-  B2 -- "CORE_TOKEN_BFF" --> CORE
   B3 -- "CORE_TOKEN_RETAGUARDA<br/>/core/v1/admin" --> CORE
   B4 -- "CORE_TOKEN_CMS" --> CORE
   B1 -- "marca publicada" --> B4
-  B2 -- "marca da vitrine" --> B4
-  B2 --> MAIL
   B3 -- "login" --> IDP
   B4 -.->|SSO ⚠ C-04| IDP
   D1 --- CORE
 ```
 
-**Legenda.** Quem chama cada BFF, com qual credencial, e com qual token cada BFF chama o core. O BFF do Comercial é um **módulo** dentro do processo `apps/bff` (recomendação B2-01), por isso aparece no mesmo grupo do BFF do IB. Nenhuma tela fala com o core; o BFF do IB e o do Comercial leem marca pelo BFF do CMS, que lê a versão publicada no core. **Origem:** `arquitetura.md` (fronteiras); SDD-B1 §2.1 e §4.3; SDD-B2 §1 (Caminho) e §2.1; SDD-B3 §1.4 e §4.1; SDD-B4 §1 (Caminho) e §2.1; SDD-00 §6.5 (tokens). Dúvidas: C-01, C-02, C-04.
+**Legenda.** Quem chama cada BFF, com qual credencial, e com qual token cada BFF chama o core. O Comercial aparece **sem seta**: não chama BFF nenhum, nem é chamado (Tide, 19/12); o pedido do Monte seu banco sai pelo servidor do próprio Comercial, por e-mail (SDD-B2). Nenhuma tela fala com o core; o BFF do IB lê a marca pelo BFF do CMS, que lê a versão publicada no core. Nenhum BFF guarda dado próprio (Tide, 19/12). **Origem:** `arquitetura.md` (fronteiras); decisão do Tide de 19/12; SDD-B1 §2.1 e §4.3; SDD-B2 §1; SDD-B3 §1.4 e §4.1; SDD-B4 §1 (Caminho) e §2.1; SDD-00 §6.5 (tokens). Dúvidas: C-01, C-04.
 
 ---
 
 ## 2. Os cinco componentes de base, lado a lado (alvo)
 
-| Componente            | BFF do IB (B1)                                                                                                                         | BFF do Comercial (B2)                                                        | BFF da Retaguarda (B3)                                                                                           | BFF do CMS (B4)                                                                                       |
-| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| **Rotas**             | tabela `rotasBff`, negar por padrão (B-05); `501` só em `simulada: true` (B-06)                                                        | uma rota pública `POST /api/comercial/pedidos` (§4.1)                        | registro `rotasRetaguarda` com área, caixa, M, R, K (RT-01, §10.4)                                               | rotas da §4.4; repasse 1 para 1 ao core                                                               |
-| **Sessão**            | opaca, no core (`core.sessao`); cookie no web, Bearer no app; desafio de login por CPF, senha e token; cache 10 s (§3.2, §3.4, §4.2.2) | **não tem** (visitante anônimo; `X-Sessao` ignorado)                         | OIDC com segundo fator; `core.sessao_operador`; cookie `SameSite=Strict`; reautenticação de 10 min (§4.2, RT-05) | `core.cms_sessao`; entrada por SSO ou login direto; cookie trocado por `X-Sessao` (§2.1) ⚠ C-04, C-05 |
-| **Permissão**         | `pode()` sobre a fotografia da sessão + produto do parceiro; conta ativa; evento `seguranca.recusa` (§2.4)                             | **não tem** matriz; só origem na lista e limite por IP (§2.2)                | `podeRetaguarda()` + motivo (`X-Acesso`/`X-Motivo`) + reautenticação + chave (RT-14 a RT-16)                     | **o BFF não confere caixa**: repassa e o core confere por `cms_acesso` (§2.2, R-03)                   |
-| **Cliente do core**   | `/core/v1`, `X-Parceiro`, `X-Canal`, `X-Ator`, `X-Sessao`, 5 s, valida resposta com schema (§4.3)                                      | `/core/v1/comercial/*`, sem `X-Parceiro`, `X-Ator: visitante:anonimo` (§4.2) | `/core/v1/admin/*`, `X-Ator: operador:id`, `X-Sessao-Operador`, sem `X-Canal` (§4.1) ⚠ C-06                      | `/core/v1/cms/*` e rotas do SDD-08 com `X-Sessao`; `publico/*` sem sessão (§4.3) ⚠ C-06               |
-| **Tradução de erro**  | `traduzirErro()` → `erroBffSchema`, códigos em `kebab-case` (§7) ⚠ C-03                                                                | `{ erro, mensagem, campos? }`, códigos em `snake_case` (§7.2) ⚠ C-03         | `traduzirErroRetaguarda()`, `snake_case`, repasse dos códigos do core (§7.3)                                     | repasse do código do core + seis códigos próprios em `snake_case` (§7.2)                              |
-| Outros (não são base) | resolvedor de parceiro, menu, agregação por tela, centavos ↔ reais, caches, limites de tentativa, log técnico                          | cliente do CMS, `EnviadorDeEmail`, chaves vistas na janela, log técnico      | orquestração (Onboarding, lote), exportação CSV, menu `/api/inicio`, limites de taxa, log técnico                | validação de imagem binária, avisos de contraste, leitura pública com cache, repositório da vitrine   |
+| Componente            | BFF do IB (B1)                                                                                                                         | BFF da Retaguarda (B3)                                                                                           | BFF do CMS (B4)                                                                                       |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| **Rotas**             | tabela `rotasBff`, negar por padrão (B-05); `501` só em `simulada: true` (B-06)                                                        | registro `rotasRetaguarda` com área, caixa, M, R, K (RT-01, §10.4)                                               | rotas da §4.4; repasse 1 para 1 ao core                                                               |
+| **Sessão**            | opaca, no core (`core.sessao`); cookie no web, Bearer no app; desafio de login por CPF, senha e token; cache 10 s (§3.2, §3.4, §4.2.2) | OIDC com segundo fator; `core.sessao_operador`; cookie `SameSite=Strict`; reautenticação de 10 min (§4.2, RT-05) | `core.cms_sessao`; entrada por SSO ou login direto; cookie trocado por `X-Sessao` (§2.1) ⚠ C-04, C-05 |
+| **Permissão**         | `pode()` sobre a fotografia da sessão + produto do parceiro; conta ativa; evento `seguranca.recusa` (§2.4)                             | `podeRetaguarda()` + motivo (`X-Acesso`/`X-Motivo`) + reautenticação + chave (RT-14 a RT-16)                     | **o BFF não confere caixa**: repassa e o core confere por `cms_acesso` (§2.2, R-03)                   |
+| **Cliente do core**   | `/core/v1`, `X-Parceiro`, `X-Canal`, `X-Ator`, `X-Sessao`, 5 s, valida resposta com schema (§4.3)                                      | `/core/v1/admin/*`, `X-Ator: operador:id`, `X-Sessao-Operador`, sem `X-Canal` (§4.1) ⚠ C-06                      | `/core/v1/cms/*` e rotas do SDD-08 com `X-Sessao`; `publico/*` sem sessão (§4.3) ⚠ C-06               |
+| **Tradução de erro**  | `traduzirErro()` → `erroBffSchema`, códigos em `kebab-case` (§7) ⚠ C-03                                                                | `traduzirErroRetaguarda()`, `snake_case`, repasse dos códigos do core (§7.3)                                     | repasse do código do core + seis códigos próprios em `snake_case` (§7.2)                              |
+| Outros (não são base) | resolvedor de parceiro, menu, agregação por tela, centavos ↔ reais, caches, limites de tentativa, log técnico                          | orquestração (Onboarding, lote), exportação CSV, menu `/api/inicio`, limites de taxa, log técnico                | validação de imagem binária, avisos de contraste, leitura pública com cache                           |
 
 ---
 
@@ -175,67 +170,11 @@ flowchart TB
 
 ---
 
-## 4. BFF do Comercial (SDD-B2)
+## 4. Comercial: fora dos BFFs (SDD-B2)
 
-### 4.1 Hoje
+O Comercial **não tem BFF** e não é cliente de nenhum dos três (Tide, 19/12: "Comercial NÃO está ligado ao Core, é independente"; "não tem conexão com nenhuma outra solução"). Ele é uma solução isolada, que usa só os componentes compartilhados (`@ib/ui`, `@ib/tema`) em nível de projeto, e tem um servidor próprio, dentro de `apps/comercial`, que recebe o pedido do Monte seu banco, monta o pacote e o manda por e-mail à Sinergia. Esse servidor não tem sessão, não chama o core, não lê o CMS e não guarda o pedido em banco. Os componentes dele estão no **SDD-B2 §1** e não são repetidos aqui.
 
-```mermaid
-flowchart LR
-  classDef hoje fill:#dceaf7,stroke:#1f5f99,color:#0d2a44
-  classDef ext fill:#eeeeee,stroke:#777777,color:#222222
-
-  FORM["ContactForm<br/>apps/comercial"]:::ext
-  DEMO["leadSender.ts · demoSender<br/>espera 600 a 900 ms, grava na sessão<br/>falha com falha@teste.com"]:::hoje
-  MC["marcaCms.ts<br/>marca da vitrine"]:::hoje
-  CMS["apps/cms<br/>POST e PUT /api/cms/marcas"]:::ext
-  NADA["apps/bff: nenhuma rota do Comercial<br/>nenhum pedido sai do navegador"]:::ext
-
-  FORM --> DEMO
-  FORM --> MC --> CMS
-  DEMO -.->|não chama| NADA
-```
-
-**Legenda.** Hoje não existe BFF do Comercial: o pedido do Monte seu banco fica no navegador (`demoSender`) e só a marca da vitrine sai, direto para o CMS. Não há sessão, permissão, cliente do core nem tradução de erro. **Origem:** SDD-B2 §10.1; `packages/ui/src/contato/leadSender.ts`; histórias H13.3 e H15.7 a H15.9 (E15).
-
-### 4.2 Alvo
-
-```mermaid
-flowchart TB
-  classDef alvo fill:#dff3e4,stroke:#2e7d32,color:#1b3d20
-  classDef ext fill:#eeeeee,stroke:#777777,color:#222222
-  classDef duvida fill:#ffe9cc,stroke:#e67e00,color:#4a2a00
-
-  COM["Site Comercial · bffSender<br/>Idempotency-Key por clique"]:::ext
-  BCMS["BFF do CMS<br/>GET /api/cms/marcas/:marcaId"]:::ext
-  CORE["Core /core/v1/comercial<br/>monta o pacote e o resumo"]:::ext
-  MAIL["Caixa simulada ou provedor"]:::ext
-
-  subgraph B2["apps/bff/src/comercial · BFF do Comercial"]
-    ROT["ROTAS<br/>POST /api/comercial/pedidos, anônima"]:::alvo
-    SES["SESSÃO: não há<br/>X-Sessao ignorado"]:::alvo
-    ORI["PERMISSÃO da borda<br/>Origin em COMERCIAL_ORIGENS,<br/>Content-Type, 16 KB, chave obrigatória"]:::alvo
-    LIM["Limite por IP<br/>5 por hora, chaves já vistas não contam"]:::alvo
-    VAL["Validação<br/>pedidoComercialEnvioSchema, leadSchema sem mudança"]:::alvo
-    CCM["Cliente do CMS<br/>404 → segue sem marca; erro → 503"]:::alvo
-    CLI["CLIENTE DO CORE<br/>CORE_TOKEN_BFF, X-Ator visitante:anonimo<br/>ou sistema:bff-comercial, sem X-Parceiro"]:::alvo
-    ENV["EnviadorDeEmail<br/>memória → caixa simulada → produção"]:::alvo
-    ERR["TRADUÇÃO DE ERRO<br/>tabela 7.2, erro, mensagem, campos"]:::alvo
-    LOG["Log técnico"]:::alvo
-    D2["⚠ C-02 módulo ou processo próprio<br/>⚠ C-03 snake_case no mesmo processo<br/>do B1 em kebab-case"]:::duvida
-  end
-
-  COM --> ROT --> ORI --> LIM --> VAL --> CCM
-  ROT --- SES
-  CCM --> BCMS
-  VAL --> CLI
-  CLI -- "POST pedidos; GET notificacao" --> CORE
-  CLI --> ENV --> MAIL
-  ENV -- "POST notificacoes" --> CLI
-  CLI --> ERR --> LOG
-  ERR --- D2
-```
-
-**Legenda.** Os passos 1 a 9 da §4.1 do SDD-B2, na ordem: origem e chave, limite por IP, validação, marca no CMS, registro no core (que monta o pacote e o resumo), consulta se o e-mail já saiu, envio e registro do resultado. Não há **sessão** nem matriz: a **permissão** é a da borda (origem na lista, limite, chave). O **cliente do core** fala só com `/core/v1/comercial/*`, sem `X-Parceiro` (o pedido é da plataforma). A retaguarda lê o pedido pelo BFF da Retaguarda, nunca por este módulo. O módulo não importa nada de `sessoes.ts` (§10.3). **Origem:** SDD-B2 §1 (Caminho), §2.1, §2.2, §4.1, §4.2, §7, §10.2 (etapas C2, C4, C5); histórias H15.7 a H15.9 (E15). Dúvidas: C-02, C-03.
+Divergência com o código de hoje (registrada, sem mudar código): o Comercial grava a marca da vitrine no `apps/cms` (`marcaCms.ts`) e repassa rotas ao IB na prévia; ver `conteineres.md` DV-3 e DV-7 e SDD-B2 §10.1.
 
 ---
 
@@ -321,7 +260,7 @@ flowchart LR
   classDef ext fill:#eeeeee,stroke:#777777,color:#222222
   classDef fora fill:#f9d6d5,stroke:#b3261e,color:#4a0d0a
 
-  COM["Comercial · marcaCms.ts"]:::ext
+  COM["✖ Comercial · marcaCms.ts<br/>sai no alvo (Tide, 19/12)"]:::fora
   IB["✖ IB · obterMarca<br/>chama o CMS sem passar pelo BFF"]:::fora
 
   subgraph CMS["apps/cms/src"]
@@ -336,7 +275,7 @@ flowchart LR
   SRV --> REP
 ```
 
-**Legenda.** Hoje o "CMS" é só um servidor de marcas num arquivo local, sem login e sem core: não há **sessão**, **permissão**, **cliente do core** nem **tradução** (o erro é o da validação local). Serve a marca da vitrine ao Comercial e a marca ao IB, que chama direto (caminho marcado com ✖; no alvo, quem chama é o BFF do IB). **Origem:** código de `apps/cms/src` em 19/12; SDD-B4 §10.1.
+**Legenda.** Hoje o "CMS" é só um servidor de marcas num arquivo local, sem login e sem core: não há **sessão**, **permissão**, **cliente do core** nem **tradução** (o erro é o da validação local). Serve a marca da vitrine ao Comercial e a marca ao IB, que chama direto (caminhos marcados com ✖). No alvo, quem chama é o BFF do IB, e o Comercial **deixa de chamar o CMS**: a marca do Monte seu banco fica no navegador e segue com o pedido ao servidor do Comercial (Tide, 19/12; SDD-B2). **Origem:** código de `apps/cms/src` em 19/12; SDD-B4 §10.1.
 
 ### 6.2 Alvo
 
@@ -349,7 +288,6 @@ flowchart TB
   TEL["Telas do CMS<br/>apps/cms-web, D-11"]:::ext
   RET["Retaguarda<br/>botão CMS"]:::ext
   B1["BFF do IB"]:::ext
-  B2["BFF do Comercial"]:::ext
   CORE["Core /core/v1/cms e rotas do SDD-08<br/>confere cms_acesso e papéis"]:::ext
   TEMA["packages/tema e cms-verificacao.ts"]:::ext
 
@@ -361,8 +299,7 @@ flowchart TB
     PER["PERMISSÃO: só no core<br/>o BFF não confere caixa"]:::alvo
     IMG["Validação de imagem binária<br/>assinatura, SVG seguro, 2 MB → base64"]:::alvo
     AVI["Avisos de contraste e texto<br/>não bloqueiam"]:::alvo
-    PUB["Leitura pública<br/>vitrine primeiro, depois marca publicada<br/>cache 30 s; versão exata com cache longo"]:::alvo
-    VIT["Repositório da vitrine<br/>arquivo, como hoje"]:::alvo
+    PUB["Leitura pública<br/>marca publicada<br/>cache 30 s; versão exata com cache longo"]:::alvo
     CLI["CLIENTE DO CORE<br/>CORE_TOKEN_CMS + X-Sessao<br/>publico sem sessão"]:::alvo
     ERR["TRADUÇÃO DE ERRO<br/>repasse do core + 6 códigos, snake_case"]:::alvo
     LOG["Log técnico"]:::alvo
@@ -372,20 +309,18 @@ flowchart TB
   TEL --> ROT
   RET --> SSO
   B1 --> PUB
-  B2 --> PUB
   SSO --> SES
   ROT --> SES --> ORI --> PER
   PER --> CLI
   ROT --> IMG --> CLI
   ROT --> AVI --> TEMA
-  PUB --> VIT
   PUB --> CLI
   CLI --> CORE
   CLI --> ERR --> LOG
   SSO --- D5
 ```
 
-**Legenda.** O `apps/cms` de hoje vira o BFF do CMS e mantém as três rotas da vitrine. A **sessão** vem do SSO (ticket de uso único emitido pelo core a pedido do BFF da Retaguarda) ou do login direto, e o cookie é trocado por `X-Sessao` em toda chamada. Diferente dos outros BFFs, a **permissão** fica só no core: o BFF não guarda a matriz do CMS e repassa (o core acha o operador pela sessão e confere `cms_acesso`, R-03). O **cliente do core** tem duas faces: com sessão (`/core/v1/cms/*`, rotas do SDD-08) e sem sessão (`publico/*`, para o BFF do IB e o do Comercial). A **tradução** repassa o código do core e acrescenta os seis da §7.2. Publicar só acontece pelo workflow do SDD-08; nenhuma rota do BFF grava o ponteiro (R-19). **Origem:** SDD-B4 §1 (Caminho), §2.1, §2.2, §4.1, §4.3, §4.4, §4.6, §5 (R-01 a R-07, R-13, R-24 a R-27), §7.2, §10.2 (K3, K4, K6); D4 e D2 do handoff; histórias H15.1 a H15.3, H15.24 a H15.32 (E15). Dúvidas: C-04, C-05, C-06.
+**Legenda.** O `apps/cms` de hoje vira o BFF do CMS; as três rotas da vitrine **saem**, porque o Comercial não fala com o CMS (Tide, 19/12; o SDD-B4 D-12 ainda as mantém e precisa ser revisto). A **sessão** vem do SSO (ticket de uso único emitido pelo core a pedido do BFF da Retaguarda) ou do login direto, e o cookie é trocado por `X-Sessao` em toda chamada. Diferente dos outros BFFs, a **permissão** fica só no core: o BFF não guarda a matriz do CMS e repassa (o core acha o operador pela sessão e confere `cms_acesso`, R-03). O **cliente do core** tem duas faces: com sessão (`/core/v1/cms/*`, rotas do SDD-08) e sem sessão (`publico/*`, para o BFF do IB). A **tradução** repassa o código do core e acrescenta os seis da §7.2. Publicar só acontece pelo workflow do SDD-08; nenhuma rota do BFF grava o ponteiro (R-19). **Origem:** SDD-B4 §1 (Caminho), §2.1, §2.2, §4.1, §4.3, §4.4, §4.6, §5 (R-01 a R-07, R-13, R-24 a R-27), §7.2, §10.2 (K3, K4, K6); D4 e D2 do handoff; histórias H15.1 a H15.3, H15.24 a H15.32 (E15). Dúvidas: C-04, C-05, C-06.
 
 Observação de desenho (não é divergência): o BFF do CMS é o único que **não confere permissão antes** do core. Os SDDs B1 e B3 conferem antes e o core reconfere ("recusar cedo"). No CMS a matriz é pequena (três caixas) e o custo de uma chamada a mais é baixo; se o Tide quiser o mesmo padrão em todos, basta o BFF do CMS guardar o nível do operador na sessão (`GET /core/v1/cms/sessoes/atual` já devolve) e recusar `edicao` antes de chamar o core.
 
@@ -393,22 +328,22 @@ Observação de desenho (não é divergência): o BFF do CMS é o único que **n
 
 ## 7. Dúvidas (onde as fontes divergem)
 
-Cada dúvida cita as fontes que divergem e traz a recomendação. Nenhuma bloqueia as primeiras etapas (B0 a B2, C0 a C3, M0 a M3, K0 a K3); até o Tide responder, os devs seguem a recomendação.
+Cada dúvida cita as fontes que divergem e traz a recomendação. Nenhuma bloqueia as primeiras etapas (B0 a B2, M0 a M3, K0 a K3); até o Tide responder, os devs seguem a recomendação.
 
-| Id       | Ponto                                        | O que diz cada fonte                                                                                                                                                                                                                                                                                                     | Recomendação                                                                                                                                                                                                                                                                    |
-| -------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **C-01** | Quem fala com o core                         | `arquitetura.md`, tabela de fronteiras: "só os dois BFFs falam com ele" (clientes e retaguarda). SDD-B4 §2.1 e SDD-08 D-03: o BFF do CMS chama o core com `CORE_TOKEN_CMS`, um terceiro chamador.                                                                                                                        | Atualizar `arquitetura.md` para "só os BFFs falam com o core: clientes (com o módulo Comercial), retaguarda e CMS, cada um com o seu token". A regra que importa continua: tela nunca fala com o core. Cartão de arquiteto, só texto.                                           |
-| **C-02** | BFF do Comercial: módulo ou processo         | O cartão e a série de SDDs tratam como "quatro BFFs". SDD-B2 B2-01 recomenda **módulo** dentro de `apps/bff`. SDD-B1 §1.4: "um BFF só para IB web e app" (não fala do Comercial).                                                                                                                                        | Módulo em `apps/bff/src/comercial/`, com rotas, limites e tradução próprios e sem importar a sessão do IB (como o B2 já pede). Separar em processo só se a hospedagem exigir exposição diferente (público e anônimo × com login). Neste documento ele conta como um dos quatro. |
-| **C-03** | Formato dos códigos de erro                  | SDD-B1 §7: `kebab-case` (`sem-permissao`). SDD-B2 §7, SDD-B3 §7 e SDD-B4 §4.1: `snake_case`, igual ao core. Dentro do mesmo processo `apps/bff`, o módulo Comercial responderia em `snake_case` e o IB em `kebab-case`.                                                                                                  | Seguir a DR-12 do SDD-B3: `snake_case` em todos os BFFs. O BFF do IB migra junto da etapa B1 (o IB e o app passam a aceitar os dois) e B5 (o BFF troca). Até lá, `nao-encontrado` e `validacao` de hoje continuam.                                                              |
-| **C-04** | SSO da retaguarda para o CMS                 | SDD-B3 §4.2 e rota `GET /api/cms/entrar`: o botão só redireciona para `CMS_URL_PUBLICA` e o CMS faz o próprio login OIDC no mesmo provedor (sem ticket). SDD-B4 §1, §3.4, §4.4 e R-04: ticket de uso único emitido pelo core (`POST /core/v1/admin/cms/sso`) e rota `POST /api/retaguarda/cms/sso` no BFF da retaguarda. | Se o Tide aprovar o OIDC (DR-02 do B3), seguir o **B3**: o BFF do CMS vira cliente OIDC do mesmo provedor, e a tabela `core.cms_sso_ticket` e as duas rotas de ticket não são feitas. O ticket do B4 fica como plano B só se não houver provedor corporativo.                   |
-| **C-05** | Identidade do operador e login direto no CMS | SDD-B4 §4.3 e D-02: login direto `POST /core/v1/cms/sessoes` com e-mail, senha e segundo fator, "do SDD do BFF da retaguarda". SDD-B3 §4.2 e RT-03: o operador entra **só** por OIDC; não há senha no core.                                                                                                              | Uma identidade só, a do B3 (OIDC com segundo fator no provedor). A etapa K6 do B4 vira "login OIDC direto no CMS"; `loginCmsSchema` com senha sai. O acesso continua separado por sistema (`cms_acesso` × matriz da retaguarda), como D4 pede.                                  |
-| **C-06** | Nome do cabeçalho de sessão para o core      | SDD-B1 §4.3: `X-Sessao` com o **id** da sessão, e `X-Sessao-Segredo-Hash` para resolver. SDD-B3 §4.1: `X-Sessao-Operador`. SDD-B4 §4.1: `X-Sessao`, e o core acha a sessão "pelo resumo" (hash). Hoje, `X-Sessao` é o que o **cliente** manda ao BFF do IB (com o `userId`), outro significado.                          | Padronizar no SDD-00 §4.1: `X-Sessao: <id da sessão>` em todos os BFFs (o core sabe pelo token se é sessão de cliente, de operador ou do CMS) e `X-Sessao-Segredo-Hash` só na rota que resolve a sessão a partir do cookie. O `X-Sessao` vindo do navegador some na etapa B5.   |
-| **C-07** | Tempo de sessão                              | SDD-B1 D-B01: 10 min parado e 8 h. SDD-B3 DR-11 e SDD-B4 D-13: 15 min parado e 8 h. Os três estão `[aberto]`.                                                                                                                                                                                                            | Aceitar a diferença por público: 10 min para cliente (canal bancário, mais exposto) e 15 min para operador da Sinergia; 8 h no total para todos. Cada valor numa variável de ambiente do BFF, para mudar sem código.                                                            |
-| **C-08** | Quem gera a `Idempotency-Key` na retaguarda  | SDD-00 §6.2 e SDD-08 §10.3: "o BFF da retaguarda gera por envio". SDD-B3 RT-20: a **tela** gera (UUID por intenção) e o BFF só confere e repassa. SDD-B1 B-26 e SDD-B2 §4.1 também pedem a tela.                                                                                                                         | Seguir o B3 (a tela gera em todos os BFFs; o BFF só deriva `K:parte` nas orquestrações, RT-21). Corrigir o texto do SDD-00 §6.2 e do SDD-08 §10.3 num cartão de arquiteto.                                                                                                      |
+| Id       | Ponto                                        | O que diz cada fonte                                                                                                                                                                                                                                                                                                     | Recomendação                                                                                                                                                                                                                                                                  |
+| -------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **C-01** | Quem fala com o core                         | `arquitetura.md`, tabela de fronteiras: "só os dois BFFs falam com ele" (clientes e retaguarda). SDD-B4 §2.1 e SDD-08 D-03: o BFF do CMS chama o core com `CORE_TOKEN_CMS`, um terceiro chamador.                                                                                                                        | Atualizar `arquitetura.md` para "só os BFFs falam com o core: clientes (IB web e app), retaguarda e CMS, cada um com o seu token; o Comercial não fala com o core". A regra que importa continua: tela nunca fala com o core. Cartão de arquiteto, só texto.                  |
+| **C-02** | BFF do Comercial: módulo ou processo         | **Fechada pelo Tide em 19/12:** o Comercial é independente e não tem BFF. A versão anterior do SDD-B2 propunha um módulo em `apps/bff`.                                                                                                                                                                                  | Nenhuma. O pedido sai pelo servidor do próprio Comercial (SDD-B2). `apps/bff` não ganha rota do Comercial.                                                                                                                                                                    |
+| **C-03** | Formato dos códigos de erro                  | SDD-B1 §7: `kebab-case` (`sem-permissao`). SDD-B3 §7 e SDD-B4 §4.1: `snake_case`, igual ao core. (O servidor do Comercial, SDD-B2, não é BFF e tem os próprios códigos.)                                                                                                                                                 | Seguir a DR-12 do SDD-B3: `snake_case` em todos os BFFs. O BFF do IB migra junto da etapa B1 (o IB e o app passam a aceitar os dois) e B5 (o BFF troca). Até lá, `nao-encontrado` e `validacao` de hoje continuam.                                                            |
+| **C-04** | SSO da retaguarda para o CMS                 | SDD-B3 §4.2 e rota `GET /api/cms/entrar`: o botão só redireciona para `CMS_URL_PUBLICA` e o CMS faz o próprio login OIDC no mesmo provedor (sem ticket). SDD-B4 §1, §3.4, §4.4 e R-04: ticket de uso único emitido pelo core (`POST /core/v1/admin/cms/sso`) e rota `POST /api/retaguarda/cms/sso` no BFF da retaguarda. | Se o Tide aprovar o OIDC (DR-02 do B3), seguir o **B3**: o BFF do CMS vira cliente OIDC do mesmo provedor, e a tabela `core.cms_sso_ticket` e as duas rotas de ticket não são feitas. O ticket do B4 fica como plano B só se não houver provedor corporativo.                 |
+| **C-05** | Identidade do operador e login direto no CMS | SDD-B4 §4.3 e D-02: login direto `POST /core/v1/cms/sessoes` com e-mail, senha e segundo fator, "do SDD do BFF da retaguarda". SDD-B3 §4.2 e RT-03: o operador entra **só** por OIDC; não há senha no core.                                                                                                              | Uma identidade só, a do B3 (OIDC com segundo fator no provedor). A etapa K6 do B4 vira "login OIDC direto no CMS"; `loginCmsSchema` com senha sai. O acesso continua separado por sistema (`cms_acesso` × matriz da retaguarda), como D4 pede.                                |
+| **C-06** | Nome do cabeçalho de sessão para o core      | SDD-B1 §4.3: `X-Sessao` com o **id** da sessão, e `X-Sessao-Segredo-Hash` para resolver. SDD-B3 §4.1: `X-Sessao-Operador`. SDD-B4 §4.1: `X-Sessao`, e o core acha a sessão "pelo resumo" (hash). Hoje, `X-Sessao` é o que o **cliente** manda ao BFF do IB (com o `userId`), outro significado.                          | Padronizar no SDD-00 §4.1: `X-Sessao: <id da sessão>` em todos os BFFs (o core sabe pelo token se é sessão de cliente, de operador ou do CMS) e `X-Sessao-Segredo-Hash` só na rota que resolve a sessão a partir do cookie. O `X-Sessao` vindo do navegador some na etapa B5. |
+| **C-07** | Tempo de sessão                              | SDD-B1 D-B01: 10 min parado e 8 h. SDD-B3 DR-11 e SDD-B4 D-13: 15 min parado e 8 h. Os três estão `[aberto]`.                                                                                                                                                                                                            | Aceitar a diferença por público: 10 min para cliente (canal bancário, mais exposto) e 15 min para operador da Sinergia; 8 h no total para todos. Cada valor numa variável de ambiente do BFF, para mudar sem código.                                                          |
+| **C-08** | Quem gera a `Idempotency-Key` na retaguarda  | SDD-00 §6.2 e SDD-08 §10.3: "o BFF da retaguarda gera por envio". SDD-B3 RT-20: a **tela** gera (UUID por intenção) e o BFF só confere e repassa. SDD-B1 B-26 também pede a tela.                                                                                                                                        | Seguir o B3 (a tela gera em todos os BFFs; o BFF só deriva `K:parte` nas orquestrações, RT-21). Corrigir o texto do SDD-00 §6.2 e do SDD-08 §10.3 num cartão de arquiteto.                                                                                                    |
 
 ## 8. O que muda para cada um
 
-- **Backend:** monta os componentes alvo na ordem das etapas de cada SDD (B2 a B7, C1 a C5, M1 a M6, K1 a K6). Os cinco componentes de base têm o mesmo nome em todos os BFFs (`rotas`, `sessao`, `permissao` ou conferências, `clienteCore`, `erros`), para quem passa de um para outro achar as mesmas peças.
-- **Front-web:** o IB deixa de ler a marca direto do CMS (etapa B3 do B1) e de mandar `X-Sessao` (B5); a retaguarda deixa o proxy de `/core/admin` (M3); o Comercial liga o `bffSender` (C4).
+- **Backend:** monta os componentes alvo na ordem das etapas de cada SDD (B2 a B7, M1 a M6, K1 a K6); nenhum BFF ganha rota do Comercial, e as rotas da vitrine saem do `apps/cms`. Os cinco componentes de base têm o mesmo nome em todos os BFFs (`rotas`, `sessao`, `permissao` ou conferências, `clienteCore`, `erros`), para quem passa de um para outro achar as mesmas peças.
+- **Front-web:** o IB deixa de ler a marca direto do CMS (etapa B3 do B1) e de mandar `X-Sessao` (B5); a retaguarda deixa o proxy de `/core/admin` (M3); o Comercial deixa de chamar o CMS e o IB e passa a mandar o pedido ao próprio servidor (SDD-B2, etapas C1 a C4).
 - **Front-mobile:** login, `X-Canal: app`, `X-Parceiro` e Bearer (etapa B5 do B1).
 - **Arquiteto:** C-01, C-06 e C-08 viram cartões de texto (`arquitetura.md`, SDD-00, SDD-08) depois da resposta do Tide.

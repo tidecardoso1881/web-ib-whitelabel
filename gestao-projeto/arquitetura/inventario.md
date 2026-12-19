@@ -75,16 +75,17 @@ flowchart LR
 
 ### 2.2 `apps/comercial` — site Comercial e Monte seu banco
 
-| Item              | Hoje                                                                                                                                                                                      |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| O que faz         | Landing e editor de marca (`src/features/vitrine`). É também a **porta de entrada** do ambiente de dev: serve na porta base e faz proxy para IB, retaguarda, CMS, BFF e core              |
-| Tecnologias       | Vite 8, React 19.3, Tailwind 4.3, React Router 8.5, `@ib/ui`, `@ib/tema`, `@ib/contratos`                                                                                                 |
-| Porta             | porta base                                                                                                                                                                                |
-| Rotas que expõe   | Telas da vitrine; proxy de `/__ib/`, `/retaguarda/`, `/api/`, `/api/cms/`, `/core/admin/` (`scripts/servir-apps.mjs`)                                                                     |
-| Chama             | CMS: `POST /api/cms/marcas` e `PUT /api/cms/marcas/{id}` (`src/features/vitrine/editor/marcaCms.ts`)                                                                                      |
-| Simulado          | O formulário de contato não é enviado a nenhum servidor; a prévia mostra o IB de verdade em modo simulado (provisório pelo `arquitetura.md`)                                              |
-| Testes            | 3 arquivos de unidade; e2e em `e2e/vitrine` e `e2e/contato`                                                                                                                               |
-| Falta para o alvo | SDD-B2: envio do pedido (lead + marca) a `apps/bff/src/comercial/`, que grava no core e manda e-mail simulado; prévia com telas próprias, sem o IB por dentro (`arquitetura.md`, passo 3) |
+| Item              | Hoje                                                                                                                                                                                                                                                           |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| O que faz         | Landing e editor de marca (`src/features/vitrine`). É também a **porta de entrada** do ambiente de dev: serve na porta base e faz proxy para IB, retaguarda, CMS, BFF e core ⚠ DI-07                                                                           |
+| Tecnologias       | Vite 8, React 19.3, Tailwind 4.3, React Router 8.5, `@ib/ui`, `@ib/tema`, `@ib/contratos`                                                                                                                                                                      |
+| Porta             | porta base                                                                                                                                                                                                                                                     |
+| Rotas que expõe   | Telas da vitrine; proxy de `/__ib/`, `/retaguarda/`, `/api/`, `/api/cms/`, `/core/admin/` (`scripts/servir-apps.mjs`)                                                                                                                                          |
+| Chama             | CMS: `POST /api/cms/marcas` e `PUT /api/cms/marcas/{id}` (`src/features/vitrine/editor/marcaCms.ts`) ⚠ DI-08; IB pelo proxy da prévia ⚠ DI-07                                                                                                                  |
+| Usa de outros     | `@ib/ui` e `@ib/tema` (permitido: componentes compartilhados); `@ib/contratos/sessao` em `BrandEditor.tsx` (lê a sessão do IB) e `@ib/contratos/bancos` na prévia ⚠ DI-08                                                                                      |
+| Simulado          | O formulário de contato não sai do navegador (`demoSender`); só na demo vai à caixa de e-mail local (`caixaSender`, `/api/mensagens`); a prévia mostra o IB de verdade em modo simulado                                                                        |
+| Testes            | 3 arquivos de unidade; e2e em `e2e/vitrine` e `e2e/contato`                                                                                                                                                                                                    |
+| Falta para o alvo | Solução isolada (Tide, 19/12): SDD-B2, servidor próprio do Comercial que recebe o pedido (lead + marca), monta o pacote e manda o e-mail à Sinergia, sem core, BFF, CMS nem banco; marca no navegador, sem CMS; prévia com telas próprias, sem o IB por dentro |
 
 ### 2.3 `apps/retaguarda` — operadores
 
@@ -112,30 +113,30 @@ flowchart LR
 
 ### 2.5 `apps/bff` — BFF dos clientes (IB web e app)
 
-| Item              | Hoje                                                                                                                                                                                                                                                                                     |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| O que faz         | Confere a sessão, autoriza a conta, converte centavos ↔ reais, monta extrato e transferência a partir do core                                                                                                                                                                            |
-| Tecnologias       | Node 24 `node:http` puro (sem framework), TypeScript rodando direto, zod 4.6, `@ib/contratos`                                                                                                                                                                                            |
-| Porta             | base + 11 (`BFF_PORT`), 127.0.0.1                                                                                                                                                                                                                                                        |
-| Rotas que expõe   | `GET /api/contas`; `GET /api/contas/{conta}`; `GET .../saldo`; `GET .../lancamentos`; `GET .../lancamentos/{id}`; `POST .../transferencias` (só TEF imediata). Qualquer outra → `501 nao_implementado` (`src/servidor.ts`)                                                               |
-| Chama             | Core em `CORE_URL` ou base + 9: `/core/contas/{id}`, `/core/contas/{id}/lancamentos`, `POST /core/transferencias` (`src/clienteCore.ts`)                                                                                                                                                 |
-| Simulado          | **Sessão fixa**: cabeçalho `X-Sessao` com `usuario-demo` (3 contas) ou `usuario-atlas` (1 conta), sem login, senha ou cookie; CNPJ e categoria das contas fixos no código (`src/sessoes.ts`)                                                                                             |
-| Segurança hoje    | Valida entrada com zod; corpo até 16 KB; `Cache-Control: no-store`; `403` para conta de outra sessão; centavos só por `centavos()`, que recusa mais de duas casas. **Falta:** token de serviço para o core, `X-Parceiro`, `X-Ator`, `Idempotency-Key` em cabeçalho, log, limite de taxa  |
-| Testes            | 1 arquivo (`src/servidor.test.ts`), com core falso (`ClienteCore`)                                                                                                                                                                                                                       |
-| Falta para o alvo | SDD-B1: login CPF + senha + token, cookie opaco, parceiro pelo domínio, tabela rota → permissão, menu, `X-Canal`, catálogo de erros, rotas de Pix, pagamentos, aprovações; SDD-00 F4: token e cabeçalhos do core; SDD-B2: módulo `src/comercial/`. Ver DI-05 (formato do código de erro) |
+| Item              | Hoje                                                                                                                                                                                                                                                                                                       |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| O que faz         | Confere a sessão, autoriza a conta, converte centavos ↔ reais, monta extrato e transferência a partir do core                                                                                                                                                                                              |
+| Tecnologias       | Node 24 `node:http` puro (sem framework), TypeScript rodando direto, zod 4.6, `@ib/contratos`                                                                                                                                                                                                              |
+| Porta             | base + 11 (`BFF_PORT`), 127.0.0.1                                                                                                                                                                                                                                                                          |
+| Rotas que expõe   | `GET /api/contas`; `GET /api/contas/{conta}`; `GET .../saldo`; `GET .../lancamentos`; `GET .../lancamentos/{id}`; `POST .../transferencias` (só TEF imediata). Qualquer outra → `501 nao_implementado` (`src/servidor.ts`)                                                                                 |
+| Chama             | Core em `CORE_URL` ou base + 9: `/core/contas/{id}`, `/core/contas/{id}/lancamentos`, `POST /core/transferencias` (`src/clienteCore.ts`)                                                                                                                                                                   |
+| Simulado          | **Sessão fixa**: cabeçalho `X-Sessao` com `usuario-demo` (3 contas) ou `usuario-atlas` (1 conta), sem login, senha ou cookie; CNPJ e categoria das contas fixos no código (`src/sessoes.ts`)                                                                                                               |
+| Segurança hoje    | Valida entrada com zod; corpo até 16 KB; `Cache-Control: no-store`; `403` para conta de outra sessão; centavos só por `centavos()`, que recusa mais de duas casas. **Falta:** token de serviço para o core, `X-Parceiro`, `X-Ator`, `Idempotency-Key` em cabeçalho, log, limite de taxa                    |
+| Testes            | 1 arquivo (`src/servidor.test.ts`), com core falso (`ClienteCore`)                                                                                                                                                                                                                                         |
+| Falta para o alvo | SDD-B1: login CPF + senha + token, cookie opaco, parceiro pelo domínio, tabela rota → permissão, menu, `X-Canal`, catálogo de erros, rotas de Pix, pagamentos, aprovações; SDD-00 F4: token e cabeçalhos do core. Não ganha rota do Comercial (Tide, 19/12; SDD-B2). Ver DI-05 (formato do código de erro) |
 
 ### 2.6 `apps/cms` — marcas
 
-| Item              | Hoje                                                                                                                                                                                                                                                                                                  |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| O que faz         | Guarda a marca montada na vitrine e a devolve para o IB                                                                                                                                                                                                                                               |
-| Tecnologias       | Node `node:http`, zod 4.6, `@ib/tema` (`brandSchema`), `@ib/contratos/marcas`                                                                                                                                                                                                                         |
-| Porta             | base + 8 (`CMS_PORT`), 127.0.0.1                                                                                                                                                                                                                                                                      |
-| Rotas que expõe   | `POST /api/cms/marcas`; `GET /api/cms/marcas/{id}`; `PUT /api/cms/marcas/{id}` (`src/servidor.ts`). Corpo até 8 MB; imagem PNG, JPEG, WebP ou SVG seguro até 2 MB (`src/validacao.ts`)                                                                                                                |
-| Chama             | ninguém                                                                                                                                                                                                                                                                                               |
-| Simulado          | Sem login: quem souber o id lê e altera a marca. Grava em **arquivo próprio** `apps/cms/.dados/marcas.json`, com fila que serializa as escritas (`src/repositorio.ts`)                                                                                                                                |
-| Testes            | 1 arquivo (`src/servidor.test.ts`)                                                                                                                                                                                                                                                                    |
-| Falta para o alvo | SDD-B4: vira o **BFF do CMS**, com login e SSO da retaguarda, Novo parceiro, Base de parceiros, rascunho, versões e publicação pelo workflow (SDD-08); marca de parceiro passa a morar nas tabelas `core.cms_*`, gravadas só pelo core. O arquivo fica **só para a vitrine** (SDD-B4 D-12). Ver DI-02 |
+| Item              | Hoje                                                                                                                                                                                                                                                                                                                                                                                                 |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| O que faz         | Guarda a marca montada na vitrine e a devolve para o IB                                                                                                                                                                                                                                                                                                                                              |
+| Tecnologias       | Node `node:http`, zod 4.6, `@ib/tema` (`brandSchema`), `@ib/contratos/marcas`                                                                                                                                                                                                                                                                                                                        |
+| Porta             | base + 8 (`CMS_PORT`), 127.0.0.1                                                                                                                                                                                                                                                                                                                                                                     |
+| Rotas que expõe   | `POST /api/cms/marcas`; `GET /api/cms/marcas/{id}`; `PUT /api/cms/marcas/{id}` (`src/servidor.ts`). Corpo até 8 MB; imagem PNG, JPEG, WebP ou SVG seguro até 2 MB (`src/validacao.ts`)                                                                                                                                                                                                               |
+| Chama             | ninguém                                                                                                                                                                                                                                                                                                                                                                                              |
+| Simulado          | Sem login: quem souber o id lê e altera a marca. Grava em **arquivo próprio** `apps/cms/.dados/marcas.json`, com fila que serializa as escritas (`src/repositorio.ts`)                                                                                                                                                                                                                               |
+| Testes            | 1 arquivo (`src/servidor.test.ts`)                                                                                                                                                                                                                                                                                                                                                                   |
+| Falta para o alvo | SDD-B4: vira o **BFF do CMS**, com login e SSO da retaguarda, Novo parceiro, Base de parceiros, rascunho, versões e publicação pelo workflow (SDD-08); marca de parceiro passa a morar nas tabelas `core.cms_*`, gravadas só pelo core. O SDD-B4 D-12 deixava o arquivo **só para a vitrine**; pela regra do Tide de 19/12, a vitrine sai do CMS (o Comercial não fala com o CMS). Ver DI-02 e DI-08 |
 
 ### 2.7 `apps/core` — core bancário simulado
 
@@ -203,13 +204,18 @@ flowchart LR
   subgraph telas["Telas"]
     IB["IB web"]
     APP["App"]
-    COM["Comercial"]
     RET["Retaguarda"]
     CMSU["Telas do CMS<br/>não existem"]
   end
 
+  subgraph comercial["Comercial · solução isolada"]
+    COM["apps/comercial<br/>só @ib/ui e @ib/tema"]
+    SCOM["servidor do Comercial<br/>SDD-B2, sem banco<br/>não existe"]
+  end
+  MAIL["e-mail à Sinergia<br/>caixa simulada no teste"]
+
   subgraph bffs["BFFs"]
-    BFF["apps/bff<br/>SDD-B1 e SDD-B2<br/>existe, parcial"]
+    BFF["apps/bff<br/>SDD-B1<br/>existe, parcial"]
     BFFR["apps/bff-retaguarda<br/>SDD-B3<br/>não existe"]
     BFFC["apps/cms vira BFF do CMS<br/>SDD-B4<br/>existe só a vitrine"]
   end
@@ -219,8 +225,8 @@ flowchart LR
 
   IB --> BFF
   APP --> BFF
-  COM -- "pedido, SDD-B2" --> BFF
-  COM -- "marca da vitrine" --> BFFC
+  COM -- "pedido, SDD-B2" --> SCOM
+  SCOM -- "pacote por e-mail" --> MAIL
   RET --> BFFR
   CMSU --> BFFC
   BFF -- "CORE_TOKEN_BFF" --> CORE
@@ -230,10 +236,10 @@ flowchart LR
   CORE -- "só o core grava" --> DB
 
   classDef falta stroke-dasharray: 5 5
-  class BFFR,CMSU,DB falta
+  class BFFR,CMSU,DB,SCOM falta
 ```
 
-**Legenda.** Desenho do alvo montado com o SDD-00 §2.1 (quem fala com o core e com qual token), o SDD-B1 (um BFF só para web e app), o SDD-B2 (Comercial dentro de `apps/bff`), o SDD-B3 (`apps/bff-retaguarda`) e o SDD-B4 (CMS com BFF próprio). Caixa com **borda tracejada = ainda não existe** no código. O texto em cada caixa diz o SDD de origem e o estado de hoje. As setas marcadas **DI-03** e **DI-04** são pontos em que as fontes divergem (seção 7). **Fonte:** SDD-00, SDD-B1 a SDD-B4; `arquitetura.md` para a regra "só o core grava".
+**Legenda.** Desenho do alvo montado com o SDD-00 §2.1 (quem fala com o core e com qual token), o SDD-B1 (um BFF só para web e app), o SDD-B2 (Comercial isolado, com servidor próprio e sem ligação com core, BFF, CMS, IB ou retaguarda; Tide, 19/12), o SDD-B3 (`apps/bff-retaguarda`) e o SDD-B4 (CMS com BFF próprio). Caixa com **borda tracejada = ainda não existe** no código. O texto em cada caixa diz o SDD de origem e o estado de hoje. As setas marcadas **DI-03** e **DI-04** são pontos em que as fontes divergem (seção 7). **Fonte:** SDD-00, SDD-B1 a SDD-B4; `arquitetura.md` para a regra "só o core grava".
 
 ### 6.1 Por domínio
 
@@ -271,12 +277,13 @@ flowchart LR
 Cada dúvida tem a recomendação do arquiteto. Nenhuma trava o trabalho de hoje; quem decide é o Tide.
 
 - **DI-01 [aberto] Retaguarda chama o core direto.** `arquitetura.md` ("Retaguarda não pode usar core direto") e SDD-B3 §1 ("nunca chama o core direto") contra o código (`apps/retaguarda/src/admin.ts` + proxy `^/core/admin/` em `scripts/servir-apps.mjs` e `scripts/demo/iniciar.mjs`). O SDD-00 §10.1 aceita isso como provisório até o BFF da retaguarda existir. Hoje o `/core/admin/*` não tem autenticação e fica exposto pela porta base. **Recomendação:** manter só em dev e demonstração até a etapa M1 do SDD-B3; nenhum ambiente com dado real antes de M3. Vale também uma regra na checagem de fronteiras que proíba a string `/core/` dentro de `apps/{ib,comercial,retaguarda,app}`, quando M3 entrar.
-- **DI-02 [aberto] CMS guarda dado em arquivo próprio.** `arquitetura.md` diz que o banco pertence ao core e que BFF não guarda dado de negócio; o SDD-B4 §3 manda a marca de parceiro para `core.cms_*`. Hoje `apps/cms` grava `apps/cms/.dados/marcas.json` e o SDD-B4 D-12 mantém esse arquivo para a vitrine. **Recomendação:** aceitar o arquivo só para a marca anônima da vitrine (é rascunho de visitante, não dado de cliente) e registrar a exceção no `arquitetura.md` quando o SDD-B4 for aprovado.
+- **DI-02 [aberto] CMS guarda dado em arquivo próprio.** `arquitetura.md` diz que o banco pertence ao core e que BFF não guarda dado de negócio; o SDD-B4 §3 manda a marca de parceiro para `core.cms_*`. Hoje `apps/cms` grava `apps/cms/.dados/marcas.json` e o SDD-B4 D-12 mantém esse arquivo para a vitrine. **Recomendação (revista em 19/12):** a vitrine sai do CMS, porque o Comercial não fala com o CMS (DI-08); com isso o arquivo deixa de ser necessário e o CMS guarda só pelo core.
 - **DI-03 [aberto] Quem busca a marca para o IB.** O diagrama "Caminho dos dados" do `arquitetura.md` mostra o BFF buscando a marca no CMS; o código faz o IB chamar `GET /api/cms/marcas/{id}` direto (`apps/ib/src/servicos/marcas.ts`), e o SDD-B4 diz que o BFF do IB "lê a marca publicada". **Recomendação:** seguir o `arquitetura.md` e o SDD-B4 no alvo (IB → BFF → marca publicada); manter a chamada direta enquanto a marca for só a da vitrine.
-- **DI-04 [aberto] Quantos chamadores o core tem.** SDD-00 §2.1 diz "só dois chamadores" (`CORE_TOKEN_BFF`, `CORE_TOKEN_RETAGUARDA`); o SDD-B4 (com SDD-08 D-03) acrescenta um terceiro, `CORE_TOKEN_CMS`, e o SDD-B2 deixa em aberto se o Comercial é processo à parte (B2-01). `arquitetura.md` diz "os dois BFFs são os únicos que falam com o core". **Recomendação:** aceitar três tokens (BFF, retaguarda, CMS), porque a D4 separa o CMS da retaguarda, e atualizar `arquitetura.md` e o SDD-00 §2.1 numa ADR curta; o Comercial fica dentro de `apps/bff` (recomendação do próprio B2-01).
+- **DI-04 [aberto] Quantos chamadores o core tem.** SDD-00 §2.1 diz "só dois chamadores" (`CORE_TOKEN_BFF`, `CORE_TOKEN_RETAGUARDA`); o SDD-B4 (com SDD-08 D-03) acrescenta um terceiro, `CORE_TOKEN_CMS`. `arquitetura.md` diz "os dois BFFs são os únicos que falam com o core". **Recomendação:** aceitar três tokens (BFF, retaguarda, CMS), porque a D4 separa o CMS da retaguarda, e atualizar `arquitetura.md` e o SDD-00 §2.1 numa ADR curta. O Comercial não é chamador do core (Tide, 19/12; SDD-B2).
 - **DI-05 [aberto] Formato dos códigos de erro.** O BFF de hoje usa `kebab-case` (`nao-autorizado`, `nao-encontrado` em `apps/bff/src/sessoes.ts` e `servidor.ts`), mas responde `nao_implementado` com sublinhado no `501`; o core usa `snake_case`; o SDD-B1 mantém `kebab-case`, o SDD-B3 escolhe `snake_case` (DR-12). **Recomendação:** `snake_case` em todos os BFFs novos e no core; o BFF do IB traduz para os códigos de `apps/ib/src/servicos/http.ts` (`CodigoErroServico`) até o front migrar, para não quebrar as telas.
 - **DI-06 [aberto] `arquitetura.md` desatualizado.** A tabela "Ordem da migração" diz passos 3 a 7 "Não iniciado", mas já existem `apps/comercial`, `apps/cms`, `apps/core`, `apps/bff`, `apps/retaguarda` e `apps/app`, e o pacote `ui` e `tema` já saíram do IB. **Recomendação:** um cartão do arquiteto que atualize a tabela de estado e aponte para este inventário (este cartão não pode mexer no arquivo).
-- **DI-07 [aberto] A porta base serve o IB por proxy do Comercial.** `arquitetura.md` diz que Comercial e IB "não se conhecem". Não há import entre eles (a checagem de fronteiras passa), mas `apps/comercial/vite.config.ts` e `scripts/demo/iniciar.mjs` repassam `/entrar`, `/banco` e outras rotas para o IB. **Recomendação:** tratar como peça de infraestrutura de dev, não como dependência; quando houver hospedagem (D-10 do SDD-00), cada app ganha seu domínio e o proxy sai.
+- **DI-07 [aberto] A porta base serve o IB por proxy do Comercial.** `arquitetura.md` diz que Comercial e IB "não se conhecem". Não há import entre eles (a checagem de fronteiras passa), mas `apps/comercial/vite.config.ts` e `scripts/demo/iniciar.mjs` repassam `/entrar`, `/banco` e outras rotas para o IB. **Recomendação (revista em 19/12):** pela regra do Tide ("o Comercial não tem conexão com nenhuma outra solução"), o proxy da prévia é uma ligação a desfazer, não só infraestrutura: a prévia passa a usar só telas do próprio Comercial (`features/vitrine/previa/`) e o proxy sai. Até lá, fica só em dev e demonstração. Cartão de front-web; o código não foi mudado.
+- **DI-08 [aberto] O Comercial ainda fala com o CMS e lê o IB (código).** Pela regra do Tide de 19/12, o Comercial usa só `@ib/ui` e `@ib/tema`. O código de hoje: grava a marca da vitrine no CMS (`marcaCms.ts`, chave `comercial:marca-cms`); lê a sessão do IB em `BrandEditor.tsx` (`@ib/contratos/sessao`, `CHAVE_SESSAO`); usa `@ib/contratos/bancos` na prévia. **Recomendação:** marca no armazenamento do navegador, enviada junto com o pedido ao servidor do Comercial (SDD-B2); tirar a leitura da sessão do IB; copiar para o Comercial o pouco que ele usa de `@ib/contratos`. Cartões de front-web e backend (rotas da vitrine saem do `apps/cms`); o código não foi mudado neste cartão.
 
 ---
 
