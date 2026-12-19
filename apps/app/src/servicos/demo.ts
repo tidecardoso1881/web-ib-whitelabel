@@ -232,7 +232,7 @@ const contatos: readonly Favorecido[] = [
   {
     id: 'contato-oficina-do-lago',
     nome: 'Oficina do Lago',
-    documento: '45.723.174/0001-10',
+    documento: '22.233.344/0001-83',
     banco: '756',
     agencia: '3021',
     conta: '44556-0',
