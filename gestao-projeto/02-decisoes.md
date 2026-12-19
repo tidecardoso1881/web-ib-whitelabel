@@ -1,6 +1,55 @@
 # Registro de decisões
 
-Mais recentes no topo. "Tide" = decidido pelo Tide; "proposta aceita" = recomendação aprovada pelo Tide.
+Mais recentes no topo. "Tide" = decidido pelo Tide; "proposta aceita" = recomendação aprovada pelo Tide; "proposta do PM" = recomendação que ainda espera o ok do Tide.
+
+## 18/12/2026
+
+### Parceiro, pacote de configuração e e-mail de teste (Tide, 18/12)
+
+- **O parceiro nasce na Retaguarda.** Como todo cliente vai para o core, o onboarding do parceiro (entrada, manutenção e exclusão) fica na Retaguarda, que gera o ID e cria o parceiro no core. O CMS só referencia esse ID.
+- **Pacote de configuração por e-mail.** No Comercial, o "Monte seu banco" mais o formulário, ao **Enviar**, geram um arquivo (JSON com a marca e as escolhas) e o mandam por e-mail. O operador baixa o arquivo e **importa** na Retaguarda e no CMS, que carregam o que o cliente definiu.
+- **Caixa de e-mail simulada no teste.** Hoje não há e-mail real nem página institucional. No ambiente de teste, o envio cai numa caixa local simulada, sem internet e sem custo, onde o Tide abre o e-mail, baixa o pacote e importa.
+- Features, histórias e regras (validação do pacote, parceiro que já existe, LGPD): [E15](produto/epicos/E15-cms-administracao.md).
+
+### E15 Administração do CMS: discovery e proposta do PM
+
+Decididas pelo PM com o padrão de mercado (fontes e datas no E15). Valem como proposta até o Tide dizer o contrário. **As D1 a D5 foram respondidas pelo Tide em 18/12 (seção seguinte) e, onde divergem destas propostas (aprovação só de itens sensíveis; o parceiro aprova ou edita no console), vale a resposta do Tide.**
+
+- **Hierarquia Sinergia → parceiro → empresa → conta.** O CMS configura o nível do parceiro; empresa e conta herdam marca e produtos. → Evita configuração duplicada e espelha o contrato comercial.
+- **Um rascunho por parceiro, publicado em bloco, com versões imutáveis.** Desfazer move a versão ativa para outra e nunca apaga. → Marca, textos e produtos nunca ficam fora de sintonia; padrão de Sanity, Contentful e Storyblok.
+- **Itens sensíveis exigem uma segunda pessoa** e a regra vale no servidor, não só na tela. Quem pediu nunca aprova a própria mudança. → Segregação de funções, padrão em banco; o guia da própria Strapi recomenda reforçar por código.
+- **O parceiro nunca aprova item sensível; quem aprova é a Sinergia.** → A Sinergia responde pelo produto vendido; no mercado de BaaS o banco parceiro aprova mudanças de recursos e limites.
+- **Produtos em dois níveis.** A Sinergia define Liberado, Cadeado ou Oculto por recurso e canal; o parceiro só pode ocultar. O CMS decide o que aparece; limites, tarifas e regras de dinheiro seguem no core e na Retaguarda. → Mantém o dinheiro fora do CMS.
+- **Mudar o padrão da Sinergia não altera parceiros existentes.** O padrão é copiado na criação. → Padrão da Stripe Connect para marca herdada por contas novas.
+- **Importar o pacote nunca publica.** Cria o parceiro Em implantação e um rascunho no CMS. → O pacote vem de fora e pode estar errado ou alterado.
+- **Parceiro que já existe nunca é duplicado nem sobrescrito em silêncio.** Vira rascunho com as diferenças; os dados cadastrais mudam campo a campo. → Evita perder trabalho já aprovado.
+- **Pacote versionado (X.Y.Z), com resumo (hash), identificador único, no máximo 8 MB e imagens como o CMS aceita hoje.** → Importar duas vezes não duplica; arquivo alterado é recusado.
+- **LGPD no pedido.** Só o necessário; dois consentimentos separados (contato comercial e compartilhamento do pedido com o time); acesso ao pacote registrado; pedido sem contratação eliminado ou anonimizado em 12 meses (proposta, a rever com o jurídico); em produção o pacote vai por link com validade de 7 dias, não como anexo. → Minimização e prova do consentimento; e-mail não é canal seguro para dado pessoal.
+- **Console com segundo fator, sessão de 15 minutos e identidade sempre da Sinergia Soft** (a marca do parceiro só aparece nas prévias). → Console de banco é alvo de golpe; a regra da ferramenta de 11/12 vale aqui.
+- **Auditoria que só acrescenta, com guarda mínima de 5 anos (verificar).** → O padrão de 90 dias dos CMS de mercado não serve a um banco.
+- **Prévia no mesmo código de desenho do portal, com dados fictícios, web e app (moldura de celular enquanto o app não existir), em Claro e Escuro.** → Prévia "parecida" é a queixa mais comum em CMS.
+- **Marca da vitrine e console usam o mesmo editor.** O editor e as prévias saem do Comercial para os pacotes compartilhados. → Uma regra de cor ou de imagem vale para os dois.
+- **Exclusão de parceiro só quando nunca foi publicado e não tem empresa nem conta.** Os demais são encerrados, e o subdomínio fica reservado por 90 dias. → Banco não apaga histórico; evita sequestro de subdomínio.
+- **A verificar antes da produção:** enquadramento regulatório do parceiro e obrigações de PLD/FT (Circular BCB 3.978/2020); aplicação da Resolução CMN 4.893/2021 e do Voto 88/2025; guarda da auditoria; textos de consentimento; prazo de resposta ao titular; transferência internacional de dados.
+
+### Dúvidas do E15 respondidas pelo Tide (18/12/2026, ligação das 18h37 às 19h15 e respostas das 19h40)
+
+Fonte: `handoff-retaguarda-E14-E15.md` (seções 1.3, 2 e 5); onde divergem, vale a resposta das 19h40. Texto completo e origem de cada item no [E15](produto/epicos/E15-cms-administracao.md), seção "Decisões do Tide". Origem: **Tide**, **aceito** ou **proposta**.
+
+- **D1 · respondida (18/12).** Parceiro primeiro. **Novo parceiro** (passos travados) e **Base de parceiros** (abas editáveis com prévia pequena do fundo). → Tide; abas, prévia e nomes aceitos.
+- **D2 · respondida (18/12).** Workflow de aprovação configurável, no core: parceiro novo = diretor comercial + diretor operacional + CEO/COO **em paralelo**; dia a dia = diretor comercial; gerente comercial faz; **reprovação reabre a mesma solicitação**; papéis configuráveis. → Tide (resposta f, 19h40, fecha paralelo, mesma solicitação e papéis).
+- **D3 · respondida (18/12).** Domínio igual à Q14.9: campo domínio no cadastro; `*.localhost` em dev; coringa da Sinergia na demo; domínio próprio depois. → Tide; aceito.
+- **D4 · respondida (18/12).** CMS é sistema à parte da Sinergia, com SSO a partir da retaguarda; o parceiro nunca acessa. → Tide.
+- **D5 · respondida (18/12).** Monte seu banco sem mudança; subdomínio, canais e produtos entram no cadastro do parceiro na retaguarda > Parametrizações. → Tide; pré-preenchimento é proposta.
+- **X11 · cadastro único (19h20).** Um só registro de parceiro, na retaguarda > Parametrizações; o CMS edita só marca e conteúdo. → Tide.
+- **Efeito sobre o que o PM tinha proposto:** a divisão "sensível exige segunda pessoa, comum publica direto" cai; os perfis de parceiro no CMS ficam suspensos (o parceiro não entra). Os POs reescrevem as histórias.
+
+### Abertos do CMS (E15)
+
+- **A1.** Onde se configura o workflow (quem aprova cada tipo de mudança). Proposta do PM: em Parametrizações. É o que sobrou do item 6 da seção 5 do handoff depois da resposta f.
+- **A2.** O aviso urgente continua publicando sem revisão ou passa pelo diretor comercial? (levantado pelo PM)
+- **A3.** Com o parceiro fora do CMS, quem edita Institucional, Ajuda e textos legais do parceiro: só o gerente comercial? (levantado pelo PM)
+- **A4.** Toda troca do dia a dia vai ao diretor comercial, ou há mudanças de rotina isentas? (levantado pelo PM)
 
 ## 14/12/2026
 
