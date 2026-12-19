@@ -80,12 +80,26 @@ test.describe('P20 Monte seu banco: imagens obrigatórias', () => {
   test('P20-b com as quatro imagens o botão volta ao normal e segue para o login', async ({
     page,
   }) => {
+    const id = 'marca-imagens-p20'
+    const agora = new Date().toISOString()
+    let marca: unknown
+    await page.route('**/api/cms/marcas', async (route) => {
+      expect(route.request().method()).toBe('POST')
+      marca = route.request().postDataJSON().marca
+      await route.fulfill({
+        status: 201,
+        json: { id, marca, criadaEm: agora, atualizadaEm: agora },
+      })
+    })
+    await page.route(`**/api/cms/marcas/${id}`, async (route) => {
+      await route.fulfill({ json: { id, marca, criadaEm: agora, atualizadaEm: agora } })
+    })
     await page.goto('/montar')
     await importarTodas(page)
     await expect(seguir(page)).not.toHaveAttribute('aria-disabled', 'true')
     await expect(page.getByText(/Falta/)).toHaveCount(0)
     await seguir(page).click()
-    await expect(page).toHaveURL(/\/entrar$/)
+    await expect(page).toHaveURL(`/entrar?marca=${id}`)
     await expect(page.getByRole('heading', { name: 'Acesse sua conta' })).toBeVisible()
     await expect(page.getByRole('img', { name: 'Logo do seu banco' })).toHaveAttribute(
       'src',

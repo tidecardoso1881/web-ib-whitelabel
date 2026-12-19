@@ -185,7 +185,7 @@ export function Topbar({ onOpenMenu }: { onOpenMenu?: () => void }) {
         <DropdownMenu.Root>
           <DropdownMenu.Trigger
             disabled={isPortalPreview}
-            aria-label={`Menu de ${nome}`}
+            aria-label={`Menu de ${nome}, ${iniciais}`}
             className="flex size-12 items-center justify-center rounded-full bg-brand-fill text-label font-bold text-on-brand focus-visible:outline-2 focus-visible:outline-line-focus"
           >
             {iniciais}

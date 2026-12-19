@@ -3,7 +3,17 @@
     "name": "Conta PJ",
     "slug": "conta-pj",
     "scheme": "contapj",
+    "version": "0.1.0",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
     "userInterfaceStyle": "automatic",
+    "android": {
+      "package": "br.com.contapj.app"
+    },
+    "ios": {
+      "bundleIdentifier": "br.com.contapj.app"
+    },
     "plugins": [
       "expo-router",
       [
@@ -15,6 +25,17 @@
     ],
     "web": {
       "bundler": "metro"
-    }
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "9fbb58b1-4d74-4485-ab9f-dc987f7ffacf"
+      }
+    },
+    "owner": "tidecardoso"
   }
 }

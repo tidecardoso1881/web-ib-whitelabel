@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import type { ContaBancaria } from '@ib/contratos/contas'
 import { Sessao } from '../sessao'
 import { useTema } from '../ui/tema'
+import { FaixaDemo } from '../servicos/FaixaDemo'
 
 export default function Layout() {
   const [conta, definir] = useState<ContaBancaria | null>(null)
@@ -11,6 +12,7 @@ export default function Layout() {
   return (
     <Sessao.Provider value={{ conta, definir }}>
       <SafeAreaView style={s.tela}>
+        <FaixaDemo />
         <Stack screenOptions={{ headerShown: false, contentStyle: s.tela }}>
           <Stack.Protected guard={!conta}>
             <Stack.Screen name="index" options={{ title: 'Entrar' }} />

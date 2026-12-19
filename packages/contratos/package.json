@@ -13,6 +13,7 @@
     "./cobranca": "./src/cobranca.ts",
     "./comum": "./src/comum.ts",
     "./contas": "./src/contas.ts",
+    "./core-boletos": "./src/core-boletos.ts",
     "./core-contas": "./src/core-contas.ts",
     "./cpf": "./src/cpf.ts",
     "./credito": "./src/credito.ts",

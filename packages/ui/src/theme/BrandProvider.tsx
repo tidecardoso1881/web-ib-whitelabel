@@ -64,12 +64,16 @@ function setFavicon(href?: string) {
 
 export function BrandProvider({
   children,
+  initialBrand,
   persist = true,
 }: {
   children: ReactNode
+  initialBrand?: BrandConfig
   persist?: boolean
 }) {
-  const [brand, setBrandState] = useState<BrandConfig>(() => loadBrand() ?? defaultBrand)
+  const [brand, setBrandState] = useState<BrandConfig>(
+    () => initialBrand ?? loadBrand() ?? defaultBrand,
+  )
   const [themePreference, setThemePref] = useState<ThemePreference | null>(loadThemePreference)
   const [system, setSystem] = useState<ThemeMode>(systemTheme)
   const [storageWarning, setStorageWarning] = useState<string | null>(null)
@@ -124,7 +128,7 @@ export function BrandProvider({
 
   // Marca vinda de link compartilhado (#marca=...) tem prioridade.
   useEffect(() => {
-    if (!persist || !acceptsSharedBrand(window.location.pathname)) return
+    if (initialBrand || !persist || !acceptsSharedBrand(window.location.pathname)) return
     const code = readShareCode(window.location.hash)
     if (!code) return
     void decodeBrand(code).then((shared) => {
@@ -133,7 +137,7 @@ export function BrandProvider({
       url.hash = ''
       window.history.replaceState(window.history.state, '', url)
     })
-  }, [commit, persist])
+  }, [commit, initialBrand, persist])
 
   // Acompanha a preferência de tema do sistema.
   useEffect(() => {

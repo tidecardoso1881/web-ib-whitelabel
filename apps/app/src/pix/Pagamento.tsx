@@ -5,7 +5,8 @@ import { router } from 'expo-router'
 import { Text, View } from 'react-native'
 import { dia } from '../formatar'
 import { useSessao } from '../sessao'
-import { transferir } from '../servicos/pix'
+import { enviarPix, transferir } from '../servicos/pix'
+import { modoDemo } from '../servicos/cliente'
 import {
   useTema,
   Campo,
@@ -61,9 +62,20 @@ export function Finalizar({ alvo, data, inicial = '', favorito = false }: Finali
           concluir('Transferência realizada · ' + r.lancamento.id)
         } else concluir('Enviada para aprovação')
       } else {
+        const enviado =
+          alvo.canal === 'Pix' && data <= hoje()
+            ? await enviarPix(conta.id, alvo.nome, quantia, data, pedido)
+            : undefined
+        if (enviado) definir({ ...conta, saldo: enviado.saldo })
         if (data > hoje() && alvo.canal === 'Pix') agendar((anteriores) => [...anteriores, quantia])
         if (favorito) atualizar([alvo, ...lista.filter((c) => c.chave !== alvo.chave)])
-        concluir(data > hoje() ? 'Agendamento simulado' : 'Transferência simulada com sucesso')
+        concluir(
+          data > hoje()
+            ? 'Agendamento simulado'
+            : enviado
+              ? 'Pix enviado · ' + pedido
+              : 'Transferência simulada com sucesso',
+        )
       }
     } catch {
       falhou(true)
@@ -126,7 +138,7 @@ export function Finalizar({ alvo, data, inicial = '', favorito = false }: Finali
         <Text style={s.forte}>
           {valorMonetario(quantia ?? 0, oculto)} · {data && dia(data)}
         </Text>
-        {!tef && <Text style={s.detalhe}>Simulação sem movimentação de saldo.</Text>}
+        {!tef && !modoDemo && <Text style={s.detalhe}>Simulação sem movimentação de saldo.</Text>}
         {resultado ? (
           <BotaoPrimario titulo="Voltar ao Pix" aoTocar={fechar} />
         ) : (
