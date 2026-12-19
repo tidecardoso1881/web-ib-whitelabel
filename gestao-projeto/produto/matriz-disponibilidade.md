@@ -8,7 +8,7 @@ O parecer independente de 19/12 apontou que a documentação mistura quatro cois
 
 ## Como ler
 
-**Termos.** "Parceiro" tem dois sentidos nos documentos. Em todo o core, **parceiro** é o cliente white-label (o tenant) [ESP §3, isolamento]. Nesta matriz, **parceiro externo** é quem tem a licença e a infraestrutura regulada que o produto não tem sozinho: a instituição que mantém a conta e o razão oficiais, o liquidante, o participante do SPI e do DICT, a registradora de cobrança. **Sinergia** é a empresa dona do produto e da retaguarda [02-decisoes, linha 21].
+**Termos.** "Parceiro" tem dois sentidos nos documentos. Em todo o core, **parceiro** é o cliente white-label (o tenant) [ESP §3, isolamento]. Nesta matriz, **parceiro externo** é quem tem a licença e a infraestrutura regulada que o produto não tem sozinho: a instituição que mantém a conta e o razão oficiais, o liquidante, o participante do SPI e do DICT, a registradora de cobrança. **Sinergia** é a empresa dona do produto e da retaguarda [02-decisoes, linha 60].
 
 **As quatro colunas.**
 
