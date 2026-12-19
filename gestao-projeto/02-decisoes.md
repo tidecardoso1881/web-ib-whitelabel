@@ -35,6 +35,19 @@ Mais recentes no topo. "Tide" = decidido pelo Tide; "proposta aceita" = recomend
 
 ## 18/12/2026
 
+### Onboarding de parceiro, pacote e e-mail simulado: desenho técnico (proposta do arquiteto, aguarda o Tide)
+
+Detalhes, opções e como reverter: [ADR-002](arquitetura/ADR-002-onboarding-de-parceiro-e-pacote.md).
+
+- **O BFF gera o pacote, não o navegador.** Monta o JSON, calcula o resumo SHA-256, registra o pedido no core e envia o e-mail. → O que roda no navegador pode ser adulterado.
+- **Pacote JSON 1.0.0, até 8 MB, imagens embutidas (nunca por URL), esquema em `packages/contratos`.** Assinatura Ed25519 em produção. → Arquivo completo sozinho; resumo pega erro acidental, registro no core e assinatura pegam fraude.
+- **Formulário e Monte seu banco sem mudança (D5).** O pacote leva só o que já é coletado; subdomínio, canais e produtos ficam no cadastro em Parametrizações. CNPJ opcional no pacote, porque o `lead.ts` atual não tem CNPJ nem CPF (pergunta ao Tide).
+- **A importação nunca confia no arquivo.** Valida tudo de novo, confere o resumo com o registro do pedido no core e junta todos os problemas numa lista. Validar e confirmar são chamadas separadas; repetir a confirmação não duplica. → Atende RN-35 a RN-44.
+- **Importar só pré-preenche (D2, D5).** Confirmar cria o cadastro "Em cadastro" em Retaguarda > Parametrizações; o gerente comercial completa e envia para aprovação (diretor comercial, diretor operacional e CEO/COO, em paralelo, no core). Só com os três votos o parceiro fica ativo e só então aparece no CMS, que recebe o rascunho da marca. Reprovação reabre a mesma solicitação.
+- **Donos (X11, D1, D4):** core com o cadastro único (ID, CNPJ, domínio, canais, produtos, estado, workflow, pedido); CMS, sistema à parte com login próprio e SSO, só com marca e conteúdo por ID, e "Novo parceiro" e "Base de parceiros" lidos do core, sem registro próprio de parceiro; Retaguarda pelo BFF dela; Comercial só coleta e envia. → Duplicidade garantida no banco, não na tela.
+- **E-mail no teste: caixa simulada própria em Node** (recomendada) em vez de Mailpit. → Sem binário externo nem dependência nova, atende a faixa da RN-55 e usa a mesma mensagem que o provedor de produção vai receber.
+- **Perguntas abertas ao Tide:** caixa própria; pedido guardado no core; subdomínio no core; antecipar o BFF da retaguarda e fechar `/core/admin/*` com credencial; o formulário passa a pedir CNPJ e CPF?
+
 ### Parceiro, pacote de configuração e e-mail de teste (Tide, 18/12)
 
 - **O parceiro nasce na Retaguarda.** Como todo cliente vai para o core, o onboarding do parceiro (entrada, manutenção e exclusão) fica na Retaguarda, que gera o ID e cria o parceiro no core. O CMS só referencia esse ID.
