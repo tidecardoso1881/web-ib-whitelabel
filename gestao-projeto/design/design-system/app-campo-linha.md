@@ -20,15 +20,15 @@ O `Campo` do app tem caixa com borda (`campo`: borda hairline, raio 8). Todos os
 
 ## Estados
 
-| Estado        | Desenho                                                                                                                          |
-| ------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| Normal        | Placeholder em `detalhe`.                                                                                                         |
-| Foco          | Linha de 2 dp em `line-focus`; o rótulo não muda.                                                                                 |
-| Preenchido    | Texto em `content-primary`.                                                                                                       |
-| Erro          | Linha de 2 dp em `content-danger`; abaixo, ícone `informacao` 16 dp e mensagem `erro`. Ex.: "Chave Pix inválida".                  |
-| Desabilitado  | Linha tracejada, texto em `detalhe`. Usado enquanto uma etapa anterior não terminou.                                              |
+| Estado          | Desenho                                                                                                                                                                                                                                  |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Normal          | Placeholder em `detalhe`.                                                                                                                                                                                                                |
+| Foco            | Linha de 2 dp em `line-focus`; o rótulo não muda.                                                                                                                                                                                        |
+| Preenchido      | Texto em `content-primary`.                                                                                                                                                                                                              |
+| Erro            | Linha de 2 dp em `content-danger`; abaixo, ícone `informacao` 16 dp e mensagem `erro`. Ex.: "Chave Pix inválida".                                                                                                                        |
+| Desabilitado    | Linha tracejada, texto em `detalhe`. Usado enquanto uma etapa anterior não terminou.                                                                                                                                                     |
 | Somente leitura | Sem linha. Rótulo `forte` e valor `detalhe`, como a `LinhaLista` sem seta (ela precisa da opção `separador={false}`). É assim que o copia e cola mostra Beneficiário, Valor do título, Multa, Juros de mora, Abatimento e Valor a pagar. |
-| Carregando    | Enquanto valida a chave: indicador de 16 dp à direita da linha e o texto "Consultando a chave…" abaixo.                           |
+| Carregando      | Enquanto valida a chave: indicador de 16 dp à direita da linha e o texto "Consultando a chave…" abaixo.                                                                                                                                  |
 
 A mensagem de erro aparece depois de o campo perder o foco ou ao tocar Continuar, nunca a cada tecla.
 

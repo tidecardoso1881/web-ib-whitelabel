@@ -16,10 +16,10 @@ Marcar o tipo de uma transferência (Pix, TEF, TED) ao lado do nome do contato e
 
 ## Variantes
 
-| Variante      | Desenho                                                                          | Uso                                                  |
-| ------------- | -------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| `preenchida`  | Fundo `brand-fill`, texto `content-on-brand`.                                    | Tipo da transferência: Pix, TEF, TED.                |
-| `contorno`    | Fundo transparente, borda de 1 dp em `content-primary`, texto `content-primary`. | Estados: "Portabilidade em andamento", "Agendado".   |
+| Variante     | Desenho                                                                          | Uso                                                |
+| ------------ | -------------------------------------------------------------------------------- | -------------------------------------------------- |
+| `preenchida` | Fundo `brand-fill`, texto `content-on-brand`.                                    | Tipo da transferência: Pix, TEF, TED.              |
+| `contorno`   | Fundo transparente, borda de 1 dp em `content-primary`, texto `content-primary`. | Estados: "Portabilidade em andamento", "Agendado". |
 
 Pix, TEF e TED usam a **mesma** cor: o texto é o que diferencia. Não existe cor por tipo.
 

@@ -18,15 +18,15 @@ Cartão que resume uma área e leva a ela. No Pix: "Aprovações" (pendentes na 
 
 ## Estados
 
-| Estado         | Desenho                                                                                                         |
-| -------------- | --------------------------------------------------------------------------------------------------------------- |
-| Normal         | Como acima.                                                                                                     |
-| Pressionado    | Opacidade 75%.                                                                                                  |
-| Foco           | Anel de 2 dp em `line-focus`, por fora do cartão.                                                               |
-| Singular e plural | "Você tem 1 aprovação pendente na categoria Pix" e "Você tem 16 aprovações pendentes na categoria Pix".      |
-| Zero           | "Nenhuma aprovação pendente na categoria Pix". O cartão continua tocável. (Texto proposto; o PO confirma.)       |
-| Carregando     | Esqueleto de título e descrição, sem ícone nem seta.                                                            |
-| Erro           | Descrição "Não foi possível carregar as aprovações." e o cartão continua tocável.                               |
+| Estado              | Desenho                                                                                                    |
+| ------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Normal              | Como acima.                                                                                                |
+| Pressionado         | Opacidade 75%.                                                                                             |
+| Foco                | Anel de 2 dp em `line-focus`, por fora do cartão.                                                          |
+| Singular e plural   | "Você tem 1 aprovação pendente na categoria Pix" e "Você tem 16 aprovações pendentes na categoria Pix".    |
+| Zero                | "Nenhuma aprovação pendente na categoria Pix". O cartão continua tocável. (Texto proposto; o PO confirma.) |
+| Carregando          | Esqueleto de título e descrição, sem ícone nem seta.                                                       |
+| Erro                | Descrição "Não foi possível carregar as aprovações." e o cartão continua tocável.                          |
 | Indisponível no app | "Em breve" na descrição, sem contagem, até a área de Aprovações existir no app (Q6 do E06).                |
 
 ## Tokens

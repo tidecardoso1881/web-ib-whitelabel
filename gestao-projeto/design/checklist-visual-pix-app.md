@@ -6,16 +6,16 @@ O Design não revisa tela pronta; este checklist é do QA. Cada item é "passa" 
 
 ## 1. Como testar
 
-| O quê            | Como                                                                                                                                      |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| Larguras         | 360 × 800 dp (Android pequeno), **390 × 844 dp (referência)**, 412 × 915 dp (Android grande) e 375 × 667 dp (altura curta).                 |
-| Temas            | **Claro e Escuro** (troque no sistema). Todo item vale nos dois, salvo os marcados "só escuro" ou "só claro".                               |
+| O quê            | Como                                                                                                                                                    |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Larguras         | 360 × 800 dp (Android pequeno), **390 × 844 dp (referência)**, 412 × 915 dp (Android grande) e 375 × 667 dp (altura curta).                             |
+| Temas            | **Claro e Escuro** (troque no sistema). Todo item vale nos dois, salvo os marcados "só escuro" ou "só claro".                                           |
 | Marcas           | Marca neutra do app (`#181818`) e uma marca colorida de teste vinda do CMS (uma azul e uma clara, como amarelo, para testar o texto sobre o cabeçalho). |
-| Valores          | Com "Ocultar valores" desligado e ligado.                                                                                                  |
-| Texto do sistema | 100% e 200%.                                                                                                                               |
-| Leitor de tela   | TalkBack (Android) e VoiceOver (iOS). No navegador (Expo web): teclado, com `Tab` e `Enter`.                                                |
-| Dados            | Fictícios. Teste com nome muito longo, com lista vazia e com falha de rede.                                                                |
-| Contraste        | Meça com o seletor de cor do aparelho ou da captura e confirme no pacote `tema` (`wcagContrast`). Valores esperados na seção 3.            |
+| Valores          | Com "Ocultar valores" desligado e ligado.                                                                                                               |
+| Texto do sistema | 100% e 200%.                                                                                                                                            |
+| Leitor de tela   | TalkBack (Android) e VoiceOver (iOS). No navegador (Expo web): teclado, com `Tab` e `Enter`.                                                            |
+| Dados            | Fictícios. Teste com nome muito longo, com lista vazia e com falha de rede.                                                                             |
+| Contraste        | Meça com o seletor de cor do aparelho ou da captura e confirme no pacote `tema` (`wcagContrast`). Valores esperados na seção 3.                         |
 
 ## 2. Regras gerais (valem para toda tela do Pix)
 
@@ -43,21 +43,21 @@ O Design não revisa tela pronta; este checklist é do QA. Cada item é "passa" 
 
 Mínimos: **texto 4,5:1**; **ícones, bordas de campo, interruptor, linhas do gráfico e anel de foco 3:1**. Estado desabilitado não exige contraste, mas o texto continua legível. Valores esperados com a marca neutra (cálculo do Design; a ferramenta manda):
 
-| Código | Par                                                      | Mínimo | Claro  | Escuro | Passa |
-| ------ | -------------------------------------------------------- | ------ | ------ | ------ | ----- |
-| C-01   | Texto principal sobre o fundo da tela                    | 4,5:1  | 17,8:1 | 18,7:1 | [ ]   |
-| C-02   | Texto de apoio (14 dp) sobre o fundo da tela             | 4,5:1  | 5,5:1  | 6,2:1  | [ ]   |
-| C-03   | Texto de apoio sobre cartão, chip e campo de busca       | 4,5:1  | 5,0:1  | 4,5:1  | [ ]   |
-| C-04   | Texto e ícones sobre o cabeçalho, botão principal, chip ativo, etiqueta, botão Início | 4,5:1 | 17,8:1 | 17,8:1 | [ ] |
-| C-05   | Texto de erro sobre o fundo da tela                      | 4,5:1  | AA     | 5,4:1  | [ ]   |
-| C-06   | Texto de erro **não** está sobre `bg-app-end` (escuro: 3,9:1) | 4,5:1 | —   | evitar | [ ]   |
-| C-07   | Linha inferior dos campos, borda da busca                | 3:1    | 5,5:1  | 6,2:1  | [ ]   |
-| C-08   | Anel de foco                                             | 3:1    | 17,8:1 | 6,2:1  | [ ]   |
-| C-09   | Interruptor ligado e desligado contra o fundo            | 3:1    | 17,8:1 | 6,2:1  | [ ]   |
-| C-10   | Linha "Saídas" do gráfico contra o fundo                 | 3:1    | 4,3:1  | 4,4:1  | [ ]   |
-| C-11   | Linha "Saídas" contra um cartão ou chip (`bg-surface`, `bg-app-end`) | 3:1 | 3,9:1 | 3,2:1 | [ ] |
-| C-12   | Texto sobre o banner de sucesso e sobre o aviso de erro  | 4,5:1  | medir  | medir  | [ ]   |
-| C-13   | Só escuro: cabeçalho, botão principal e botão Início contra o fundo (borda de `brand-primary`) | 3:1 | — | medir | [ ] |
+| Código | Par                                                                                            | Mínimo | Claro  | Escuro | Passa |
+| ------ | ---------------------------------------------------------------------------------------------- | ------ | ------ | ------ | ----- |
+| C-01   | Texto principal sobre o fundo da tela                                                          | 4,5:1  | 17,8:1 | 18,7:1 | [ ]   |
+| C-02   | Texto de apoio (14 dp) sobre o fundo da tela                                                   | 4,5:1  | 5,5:1  | 6,2:1  | [ ]   |
+| C-03   | Texto de apoio sobre cartão, chip e campo de busca                                             | 4,5:1  | 5,0:1  | 4,5:1  | [ ]   |
+| C-04   | Texto e ícones sobre o cabeçalho, botão principal, chip ativo, etiqueta, botão Início          | 4,5:1  | 17,8:1 | 17,8:1 | [ ]   |
+| C-05   | Texto de erro sobre o fundo da tela                                                            | 4,5:1  | AA     | 5,4:1  | [ ]   |
+| C-06   | Texto de erro **não** está sobre `bg-app-end` (escuro: 3,9:1)                                  | 4,5:1  | —      | evitar | [ ]   |
+| C-07   | Linha inferior dos campos, borda da busca                                                      | 3:1    | 5,5:1  | 6,2:1  | [ ]   |
+| C-08   | Anel de foco                                                                                   | 3:1    | 17,8:1 | 6,2:1  | [ ]   |
+| C-09   | Interruptor ligado e desligado contra o fundo                                                  | 3:1    | 17,8:1 | 6,2:1  | [ ]   |
+| C-10   | Linha "Saídas" do gráfico contra o fundo                                                       | 3:1    | 4,3:1  | 4,4:1  | [ ]   |
+| C-11   | Linha "Saídas" contra um cartão ou chip (`bg-surface`, `bg-app-end`)                           | 3:1    | 3,9:1  | 3,2:1  | [ ]   |
+| C-12   | Texto sobre o banner de sucesso e sobre o aviso de erro                                        | 4,5:1  | medir  | medir  | [ ]   |
+| C-13   | Só escuro: cabeçalho, botão principal e botão Início contra o fundo (borda de `brand-primary`) | 3:1    | —      | medir  | [ ]   |
 
 Com uma marca colorida, repita C-04 (texto sobre o cabeçalho, o botão e a etiqueta, em especial com a marca clara), C-08 e C-09.
 
@@ -72,23 +72,23 @@ Com uma marca colorida, repita C-04 (texto sobre o cabeçalho, o botão e a etiq
 
 Mínimo **44 × 44 dp**. Meça com a opção "mostrar limites de layout" do sistema ou com o inspetor de acessibilidade.
 
-| Código | Elemento                                                       | Área esperada                         | Passa |
-| ------ | -------------------------------------------------------------- | ------------------------------------- | ----- |
-| T-01   | Seta Voltar da barra de título                                 | 44 × 44 dp                            | [ ]   |
-| T-02   | Olho de ocultar valores no cabeçalho                           | 44 × 44 dp                            | [ ]   |
-| T-03   | Atalho da faixa (cartão mais rótulo)                           | 88 × cerca de 90 dp                   | [ ]   |
-| T-04   | Chips de período (visual de 32 dp)                             | 44 dp de altura                       | [ ]   |
-| T-05   | Copiar e compartilhar da chave (visual de 40 dp)               | 44 × 44 dp cada, sem tocar no vizinho | [ ]   |
-| T-06   | Linha de contato                                               | Linha inteira (76 dp)                 | [ ]   |
-| T-07   | Linha de "Você também pode usar"                               | Linha inteira (80 dp)                 | [ ]   |
-| T-08   | Interruptor "Salvar como favorecido"                           | Linha inteira (56 dp)                 | [ ]   |
-| T-09   | Opções "Escolher data" e "No vencimento" (visual de 32 dp no protótipo) | 44 dp de altura              | [ ]   |
-| T-10   | Campo de data (linha com calendário)                           | 44 dp de altura                       | [ ]   |
-| T-11   | Botões "Continuar", "Ir para Minhas chaves", "Compartilhar"    | 44 dp de altura, largura total        | [ ]   |
-| T-12   | Botão Início                                                   | 104 × 64 dp ou mais                   | [ ]   |
-| T-13   | Copiar ID da transação no comprovante                          | 44 × 44 dp                            | [ ]   |
-| T-14   | Cartão de Aprovações                                           | Cartão inteiro (72 dp)                | [ ]   |
-| T-15   | Dois toques vizinhos não se confundem (chips, copiar e compartilhar, rótulos do eixo do gráfico) | 8 dp entre áreas | [ ] |
+| Código | Elemento                                                                                         | Área esperada                         | Passa |
+| ------ | ------------------------------------------------------------------------------------------------ | ------------------------------------- | ----- |
+| T-01   | Seta Voltar da barra de título                                                                   | 44 × 44 dp                            | [ ]   |
+| T-02   | Olho de ocultar valores no cabeçalho                                                             | 44 × 44 dp                            | [ ]   |
+| T-03   | Atalho da faixa (cartão mais rótulo)                                                             | 88 × cerca de 90 dp                   | [ ]   |
+| T-04   | Chips de período (visual de 32 dp)                                                               | 44 dp de altura                       | [ ]   |
+| T-05   | Copiar e compartilhar da chave (visual de 40 dp)                                                 | 44 × 44 dp cada, sem tocar no vizinho | [ ]   |
+| T-06   | Linha de contato                                                                                 | Linha inteira (76 dp)                 | [ ]   |
+| T-07   | Linha de "Você também pode usar"                                                                 | Linha inteira (80 dp)                 | [ ]   |
+| T-08   | Interruptor "Salvar como favorecido"                                                             | Linha inteira (56 dp)                 | [ ]   |
+| T-09   | Opções "Escolher data" e "No vencimento" (visual de 32 dp no protótipo)                          | 44 dp de altura                       | [ ]   |
+| T-10   | Campo de data (linha com calendário)                                                             | 44 dp de altura                       | [ ]   |
+| T-11   | Botões "Continuar", "Ir para Minhas chaves", "Compartilhar"                                      | 44 dp de altura, largura total        | [ ]   |
+| T-12   | Botão Início                                                                                     | 104 × 64 dp ou mais                   | [ ]   |
+| T-13   | Copiar ID da transação no comprovante                                                            | 44 × 44 dp                            | [ ]   |
+| T-14   | Cartão de Aprovações                                                                             | Cartão inteiro (72 dp)                | [ ]   |
+| T-15   | Dois toques vizinhos não se confundem (chips, copiar e compartilhar, rótulos do eixo do gráfico) | 8 dp entre áreas                      | [ ]   |
 
 ## 5. Foco e leitor de tela
 
@@ -197,11 +197,11 @@ Abra a mesma tela nos dois temas e confira:
 
 ## 8. Resultado do teste
 
-| Gravidade    | O que é                                                                                                  | Libera?  |
-| ------------ | -------------------------------------------------------------------------------------------------------- | -------- |
-| Bloqueante   | G-01, G-10, C-01 a C-05, C-08, T-11, F-01, F-03, qualquer valor que apareça com "Ocultar valores" ligado. | Não      |
-| Alta         | Demais itens de contraste, área de toque, foco, estados que faltam (carregando, vazio, erro).            | Não      |
-| Média        | Espaçamento, alinhamento, hierarquia, texto cortado em 360 dp.                                           | Com aviso |
-| Baixa        | Diferença de 1 a 2 dp em medida decorativa.                                                              | Sim      |
+| Gravidade  | O que é                                                                                                   | Libera?   |
+| ---------- | --------------------------------------------------------------------------------------------------------- | --------- |
+| Bloqueante | G-01, G-10, C-01 a C-05, C-08, T-11, F-01, F-03, qualquer valor que apareça com "Ocultar valores" ligado. | Não       |
+| Alta       | Demais itens de contraste, área de toque, foco, estados que faltam (carregando, vazio, erro).             | Não       |
+| Média      | Espaçamento, alinhamento, hierarquia, texto cortado em 360 dp.                                            | Com aviso |
+| Baixa      | Diferença de 1 a 2 dp em medida decorativa.                                                               | Sim       |
 
 Registro sugerido por defeito: **código do item, tela, aparelho, tema, marca, captura, gravidade**.

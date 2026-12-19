@@ -17,22 +17,22 @@ Mensagem em bloco, com ícone, dentro da tela: explicar (informação), confirma
 
 ## Variantes
 
-| Variante   | Fundo                | Ícone (cor)                       | Texto              | Uso                                                      |
-| ---------- | -------------------- | --------------------------------- | ------------------ | -------------------------------------------------------- |
-| `info`     | `bg-surface` (claro), `bg-app-end` (escuro) | `informacao` (`content-secondary` ou `content-muted`) | `content-primary`  | "Estes são os contatos para quem você faz transferências com mais frequência." |
-| `sucesso`  | `bg-success-subtle`  | `sucesso` (`content-success`)     | `content-primary`  | "Pix realizado com sucesso" no comprovante.              |
-| `erro`     | `bg-danger-subtle`   | `informacao` (`content-danger`)   | `content-primary`  | "Não foi possível carregar o painel." com "Tentar de novo". |
+| Variante  | Fundo                                       | Ícone (cor)                                           | Texto             | Uso                                                                            |
+| --------- | ------------------------------------------- | ----------------------------------------------------- | ----------------- | ------------------------------------------------------------------------------ |
+| `info`    | `bg-surface` (claro), `bg-app-end` (escuro) | `informacao` (`content-secondary` ou `content-muted`) | `content-primary` | "Estes são os contatos para quem você faz transferências com mais frequência." |
+| `sucesso` | `bg-success-subtle`                         | `sucesso` (`content-success`)                         | `content-primary` | "Pix realizado com sucesso" no comprovante.                                    |
+| `erro`    | `bg-danger-subtle`                          | `informacao` (`content-danger`)                       | `content-primary` | "Não foi possível carregar o painel." com "Tentar de novo".                    |
 
 O aviso informativo do protótipo é azul claro. Na marca neutra ele vira `bg-surface`: a marca do banco não pode puxar uma cor de estado. `sucesso` e `erro` dependem dos tokens novos de [app-tokens-pix.md](app-tokens-pix.md#4-tokens-de-cor-novos-a-pedir-ao-pacote-tema); até eles existirem, o front-mobile usa `bg-surface` com o ícone na cor do estado.
 
 ## Estados
 
-| Estado        | Desenho                                                                                       |
-| ------------- | --------------------------------------------------------------------------------------------- |
-| Normal        | Como acima.                                                                                   |
-| Com ação      | Botão de texto embaixo. Pressionado: opacidade 75%. Foco: anel de 2 dp em `line-focus`.        |
-| Carregando    | Não se aplica (o aviso aparece depois do resultado).                                          |
-| Dispensável   | Não existe nesta versão: o aviso some quando a causa some.                                    |
+| Estado      | Desenho                                                                                 |
+| ----------- | --------------------------------------------------------------------------------------- |
+| Normal      | Como acima.                                                                             |
+| Com ação    | Botão de texto embaixo. Pressionado: opacidade 75%. Foco: anel de 2 dp em `line-focus`. |
+| Carregando  | Não se aplica (o aviso aparece depois do resultado).                                    |
+| Dispensável | Não existe nesta versão: o aviso some quando a causa some.                              |
 
 ## Tokens
 

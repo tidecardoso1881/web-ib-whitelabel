@@ -18,18 +18,18 @@ Mostrar uma chave Pix da conta com o tipo e o valor, e dois botões: copiar e co
 
 ## Estados
 
-| Estado                      | Desenho                                                                                                                              |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| Normal                      | Como acima.                                                                                                                          |
-| Pressionado                 | Botão com opacidade 75%.                                                                                                             |
-| Foco                        | Anel de 2 dp em `line-focus` em volta do botão focado.                                                                               |
-| Copiado                     | O ícone `copiar` vira `aprovado` por 2 segundos e aparece o aviso "Chave copiada" (região ativa, não cobre o botão Início).          |
-| Compartilhar indisponível   | Aparelho sem compartilhamento: o botão copia o texto pronto e mostra "Chave copiada". Nunca fica sem resposta.                        |
-| Portabilidade em andamento  | Etiqueta de contorno "Portabilidade em andamento" sob o valor. As ações seguem a regra do PO para F6.A10.                             |
-| Carregando                  | Três cartões de esqueleto (`bg-surface`), sem barra de acento.                                                                       |
-| Vazio (nenhuma chave)       | Em vez dos cartões: título "Você ainda não tem chave Pix", frase "Para receber por Pix, cadastre uma chave." e botão primário "Cadastrar chave" (em F6.A10) ou aviso informativo sem botão (no painel, até F6.A10 existir). |
-| Erro                        | Aviso de erro "Não foi possível carregar as chaves." com botão "Tentar de novo".                                                      |
-| Valores ocultos             | Chave não é valor em reais: aparece sempre. (Regra de produto do PO; o web também mostra.)                                            |
+| Estado                     | Desenho                                                                                                                                                                                                                     |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Normal                     | Como acima.                                                                                                                                                                                                                 |
+| Pressionado                | Botão com opacidade 75%.                                                                                                                                                                                                    |
+| Foco                       | Anel de 2 dp em `line-focus` em volta do botão focado.                                                                                                                                                                      |
+| Copiado                    | O ícone `copiar` vira `aprovado` por 2 segundos e aparece o aviso "Chave copiada" (região ativa, não cobre o botão Início).                                                                                                 |
+| Compartilhar indisponível  | Aparelho sem compartilhamento: o botão copia o texto pronto e mostra "Chave copiada". Nunca fica sem resposta.                                                                                                              |
+| Portabilidade em andamento | Etiqueta de contorno "Portabilidade em andamento" sob o valor. As ações seguem a regra do PO para F6.A10.                                                                                                                   |
+| Carregando                 | Três cartões de esqueleto (`bg-surface`), sem barra de acento.                                                                                                                                                              |
+| Vazio (nenhuma chave)      | Em vez dos cartões: título "Você ainda não tem chave Pix", frase "Para receber por Pix, cadastre uma chave." e botão primário "Cadastrar chave" (em F6.A10) ou aviso informativo sem botão (no painel, até F6.A10 existir). |
+| Erro                       | Aviso de erro "Não foi possível carregar as chaves." com botão "Tentar de novo".                                                                                                                                            |
+| Valores ocultos            | Chave não é valor em reais: aparece sempre. (Regra de produto do PO; o web também mostra.)                                                                                                                                  |
 
 ## Tokens
 
@@ -37,7 +37,7 @@ Mostrar uma chave Pix da conta com o tipo e o valor, e dois botões: copiar e co
 
 ## Acessibilidade
 
-- O cartão é um grupo com `accessibilityLabel="Chave CNPJ, 12.345.678/0001-90"`. Chave aleatória lê só o tipo e os quatro últimos caracteres.
+- O cartão é um grupo com `accessibilityLabel="Chave CNPJ, 00.000.000/0001-00"`. Chave aleatória lê só o tipo e os quatro últimos caracteres.
 - Botões: "Copiar chave CNPJ" e "Compartilhar chave CNPJ" (o tipo faz parte do nome, porque há vários cartões iguais).
 - "Chave copiada" é anunciado por região ativa (`accessibilityLiveRegion="polite"`).
 - Contraste: 4,5:1 nos textos, 3:1 nos ícones, nos dois temas; a barra de acento é decorativa.
@@ -45,5 +45,10 @@ Mostrar uma chave Pix da conta com o tipo e o valor, e dois botões: copiar e co
 ## Exemplo de uso
 
 ```tsx
-<CartaoChave tipo="CNPJ" valor="12.345.678/0001-90" aoCopiar={copiar} aoCompartilhar={compartilhar} />
+<CartaoChave
+  tipo="CNPJ"
+  valor="00.000.000/0001-00"
+  aoCopiar={copiar}
+  aoCompartilhar={compartilhar}
+/>
 ```

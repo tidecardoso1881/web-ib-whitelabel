@@ -39,17 +39,17 @@ Mostrar os dados de uma operação concluída, em grupos (Recebedor, Pagador, id
 
 ## Estados
 
-| Estado                  | Desenho                                                                                                                      |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| Sucesso (normal)        | Como acima.                                                                                                                  |
-| Agendado                | Banner `sucesso` com "Pix agendado" e "Agendado para dd/mm/aaaa" no lugar de "Realizado em" (F6.A9).                         |
-| Em aprovação            | Banner `info` com "Enviado para aprovação". Não é um comprovante de pagamento.                                                |
-| Copiado                 | `copiar` vira `aprovado` por 2 segundos e "ID copiado" é anunciado.                                                           |
-| Compartilhar com falha  | [AvisoInformativo](app-aviso-informativo.md) `erro` acima dos botões: "Não foi possível compartilhar neste dispositivo."       |
-| Sem comentário          | O bloco "Comentário" não aparece na tela cheia. Na folha do Extrato aparece com "—".                                          |
-| Valores ocultos         | O valor da tela vira `R$ ••••••` e o leitor diz "valor oculto". Se o texto compartilhado leva o valor real é pergunta ao PO.   |
-| Carregando              | Não se aplica: o comprovante abre com o resultado já conhecido. Se faltar dado, esqueleto nos grupos e botões desabilitados.   |
-| Tema escuro             | Cartão `bg-app-end`, banner com `bg-success-subtle` e texto `content-primary`.                                                |
+| Estado                 | Desenho                                                                                                                      |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Sucesso (normal)       | Como acima.                                                                                                                  |
+| Agendado               | Banner `sucesso` com "Pix agendado" e "Agendado para dd/mm/aaaa" no lugar de "Realizado em" (F6.A9).                         |
+| Em aprovação           | Banner `info` com "Enviado para aprovação". Não é um comprovante de pagamento.                                               |
+| Copiado                | `copiar` vira `aprovado` por 2 segundos e "ID copiado" é anunciado.                                                          |
+| Compartilhar com falha | [AvisoInformativo](app-aviso-informativo.md) `erro` acima dos botões: "Não foi possível compartilhar neste dispositivo."     |
+| Sem comentário         | O bloco "Comentário" não aparece na tela cheia. Na folha do Extrato aparece com "—".                                         |
+| Valores ocultos        | O valor da tela vira `R$ ••••••` e o leitor diz "valor oculto". Se o texto compartilhado leva o valor real é pergunta ao PO. |
+| Carregando             | Não se aplica: o comprovante abre com o resultado já conhecido. Se faltar dado, esqueleto nos grupos e botões desabilitados. |
+| Tema escuro            | Cartão `bg-app-end`, banner com `bg-success-subtle` e texto `content-primary`.                                               |
 
 ## Tokens
 

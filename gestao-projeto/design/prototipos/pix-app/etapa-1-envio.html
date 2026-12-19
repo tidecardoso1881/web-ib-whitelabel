@@ -724,16 +724,17 @@
     <div class="pagina">
       <h1>Pix no app: valor, revisão, comprovante e estados</h1>
       <p class="nota">
-        Protótipo do Design para a etapa 1 (F6.A1 a F6.A4). Cobre o que não tem PNG: valor e mensagem, revisão,
-        comprovante (a partir do PNG que já existe) e os estados de erro e vazio. Cada tela aparece nos temas
-        <strong>Claro</strong> e <strong>Escuro</strong>, com a marca neutra do app, em 390 dp de largura. No
-        computador os dois temas ficam lado a lado; no celular, um embaixo do outro.
+        Protótipo do Design para a etapa 1 (F6.A1 a F6.A4). Cobre o que não tem PNG: valor e
+        mensagem, revisão, comprovante (a partir do PNG que já existe) e os estados de erro e vazio.
+        Cada tela aparece nos temas
+        <strong>Claro</strong> e <strong>Escuro</strong>, com a marca neutra do app, em 390 dp de
+        largura. No computador os dois temas ficam lado a lado; no celular, um embaixo do outro.
       </p>
       <p class="nota">
-        Só há variáveis do tema (<code>--ib-*</code>) e medidas em múltiplos de 4 dp. Empresas, pessoas, CNPJ e
-        valores são inventados. Os botões e campos recebem foco: use <code>Tab</code> para ver o anel de foco.
-        A confirmação do envio (senha e token, biometria ou senha do aparelho) depende da Q2 e está marcada como
-        provisória.
+        Só há variáveis do tema (<code>--ib-*</code>) e medidas em múltiplos de 4 dp. Empresas,
+        pessoas, CNPJ e valores são inventados. Os botões e campos recebem foco: use
+        <code>Tab</code> para ver o anel de foco. A confirmação do envio (senha e token, biometria
+        ou senha do aparelho) depende da Q2 e está marcada como provisória.
       </p>
       <p class="nota">
         Referência de componentes e estados:
@@ -745,9 +746,10 @@
       <!-- 1. Valor e mensagem: preenchido -->
       <h2>1. Valor e mensagem, preenchido (valores visíveis)</h2>
       <p class="legenda">
-        Componentes: BarraTitulo, CampoMoeda e Campo (variante linha), LinhaDetalhe, BotaoPrimario (ativo), BotaoInicio.
-        O campo de valor mostra o que a pessoa digita; "Disponível para Pix" obedece a "Ocultar valores". A mensagem é
-        opcional e o limite de caracteres depende do PO (pergunta 8).
+        Componentes: BarraTitulo, CampoMoeda e Campo (variante linha), LinhaDetalhe, BotaoPrimario
+        (ativo), BotaoInicio. O campo de valor mostra o que a pessoa digita; "Disponível para Pix"
+        obedece a "Ocultar valores". A mensagem é opcional e o limite de caracteres depende do PO
+        (pergunta 8).
       </p>
       <div class="par">
         <article class="aparelho" data-theme="light" aria-label="Valor e mensagem, tema claro">
@@ -769,8 +771,13 @@
             </div>
           </div>
           <div class="barra-titulo">
-            <button class="toque" aria-label="Voltar"><svg class="icone"><use href="#i-voltar" /></svg></button>
-            <h3><svg class="icone" aria-hidden="true"><use href="#i-transferir" /></svg>Transferência Pix</h3>
+            <button class="toque" aria-label="Voltar">
+              <svg class="icone"><use href="#i-voltar" /></svg>
+            </button>
+            <h3>
+              <svg class="icone" aria-hidden="true"><use href="#i-transferir" /></svg>Transferência
+              Pix
+            </h3>
           </div>
           <div class="conteudo">
             <div class="elevado resumo">
@@ -791,13 +798,14 @@
                 rows="2"
                 placeholder="Escreva uma mensagem para quem recebe"
               >
-Pagamento do pedido 41</textarea
-              >
+Pagamento do pedido 41</textarea>
             </div>
             <button class="botao primario">Continuar</button>
           </div>
           <button class="inicio preenchido" aria-label="Ir para o início">
-            <span class="inicio__pilha"><svg class="icone"><use href="#i-casa" /></svg>Início</span>
+            <span class="inicio__pilha"
+              ><svg class="icone"><use href="#i-casa" /></svg>Início</span
+            >
             <svg class="icone"><use href="#i-seta" /></svg>
           </button>
         </article>
@@ -821,8 +829,13 @@ Pagamento do pedido 41</textarea
             </div>
           </div>
           <div class="barra-titulo">
-            <button class="toque" aria-label="Voltar"><svg class="icone"><use href="#i-voltar" /></svg></button>
-            <h3><svg class="icone" aria-hidden="true"><use href="#i-transferir" /></svg>Transferência Pix</h3>
+            <button class="toque" aria-label="Voltar">
+              <svg class="icone"><use href="#i-voltar" /></svg>
+            </button>
+            <h3>
+              <svg class="icone" aria-hidden="true"><use href="#i-transferir" /></svg>Transferência
+              Pix
+            </h3>
           </div>
           <div class="conteudo">
             <div class="elevado resumo">
@@ -843,13 +856,14 @@ Pagamento do pedido 41</textarea
                 rows="2"
                 placeholder="Escreva uma mensagem para quem recebe"
               >
-Pagamento do pedido 41</textarea
-              >
+Pagamento do pedido 41</textarea>
             </div>
             <button class="botao primario">Continuar</button>
           </div>
           <button class="inicio preenchido" aria-label="Ir para o início">
-            <span class="inicio__pilha"><svg class="icone"><use href="#i-casa" /></svg>Início</span>
+            <span class="inicio__pilha"
+              ><svg class="icone"><use href="#i-casa" /></svg>Início</span
+            >
             <svg class="icone"><use href="#i-seta" /></svg>
           </button>
         </article>
@@ -858,12 +872,16 @@ Pagamento do pedido 41</textarea
       <!-- 2. Valor com erro e valores ocultos -->
       <h2>2. Valor acima do saldo, com "Ocultar valores" ligado</h2>
       <p class="legenda">
-        Estados: erro de campo (linha de 2 dp, ícone e texto), botão "Continuar" desabilitado e legível, valores
-        ocultos (<code>R$ ••••••</code>) no cabeçalho e na ajuda. A mensagem de erro não mostra número. O ícone do olho
-        é o de "Mostrar valores".
+        Estados: erro de campo (linha de 2 dp, ícone e texto), botão "Continuar" desabilitado e
+        legível, valores ocultos (<code>R$ ••••••</code>) no cabeçalho e na ajuda. A mensagem de
+        erro não mostra número. O ícone do olho é o de "Mostrar valores".
       </p>
       <div class="par">
-        <article class="aparelho" data-theme="light" aria-label="Valor com erro e valores ocultos, tema claro">
+        <article
+          class="aparelho"
+          data-theme="light"
+          aria-label="Valor com erro e valores ocultos, tema claro"
+        >
           <span class="tema-etiqueta">Tema Claro</span>
           <div class="conta preenchido">
             <p class="marca">Conta PJ</p>
@@ -874,7 +892,10 @@ Pagamento do pedido 41</textarea
             <div class="conta__saldo">
               <div>
                 <p class="apoio">Saldo disponível</p>
-                <p class="saldo"><span aria-hidden="true">R$ ••••••</span><span class="so-leitor">valor oculto</span></p>
+                <p class="saldo">
+                  <span aria-hidden="true">R$ ••••••</span
+                  ><span class="so-leitor">valor oculto</span>
+                </p>
               </div>
               <button class="toque" aria-label="Mostrar valores">
                 <svg class="icone"><use href="#i-olho-cortado" /></svg>
@@ -882,8 +903,13 @@ Pagamento do pedido 41</textarea
             </div>
           </div>
           <div class="barra-titulo">
-            <button class="toque" aria-label="Voltar"><svg class="icone"><use href="#i-voltar" /></svg></button>
-            <h3><svg class="icone" aria-hidden="true"><use href="#i-transferir" /></svg>Transferência Pix</h3>
+            <button class="toque" aria-label="Voltar">
+              <svg class="icone"><use href="#i-voltar" /></svg>
+            </button>
+            <h3>
+              <svg class="icone" aria-hidden="true"><use href="#i-transferir" /></svg>Transferência
+              Pix
+            </h3>
           </div>
           <div class="conteudo">
             <div class="elevado resumo">
@@ -903,7 +929,10 @@ Pagamento do pedido 41</textarea
               <p class="erro" id="e2l" role="alert">
                 <svg class="icone p"><use href="#i-info" /></svg>Valor acima do saldo.
               </p>
-              <p class="detalhe">Disponível para Pix: <span aria-hidden="true">R$ ••••••</span><span class="so-leitor">valor oculto</span></p>
+              <p class="detalhe">
+                Disponível para Pix: <span aria-hidden="true">R$ ••••••</span
+                ><span class="so-leitor">valor oculto</span>
+              </p>
             </div>
             <div class="campo">
               <label class="campo__rotulo" for="m2l">Mensagem (opcional)</label>
@@ -917,12 +946,18 @@ Pagamento do pedido 41</textarea
             <button class="botao primario" disabled>Continuar</button>
           </div>
           <button class="inicio preenchido" aria-label="Ir para o início">
-            <span class="inicio__pilha"><svg class="icone"><use href="#i-casa" /></svg>Início</span>
+            <span class="inicio__pilha"
+              ><svg class="icone"><use href="#i-casa" /></svg>Início</span
+            >
             <svg class="icone"><use href="#i-seta" /></svg>
           </button>
         </article>
 
-        <article class="aparelho" data-theme="dark" aria-label="Valor com erro e valores ocultos, tema escuro">
+        <article
+          class="aparelho"
+          data-theme="dark"
+          aria-label="Valor com erro e valores ocultos, tema escuro"
+        >
           <span class="tema-etiqueta">Tema Escuro</span>
           <div class="conta preenchido">
             <p class="marca">Conta PJ</p>
@@ -933,7 +968,10 @@ Pagamento do pedido 41</textarea
             <div class="conta__saldo">
               <div>
                 <p class="apoio">Saldo disponível</p>
-                <p class="saldo"><span aria-hidden="true">R$ ••••••</span><span class="so-leitor">valor oculto</span></p>
+                <p class="saldo">
+                  <span aria-hidden="true">R$ ••••••</span
+                  ><span class="so-leitor">valor oculto</span>
+                </p>
               </div>
               <button class="toque" aria-label="Mostrar valores">
                 <svg class="icone"><use href="#i-olho-cortado" /></svg>
@@ -941,8 +979,13 @@ Pagamento do pedido 41</textarea
             </div>
           </div>
           <div class="barra-titulo">
-            <button class="toque" aria-label="Voltar"><svg class="icone"><use href="#i-voltar" /></svg></button>
-            <h3><svg class="icone" aria-hidden="true"><use href="#i-transferir" /></svg>Transferência Pix</h3>
+            <button class="toque" aria-label="Voltar">
+              <svg class="icone"><use href="#i-voltar" /></svg>
+            </button>
+            <h3>
+              <svg class="icone" aria-hidden="true"><use href="#i-transferir" /></svg>Transferência
+              Pix
+            </h3>
           </div>
           <div class="conteudo">
             <div class="elevado resumo">
@@ -962,7 +1005,10 @@ Pagamento do pedido 41</textarea
               <p class="erro" id="e2d" role="alert">
                 <svg class="icone p"><use href="#i-info" /></svg>Valor acima do saldo.
               </p>
-              <p class="detalhe">Disponível para Pix: <span aria-hidden="true">R$ ••••••</span><span class="so-leitor">valor oculto</span></p>
+              <p class="detalhe">
+                Disponível para Pix: <span aria-hidden="true">R$ ••••••</span
+                ><span class="so-leitor">valor oculto</span>
+              </p>
             </div>
             <div class="campo">
               <label class="campo__rotulo" for="m2d">Mensagem (opcional)</label>
@@ -976,7 +1022,9 @@ Pagamento do pedido 41</textarea
             <button class="botao primario" disabled>Continuar</button>
           </div>
           <button class="inicio preenchido" aria-label="Ir para o início">
-            <span class="inicio__pilha"><svg class="icone"><use href="#i-casa" /></svg>Início</span>
+            <span class="inicio__pilha"
+              ><svg class="icone"><use href="#i-casa" /></svg>Início</span
+            >
             <svg class="icone"><use href="#i-seta" /></svg>
           </button>
         </article>
@@ -986,9 +1034,10 @@ Pagamento do pedido 41</textarea
       <h2>3. Revisão do envio</h2>
       <span class="aviso-prov">Provisória: a confirmação espera a Q2</span>
       <p class="legenda">
-        Componentes: BarraTitulo, CartaoDetalhes (variante lado a lado), AvisoInformativo (espaço da confirmação),
-        BotaoPrimario e BotaoSecundario. Estados que seguem: "Enviando" (botão ocupado, sem toque duplo) e erro de
-        envio com ação. O quadro tracejado marca onde entra a confirmação; ele some quando a Q2 for respondida.
+        Componentes: BarraTitulo, CartaoDetalhes (variante lado a lado), AvisoInformativo (espaço da
+        confirmação), BotaoPrimario e BotaoSecundario. Estados que seguem: "Enviando" (botão
+        ocupado, sem toque duplo) e erro de envio com ação. O quadro tracejado marca onde entra a
+        confirmação; ele some quando a Q2 for respondida.
       </p>
       <div class="par">
         <article class="aparelho" data-theme="light" aria-label="Revisão do envio, tema claro">
@@ -1010,25 +1059,41 @@ Pagamento do pedido 41</textarea
             </div>
           </div>
           <div class="barra-titulo">
-            <button class="toque" aria-label="Voltar"><svg class="icone"><use href="#i-voltar" /></svg></button>
-            <h3><svg class="icone" aria-hidden="true"><use href="#i-transferir" /></svg>Revisar Pix</h3>
+            <button class="toque" aria-label="Voltar">
+              <svg class="icone"><use href="#i-voltar" /></svg>
+            </button>
+            <h3>
+              <svg class="icone" aria-hidden="true"><use href="#i-transferir" /></svg>Revisar Pix
+            </h3>
           </div>
           <div class="conteudo">
             <h4 class="titulo" style="margin: 0">Confira os dados</h4>
             <div class="detalhes">
               <div class="detalhes__grupo">
-                <div class="linha"><span class="forte">Para</span><span>Ateliê Verde Ltda.</span></div>
-                <div class="linha"><span class="forte">Chave</span><span>CNPJ 00.000.000/0001-00</span></div>
-                <div class="linha"><span class="forte">Valor</span><span class="forte">R$ 1.200,00</span></div>
-                <div class="linha"><span class="forte">Quando</span><span>Hoje, 18/12/2026</span></div>
-                <div class="linha"><span class="forte">Mensagem</span><span>Pagamento do pedido 41</span></div>
+                <div class="linha">
+                  <span class="forte">Para</span><span>Ateliê Verde Ltda.</span>
+                </div>
+                <div class="linha">
+                  <span class="forte">Chave</span><span>CNPJ 00.000.000/0001-00</span>
+                </div>
+                <div class="linha">
+                  <span class="forte">Valor</span><span class="forte">R$ 1.200,00</span>
+                </div>
+                <div class="linha">
+                  <span class="forte">Quando</span><span>Hoje, 18/12/2026</span>
+                </div>
+                <div class="linha">
+                  <span class="forte">Mensagem</span><span>Pagamento do pedido 41</span>
+                </div>
               </div>
             </div>
             <div class="avisoi tracejado" role="note">
               <svg class="icone" aria-hidden="true"><use href="#i-info" /></svg>
               <div class="avisoi__corpo">
                 <p class="forte">Confirmação: aguardando a Q2</p>
-                <p class="detalhe">Aqui entra a senha e o token, a biometria ou a senha do aparelho.</p>
+                <p class="detalhe">
+                  Aqui entra a senha e o token, a biometria ou a senha do aparelho.
+                </p>
               </div>
             </div>
             <div class="grupo">
@@ -1037,7 +1102,9 @@ Pagamento do pedido 41</textarea
             </div>
           </div>
           <button class="inicio preenchido" aria-label="Ir para o início">
-            <span class="inicio__pilha"><svg class="icone"><use href="#i-casa" /></svg>Início</span>
+            <span class="inicio__pilha"
+              ><svg class="icone"><use href="#i-casa" /></svg>Início</span
+            >
             <svg class="icone"><use href="#i-seta" /></svg>
           </button>
         </article>
@@ -1061,25 +1128,41 @@ Pagamento do pedido 41</textarea
             </div>
           </div>
           <div class="barra-titulo">
-            <button class="toque" aria-label="Voltar"><svg class="icone"><use href="#i-voltar" /></svg></button>
-            <h3><svg class="icone" aria-hidden="true"><use href="#i-transferir" /></svg>Revisar Pix</h3>
+            <button class="toque" aria-label="Voltar">
+              <svg class="icone"><use href="#i-voltar" /></svg>
+            </button>
+            <h3>
+              <svg class="icone" aria-hidden="true"><use href="#i-transferir" /></svg>Revisar Pix
+            </h3>
           </div>
           <div class="conteudo">
             <h4 class="titulo" style="margin: 0">Confira os dados</h4>
             <div class="detalhes">
               <div class="detalhes__grupo">
-                <div class="linha"><span class="forte">Para</span><span>Ateliê Verde Ltda.</span></div>
-                <div class="linha"><span class="forte">Chave</span><span>CNPJ 00.000.000/0001-00</span></div>
-                <div class="linha"><span class="forte">Valor</span><span class="forte">R$ 1.200,00</span></div>
-                <div class="linha"><span class="forte">Quando</span><span>Hoje, 18/12/2026</span></div>
-                <div class="linha"><span class="forte">Mensagem</span><span>Pagamento do pedido 41</span></div>
+                <div class="linha">
+                  <span class="forte">Para</span><span>Ateliê Verde Ltda.</span>
+                </div>
+                <div class="linha">
+                  <span class="forte">Chave</span><span>CNPJ 00.000.000/0001-00</span>
+                </div>
+                <div class="linha">
+                  <span class="forte">Valor</span><span class="forte">R$ 1.200,00</span>
+                </div>
+                <div class="linha">
+                  <span class="forte">Quando</span><span>Hoje, 18/12/2026</span>
+                </div>
+                <div class="linha">
+                  <span class="forte">Mensagem</span><span>Pagamento do pedido 41</span>
+                </div>
               </div>
             </div>
             <div class="avisoi tracejado" role="note">
               <svg class="icone" aria-hidden="true"><use href="#i-info" /></svg>
               <div class="avisoi__corpo">
                 <p class="forte">Confirmação: aguardando a Q2</p>
-                <p class="detalhe">Aqui entra a senha e o token, a biometria ou a senha do aparelho.</p>
+                <p class="detalhe">
+                  Aqui entra a senha e o token, a biometria ou a senha do aparelho.
+                </p>
               </div>
             </div>
             <div class="grupo">
@@ -1088,7 +1171,9 @@ Pagamento do pedido 41</textarea
             </div>
           </div>
           <button class="inicio preenchido" aria-label="Ir para o início">
-            <span class="inicio__pilha"><svg class="icone"><use href="#i-casa" /></svg>Início</span>
+            <span class="inicio__pilha"
+              ><svg class="icone"><use href="#i-casa" /></svg>Início</span
+            >
             <svg class="icone"><use href="#i-seta" /></svg>
           </button>
         </article>
@@ -1097,15 +1182,18 @@ Pagamento do pedido 41</textarea
       <!-- 4. Comprovante -->
       <h2>4. Comprovante</h2>
       <p class="legenda">
-        Parte do PNG <code>comprovantes/png/Comprovante Pix.png</code>. Muda: marca, nomes e CNPJ fictícios; botão
-        "Fazer novo <strong>Pix</strong>" (o PNG diz TED); cores de estado por token. Componentes: BarraTitulo,
-        AvisoInformativo (sucesso), CartaoDetalhes, LinhaDetalhe, BotaoPrimario, BotaoSecundario, botão de texto.
+        Parte do PNG <code>comprovantes/png/Comprovante Pix.png</code>. Muda: marca, nomes e CNPJ
+        fictícios; botão "Fazer novo <strong>Pix</strong>" (o PNG diz TED); cores de estado por
+        token. Componentes: BarraTitulo, AvisoInformativo (sucesso), CartaoDetalhes, LinhaDetalhe,
+        BotaoPrimario, BotaoSecundario, botão de texto.
       </p>
       <div class="par">
         <article class="aparelho" data-theme="light" aria-label="Comprovante, tema claro">
           <span class="tema-etiqueta">Tema Claro</span>
           <div class="barra-titulo" style="margin-top: var(--e8)">
-            <button class="toque" aria-label="Voltar"><svg class="icone"><use href="#i-voltar" /></svg></button>
+            <button class="toque" aria-label="Voltar">
+              <svg class="icone"><use href="#i-voltar" /></svg>
+            </button>
             <h3>Comprovante de transferência</h3>
           </div>
           <div class="conteudo">
@@ -1150,7 +1238,8 @@ Pagamento do pedido 41</textarea
             <div class="rodape-marca">
               <p class="marca-nome">Conta PJ</p>
               <p class="detalhe" style="text-align: right">
-                Banco Exemplo S/A<br />CNPJ 00.000.000/0001-00<br />Demonstração sem movimentação de saldo
+                Banco Exemplo S/A<br />CNPJ 00.000.000/0001-00<br />Demonstração sem movimentação de
+                saldo
               </p>
             </div>
             <div class="grupo">
@@ -1160,7 +1249,9 @@ Pagamento do pedido 41</textarea
             </div>
           </div>
           <button class="inicio preenchido" aria-label="Ir para o início">
-            <span class="inicio__pilha"><svg class="icone"><use href="#i-casa" /></svg>Início</span>
+            <span class="inicio__pilha"
+              ><svg class="icone"><use href="#i-casa" /></svg>Início</span
+            >
             <svg class="icone"><use href="#i-seta" /></svg>
           </button>
         </article>
@@ -1168,7 +1259,9 @@ Pagamento do pedido 41</textarea
         <article class="aparelho" data-theme="dark" aria-label="Comprovante, tema escuro">
           <span class="tema-etiqueta">Tema Escuro</span>
           <div class="barra-titulo" style="margin-top: var(--e8)">
-            <button class="toque" aria-label="Voltar"><svg class="icone"><use href="#i-voltar" /></svg></button>
+            <button class="toque" aria-label="Voltar">
+              <svg class="icone"><use href="#i-voltar" /></svg>
+            </button>
             <h3>Comprovante de transferência</h3>
           </div>
           <div class="conteudo">
@@ -1213,7 +1306,8 @@ Pagamento do pedido 41</textarea
             <div class="rodape-marca">
               <p class="marca-nome">Conta PJ</p>
               <p class="detalhe" style="text-align: right">
-                Banco Exemplo S/A<br />CNPJ 00.000.000/0001-00<br />Demonstração sem movimentação de saldo
+                Banco Exemplo S/A<br />CNPJ 00.000.000/0001-00<br />Demonstração sem movimentação de
+                saldo
               </p>
             </div>
             <div class="grupo">
@@ -1223,7 +1317,9 @@ Pagamento do pedido 41</textarea
             </div>
           </div>
           <button class="inicio preenchido" aria-label="Ir para o início">
-            <span class="inicio__pilha"><svg class="icone"><use href="#i-casa" /></svg>Início</span>
+            <span class="inicio__pilha"
+              ><svg class="icone"><use href="#i-casa" /></svg>Início</span
+            >
             <svg class="icone"><use href="#i-seta" /></svg>
           </button>
         </article>
@@ -1232,9 +1328,10 @@ Pagamento do pedido 41</textarea
       <!-- 5. Chave inválida -->
       <h2>5. Transferência por chave: chave inválida</h2>
       <p class="legenda">
-        Estados: erro de campo depois de sair do campo ou tocar em "Continuar" (nunca a cada tecla), botão
-        desabilitado e legível, interruptor desligado, opções alternativas. O interruptor fica fora da primeira
-        entrega enquanto a Q5 não tiver resposta; está desenhado para quando entrar.
+        Estados: erro de campo depois de sair do campo ou tocar em "Continuar" (nunca a cada tecla),
+        botão desabilitado e legível, interruptor desligado, opções alternativas. O interruptor fica
+        fora da primeira entrega enquanto a Q5 não tiver resposta; está desenhado para quando
+        entrar.
       </p>
       <div class="par">
         <article class="aparelho" data-theme="light" aria-label="Chave inválida, tema claro">
@@ -1256,8 +1353,12 @@ Pagamento do pedido 41</textarea
             </div>
           </div>
           <div class="barra-titulo">
-            <button class="toque" aria-label="Voltar"><svg class="icone"><use href="#i-voltar" /></svg></button>
-            <h3><svg class="icone" aria-hidden="true"><use href="#i-transferir" /></svg>Transferir</h3>
+            <button class="toque" aria-label="Voltar">
+              <svg class="icone"><use href="#i-voltar" /></svg>
+            </button>
+            <h3>
+              <svg class="icone" aria-hidden="true"><use href="#i-transferir" /></svg>Transferir
+            </h3>
           </div>
           <div class="conteudo">
             <h4 class="titulo" style="margin: 0">Transferência Pix</h4>
@@ -1280,24 +1381,37 @@ Pagamento do pedido 41</textarea
             </div>
             <div class="linha-interruptor">
               <span>Salvar como favorecido</span>
-              <span class="trilho" role="switch" aria-checked="false" aria-label="Salvar como favorecido"></span>
+              <span
+                class="trilho"
+                role="switch"
+                aria-checked="false"
+                aria-label="Salvar como favorecido"
+              ></span>
             </div>
             <button class="botao primario" disabled>Continuar</button>
             <div class="grupo">
               <h4 class="titulo">Você também pode usar</h4>
               <button class="opcao">
-                <span class="circulo"><svg class="icone"><use href="#i-copia-e-cola" /></svg></span>Pix copia e cola
+                <span class="circulo"
+                  ><svg class="icone"><use href="#i-copia-e-cola" /></svg></span
+                >Pix copia e cola
               </button>
               <button class="opcao">
-                <span class="circulo"><svg class="icone"><use href="#i-qr" /></svg></span>Ler QR Code
+                <span class="circulo"
+                  ><svg class="icone"><use href="#i-qr" /></svg></span
+                >Ler QR Code
               </button>
               <button class="opcao">
-                <span class="circulo"><svg class="icone"><use href="#i-banco" /></svg></span>Agência e conta
+                <span class="circulo"
+                  ><svg class="icone"><use href="#i-banco" /></svg></span
+                >Agência e conta
               </button>
             </div>
           </div>
           <button class="inicio preenchido" aria-label="Ir para o início">
-            <span class="inicio__pilha"><svg class="icone"><use href="#i-casa" /></svg>Início</span>
+            <span class="inicio__pilha"
+              ><svg class="icone"><use href="#i-casa" /></svg>Início</span
+            >
             <svg class="icone"><use href="#i-seta" /></svg>
           </button>
         </article>
@@ -1321,8 +1435,12 @@ Pagamento do pedido 41</textarea
             </div>
           </div>
           <div class="barra-titulo">
-            <button class="toque" aria-label="Voltar"><svg class="icone"><use href="#i-voltar" /></svg></button>
-            <h3><svg class="icone" aria-hidden="true"><use href="#i-transferir" /></svg>Transferir</h3>
+            <button class="toque" aria-label="Voltar">
+              <svg class="icone"><use href="#i-voltar" /></svg>
+            </button>
+            <h3>
+              <svg class="icone" aria-hidden="true"><use href="#i-transferir" /></svg>Transferir
+            </h3>
           </div>
           <div class="conteudo">
             <h4 class="titulo" style="margin: 0">Transferência Pix</h4>
@@ -1345,24 +1463,37 @@ Pagamento do pedido 41</textarea
             </div>
             <div class="linha-interruptor">
               <span>Salvar como favorecido</span>
-              <span class="trilho" role="switch" aria-checked="false" aria-label="Salvar como favorecido"></span>
+              <span
+                class="trilho"
+                role="switch"
+                aria-checked="false"
+                aria-label="Salvar como favorecido"
+              ></span>
             </div>
             <button class="botao primario" disabled>Continuar</button>
             <div class="grupo">
               <h4 class="titulo">Você também pode usar</h4>
               <button class="opcao">
-                <span class="circulo"><svg class="icone"><use href="#i-copia-e-cola" /></svg></span>Pix copia e cola
+                <span class="circulo"
+                  ><svg class="icone"><use href="#i-copia-e-cola" /></svg></span
+                >Pix copia e cola
               </button>
               <button class="opcao">
-                <span class="circulo"><svg class="icone"><use href="#i-qr" /></svg></span>Ler QR Code
+                <span class="circulo"
+                  ><svg class="icone"><use href="#i-qr" /></svg></span
+                >Ler QR Code
               </button>
               <button class="opcao">
-                <span class="circulo"><svg class="icone"><use href="#i-banco" /></svg></span>Agência e conta
+                <span class="circulo"
+                  ><svg class="icone"><use href="#i-banco" /></svg></span
+                >Agência e conta
               </button>
             </div>
           </div>
           <button class="inicio preenchido" aria-label="Ir para o início">
-            <span class="inicio__pilha"><svg class="icone"><use href="#i-casa" /></svg>Início</span>
+            <span class="inicio__pilha"
+              ><svg class="icone"><use href="#i-casa" /></svg>Início</span
+            >
             <svg class="icone"><use href="#i-seta" /></svg>
           </button>
         </article>
@@ -1371,8 +1502,9 @@ Pagamento do pedido 41</textarea
       <!-- 6. Busca sem resultado -->
       <h2>6. Transferir: busca sem resultado</h2>
       <p class="legenda">
-        Estado vazio: a busca não achou favorecido. Componentes: CampoBusca (com "Limpar busca"), texto de apoio,
-        CartaoAtalho variante <code>opcao</code>. O resultado é anunciado ("Nenhum favorecido encontrado").
+        Estado vazio: a busca não achou favorecido. Componentes: CampoBusca (com "Limpar busca"),
+        texto de apoio, CartaoAtalho variante <code>opcao</code>. O resultado é anunciado ("Nenhum
+        favorecido encontrado").
       </p>
       <div class="par">
         <article class="aparelho" data-theme="light" aria-label="Busca sem resultado, tema claro">
@@ -1394,30 +1526,49 @@ Pagamento do pedido 41</textarea
             </div>
           </div>
           <div class="barra-titulo">
-            <button class="toque" aria-label="Voltar"><svg class="icone"><use href="#i-voltar" /></svg></button>
-            <h3><svg class="icone" aria-hidden="true"><use href="#i-transferir" /></svg>Transferir</h3>
+            <button class="toque" aria-label="Voltar">
+              <svg class="icone"><use href="#i-voltar" /></svg>
+            </button>
+            <h3>
+              <svg class="icone" aria-hidden="true"><use href="#i-transferir" /></svg>Transferir
+            </h3>
           </div>
           <div class="conteudo">
             <div class="busca" role="search">
               <input aria-label="Buscar favorecido" value="Padaria Sol" />
-              <button class="toque" aria-label="Limpar busca"><svg class="icone"><use href="#i-limpar" /></svg></button>
+              <button class="toque" aria-label="Limpar busca">
+                <svg class="icone"><use href="#i-limpar" /></svg>
+              </button>
             </div>
             <p class="detalhe" role="status">Nenhum favorecido encontrado.</p>
             <p>Busque um favorecido cadastrado ou escolha o tipo de transferência para iniciar.</p>
             <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--e6)">
-              <button class="elevado toque" style="min-height: calc(var(--u) * 22); flex-direction: column; gap: var(--e2)">
-                <svg class="icone"><use href="#i-transferir" /></svg><span class="detalhe">Pix</span>
+              <button
+                class="elevado toque"
+                style="min-height: calc(var(--u) * 22); flex-direction: column; gap: var(--e2)"
+              >
+                <svg class="icone"><use href="#i-transferir" /></svg
+                ><span class="detalhe">Pix</span>
               </button>
-              <button class="elevado toque" style="min-height: calc(var(--u) * 22); flex-direction: column; gap: var(--e2)">
-                <svg class="icone"><use href="#i-transferir" /></svg><span class="detalhe">TEF</span>
+              <button
+                class="elevado toque"
+                style="min-height: calc(var(--u) * 22); flex-direction: column; gap: var(--e2)"
+              >
+                <svg class="icone"><use href="#i-transferir" /></svg
+                ><span class="detalhe">TEF</span>
               </button>
-              <button class="elevado toque" style="min-height: calc(var(--u) * 22); flex-direction: column; gap: var(--e2)">
+              <button
+                class="elevado toque"
+                style="min-height: calc(var(--u) * 22); flex-direction: column; gap: var(--e2)"
+              >
                 <svg class="icone"><use href="#i-banco" /></svg><span class="detalhe">TED</span>
               </button>
             </div>
           </div>
           <button class="inicio preenchido" aria-label="Ir para o início">
-            <span class="inicio__pilha"><svg class="icone"><use href="#i-casa" /></svg>Início</span>
+            <span class="inicio__pilha"
+              ><svg class="icone"><use href="#i-casa" /></svg>Início</span
+            >
             <svg class="icone"><use href="#i-seta" /></svg>
           </button>
         </article>
@@ -1441,30 +1592,49 @@ Pagamento do pedido 41</textarea
             </div>
           </div>
           <div class="barra-titulo">
-            <button class="toque" aria-label="Voltar"><svg class="icone"><use href="#i-voltar" /></svg></button>
-            <h3><svg class="icone" aria-hidden="true"><use href="#i-transferir" /></svg>Transferir</h3>
+            <button class="toque" aria-label="Voltar">
+              <svg class="icone"><use href="#i-voltar" /></svg>
+            </button>
+            <h3>
+              <svg class="icone" aria-hidden="true"><use href="#i-transferir" /></svg>Transferir
+            </h3>
           </div>
           <div class="conteudo">
             <div class="busca" role="search">
               <input aria-label="Buscar favorecido" value="Padaria Sol" />
-              <button class="toque" aria-label="Limpar busca"><svg class="icone"><use href="#i-limpar" /></svg></button>
+              <button class="toque" aria-label="Limpar busca">
+                <svg class="icone"><use href="#i-limpar" /></svg>
+              </button>
             </div>
             <p class="detalhe" role="status">Nenhum favorecido encontrado.</p>
             <p>Busque um favorecido cadastrado ou escolha o tipo de transferência para iniciar.</p>
             <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--e6)">
-              <button class="elevado toque" style="min-height: calc(var(--u) * 22); flex-direction: column; gap: var(--e2)">
-                <svg class="icone"><use href="#i-transferir" /></svg><span class="detalhe">Pix</span>
+              <button
+                class="elevado toque"
+                style="min-height: calc(var(--u) * 22); flex-direction: column; gap: var(--e2)"
+              >
+                <svg class="icone"><use href="#i-transferir" /></svg
+                ><span class="detalhe">Pix</span>
               </button>
-              <button class="elevado toque" style="min-height: calc(var(--u) * 22); flex-direction: column; gap: var(--e2)">
-                <svg class="icone"><use href="#i-transferir" /></svg><span class="detalhe">TEF</span>
+              <button
+                class="elevado toque"
+                style="min-height: calc(var(--u) * 22); flex-direction: column; gap: var(--e2)"
+              >
+                <svg class="icone"><use href="#i-transferir" /></svg
+                ><span class="detalhe">TEF</span>
               </button>
-              <button class="elevado toque" style="min-height: calc(var(--u) * 22); flex-direction: column; gap: var(--e2)">
+              <button
+                class="elevado toque"
+                style="min-height: calc(var(--u) * 22); flex-direction: column; gap: var(--e2)"
+              >
                 <svg class="icone"><use href="#i-banco" /></svg><span class="detalhe">TED</span>
               </button>
             </div>
           </div>
           <button class="inicio preenchido" aria-label="Ir para o início">
-            <span class="inicio__pilha"><svg class="icone"><use href="#i-casa" /></svg>Início</span>
+            <span class="inicio__pilha"
+              ><svg class="icone"><use href="#i-casa" /></svg>Início</span
+            >
             <svg class="icone"><use href="#i-seta" /></svg>
           </button>
         </article>
@@ -1473,10 +1643,10 @@ Pagamento do pedido 41</textarea
       <!-- 7. Painel carregando -->
       <h2>7. Painel Pix: carregando</h2>
       <p class="legenda">
-        Estado de carregamento: a faixa de atalhos e a busca já funcionam; os blocos que dependem de dados mostram
-        esqueleto (sem linhas de gráfico nem valores). A faixa mostra o quinto atalho cortado na borda, a dica de
-        rolagem. Componentes: CartaoAtalho variante <code>icone</code>, CampoBusca, GraficoFluxo e CartaoChave
-        carregando.
+        Estado de carregamento: a faixa de atalhos e a busca já funcionam; os blocos que dependem de
+        dados mostram esqueleto (sem linhas de gráfico nem valores). A faixa mostra o quinto atalho
+        cortado na borda, a dica de rolagem. Componentes: CartaoAtalho variante <code>icone</code>,
+        CampoBusca, GraficoFluxo e CartaoChave carregando.
       </p>
       <div class="par">
         <article class="aparelho" data-theme="light" aria-label="Painel carregando, tema claro">
@@ -1498,29 +1668,43 @@ Pagamento do pedido 41</textarea
             </div>
           </div>
           <div class="barra-titulo">
-            <button class="toque" aria-label="Voltar"><svg class="icone"><use href="#i-voltar" /></svg></button>
-            <h3><svg class="icone" aria-hidden="true"><use href="#i-transferir" /></svg>Pix</h3>
+            <button class="toque" aria-label="Voltar">
+              <svg class="icone"><use href="#i-voltar" /></svg>
+            </button>
+            <h3>
+              <svg class="icone" aria-hidden="true"><use href="#i-transferir" /></svg>Pix
+            </h3>
           </div>
           <div class="conteudo" aria-busy="true">
             <div class="faixa-atalhos">
               <button class="atalho toque" style="flex-direction: column; align-items: center">
-                <span class="atalho__cartao elevado"><svg class="icone"><use href="#i-enviar" /></svg></span>
+                <span class="atalho__cartao elevado"
+                  ><svg class="icone"><use href="#i-enviar" /></svg
+                ></span>
                 <span>Enviar</span>
               </button>
               <button class="atalho toque" style="flex-direction: column; align-items: center">
-                <span class="atalho__cartao elevado"><svg class="icone"><use href="#i-receber" /></svg></span>
+                <span class="atalho__cartao elevado"
+                  ><svg class="icone"><use href="#i-receber" /></svg
+                ></span>
                 <span>Receber</span>
               </button>
               <button class="atalho toque" style="flex-direction: column; align-items: center">
-                <span class="atalho__cartao elevado"><svg class="icone"><use href="#i-pix-automatico" /></svg></span>
+                <span class="atalho__cartao elevado"
+                  ><svg class="icone"><use href="#i-pix-automatico" /></svg
+                ></span>
                 <span>Pix automático</span>
               </button>
               <button class="atalho toque" style="flex-direction: column; align-items: center">
-                <span class="atalho__cartao elevado"><svg class="icone"><use href="#i-chave" /></svg></span>
+                <span class="atalho__cartao elevado"
+                  ><svg class="icone"><use href="#i-chave" /></svg
+                ></span>
                 <span>Chaves</span>
               </button>
               <button class="atalho toque" style="flex-direction: column; align-items: center">
-                <span class="atalho__cartao elevado"><svg class="icone"><use href="#i-limites" /></svg></span>
+                <span class="atalho__cartao elevado"
+                  ><svg class="icone"><use href="#i-limites" /></svg
+                ></span>
                 <span>Limites</span>
               </button>
             </div>
@@ -1528,7 +1712,9 @@ Pagamento do pedido 41</textarea
               <h4 class="titulo" style="margin: 0">Enviar Pix</h4>
               <div class="busca" role="search">
                 <input aria-label="Buscar favorecido" placeholder="Buscar favorecido" />
-                <span class="toque"><svg class="icone"><use href="#i-busca" /></svg></span>
+                <span class="toque"
+                  ><svg class="icone"><use href="#i-busca" /></svg
+                ></span>
               </div>
             </div>
             <div class="grupo">
@@ -1544,7 +1730,9 @@ Pagamento do pedido 41</textarea
             </div>
           </div>
           <button class="inicio preenchido" aria-label="Ir para o início">
-            <span class="inicio__pilha"><svg class="icone"><use href="#i-casa" /></svg>Início</span>
+            <span class="inicio__pilha"
+              ><svg class="icone"><use href="#i-casa" /></svg>Início</span
+            >
             <svg class="icone"><use href="#i-seta" /></svg>
           </button>
         </article>
@@ -1568,29 +1756,43 @@ Pagamento do pedido 41</textarea
             </div>
           </div>
           <div class="barra-titulo">
-            <button class="toque" aria-label="Voltar"><svg class="icone"><use href="#i-voltar" /></svg></button>
-            <h3><svg class="icone" aria-hidden="true"><use href="#i-transferir" /></svg>Pix</h3>
+            <button class="toque" aria-label="Voltar">
+              <svg class="icone"><use href="#i-voltar" /></svg>
+            </button>
+            <h3>
+              <svg class="icone" aria-hidden="true"><use href="#i-transferir" /></svg>Pix
+            </h3>
           </div>
           <div class="conteudo" aria-busy="true">
             <div class="faixa-atalhos">
               <button class="atalho toque" style="flex-direction: column; align-items: center">
-                <span class="atalho__cartao elevado"><svg class="icone"><use href="#i-enviar" /></svg></span>
+                <span class="atalho__cartao elevado"
+                  ><svg class="icone"><use href="#i-enviar" /></svg
+                ></span>
                 <span>Enviar</span>
               </button>
               <button class="atalho toque" style="flex-direction: column; align-items: center">
-                <span class="atalho__cartao elevado"><svg class="icone"><use href="#i-receber" /></svg></span>
+                <span class="atalho__cartao elevado"
+                  ><svg class="icone"><use href="#i-receber" /></svg
+                ></span>
                 <span>Receber</span>
               </button>
               <button class="atalho toque" style="flex-direction: column; align-items: center">
-                <span class="atalho__cartao elevado"><svg class="icone"><use href="#i-pix-automatico" /></svg></span>
+                <span class="atalho__cartao elevado"
+                  ><svg class="icone"><use href="#i-pix-automatico" /></svg
+                ></span>
                 <span>Pix automático</span>
               </button>
               <button class="atalho toque" style="flex-direction: column; align-items: center">
-                <span class="atalho__cartao elevado"><svg class="icone"><use href="#i-chave" /></svg></span>
+                <span class="atalho__cartao elevado"
+                  ><svg class="icone"><use href="#i-chave" /></svg
+                ></span>
                 <span>Chaves</span>
               </button>
               <button class="atalho toque" style="flex-direction: column; align-items: center">
-                <span class="atalho__cartao elevado"><svg class="icone"><use href="#i-limites" /></svg></span>
+                <span class="atalho__cartao elevado"
+                  ><svg class="icone"><use href="#i-limites" /></svg
+                ></span>
                 <span>Limites</span>
               </button>
             </div>
@@ -1598,7 +1800,9 @@ Pagamento do pedido 41</textarea
               <h4 class="titulo" style="margin: 0">Enviar Pix</h4>
               <div class="busca" role="search">
                 <input aria-label="Buscar favorecido" placeholder="Buscar favorecido" />
-                <span class="toque"><svg class="icone"><use href="#i-busca" /></svg></span>
+                <span class="toque"
+                  ><svg class="icone"><use href="#i-busca" /></svg
+                ></span>
               </div>
             </div>
             <div class="grupo">
@@ -1614,7 +1818,9 @@ Pagamento do pedido 41</textarea
             </div>
           </div>
           <button class="inicio preenchido" aria-label="Ir para o início">
-            <span class="inicio__pilha"><svg class="icone"><use href="#i-casa" /></svg>Início</span>
+            <span class="inicio__pilha"
+              ><svg class="icone"><use href="#i-casa" /></svg>Início</span
+            >
             <svg class="icone"><use href="#i-seta" /></svg>
           </button>
         </article>
@@ -1623,9 +1829,10 @@ Pagamento do pedido 41</textarea
       <!-- 8. Painel com erro e cartões de chave -->
       <h2>8. Painel Pix: erro ao carregar o fluxo e cartões de chave</h2>
       <p class="legenda">
-        Estado de erro: o bloco que falhou mostra aviso de erro com a ação "Tentar de novo"; o resto da tela segue
-        funcionando. Abaixo, o cartão de chave com a barra de acento, "copiar" e "compartilhar" (círculos de 40 dp com
-        área de toque de 44 dp) e o botão "Ir para Minhas chaves".
+        Estado de erro: o bloco que falhou mostra aviso de erro com a ação "Tentar de novo"; o resto
+        da tela segue funcionando. Abaixo, o cartão de chave com a barra de acento, "copiar" e
+        "compartilhar" (círculos de 40 dp com área de toque de 44 dp) e o botão "Ir para Minhas
+        chaves".
       </p>
       <div class="par">
         <article class="aparelho" data-theme="light" aria-label="Painel com erro, tema claro">
@@ -1647,8 +1854,12 @@ Pagamento do pedido 41</textarea
             </div>
           </div>
           <div class="barra-titulo">
-            <button class="toque" aria-label="Voltar"><svg class="icone"><use href="#i-voltar" /></svg></button>
-            <h3><svg class="icone" aria-hidden="true"><use href="#i-transferir" /></svg>Pix</h3>
+            <button class="toque" aria-label="Voltar">
+              <svg class="icone"><use href="#i-voltar" /></svg>
+            </button>
+            <h3>
+              <svg class="icone" aria-hidden="true"><use href="#i-transferir" /></svg>Pix
+            </h3>
           </div>
           <div class="conteudo">
             <div class="grupo">
@@ -1657,7 +1868,9 @@ Pagamento do pedido 41</textarea
                 <svg class="icone" aria-hidden="true"><use href="#i-info" /></svg>
                 <div class="avisoi__corpo">
                   <p>Não foi possível carregar o fluxo de caixa.</p>
-                  <button class="botao texto pequeno" style="align-self: flex-end">Tentar de novo</button>
+                  <button class="botao texto pequeno" style="align-self: flex-end">
+                    Tentar de novo
+                  </button>
                 </div>
               </div>
             </div>
@@ -1691,7 +1904,9 @@ Pagamento do pedido 41</textarea
             </div>
           </div>
           <button class="inicio preenchido" aria-label="Ir para o início">
-            <span class="inicio__pilha"><svg class="icone"><use href="#i-casa" /></svg>Início</span>
+            <span class="inicio__pilha"
+              ><svg class="icone"><use href="#i-casa" /></svg>Início</span
+            >
             <svg class="icone"><use href="#i-seta" /></svg>
           </button>
         </article>
@@ -1715,8 +1930,12 @@ Pagamento do pedido 41</textarea
             </div>
           </div>
           <div class="barra-titulo">
-            <button class="toque" aria-label="Voltar"><svg class="icone"><use href="#i-voltar" /></svg></button>
-            <h3><svg class="icone" aria-hidden="true"><use href="#i-transferir" /></svg>Pix</h3>
+            <button class="toque" aria-label="Voltar">
+              <svg class="icone"><use href="#i-voltar" /></svg>
+            </button>
+            <h3>
+              <svg class="icone" aria-hidden="true"><use href="#i-transferir" /></svg>Pix
+            </h3>
           </div>
           <div class="conteudo">
             <div class="grupo">
@@ -1725,7 +1944,9 @@ Pagamento do pedido 41</textarea
                 <svg class="icone" aria-hidden="true"><use href="#i-info" /></svg>
                 <div class="avisoi__corpo">
                   <p>Não foi possível carregar o fluxo de caixa.</p>
-                  <button class="botao texto pequeno" style="align-self: flex-end">Tentar de novo</button>
+                  <button class="botao texto pequeno" style="align-self: flex-end">
+                    Tentar de novo
+                  </button>
                 </div>
               </div>
             </div>
@@ -1759,7 +1980,9 @@ Pagamento do pedido 41</textarea
             </div>
           </div>
           <button class="inicio preenchido" aria-label="Ir para o início">
-            <span class="inicio__pilha"><svg class="icone"><use href="#i-casa" /></svg>Início</span>
+            <span class="inicio__pilha"
+              ><svg class="icone"><use href="#i-casa" /></svg>Início</span
+            >
             <svg class="icone"><use href="#i-seta" /></svg>
           </button>
         </article>
@@ -1768,8 +1991,9 @@ Pagamento do pedido 41</textarea
       <h2>Tokens usados</h2>
       <table class="tokens">
         <caption class="nota" style="text-align: left">
-          Marca neutra do app (#181818). Fonte: <code>deriveTokens</code>; tokens de estado marcados "novo" ainda
-          não existem no pacote tema.
+          Marca neutra do app (#181818). Fonte:
+          <code>deriveTokens</code
+          >; tokens de estado marcados "novo" ainda não existem no pacote tema.
         </caption>
         <thead>
           <tr>
@@ -1779,17 +2003,61 @@ Pagamento do pedido 41</textarea
           </tr>
         </thead>
         <tbody>
-          <tr><td>bg-app</td><td>#ffffff</td><td>#121212</td></tr>
-          <tr><td>bg-app-end (superfície no escuro)</td><td>#ffffff</td><td>#2e2e2e</td></tr>
-          <tr><td>bg-surface (superfície no claro)</td><td>#f5f5f5</td><td>5% branco</td></tr>
-          <tr><td>content-primary</td><td>#181818</td><td>#ffffff</td></tr>
-          <tr><td>detalhe (content-secondary / content-muted)</td><td>#585858</td><td>#959595</td></tr>
-          <tr><td>brand-fill / content-on-brand</td><td>#181818 / #ffffff</td><td>#181818 / #ffffff + borda brand-primary</td></tr>
-          <tr><td>brand-primary / line-focus</td><td>#181818</td><td>#959595</td></tr>
-          <tr><td>line-subtle</td><td>#dedede</td><td>25% branco</td></tr>
-          <tr><td>content-danger</td><td>#c62828 (aproximado)</td><td>#f84b4b</td></tr>
-          <tr><td>content-success (novo)</td><td>#1b5e20 (sugestão)</td><td>#81c784 (sugestão)</td></tr>
-          <tr><td>bg-success-subtle e bg-danger-subtle (novos)</td><td>12% da cor sobre bg-app</td><td>15% da cor sobre bg-app</td></tr>
+          <tr>
+            <td>bg-app</td>
+            <td>#ffffff</td>
+            <td>#121212</td>
+          </tr>
+          <tr>
+            <td>bg-app-end (superfície no escuro)</td>
+            <td>#ffffff</td>
+            <td>#2e2e2e</td>
+          </tr>
+          <tr>
+            <td>bg-surface (superfície no claro)</td>
+            <td>#f5f5f5</td>
+            <td>5% branco</td>
+          </tr>
+          <tr>
+            <td>content-primary</td>
+            <td>#181818</td>
+            <td>#ffffff</td>
+          </tr>
+          <tr>
+            <td>detalhe (content-secondary / content-muted)</td>
+            <td>#585858</td>
+            <td>#959595</td>
+          </tr>
+          <tr>
+            <td>brand-fill / content-on-brand</td>
+            <td>#181818 / #ffffff</td>
+            <td>#181818 / #ffffff + borda brand-primary</td>
+          </tr>
+          <tr>
+            <td>brand-primary / line-focus</td>
+            <td>#181818</td>
+            <td>#959595</td>
+          </tr>
+          <tr>
+            <td>line-subtle</td>
+            <td>#dedede</td>
+            <td>25% branco</td>
+          </tr>
+          <tr>
+            <td>content-danger</td>
+            <td>#c62828 (aproximado)</td>
+            <td>#f84b4b</td>
+          </tr>
+          <tr>
+            <td>content-success (novo)</td>
+            <td>#1b5e20 (sugestão)</td>
+            <td>#81c784 (sugestão)</td>
+          </tr>
+          <tr>
+            <td>bg-success-subtle e bg-danger-subtle (novos)</td>
+            <td>12% da cor sobre bg-app</td>
+            <td>15% da cor sobre bg-app</td>
+          </tr>
         </tbody>
       </table>
     </div>

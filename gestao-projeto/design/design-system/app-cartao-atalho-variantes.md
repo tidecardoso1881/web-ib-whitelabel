@@ -8,11 +8,11 @@
 
 O cartão de atalho que existe no app é o da Home (ícone no alto, rótulo embaixo, dentro de um cartão de 90 dp). O Pix usa mais dois desenhos do mesmo conceito. Em vez de componentes novos, o `CartaoAtalho` ganha a propriedade `variante`.
 
-| Variante            | Onde                                   | Desenho                                                                                       |
-| ------------------- | -------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `cartao` (já existe) | Home                                  | Cartão 90 × 90 dp, ícone no alto à esquerda, rótulo embaixo à esquerda, dentro do cartão.      |
-| `icone` (nova)      | Faixa do painel Pix                    | Cartão de 60 × 60 dp só com o ícone (32 dp) centralizado. O rótulo fica **fora**, abaixo, centralizado, até 2 linhas. |
-| `opcao` (nova)      | Escolha Pix, TEF, TED em Transferir    | Cartão de largura igual (3 colunas, sem rolagem), 88 dp de altura, ícone (24 dp) e rótulo centralizados dentro. |
+| Variante             | Onde                                | Desenho                                                                                                               |
+| -------------------- | ----------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `cartao` (já existe) | Home                                | Cartão 90 × 90 dp, ícone no alto à esquerda, rótulo embaixo à esquerda, dentro do cartão.                             |
+| `icone` (nova)       | Faixa do painel Pix                 | Cartão de 60 × 60 dp só com o ícone (32 dp) centralizado. O rótulo fica **fora**, abaixo, centralizado, até 2 linhas. |
+| `opcao` (nova)       | Escolha Pix, TEF, TED em Transferir | Cartão de largura igual (3 colunas, sem rolagem), 88 dp de altura, ícone (24 dp) e rótulo centralizados dentro.       |
 
 ## Anatomia e medidas
 
@@ -31,13 +31,13 @@ O cartão de atalho que existe no app é o da Home (ícone no alto, rótulo emba
 
 ## Estados
 
-| Estado         | Desenho                                                                              |
-| -------------- | ------------------------------------------------------------------------------------ |
-| Normal         | Como acima.                                                                          |
-| Pressionado    | Opacidade 75% (já é o padrão do app).                                                |
-| Foco           | Anel de 2 dp em `line-focus`, a 2 dp do cartão (teclado externo e navegador).        |
-| Desabilitado   | Não existe. Atalho indisponível mostra "Em breve" ao tocar (ver Q6 no E06).          |
-| Carregando e vazio | Não se aplicam: os atalhos são fixos.                                            |
+| Estado             | Desenho                                                                       |
+| ------------------ | ----------------------------------------------------------------------------- |
+| Normal             | Como acima.                                                                   |
+| Pressionado        | Opacidade 75% (já é o padrão do app).                                         |
+| Foco               | Anel de 2 dp em `line-focus`, a 2 dp do cartão (teclado externo e navegador). |
+| Desabilitado       | Não existe. Atalho indisponível mostra "Em breve" ao tocar (ver Q6 no E06).   |
+| Carregando e vazio | Não se aplicam: os atalhos são fixos.                                         |
 
 ## Tokens
 

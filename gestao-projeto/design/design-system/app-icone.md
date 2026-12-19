@@ -17,30 +17,30 @@ Hoje os ícones do app são caracteres de texto (`❖`, `⇄`, `▥`, `↗`, `�
 
 ## Ícones do Pix
 
-| Nome                | Onde aparece                                   | Observação                                                                     |
-| ------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------ |
-| `voltar`            | Barra de título de todas as telas              | Seta para a esquerda.                                                          |
-| `seta-direita`      | Linhas, contatos, cartão de aprovações          | Dentro de círculo de 40 dp (`iconeRedondo`) quando é botão.                    |
-| `enviar`            | Atalho Enviar; Saídas                           | Seta ↗.                                                                        |
-| `receber`           | Atalho Receber; Entradas                        | Seta ↙.                                                                        |
-| `pix-automatico`    | Atalho Pix automático                           | Duas setas em ciclo.                                                           |
-| `chave`             | Atalho Chaves                                   | Chave.                                                                         |
-| `limites`           | Atalho Limites                                  | Controles deslizantes.                                                         |
-| `pix`               | Opção Pix; título "Pix"; comprovante            | Símbolo oficial do Pix. Usar o arquivo do manual de marca do Pix do Banco Central, sem redesenhar. Não é a marca do banco. |
-| `transferir`        | Título "Transferir"; opção TEF                  | Duas setas opostas ⇄.                                                          |
-| `banco`             | Opção TED; "Agência e conta"                    | Fachada de banco.                                                              |
-| `busca`             | Campo de busca                                  | Lupa.                                                                          |
-| `limpar`            | Campo de busca preenchido                       | "X" simples.                                                                   |
-| `copiar`            | Cartão de chave; identificador do comprovante   | Dois retângulos.                                                               |
-| `compartilhar`      | Cartão de chave                                 | Três pontos ligados.                                                           |
-| `informacao`        | Aviso informativo                               | "i" em círculo.                                                                |
-| `aprovado`          | Cartão de aprovações                            | Visto em círculo.                                                              |
-| `olho` e `olho-cortado` | Saldo do cabeçalho                          | Par: valor visível e valor oculto.                                             |
-| `calendario`        | Campo de data                                   | Calendário com argolas.                                                        |
-| `qr-code`           | "Ler QR Code"                                   | Quadrados de canto.                                                            |
-| `copia-e-cola`      | "Pix copia e cola"                              | Documento com dobra.                                                           |
-| `casa`              | Botão Início                                    | Casa.                                                                          |
-| `sucesso`           | Banner de comprovante                           | Visto ou símbolo do Pix, conforme a decisão do PO.                             |
+| Nome                    | Onde aparece                                  | Observação                                                                                                                 |
+| ----------------------- | --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `voltar`                | Barra de título de todas as telas             | Seta para a esquerda.                                                                                                      |
+| `seta-direita`          | Linhas, contatos, cartão de aprovações        | Dentro de círculo de 40 dp (`iconeRedondo`) quando é botão.                                                                |
+| `enviar`                | Atalho Enviar; Saídas                         | Seta ↗.                                                                                                                    |
+| `receber`               | Atalho Receber; Entradas                      | Seta ↙.                                                                                                                    |
+| `pix-automatico`        | Atalho Pix automático                         | Duas setas em ciclo.                                                                                                       |
+| `chave`                 | Atalho Chaves                                 | Chave.                                                                                                                     |
+| `limites`               | Atalho Limites                                | Controles deslizantes.                                                                                                     |
+| `pix`                   | Opção Pix; título "Pix"; comprovante          | Símbolo oficial do Pix. Usar o arquivo do manual de marca do Pix do Banco Central, sem redesenhar. Não é a marca do banco. |
+| `transferir`            | Título "Transferir"; opção TEF                | Duas setas opostas ⇄.                                                                                                      |
+| `banco`                 | Opção TED; "Agência e conta"                  | Fachada de banco.                                                                                                          |
+| `busca`                 | Campo de busca                                | Lupa.                                                                                                                      |
+| `limpar`                | Campo de busca preenchido                     | "X" simples.                                                                                                               |
+| `copiar`                | Cartão de chave; identificador do comprovante | Dois retângulos.                                                                                                           |
+| `compartilhar`          | Cartão de chave                               | Três pontos ligados.                                                                                                       |
+| `informacao`            | Aviso informativo                             | "i" em círculo.                                                                                                            |
+| `aprovado`              | Cartão de aprovações                          | Visto em círculo.                                                                                                          |
+| `olho` e `olho-cortado` | Saldo do cabeçalho                            | Par: valor visível e valor oculto.                                                                                         |
+| `calendario`            | Campo de data                                 | Calendário com argolas.                                                                                                    |
+| `qr-code`               | "Ler QR Code"                                 | Quadrados de canto.                                                                                                        |
+| `copia-e-cola`          | "Pix copia e cola"                            | Documento com dobra.                                                                                                       |
+| `casa`                  | Botão Início                                  | Casa.                                                                                                                      |
+| `sucesso`               | Banner de comprovante                         | Visto ou símbolo do Pix, conforme a decisão do PO.                                                                         |
 
 O cabeçalho da conta usa também `sino` (com ponto de contagem) e `trocar-conta`. São da base do app, não do Pix, e entram no mesmo componente.
 

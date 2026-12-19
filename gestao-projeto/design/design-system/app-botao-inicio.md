@@ -8,9 +8,9 @@
 
 Voltar à Home de qualquer tela do Pix com um toque. É a mesma pílula flutuante da Home, que lá se chama "Atalhos". A família passa a ter duas variantes do mesmo componente.
 
-| Variante   | Onde                          | Conteúdo                                   |
-| ---------- | ----------------------------- | ------------------------------------------ |
-| `atalhos` (já existe) | Home               | Ícone de menu e "Atalhos".                  |
+| Variante              | Onde                | Conteúdo                                                |
+| --------------------- | ------------------- | ------------------------------------------------------- |
+| `atalhos` (já existe) | Home                | Ícone de menu e "Atalhos".                              |
 | `inicio` (nova)       | Telas internas, Pix | Ícone `casa`, "Início" e seta `seta-direita` à direita. |
 
 ## Anatomia e medidas
@@ -23,13 +23,13 @@ Voltar à Home de qualquer tela do Pix com um toque. É a mesma pílula flutuant
 
 ## Estados
 
-| Estado         | Desenho                                                                                                  |
-| -------------- | -------------------------------------------------------------------------------------------------------- |
-| Normal         | Como acima.                                                                                              |
-| Pressionado    | Opacidade 75%.                                                                                           |
-| Foco           | Anel de 2 dp em `line-focus`, a 2 dp da pílula.                                                          |
-| Tema escuro    | Borda de 1 dp em `brand-primary` (regra 2 de [app-tokens-pix.md](app-tokens-pix.md#5-regras-de-tema-que-os-componentes-seguem)); sem a borda, a pílula `#181818` some contra o fundo `#121212` com a marca neutra. |
-| Desabilitado, carregando, vazio | Não se aplicam. Durante uma confirmação em andamento ele continua ativo; o botão de ação da tela é que fica ocupado. |
+| Estado                          | Desenho                                                                                                                                                                                                            |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Normal                          | Como acima.                                                                                                                                                                                                        |
+| Pressionado                     | Opacidade 75%.                                                                                                                                                                                                     |
+| Foco                            | Anel de 2 dp em `line-focus`, a 2 dp da pílula.                                                                                                                                                                    |
+| Tema escuro                     | Borda de 1 dp em `brand-primary` (regra 2 de [app-tokens-pix.md](app-tokens-pix.md#5-regras-de-tema-que-os-componentes-seguem)); sem a borda, a pílula `#181818` some contra o fundo `#121212` com a marca neutra. |
+| Desabilitado, carregando, vazio | Não se aplicam. Durante uma confirmação em andamento ele continua ativo; o botão de ação da tela é que fica ocupado.                                                                                               |
 
 ## Tokens
 

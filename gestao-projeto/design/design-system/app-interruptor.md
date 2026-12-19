@@ -17,14 +17,14 @@ Ligar ou desligar uma opção com efeito imediato na tela. No Pix: "Salvar como 
 
 ## Estados
 
-| Estado         | Trilho                                           | Polegar                                |
-| -------------- | ------------------------------------------------ | -------------------------------------- |
-| Desligado      | Sem preenchimento, borda de 2 dp em `detalhe`    | 16 dp em `detalhe`, à esquerda         |
-| Ligado         | Preenchido com `brand-primary`                   | 24 dp em `bg-app`, à direita           |
-| Foco           | Anel de 2 dp em `line-focus` a 2 dp do trilho    | igual ao estado                        |
-| Pressionado    | Opacidade 75%                                    | igual ao estado                        |
-| Desabilitado   | Opacidade 38%, sem resposta ao toque             | igual ao estado                        |
-| Carregando     | Não se aplica                                    | —                                      |
+| Estado       | Trilho                                        | Polegar                        |
+| ------------ | --------------------------------------------- | ------------------------------ |
+| Desligado    | Sem preenchimento, borda de 2 dp em `detalhe` | 16 dp em `detalhe`, à esquerda |
+| Ligado       | Preenchido com `brand-primary`                | 24 dp em `bg-app`, à direita   |
+| Foco         | Anel de 2 dp em `line-focus` a 2 dp do trilho | igual ao estado                |
+| Pressionado  | Opacidade 75%                                 | igual ao estado                |
+| Desabilitado | Opacidade 38%, sem resposta ao toque          | igual ao estado                |
+| Carregando   | Não se aplica                                 | —                              |
 
 O estado ligado usa `brand-primary`, não `brand-fill`: o tema garante 4,5:1 de `brand-primary` contra o fundo nos dois temas, então o trilho ligado se vê mesmo com a marca neutra no tema escuro. O polegar `bg-app` tem o mesmo contraste contra o trilho.
 

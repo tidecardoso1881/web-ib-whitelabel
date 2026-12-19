@@ -19,24 +19,24 @@ Busca de favorecido por nome, CPF/CNPJ ou chave Pix. Pílula preenchida com a lu
 
 ## Variantes
 
-| Variante   | Placeholder                                  | Onde        |
-| ---------- | -------------------------------------------- | ----------- |
-| `painel`   | "Buscar favorecido"                          | Painel Pix  |
-| `completa` | "Favorecido (Nome, CPF/CNPJ, Chave Pix)"     | Transferir  |
+| Variante   | Placeholder                              | Onde       |
+| ---------- | ---------------------------------------- | ---------- |
+| `painel`   | "Buscar favorecido"                      | Painel Pix |
+| `completa` | "Favorecido (Nome, CPF/CNPJ, Chave Pix)" | Transferir |
 
 O texto da variante `completa` é longo: em 360 dp ele corta no fim com reticências; o `accessibilityLabel` fica completo.
 
 ## Estados
 
-| Estado        | Desenho                                                                                                            |
-| ------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Normal        | Como acima.                                                                                                        |
-| Foco          | Borda de 2 dp em `line-focus` (mesmo padrão de `Campo`).                                                           |
-| Preenchido    | Lupa vira "Limpar busca". Com 2 letras ou mais aparece a lista de resultados logo abaixo.                          |
-| Carregando    | Resultado ainda não chegou: três linhas de esqueleto (`bg-surface`) no lugar da lista.                             |
-| Vazio         | Busca sem resultado: texto "Nenhum favorecido encontrado." em `detalhe`, sem ícone de erro.                        |
-| Erro          | Busca falhou: aviso `erro` com "Não foi possível buscar. Tente de novo." e botão secundário "Tentar de novo".       |
-| Desabilitado  | Não existe.                                                                                                        |
+| Estado       | Desenho                                                                                                       |
+| ------------ | ------------------------------------------------------------------------------------------------------------- |
+| Normal       | Como acima.                                                                                                   |
+| Foco         | Borda de 2 dp em `line-focus` (mesmo padrão de `Campo`).                                                      |
+| Preenchido   | Lupa vira "Limpar busca". Com 2 letras ou mais aparece a lista de resultados logo abaixo.                     |
+| Carregando   | Resultado ainda não chegou: três linhas de esqueleto (`bg-surface`) no lugar da lista.                        |
+| Vazio        | Busca sem resultado: texto "Nenhum favorecido encontrado." em `detalhe`, sem ícone de erro.                   |
+| Erro         | Busca falhou: aviso `erro` com "Não foi possível buscar. Tente de novo." e botão secundário "Tentar de novo". |
+| Desabilitado | Não existe.                                                                                                   |
 
 ## Tokens
 

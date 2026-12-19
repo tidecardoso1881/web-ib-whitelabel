@@ -17,14 +17,14 @@ Escolher **uma** entre duas ou três opções curtas que ficam sempre visíveis.
 
 ## Estados de cada opção
 
-| Estado         | Desenho                                                                                          |
-| -------------- | ------------------------------------------------------------------------------------------------ |
-| Selecionada    | Fundo `brand-fill`, texto `content-on-brand`. No tema escuro, borda de 1 dp em `brand-primary`.   |
-| Não selecionada | Fundo `bg-surface` (claro) ou `bg-app-end` (escuro), texto `content-primary`.                    |
-| Pressionada    | Opacidade 75%.                                                                                   |
-| Foco           | Anel de 2 dp em `line-focus`.                                                                    |
-| Desabilitada   | Opacidade 38%. Ex.: "Escolher data" desabilitada enquanto a data futura não for liberada (F6.A9). |
-| Carregando e vazio | Não se aplicam.                                                                              |
+| Estado             | Desenho                                                                                           |
+| ------------------ | ------------------------------------------------------------------------------------------------- |
+| Selecionada        | Fundo `brand-fill`, texto `content-on-brand`. No tema escuro, borda de 1 dp em `brand-primary`.   |
+| Não selecionada    | Fundo `bg-surface` (claro) ou `bg-app-end` (escuro), texto `content-primary`.                     |
+| Pressionada        | Opacidade 75%.                                                                                    |
+| Foco               | Anel de 2 dp em `line-focus`.                                                                     |
+| Desabilitada       | Opacidade 38%. Ex.: "Escolher data" desabilitada enquanto a data futura não for liberada (F6.A9). |
+| Carregando e vazio | Não se aplicam.                                                                                   |
 
 O grupo sempre tem uma opção selecionada. Selecionada e não selecionada se diferenciam pelo fundo **e** pelo peso do texto (600 contra 400).
 

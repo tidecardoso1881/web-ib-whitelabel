@@ -40,15 +40,15 @@ Os números do protótipo fecham: 325.227,80 − 173.108,79 = 152.119,01 (o sald
 
 ## Estados
 
-| Estado          | Desenho                                                                                                                                  |
-| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| Normal          | Como acima.                                                                                                                              |
-| Carregando      | Esqueleto: título, bloco de chips, retângulo de 120 dp em `bg-surface` e os dois totais como barras curtas. Sem linhas.                  |
-| Vazio           | Período sem movimentos: o retângulo de 120 dp mostra "Sem movimentações nos últimos N dias" em `detalhe`; totais `R$ 0,00`; sem linhas, sem ponto. |
-| Erro            | [AvisoInformativo](app-aviso-informativo.md) `erro`, "Não foi possível carregar o fluxo de caixa.", com "Tentar de novo". Os chips continuam. |
-| Valores ocultos | O retângulo de 120 dp mostra "Valores ocultos" no lugar das linhas, e todos os valores viram `R$ ••••••`. O eixo de dias continua.        |
-| Um só dia com movimento | A linha vira um ponto isolado por série; não desenhar curva entre pontos que não existem.                                        |
-| Foco            | Anel de 2 dp em `line-focus` em volta do gráfico quando ele recebe o foco do leitor de tela ou do teclado.                               |
+| Estado                  | Desenho                                                                                                                                            |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Normal                  | Como acima.                                                                                                                                        |
+| Carregando              | Esqueleto: título, bloco de chips, retângulo de 120 dp em `bg-surface` e os dois totais como barras curtas. Sem linhas.                            |
+| Vazio                   | Período sem movimentos: o retângulo de 120 dp mostra "Sem movimentações nos últimos N dias" em `detalhe`; totais `R$ 0,00`; sem linhas, sem ponto. |
+| Erro                    | [AvisoInformativo](app-aviso-informativo.md) `erro`, "Não foi possível carregar o fluxo de caixa.", com "Tentar de novo". Os chips continuam.      |
+| Valores ocultos         | O retângulo de 120 dp mostra "Valores ocultos" no lugar das linhas, e todos os valores viram `R$ ••••••`. O eixo de dias continua.                 |
+| Um só dia com movimento | A linha vira um ponto isolado por série; não desenhar curva entre pontos que não existem.                                                          |
+| Foco                    | Anel de 2 dp em `line-focus` em volta do gráfico quando ele recebe o foco do leitor de tela ou do teclado.                                         |
 
 ## Tokens
 
@@ -71,7 +71,7 @@ Desenhar linhas e curvas pede uma biblioteca de SVG no app. É decisão do dev, 
 
 ```tsx
 <GraficoFluxo
-  dias={dias}                  // [{ data, entradas, saidas }]
+  dias={dias} // [{ data, entradas, saidas }]
   selecionado={diaSelecionado}
   aoSelecionar={setDiaSelecionado}
   oculto={oculto}

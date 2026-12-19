@@ -17,22 +17,22 @@ Dizer onde o usuário está e permitir voltar um passo. Aparece em toda tela int
 
 ## Variantes
 
-| Variante   | Uso                                                                 |
-| ---------- | ------------------------------------------------------------------- |
-| Com ícone  | "Pix" e "Transferir", como nos protótipos.                           |
-| Sem ícone  | Subtelas ("Comprovante de transferência", "Minhas chaves").          |
-| Com ação à direita | Não existe nos protótipos. Fica para quando uma tela pedir.   |
+| Variante           | Uso                                                         |
+| ------------------ | ----------------------------------------------------------- |
+| Com ícone          | "Pix" e "Transferir", como nos protótipos.                  |
+| Sem ícone          | Subtelas ("Comprovante de transferência", "Minhas chaves"). |
+| Com ação à direita | Não existe nos protótipos. Fica para quando uma tela pedir. |
 
 ## Estados
 
-| Estado        | Desenho                                                                                              |
-| ------------- | ---------------------------------------------------------------------------------------------------- |
-| Normal        | Como acima.                                                                                          |
-| Voltar pressionado | Opacidade 75%.                                                                                  |
-| Voltar com foco | Anel de 2 dp em `line-focus` em volta dos 44 × 44 dp.                                              |
-| Sem histórico | Primeira tela da pilha (chegou por atalho): a seta leva à Home, não some.                            |
-| Em operação (confirmando um envio) | A seta continua ativa; sair pede confirmação só se a operação puder ser perdida (regra do PO). |
-| Carregando, vazio, erro, desabilitado | Não se aplicam.                                                                |
+| Estado                                | Desenho                                                                                        |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Normal                                | Como acima.                                                                                    |
+| Voltar pressionado                    | Opacidade 75%.                                                                                 |
+| Voltar com foco                       | Anel de 2 dp em `line-focus` em volta dos 44 × 44 dp.                                          |
+| Sem histórico                         | Primeira tela da pilha (chegou por atalho): a seta leva à Home, não some.                      |
+| Em operação (confirmando um envio)    | A seta continua ativa; sair pede confirmação só se a operação puder ser perdida (regra do PO). |
+| Carregando, vazio, erro, desabilitado | Não se aplicam.                                                                                |
 
 ## Tokens
 
@@ -48,5 +48,9 @@ Dizer onde o usuário está e permitir voltar um passo. Aparece em toda tela int
 ## Exemplo de uso
 
 ```tsx
-<BarraTitulo titulo="Transferir" icone={<Icone nome="transferir" />} aoVoltar={() => router.back()} />
+<BarraTitulo
+  titulo="Transferir"
+  icone={<Icone nome="transferir" />}
+  aoVoltar={() => router.back()}
+/>
 ```
