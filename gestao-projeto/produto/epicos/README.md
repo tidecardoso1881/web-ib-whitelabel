@@ -6,6 +6,7 @@
 
 - **Onda 1** está detalhada: cada história tem critérios de aceite **Dado / Quando / Então**, que o Tide confere na tela, e uma spec técnica (SDD) em [`../sdd/`](../sdd/README.md).
 - **Ondas 2 a 4** têm as features e as histórias; os critérios Dado/Quando/Então e as SDDs são escritos quando o épico começar, porque é aí que o Tide decide o detalhe.
+- **E14** já tem as histórias no formato 3C (Cartão, Conversa e Confirmação, com critérios Dado/Quando/Então) e as regras de negócio RN-xx. As perguntas que dependem do Tide estão em [`../../02-decisoes.md`](../../02-decisoes.md); a SDD vem depois do cartão do arquiteto.
 
 Tamanho: **P** até 3 features, **M** de 4 a 6, **G** 7 ou mais.
 
@@ -24,20 +25,21 @@ Tamanho: **P** até 3 features, **M** de 4 a 6, **G** 7 ou mais.
 | 4    | [E10 Cartões](E10-cartoes.md)                                | M    | Cartão                                                                                            | Planejado           |
 | 4    | [E11 Crédito](E11-credito.md)                                | G    | Crédito                                                                                           | Planejado           |
 | 4    | [E12 Conta e configurações](E12-conta-e-configuracoes.md)    | G    | Limites, Acessos, Perfil, Dados, Segurança, Documentos, Notificações, Tarifas, Ajuda, Multicontas | Planejado           |
+| —    | [E14 Acessos e multi-tenant](E14-acessos-e-multitenant.md)   | M    | Gestão de acessos (captura em andamento); telas novas serão do design                             | Em definição        |
 
 ### Acessos, plataforma e canais (E14 a E20)
 
 Fora das ondas do IB: são transversais (valem para web, app e retaguarda). A coluna "PO" segue a divisão do [índice](../backlog/indice.md).
 
-| Épico                                                                    | Tam. | PO       | Situação       | Onde está                                                                                                        |
-| ------------------------------------------------------------------------ | ---- | -------- | -------------- | ---------------------------------------------------------------------------------------------------------------- |
-| E14 Acessos e multi-tenant                                               | M    | PM       | em refinamento | `E14-acessos-e-multitenant.md`, em revisão na branch `docs/pm-e14-e15-decisoes` (entra aqui quando for mesclada) |
-| E15 Administração do CMS                                                 | G    | PM       | em refinamento | [`E15-cms-administracao.md`](E15-cms-administracao.md)                                                           |
-| [E16 App da conta PJ](E16-app-conta-pj.md)                               | G    | PO Conta | em refinamento | Um app por parceiro, código único; mesmo BFF do web                                                              |
-| [E17 Core banking](E17-core-banking.md)                                  | G    | PM       | em refinamento | Histórias do ponto de vista de cliente, operador e parceiro; cada uma cita o SDD                                 |
-| [E18 BFF do IB (web e app)](E18-bff-do-ib.md)                            | M    | PM       | em refinamento | Um BFF só, um atributo de canal (SDD-B1)                                                                         |
-| [E19 Retaguarda](E19-retaguarda.md)                                      | G    | PM       | em refinamento | As 10 áreas da retaguarda da Sinergia                                                                            |
-| [E20 Vitrine Comercial e página institucional](E20-vitrine-comercial.md) | M    | PM       | em refinamento | BFF do Comercial (SDD-B2), institucional e apresentação ao vivo                                                  |
+| Épico                                                                    | Tam. | PO       | Situação       | Onde está                                                                        |
+| ------------------------------------------------------------------------ | ---- | -------- | -------------- | -------------------------------------------------------------------------------- |
+| E14 Acessos e multi-tenant                                               | M    | PM       | em refinamento | [`E14-acessos-e-multitenant.md`](E14-acessos-e-multitenant.md)                   |
+| E15 Administração do CMS                                                 | G    | PM       | em refinamento | [`E15-cms-administracao.md`](E15-cms-administracao.md)                           |
+| [E16 App da conta PJ](E16-app-conta-pj.md)                               | G    | PO Conta | em refinamento | Um app por parceiro, código único; mesmo BFF do web                              |
+| [E17 Core banking](E17-core-banking.md)                                  | G    | PM       | em refinamento | Histórias do ponto de vista de cliente, operador e parceiro; cada uma cita o SDD |
+| [E18 BFF do IB (web e app)](E18-bff-do-ib.md)                            | M    | PM       | em refinamento | Um BFF só, um atributo de canal (SDD-B1)                                         |
+| [E19 Retaguarda](E19-retaguarda.md)                                      | G    | PM       | em refinamento | As 10 áreas da retaguarda da Sinergia                                            |
+| [E20 Vitrine Comercial e página institucional](E20-vitrine-comercial.md) | M    | PM       | em refinamento | BFF do Comercial (SDD-B2), institucional e apresentação ao vivo                  |
 
 E14 e E15 **não são editados neste cartão** (estão em revisão do Tide); entram no [índice](../backlog/indice.md) com os títulos que têm hoje.
 
@@ -72,3 +74,6 @@ Regra do Tide: cada tela funciona em **desktop** (1920, 1440, 1366 px) e **table
 - **Usuário:** quem opera a conta da empresa no banco simulado.
 - **Aprovador:** usuário com alçada para aprovar operações.
 - **Comercial:** quem do time do Tide apresenta a vitrine ao vivo.
+- **Operador da Sinergia:** quem trabalha na retaguarda (E14).
+- **Administrador da conta:** usuário que gerencia perfis e usuários da conta (E14).
+- **Parceiro:** a empresa que contratou a Sinergia para virar banco (E14).
