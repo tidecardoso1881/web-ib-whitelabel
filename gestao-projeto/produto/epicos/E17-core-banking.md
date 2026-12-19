@@ -173,14 +173,19 @@ Decisões de 18/12/2026 (Tide): core em **Node com TypeScript** (QA.8 fechada); 
 - **b. Dado** que troquei a senha entrando por A, **quando** entro por B, **então** vale a senha nova. (RN-17.16)
 - **c. Dado** um convite para um CPF que já existe em outro parceiro, **quando** o Master convida, **então** só nasce o vínculo novo e nenhum dado do outro vínculo aparece. (RN-17.15, RN-17.6)
 
-**Complemento do critério c** (cartão P103-PO-AJUSTE-03-NOVO-VINCULO; referências: SDD-01 §3.7 e SDD-02, matriz e alçada por vínculo). Vale para o onboarding de acesso à conta PJ; as regras de convite fora desse onboarding **não mudam**.
+**Complemento do critério c** (cartão P103-PO-AJUSTE-03-NOVO-VINCULO; referências: SDD-01 §3.7 e SDD-02, matriz e alçada por vínculo). Dois fluxos distintos, que não se misturam (ajuste do pedido 26 do Tide, mesmo cartão):
+
+- **Fluxo 1 · Onboarding de acesso à conta PJ (v1):** quem concede o vínculo é **um operador autorizado da Sinergia, na retaguarda central** (back-office). O Master da empresa **não** concede vínculo neste fluxo.
+- **Fluxo 2 · Convite fora desse onboarding:** vale a **regra existente do Master**, do critério c acima ("quando o Master convida"), **sem alteração**. É outro fluxo: essa permissão do Master **não se estende** ao onboarding de acesso à conta PJ.
+
+Os pontos abaixo descrevem o Fluxo 1; as garantias de identidade, de não copiar e de não expor valem também no Fluxo 2, como já diz o critério c.
 
 - **Três coisas distintas.** (1) **Identidade da pessoa:** o CPF, com credencial única; existe uma só. (2) **Vínculo com a conta PJ:** a autorização de uma pessoa operar uma conta específica. (3) **Poderes conferidos nesse vínculo:** a matriz de permissões e a alçada, que pertencem ao vínculo e não à pessoa (SDD-02).
 - **CPF já cadastrado que recebe acesso a outra conta:** mantém-se a identidade e cria-se **só o vínculo autorizado**, com poderes próprios, definidos para aquela conta.
 - **Não copiar permissões:** os poderes de outro vínculo da mesma pessoa não são herdados nem pré-preenchidos.
 - **Não expor outros vínculos:** quem concede o acesso não vê contas, vínculos ou poderes da pessoa em outra conta ou outro parceiro (RN-17.6).
 - **Sem vínculo, sem acesso:** pessoa cadastrada que não tem vínculo com a conta **não ganha acesso** pelo mero cadastro.
-- **Quem administra na v1:** os vínculos deste onboarding são administrados **pela Sinergia, no back-office**.
+- **Quem administra e concede na v1:** os vínculos do onboarding de acesso à conta PJ são administrados e concedidos **por um operador autorizado da Sinergia, na retaguarda central**. Quem concede o vínculo no convite fora desse onboarding continua sendo o Master, pela regra existente.
 - **Aceite documental:** para um CPF existente que recebe acesso a outra conta, nasce só o vínculo, com poderes próprios; nada é copiado nem exposto; sem vínculo, sem acesso.
 - **Dúvida para o Tide (não fechada aqui):** a H17.7 **continua aberta** e este complemento não a encerra. Fica em aberto como o vínculo passará a ser administrado depois da v1 (hoje só a Sinergia). Recomendação: manter a Sinergia como única administradora até o desenho do SDD-02 estar aprovado, e só então avaliar abrir ao Master da empresa, com dupla aprovação.
 
