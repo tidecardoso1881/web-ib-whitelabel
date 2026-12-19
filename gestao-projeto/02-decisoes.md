@@ -4,6 +4,12 @@ Mais recentes no topo. "Tide" = decidido pelo Tide; "proposta aceita" = recomend
 
 ## 19/12/2026
 
+### Transferência acima do limite e aprovação vencida (Tide, 19/12, painel)
+
+- **D4-03:** transferência acima do limite é recusada na hora, com a mensagem do limite. Hoje a demo manda para Aprovações; muda na construção do core.
+- **D4-11:** pedido de aprovação que passa da data vence e não é executado. Hoje a demo executa atrasado; muda na construção do core.
+- **O clique do Tide no painel vale como a resposta dele** (aprovar, recusar ou comentar), sem confirmação na thread. Confirmação escrita só para merge na main ou para algo irreversível.
+
 ### Aceite, merge e quem é gargalo (Tide, 19/12)
 
 - **O aceite do Tide é só validação de tela.** Diff, CI, testes e merge na **develop** de cartões técnicos e de documentos ficam com o orquestrador, depois de conferir o diff e todos os checks verdes. Não esperam o Tide.
