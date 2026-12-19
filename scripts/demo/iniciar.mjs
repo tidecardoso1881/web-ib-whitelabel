@@ -131,17 +131,27 @@ async function iniciar() {
       nome: 'comercial',
       porta: 5401,
       proxy: {
+        // Antes da regra de /api abaixo: o formulário "Quero o meu banco" entrega na caixa de e-mail.
+        '/api/mensagens': url(5407),
         '^/(entrar|banco|brands|tema|componentes|esqueci-a-senha|api)(/|\\?|$)': url(5403),
         '/assets/ib/': url(5403),
       },
     },
-    { nome: 'ib', porta: 5403, proxy: { '/api/contas': url(5405), '/api/cms/': url(5402) } },
+    {
+      nome: 'ib',
+      porta: 5403,
+      proxy: { '/api/mensagens': url(5407), '/api/contas': url(5405), '/api/cms/': url(5402) },
+    },
     { nome: 'retaguarda', porta: 5404, proxy: { '/core/admin/': url(5406) } },
   ]
   const configs = apps.map(({ nome }) => ({
     root: join(import.meta.dirname, '../../apps', nome),
     logLevel: 'error',
-    define: { 'import.meta.env.VITE_SERVICOS': JSON.stringify('simulado') },
+    define: {
+      'import.meta.env.VITE_SERVICOS': JSON.stringify('simulado'),
+      // Só na demo o formulário "Quero o meu banco" entrega os e-mails na caixa local.
+      'import.meta.env.VITE_LEAD_CAIXA': JSON.stringify('true'),
+    },
     resolve: {
       alias:
         nome === 'ib'
