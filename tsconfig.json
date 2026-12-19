@@ -6,6 +6,11 @@
     { "path": "./packages/ui" },
     { "path": "./apps/ib" },
     { "path": "./apps/comercial" },
+    { "path": "./apps/cms" },
+    { "path": "./apps/core" },
+    { "path": "./apps/bff" },
+    { "path": "./apps/app" },
+    { "path": "./apps/retaguarda" },
     { "path": "./tsconfig.e2e.json" }
   ]
 }

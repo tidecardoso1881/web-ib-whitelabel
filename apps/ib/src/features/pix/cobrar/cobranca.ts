@@ -1,6 +1,6 @@
 import { format } from 'date-fns'
 import QRCode from 'qrcode'
-import type { PixChave, PixCobranca } from '@/demo/pix'
+import type { PixChave, PixCobranca } from '@ib/contratos/pix'
 import { CHAVE_LABEL, normalizeChave } from '../lib/chave'
 
 /**

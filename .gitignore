@@ -81,6 +81,10 @@ out
 # Build dos apps
 dist/
 
+# Marcas locais do CMS
+apps/cms/.dados/
+apps/core/.dados/
+
 # Nuxt.js build / generate output
 .nuxt
 .output

@@ -3,7 +3,7 @@ import { z } from 'zod'
 /** Cor só no formato #RRGGBB. Qualquer outra coisa é recusada (evita injeção de CSS). */
 export const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Use uma cor no formato #RRGGBB')
 
-const MAX_IMAGE_CHARS = 1_400_000 // ~1 MB em base64
+const MAX_IMAGE_CHARS = 4 * Math.ceil((2 * 1024 * 1024) / 3) + 'data:image/svg+xml;base64,'.length
 
 /**
  * Imagem aceita: arquivo do próprio site (caminho que começa com "/", sem "//")
@@ -12,7 +12,7 @@ const MAX_IMAGE_CHARS = 1_400_000 // ~1 MB em base64
  */
 export const imageSource = z
   .string()
-  .max(MAX_IMAGE_CHARS, 'Imagem muito grande (máximo 1 MB)')
+  .max(MAX_IMAGE_CHARS, 'Imagem muito grande (máximo 2 MB)')
   .refine(
     (v) =>
       /^\/(?!\/)[\w\-./]+$/.test(v) ||

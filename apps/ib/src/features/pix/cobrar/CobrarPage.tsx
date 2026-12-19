@@ -1,3 +1,6 @@
+import { servicos } from '@/servicos'
+import { useMutacao } from '@/servicos/react'
+import { ConsultaEstado } from '@ib/ui/feedback/ConsultaEstado'
 import { KeyRound, QrCode, RotateCcw } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
@@ -8,7 +11,7 @@ import { EmptyState } from '@ib/ui/feedback/EmptyState'
 import { useToast } from '@ib/ui/feedback/toastContext'
 import { Select } from '@ib/ui/fields/Select'
 import { TextField } from '@ib/ui/fields/TextField'
-import { criarCobranca, type PixChave } from '@/demo/pix'
+import type { PixChave, PixCobranca } from '@ib/contratos/pix'
 import { PixCard, pixLinkButton } from '../components/PixCard'
 import { PixPageHeader } from '../components/PixPageHeader'
 import { PIX_FEATURES } from '../routes'
@@ -44,7 +47,7 @@ const TIPOS = [
  */
 export function CobrarPage() {
   const toast = useToast()
-  const { account, dados } = usePixConta()
+  const { account, dados, consulta } = usePixConta()
   const ativas = useMemo(() => dados?.chaves.filter((c) => c.status === 'ativa') ?? [], [dados])
   const [tipo, setTipo] = useState<TipoQr>('estatico')
   const [chaveId, setChaveId] = useState('')
@@ -52,23 +55,24 @@ export function CobrarPage() {
   const [descricao, setDescricao] = useState('')
   const [erroValor, setErroValor] = useState<string>()
   const [erroDescricao, setErroDescricao] = useState<string>()
-  const [geradaId, setGeradaId] = useState<string | null>(null)
+  const [gerada, setGerada] = useState<PixCobranca | null>(null)
+  const cobranca = useMutacao(servicos.pix.cobrar)
   const [geradaChave, setGeradaChave] = useState<PixChave>()
   const resultadoRef = useRef<HTMLHeadingElement>(null)
   const formRef = useRef<HTMLFormElement>(null)
 
   const chave = ativas.find((c) => c.id === chaveId) ?? ativas[0]
   const maxDescricao = descricaoMax(chave)
-  const gerada = dados?.cobrancas.find((c) => c.id === geradaId) ?? null
 
   useEffect(() => {
-    if (geradaId) resultadoRef.current?.focus()
-  }, [geradaId])
+    if (gerada) resultadoRef.current?.focus()
+  }, [gerada])
 
+  if (!dados && (consulta.carregando || consulta.erro)) return <ConsultaEstado {...consulta} />
   if (!account || !dados)
     return <EmptyState kind="erro" title="Não foi possível abrir o Pix desta conta." />
 
-  const gerar = () => {
+  const gerar = async () => {
     if (!chave) return
     const v = parseValor(valor)
     if (tipo === 'dinamico' && v === null) {
@@ -83,24 +87,27 @@ export function CobrarPage() {
     }
     setErroValor(undefined)
     setErroDescricao(undefined)
-    const c = criarCobranca(account.id, {
-      chave,
-      valor: v,
-      descricao: desc || undefined,
-      // Estático: sem identificador ("***"). Dinâmico: a base gera um identificador único.
-      txid: tipo === 'estatico' ? '***' : undefined,
-    })
+    const c = await cobranca
+      .executar({
+        conta: account.id,
+        chaveId: chave.id,
+        valor: v,
+        descricao: desc || undefined,
+        // Estático: sem identificador ("***"). Dinâmico: a base gera um identificador único.
+        txid: tipo === 'estatico' ? '***' : undefined,
+      })
+      .catch(() => null)
     if (!c) {
       toast({ title: 'Não foi possível gerar o QR Code', tone: 'erro' })
       return
     }
-    setGeradaId(c.id)
+    setGerada(c)
     setGeradaChave(chave)
     toast({ title: 'QR Code gerado' })
   }
 
   const novo = () => {
-    setGeradaId(null)
+    setGerada(null)
     setValor('')
     setDescricao('')
     // Volta o foco para o começo do formulário (quem usa teclado não se perde).
@@ -197,7 +204,7 @@ export function CobrarPage() {
                 }
               />
               <div>
-                <Button type="submit" icon={QrCode}>
+                <Button loading={cobranca.executando} type="submit" icon={QrCode}>
                   Gerar QR Code
                 </Button>
               </div>

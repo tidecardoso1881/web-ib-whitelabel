@@ -1,13 +1,13 @@
 import { CircleCheckBig, List, SlidersVertical } from 'lucide-react'
 import { Link } from 'react-router'
 import { Money } from '@ib/ui/data/Money'
-import { resumoPix, type PixDados } from '@/demo/pix'
+import type { PixDados } from '@ib/contratos/pix'
 import { PixCard, pixLinkButton } from '../components/PixCard'
 import { OUTRAS_AREAS, PIX_FEATURES } from '../routes'
 
 /** Resumo das transações dos últimos 30 dias, com os agendados que ainda vão sair. */
 export function ResumoCard({ dados }: { dados: PixDados }) {
-  const r = resumoPix(dados, '1M')
+  const r = dados.resumo
   const linhas = [
     { label: `${r.recebidos.qtd} Pix recebidos`, valor: r.recebidos.valor },
     { label: `${r.enviados.qtd} Pix enviados`, valor: r.enviados.valor },

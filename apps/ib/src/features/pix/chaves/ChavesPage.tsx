@@ -1,3 +1,6 @@
+import { servicos } from '@/servicos'
+import { useMutacao } from '@/servicos/react'
+import { ConsultaEstado } from '@ib/ui/feedback/ConsultaEstado'
 import { ArrowLeftRight, Plus, Share2, Trash2 } from 'lucide-react'
 import { useId, useState } from 'react'
 import { Button } from '@ib/ui/actions/Button'
@@ -8,16 +11,16 @@ import { Badge } from '@ib/ui/feedback/Badge'
 import { EmptyState } from '@ib/ui/feedback/EmptyState'
 import { useToast } from '@ib/ui/feedback/toastContext'
 import { ConfirmDialog } from '@ib/ui/overlays/ConfirmDialog'
-import { addChave, readPix, removeChave, type PixChave } from '@/demo/pix'
-import type { DemoAccount } from '@/demo/usuarios'
+import type { PixChave } from '@ib/contratos/pix'
+import type { DemoAccount } from '@/servicos'
 import { usePixAuthorize } from '../components/PixAuthorize'
 import { PixCard } from '../components/PixCard'
 import { PixPageHeader } from '../components/PixPageHeader'
-import { CHAVE_LABEL, type ChaveTipo } from '../lib/chave'
+import { CHAVE_LABEL } from '../lib/chave'
 import { PIX_FEATURES } from '../routes'
 import { usePixConta } from '../usePixConta'
 import { NovaChaveModal, type NovaChaveModo } from './NovaChaveModal'
-import { LIMITE_CHAVES_PJ, textoCompartilhar, validarNovaChave, vagasRestantes } from './regras'
+import { LIMITE_CHAVES_PJ, textoCompartilhar, vagasRestantes, type TipoCadastro } from './regras'
 
 /**
  * Depois que o botão que abriu a janela some (chave excluída) ou a janela é trocada pela
@@ -39,9 +42,11 @@ function focarSePerdido(id: string) {
  * Tudo grava no estado comum do Pix, então a tela inicial muda junto.
  */
 export function ChavesPage() {
-  const { account, dados } = usePixConta()
+  const { account, dados, consulta } = usePixConta()
   const toast = useToast()
   const auth = usePixAuthorize()
+  const cadastro = useMutacao(servicos.pix.cadastrarChave)
+  const remocao = useMutacao(servicos.pix.removerChave)
   const limiteId = useId()
   const cadastrarId = useId()
   const [modal, setModal] = useState<NovaChaveModo | null>(null)
@@ -52,6 +57,7 @@ export function ChavesPage() {
   const [excluir, setExcluir] = useState<PixChave | null>(null)
   const [confirmando, setConfirmando] = useState(false)
 
+  if (!dados && (consulta.carregando || consulta.erro)) return <ConsultaEstado {...consulta} />
   if (!account || !dados)
     return <EmptyState kind="erro" title="Não foi possível abrir as chaves desta conta." />
 
@@ -65,18 +71,25 @@ export function ChavesPage() {
     setModal(modo)
   }
 
-  const continuar = (input: { tipo: ChaveTipo; valor: string }) => {
+  const continuar = (input: { tipo: TipoCadastro; valor: string }) => {
     const portabilidade = modoJanela === 'portabilidade'
     setModal(null)
-    auth.ask(() => {
-      // Confere de novo com os dados de agora: outra aba pode ter mudado as chaves.
-      const atuais = readPix(account.id)?.chaves ?? []
-      const r = validarNovaChave(atuais, account, input.tipo, input.valor)
-      if (!r.ok) {
-        toast({ title: 'Chave não cadastrada', description: r.erro, tone: 'erro' })
+    auth.ask(async () => {
+      try {
+        await cadastro.executar({
+          conta: account.id,
+          tipo: input.tipo,
+          valor: input.valor,
+          portabilidade,
+        })
+      } catch (erro) {
+        toast({
+          title: 'Chave não cadastrada',
+          description: erro instanceof Error ? erro.message : 'Tente de novo.',
+          tone: 'erro',
+        })
         return
       }
-      addChave(account.id, { ...input, portabilidade })
       setRodada((n) => n + 1)
       focarSePerdido(cadastrarId)
       toast(
@@ -93,9 +106,14 @@ export function ChavesPage() {
     })
   }
 
-  const confirmarExclusao = () => {
+  const confirmarExclusao = async () => {
     if (!excluir) return
-    removeChave(account.id, excluir.id)
+    try {
+      await remocao.executar({ conta: account.id, chaveId: excluir.id })
+    } catch {
+      toast({ title: 'Não foi possível excluir a chave', tone: 'erro' })
+      return
+    }
     toast({
       title: excluir.status === 'portabilidade' ? 'Portabilidade cancelada' : 'Chave excluída',
       description: `${CHAVE_LABEL[excluir.tipo]} ${excluir.valor}`,

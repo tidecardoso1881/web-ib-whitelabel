@@ -1,3 +1,4 @@
+import { ConsultaEstado } from '@ib/ui/feedback/ConsultaEstado'
 import {
   ArrowDownLeft,
   ArrowUpRight,
@@ -11,7 +12,7 @@ import {
 } from 'lucide-react'
 import { ShortcutStrip, type Shortcut } from '@ib/ui/actions/ShortcutStrip'
 import { EmptyState } from '@ib/ui/feedback/EmptyState'
-import { type PixDados } from '@/demo/pix'
+import type { PixDados } from '@ib/contratos/pix'
 import { OUTRAS_AREAS, PIX_EXTRAS, PIX_FEATURES } from '../routes'
 import { PixPageHeader } from '../components/PixPageHeader'
 import { usePixConta } from '../usePixConta'
@@ -53,7 +54,8 @@ const atalhos = (d: PixDados): Shortcut[] => [
  * contatos recorrentes à esquerda; fluxo de caixa, resumo, aprovações e limites à direita.
  */
 export function PixHomePage() {
-  const { account, dados } = usePixConta()
+  const { account, dados, consulta } = usePixConta()
+  if (!dados && (consulta.carregando || consulta.erro)) return <ConsultaEstado {...consulta} />
   if (!account || !dados)
     return <EmptyState kind="erro" title="Não foi possível abrir o Pix desta conta." />
 
@@ -76,7 +78,7 @@ export function PixHomePage() {
           <ContatosCard dados={dados} />
         </div>
         <div className="flex min-w-0 flex-col gap-6">
-          <FluxoCard accountId={account.id} />
+          <FluxoCard fluxos={dados.fluxos} />
           <div data-tour="pix-resumo">
             <ResumoCard dados={dados} />
           </div>

@@ -1,3 +1,4 @@
+import { servicos } from '@/servicos'
 // @vitest-environment jsdom
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -75,8 +76,8 @@ async function autorizar(user: ReturnType<typeof userEvent.setup>, token = '1234
 }
 
 describe('regras do extrato', () => {
-  it('agrupa por dia, do mais recente ao mais antigo, com o total do dia', () => {
-    const linhas = linhasDoExtrato(atlas.id, readPix(atlas.id)!)
+  it('agrupa por dia, do mais recente ao mais antigo, com o total do dia', async () => {
+    const linhas = linhasDoExtrato(await servicos.pix.painel({ conta: atlas.id }))
     const grupos = agruparPorDia(linhas)
     const dias = grupos.map((g) => g.dia)
     expect(dias).toEqual([...dias].sort().reverse())
@@ -86,19 +87,22 @@ describe('regras do extrato', () => {
     }
   })
 
-  it('agendamento cancelado não entra; ativo entra como futuro e vence o filtro de período', () => {
+  it('agendamento cancelado não entra; ativo entra como futuro e vence o filtro de período', async () => {
     const a = agendar('Fornecedor Beta')
     const periodo = { preset: '7' as const, from: new Date(), to: new Date() }
-    const com = filtrar(linhasDoExtrato(atlas.id, readPix(atlas.id)!), { periodo, busca: '' })
+    const com = filtrar(linhasDoExtrato(await servicos.pix.painel({ conta: atlas.id })), {
+      periodo,
+      busca: '',
+    })
     expect(com.some((l) => l.id.startsWith(`${a.id}:`) && l.tipo === 'agendado')).toBe(true)
     cancelarAgendamento(atlas.id, a.id)
-    const sem = linhasDoExtrato(atlas.id, readPix(atlas.id)!)
+    const sem = linhasDoExtrato(await servicos.pix.painel({ conta: atlas.id }))
     expect(sem.some((l) => l.id.startsWith(`${a.id}:`))).toBe(false)
   })
 
-  it('a busca ignora acento e maiúsculas', () => {
+  it('a busca ignora acento e maiúsculas', async () => {
     const periodo = { preset: '30' as const }
-    const linhas = linhasDoExtrato(atlas.id, readPix(atlas.id)!)
+    const linhas = linhasDoExtrato(await servicos.pix.painel({ conta: atlas.id }))
     const nome = linhas[0].nome
     const achou = filtrar(linhas, { periodo, busca: nome.toUpperCase() })
     expect(achou.some((l) => l.nome === nome)).toBe(true)

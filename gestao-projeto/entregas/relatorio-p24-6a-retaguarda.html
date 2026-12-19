@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>P24-6a · Retaguarda</title>
+<style>
+body{font:1rem/1.6 system-ui;max-width:65ch;margin:4rem auto;padding:0 1.5rem;color-scheme:light dark}
+li{margin-bottom:1rem}
+</style>
+</head>
+<body>
+<main>
+<p>Sinergia Soft · P24-6a</p>
+<h1>Contas e ajuste de saldo</h1>
+<p>Abra a <a href="http://localhost:5176/retaguarda">retaguarda na porta de teste</a>. Na porta padrão do Comercial, o endereço é <code>localhost:5173/retaguarda</code>.</p>
+<h2>O que conferir</h2>
+<ol>
+<li>Alterne entre Escuro e Claro. Confira agência, número, titular e saldo das três contas.</li>
+<li>Selecione Ateliê Verde, escolha Crédito e informe R$ 10,05. O motivo é obrigatório. Revise e cancele para conferir que o saldo permanece igual.</li>
+<li>Revise novamente e confirme. Com os dados iniciais, o saldo passa de R$ 18.204,60 para R$ 18.214,65. Recarregue a página para conferir a gravação no core.</li>
+<li>Selecione Ateliê Verde e tente debitar R$ 20.000,00. Confira a mensagem de saldo insuficiente e o saldo inalterado.</li>
+<li>Use “Restaurar dados de exemplo”. A confirmação apaga os ajustes e transferências de todas as contas e recupera os saldos e extratos iniciais.</li>
+</ol>
+<h2>Validação</h2>
+<p>Build concluído, 765 testes aprovados e nenhuma violação de fronteiras. O fluxo passou no Playwright com axe nos dois temas, em computador e tablet.</p>
+<p>A tela consulta o core diretamente pela API administrativa. A integração do IB pelo BFF pertence ao P24-5c.</p>
+</main>
+</body>
+</html>

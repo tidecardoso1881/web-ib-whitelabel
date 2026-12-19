@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Caixa de e-mail simulada</title>
+    <link rel="stylesheet" href="/demo.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Caixa de entrada</h1>
+      <p>As mensagens ficam neste computador. Nenhum e-mail é enviado pela internet.</p>
+      <div class="acoes">
+        <button id="enviar">Enviar e-mail de teste</button><button id="limpar">Limpar caixa</button>
+      </div>
+      <p role="alert"></p>
+      <!-- mensagens -->
+    </main>
+    <script>
+      async function atualizar(opcoes) {
+        try {
+          const resposta = await fetch('/api/mensagens', opcoes)
+          if (!resposta.ok) throw new Error()
+          location.reload()
+        } catch {
+          document.querySelector('[role=alert]').textContent =
+            'Não foi possível atualizar a caixa. Tente novamente.'
+        }
+      }
+      document.querySelector('#limpar').onclick = () => {
+        if (confirm('Excluir todas as mensagens e anexos?')) atualizar({ method: 'DELETE' })
+      }
+      document.querySelector('#enviar').onclick = () =>
+        atualizar({
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            para: 'marina@example.com',
+            assunto: 'Teste de entrega',
+            texto: 'Olá, Marina! O arquivo de teste está em anexo.',
+            anexos: [
+              { nome: 'teste.txt', tipo: 'text/plain', conteudoBase64: btoa('Teste de entrega') },
+            ],
+          }),
+        })
+    </script>
+  </body>
+</html>

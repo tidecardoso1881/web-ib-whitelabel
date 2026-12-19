@@ -1,0 +1,94 @@
+html {
+  color-scheme: light dark;
+  color: CanvasText;
+  background: Canvas;
+  font-family: var(--ib-font-base), system-ui, sans-serif;
+  line-height: 1.5;
+}
+body {
+  background: Canvas;
+  color: CanvasText;
+  margin: 5% auto;
+  width: 90%;
+  max-width: 72ch;
+  overflow-wrap: anywhere;
+}
+nav a,
+summary,
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75em;
+  justify-content: space-between;
+}
+h1,
+h2,
+p {
+  margin-block: 0.5em;
+}
+nav a,
+article,
+details {
+  border: thin solid color-mix(in srgb, CanvasText 30%, Canvas);
+  padding: 1em;
+  margin-block: 1em;
+  border-radius: 0.75em;
+}
+a {
+  color: inherit;
+}
+nav a {
+  text-decoration: none;
+}
+nav a:hover,
+summary:hover {
+  text-decoration: underline;
+}
+nav span::before {
+  content: '●';
+  margin-inline-end: 0.5em;
+}
+[data-ok='true']::before {
+  color: var(--ib-feedback-success);
+}
+[data-ok='false']::before {
+  color: var(--ib-feedback-danger);
+}
+button,
+summary {
+  cursor: pointer;
+  font: inherit;
+}
+button {
+  padding: 0.6em 1em;
+  border-radius: 0.5em;
+  border: thin solid;
+}
+button:first-child {
+  color: Canvas;
+  background: CanvasText;
+}
+:focus-visible {
+  outline: medium solid Highlight;
+  outline-offset: 0.25em;
+}
+summary strong {
+  flex-basis: 100%;
+}
+details p {
+  white-space: pre-wrap;
+}
+img {
+  max-width: 35%;
+  max-height: 5em;
+}
+i {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  border-radius: 50%;
+  border: thin solid;
+  vertical-align: middle;
+  margin-inline-end: 0.5em;
+}

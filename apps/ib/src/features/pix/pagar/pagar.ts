@@ -1,6 +1,6 @@
 import { BANCOS } from '@ib/contratos/bancos'
 import { isValidCpf, maskCpf, onlyDigits } from '@/lib/cpf'
-import type { PixContato } from '@/demo/pix'
+import type { PixContato } from '@ib/contratos/pix'
 import { parseBrCode, type BrCode } from '../lib/brcode'
 import {
   chaveResumo,

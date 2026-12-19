@@ -4,7 +4,7 @@ import { Link, useNavigate } from 'react-router'
 import { ShortcutTileDaRota } from '@ib/ui/actions/ShortcutTile'
 import { EmptyState } from '@ib/ui/feedback/EmptyState'
 import { SearchField } from '@ib/ui/fields/SearchField'
-import { contatosRecorrentes, type PixContato, type PixDados } from '@/demo/pix'
+import type { PixContato, PixDados } from '@ib/contratos/pix'
 import { PixCard, pixLinkButton } from '../components/PixCard'
 import { PixChaveLinha } from '../components/PixChave'
 import { chaveResumo } from '../lib/chave'
@@ -131,7 +131,7 @@ export function MinhasChavesCard({ dados }: { dados: PixDados }) {
 
 /** Contatos recorrentes: os 10 para quem a empresa mais enviou Pix. */
 export function ContatosCard({ dados }: { dados: PixDados }) {
-  const lista = contatosRecorrentes(dados)
+  const lista = [...dados.contatos].sort((a, b) => b.envios - a.envios).slice(0, 10)
   return (
     <PixCard
       title="Contatos recorrentes"
