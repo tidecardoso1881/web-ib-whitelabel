@@ -89,13 +89,13 @@ Histórias de origem: **H6.2** (pagar), **H6.10** (ler QR Code), **H6.9** (agend
 
 ### Diagrama de atividade · Enviar Pix
 
-**Legenda:** retângulo = passo; losango = decisão; as três raias são **Usuário**, **Sistema (core)** e **Aprovador / SPI**. Verde = termina bem; vermelho = termina recusado, sem débito. Origem: SDD-05 R5-21 a R5-26, R5-40 a R5-43, R5-60 a R5-65; regras RN-PIX-33 a 38 e 50 a 66; histórias H6.2, H6.9 e H17.14.
+**Legenda:** retângulo = passo; losango = decisão; as raias são **Usuário**, **Sistema (core)**, **Aprovador / SPI** e **Sistema na data do agendado**. Verde = termina bem; vermelho = termina recusado, sem débito. O agendamento só confere permissão, limite por operação, alçada e conta ativa; **saldo e limite do período são conferidos na execução** (RN-PIX-54, R5-65). Na data, às 6h, o sistema consulta a chave de novo (RN-PIX-52), segue o envio imediato sem nova alçada e, se falhar, tenta às 12h; falhando de novo, avisa "não realizado" (RN-PIX-51). Origem: SDD-05 R5-21 a R5-26, R5-40 a R5-43, R5-60 a R5-65; regras RN-PIX-33 a 38 e 50 a 66; histórias H6.2, H6.9 e H17.14.
 
 ```mermaid
 flowchart TD
   subgraph U["Usuário da empresa"]
     U1["Escolhe como pagar: chave, conta, QR ou Copia e Cola"]
-    U2["Informa valor e mensagem"]
+    U2["Informa valor, mensagem e, se quiser, a data do agendamento"]
     U3["Confirma com senha e token"]
     U4["Vê Pix enviado e comprovante"]
   end
@@ -108,8 +108,8 @@ flowchart TD
     S6{"Conta ativa?"}
     S7{"Saldo disponível cobre o valor?"}
     S8{"Cabe no limite do período dia ou noite?"}
-    S9{"Agendar para outra data?"}
-    S10["Guarda destino e agenda sem reservar saldo"]
+    S9{"Foi pedido agendamento?"}
+    S10["Guarda o destino e agenda, sem conferir saldo nem limite do período"]
     S11{"Destino no mesmo banco?"}
     S12["Liquida na hora entre as duas contas"]
     S13["Debita e envia ao SPI"]
@@ -123,11 +123,16 @@ flowchart TD
     A3{"SPI responde em até 8 s?"}
     A4{"SPI liquidou?"}
   end
+  subgraph X["Sistema na data do agendado"]
+    X1["6h: consulta a chave de novo"]
+    X2{"O dono da chave é o mesmo?"}
+    X3{"Conta ativa, saldo e limite do período ok? Sem nova alçada"}
+    X4["Espera e tenta de novo às 12h"]
+    X5{"Segunda tentativa ok?"}
+  end
   U1 --> S1 --> S2
   S2 -- "não" --> E1["Recusa: chave não encontrada, código inválido, consulta vencida"]
-  S2 -- "sim" --> U2 --> S9
-  S9 -- "sim" --> U3
-  S9 -- "não" --> U3
+  S2 -- "sim" --> U2 --> U3
   U3 --> S3
   S3 -- "não" --> E2["Recusa: sem permissão ou senha e token inválidos"]
   S3 -- "sim" --> S4
@@ -138,28 +143,37 @@ flowchart TD
   A2 -- "sim" --> S6
   S5 -- "não" --> S6
   S6 -- "não" --> E5["Recusa: conta bloqueada para enviar Pix"]
-  S6 -- "sim" --> S7
+  S6 -- "sim" --> S9
+  S9 -- "sim" --> S10 --> F1["Agendado, executa na data"]
+  S9 -- "não" --> S7
+  F1 --> X1 --> X2
+  X2 -- "não" --> E8["O destino da chave mudou. O Pix agendado não foi enviado."]
+  X2 -- "sim" --> X3
+  X3 -- "sim" --> S11
+  X3 -- "não" --> X4 --> X5
+  X5 -- "sim" --> S11
+  X5 -- "não" --> E9["Aviso de não realizado"]
   S7 -- "não" --> E6["Recusa: Saldo insuficiente"]
   S7 -- "sim" --> S8
   S8 -- "não" --> E3
-  S8 -- "sim" --> S10b{"Era agendamento?"}
-  S10b -- "sim" --> S10 --> F1["Agendado, executa na data"]
-  S10b -- "não" --> S11
+  S8 -- "sim" --> S11
   S11 -- "sim" --> S12 --> S14 --> U4
   S11 -- "não" --> S13 --> A3
   A3 -- "não, após 30 min" --> S16
   A3 -- "sim" --> A4
   A4 -- "sim" --> S14
   A4 -- "não, rejeitado" --> S15 --> E7["Não foi possível concluir o Pix. O valor voltou para a sua conta."]
-  style U4 fill:#d9f2d9,stroke:#2b7a2b
-  style F1 fill:#d9f2d9,stroke:#2b7a2b
-  style E1 fill:#f9d6d6,stroke:#a02020
-  style E2 fill:#f9d6d6,stroke:#a02020
-  style E3 fill:#f9d6d6,stroke:#a02020
-  style E4 fill:#f9d6d6,stroke:#a02020
-  style E5 fill:#f9d6d6,stroke:#a02020
-  style E6 fill:#f9d6d6,stroke:#a02020
-  style E7 fill:#f9d6d6,stroke:#a02020
+  style U4 fill:#d9f2d9,stroke:#2b7a2b,color:#000
+  style F1 fill:#d9f2d9,stroke:#2b7a2b,color:#000
+  style E1 fill:#f9d6d6,stroke:#a02020,color:#000
+  style E2 fill:#f9d6d6,stroke:#a02020,color:#000
+  style E3 fill:#f9d6d6,stroke:#a02020,color:#000
+  style E4 fill:#f9d6d6,stroke:#a02020,color:#000
+  style E5 fill:#f9d6d6,stroke:#a02020,color:#000
+  style E6 fill:#f9d6d6,stroke:#a02020,color:#000
+  style E7 fill:#f9d6d6,stroke:#a02020,color:#000
+  style E8 fill:#f9d6d6,stroke:#a02020,color:#000
+  style E9 fill:#f9d6d6,stroke:#a02020,color:#000
 ```
 
 ---
@@ -252,8 +266,8 @@ flowchart TD
   C6 -- "sim, dinâmico ativo" --> C7 --> C13
   C6 -- "estático" --> C8 --> C13
   C6 -- "dinâmico pago, vencido ou removido" --> C9 --> C13
-  style C13 fill:#d9f2d9,stroke:#2b7a2b
-  style C11 fill:#f9d6d6,stroke:#a02020
+  style C13 fill:#d9f2d9,stroke:#2b7a2b,color:#000
+  style C11 fill:#f9d6d6,stroke:#a02020,color:#000
 ```
 
 ---
@@ -354,14 +368,14 @@ flowchart TD
   R4 -- "devolver total ou parcial" --> C9
   C9 -- "sim" --> E6["Recusa: valor acima do bloqueado ou do original"]
   C9 -- "não" --> C8 --> C7
-  style U4 fill:#d9f2d9,stroke:#2b7a2b
-  style F1 fill:#fff3cd,stroke:#a08020
-  style E1 fill:#f9d6d6,stroke:#a02020
-  style E2 fill:#f9d6d6,stroke:#a02020
-  style E3 fill:#f9d6d6,stroke:#a02020
-  style E4 fill:#f9d6d6,stroke:#a02020
-  style E5 fill:#f9d6d6,stroke:#a02020
-  style E6 fill:#f9d6d6,stroke:#a02020
+  style U4 fill:#d9f2d9,stroke:#2b7a2b,color:#000
+  style F1 fill:#fff3cd,stroke:#a08020,color:#000
+  style E1 fill:#f9d6d6,stroke:#a02020,color:#000
+  style E2 fill:#f9d6d6,stroke:#a02020,color:#000
+  style E3 fill:#f9d6d6,stroke:#a02020,color:#000
+  style E4 fill:#f9d6d6,stroke:#a02020,color:#000
+  style E5 fill:#f9d6d6,stroke:#a02020,color:#000
+  style E6 fill:#f9d6d6,stroke:#a02020,color:#000
 ```
 
 ---
@@ -392,6 +406,45 @@ Todas seguem o SDD-05 seção 11 e o `regras/pix.md` ("Dúvidas"). Até o Tide o
 - **D-J · Quem atua no MED.** A decisão e o registro são de um papel novo da retaguarda ("segurança e fraude") (SDD-05 D5-11); o PO ainda não definiu a política de bloqueio por tipo (judicial, fraude, PLD). **Recomendação:** até lá, conta bloqueada **recebe** Pix e o MED é conduzido por esse papel, sem fluxo formal.
 - **D-K · Participação no SPI e no DICT.** Se o parceiro (ou a Sinergia) é participante direto ou indireto muda quem faz o DICT, a liquidação e o MED (PO D-01; SDD-05 D5-01, D5-02). **Recomendação:** nesta versão o SPI e o DICT são **simulados**; a escolha vira um SDD de integração.
 - **D-L · Regras marcadas "verificar" pelo PO.** Composição do identificador, limites de tamanho de chave e QR, prazos de portabilidade e reivindicação, códigos de rejeição e devolução, prazo de devolução de 90 dias, horário e valor do noturno, espera de 24 h no aumento de limite e prazos do MED (SDD-05 D5-15). **Recomendação:** o PO fecha a lista contra o Regulamento vigente antes de a produção abrir; não bloqueiam a construção.
+
+## Potencial de negócio
+
+**Fonte e data:** as normas abaixo vêm do `regras/pix.md` (consulta do PO em 18/12/2026, na fonte oficial do Banco Central: Resolução BCB nº 1/2020, que cria o Regulamento do Pix, e os manuais do Pix) e do SDD-05. Nesta rodada **não houve nova consulta na web**; o que está "verificar" no PO continua "verificar" aqui. Nada abaixo é número de mercado: onde falta fonte, está como **hipótese**.
+
+### Regras e normas que mandam
+
+| Tema                         | O que a regra pede                                                                               | Fonte e situação                                    |
+| ---------------------------- | ------------------------------------------------------------------------------------------------ | --------------------------------------------------- |
+| Funcionamento                | Pix 24 horas, todos os dias, liquidação em segundos                                              | Regulamento do Pix, via RN-PIX-01 (consulta 18/12)  |
+| Limite noturno               | Limite próprio no período noturno, ajustável pelo cliente; horário e valor padrão a conferir     | RN-PIX-62, 63 (**verificar**; ver D-D)              |
+| Chaves                       | Pedidos de chave 8h às 20h; limite de chaves por conta; reivindicação e portabilidade com prazos | RN-PIX-12, 16, 17, 18 (**verificar**; ver D-H, D-A) |
+| Devolução                    | Em até 90 dias do Pix recebido, total ou parcial, nunca acima do original                        | RN-PIX-70 a 72 (prazo **verificar**)                |
+| MED (contestação por fraude) | Bloqueio, análise e devolução com prazos próprios                                                | RN-PIX-80, 82 (**não usar sem conferir**; ver D-I)  |
+| Agendado × Pix Automático    | São produtos diferentes (decisão do Tide em 12/12)                                               | RN-PIX-90                                           |
+| Dados pessoais               | CPF mascarado na tela; consulta de chave com proteção contra varredura                           | RN-PIX-21, R5-30; LGPD a conferir pelo PO           |
+
+### Riscos
+
+- **Fraude e golpe:** Pix é irrevogável após liquidar; o principal risco é o cliente pagar a destino errado ou fraudulento. Mitigações já no caso: mostrar nome e banco antes de confirmar, senha e token, limite noturno, alçada e consulta nova da chave no agendado (RN-PIX-33, 52, 62).
+- **Pix em "Em verificação":** dinheiro debitado sem resposta do SPI por mais de 30 minutos gera chamado e exige a retaguarda (A7). Risco de reclamação e de operação manual.
+- **MED sem dono definido (D-J) e prazos não conferidos (D-I):** risco regulatório se o banco perder prazo. É o ponto mais sensível para produção.
+- **Participação no SPI e no DICT (D-K):** enquanto simulados, nada disso vale em produção.
+- **Alçada não aplicada hoje (D-B):** hoje o envio não passa por alçada; ligar a regra muda o comportamento para clientes atuais.
+
+### Exceções a tratar
+
+- Conta bloqueada recebe Pix, mas não envia; conta encerrada recusa e o pagador recebe o dinheiro de volta (RN-PIX-38).
+- Devolução para conta encerrada não pode ser recusada (D-C).
+- Agendado com chave que mudou de dono não é enviado (RN-PIX-52); agendado cai no limite noturno pela hora da execução (A6).
+- Cobrança dinâmica paga, vencida ou removida: o dinheiro entra mesmo assim, sem ligar à cobrança (A3 do UC-03.2).
+
+### Oportunidades (todas hipóteses para o Tide decidir; sem número de mercado)
+
+- **Cobrança por QR dinâmico** (conciliação automática: cada Pix liga à cobrança) como argumento de venda para empresas que hoje conferem recebimento à mão (H6.5).
+- **Pix agendado e recorrente** para pagamento de fornecedores e folha, reduzindo tarefa manual do financeiro (H6.9).
+- **Tarifa de Pix** configurável por parceiro, com gratuidade (R5-25, D-F): fonte de receita ou de atração, a decidir pelo comercial.
+- **Alçada e dupla aprovação** como diferencial de controle para empresas médias (E14, SDD-04).
+- **Pix Automático** é uma oportunidade futura, hoje fora do escopo (RN-PIX-90); o PO deve conferir a norma e a data vigentes no Banco Central antes de planejar.
 
 ## O que ficou fora deste caso de uso
 
