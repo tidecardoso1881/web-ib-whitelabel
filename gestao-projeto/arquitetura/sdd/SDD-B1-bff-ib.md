@@ -146,13 +146,13 @@ O Master passa em toda conferência de linha e de `master`. O Operador passa só
 
 Em todo pedido, nesta ordem. A primeira que falha responde e **nada mais acontece** (o core nem é chamado):
 
-1. **Parceiro.** Resolve o parceiro pelo canal (1.4). Desconhecido, reservado, suspenso ou sem o canal habilitado: `404 parceiro-indisponivel`, sempre o mesmo corpo (RN-07).
+1. **Parceiro.** Resolve o parceiro pelo canal (1.4). Desconhecido, reservado, suspenso ou sem o canal habilitado: `404 parceiro_indisponivel`, sempre o mesmo corpo (RN-07).
 2. **Rota.** A rota está na tabela? Senão: `404 nao-encontrado` (negar por padrão; B-05).
-3. **Sessão** (se a rota exige). Existe, não venceu, não foi encerrada, é **deste parceiro** e **deste canal**? Senão: `401 sessao-encerrada`, mesmo corpo para todos os casos.
-4. **Origem** (só web e só escrita). `Origin` igual a `https://{Host}`? Senão: `403 sem-permissao` (B-16).
-5. **Produto.** A área da rota está entre os `produtos` do parceiro (SDD-00, 8)? Senão: `403 sem-permissao`.
-6. **Permissão.** `pode(fotografia, area, caixa)`? Senão: `403 sem-permissao` e evento `seguranca.recusa` (8.2).
-7. **Conta.** A `{conta}` do caminho é a conta ativa da sessão? Se é outra conta em que a pessoa tem vínculo neste parceiro: `409 conta-trocada`. Se não é: `404 nao-encontrado`, igual ao de conta inventada (RN-05).
+3. **Sessão** (se a rota exige). Existe, não venceu, não foi encerrada, é **deste parceiro** e **deste canal**? Senão: `401 sessao_encerrada`, mesmo corpo para todos os casos.
+4. **Origem** (só web e só escrita). `Origin` igual a `https://{Host}`? Senão: `403 sem_permissao` (B-16).
+5. **Produto.** A área da rota está entre os `produtos` do parceiro (SDD-00, 8)? Senão: `403 sem_permissao`.
+6. **Permissão.** `pode(fotografia, area, caixa)`? Senão: `403 sem_permissao` e evento `seguranca.recusa` (8.2).
+7. **Conta.** A `{conta}` do caminho é a conta ativa da sessão? Se é outra conta em que a pessoa tem vínculo neste parceiro: `409 conta_trocada`. Se não é: `404 nao-encontrado`, igual ao de conta inventada (RN-05).
 8. **Corpo e consulta.** Valida com o schema da rota: `400 validacao`.
 9. **Core.** Chama o core com os cabeçalhos de 4.3.
 
@@ -327,9 +327,9 @@ Registro de toda tentativa, para limite e para a trilha. Só `INSERT`.
 
 | Contador                  | Limite                         | Resposta quando passa                                             |
 | ------------------------- | ------------------------------ | ----------------------------------------------------------------- |
-| Login por IP              | 20 pedidos de login por minuto | `429 muitas-tentativas`, `Retry-After: 60`                        |
-| Login por (parceiro, CPF) | 5 senhas erradas em 15 minutos | `429 muitas-tentativas`, `Retry-After` até o fim da janela        |
-| Token por desafio         | 3 códigos errados              | o desafio é invalidado; `401 credenciais-invalidas`; volta ao CPF |
+| Login por IP              | 20 pedidos de login por minuto | `429 muitas_tentativas`, `Retry-After: 60`                        |
+| Login por (parceiro, CPF) | 5 senhas erradas em 15 minutos | `429 muitas_tentativas`, `Retry-After` até o fim da janela        |
+| Token por desafio         | 3 códigos errados              | o desafio é invalidado; `401 credenciais_invalidas`; volta ao CPF |
 
 O contador por CPF usa o mesmo HMAC da 3.2, nunca o CPF aberto. O bloqueio **definitivo** da credencial (muitas senhas erradas seguidas, em qualquer canal) é regra da identidade, no core (SDD-01, D-B09); o contador do BFF é a primeira barreira, barata.
 
@@ -371,14 +371,14 @@ O contador por CPF usa o mesmo HMAC da 3.2, nunca o CPF aberto. O bloqueio **def
 
 | Método e rota                              | Pedido                                     | Resposta 2xx                                                                  | Erros (seção 7)                                                    | Hoje                                      |
 | ------------------------------------------ | ------------------------------------------ | ----------------------------------------------------------------------------- | ------------------------------------------------------------------ | ----------------------------------------- |
-| `GET /api/parceiro`                        | —                                          | `200` proposta `parceiroPublicoSchema`                                        | 404 `parceiro-indisponivel`, 502                                   | não existe (marca vem do CMS direto)      |
-| `POST /api/sessao/login`                   | proposta `entrarSchema` (`cpf`, `senha`)   | `200` proposta `etapaLoginSchema` (`{ etapa: 'token' }`)                      | 400, 401 `credenciais-invalidas`, 404 `parceiro-indisponivel`, 429 | não existe (login simulado no front)      |
-| `POST /api/sessao/token`                   | proposta `confirmarTokenSchema` (`codigo`) | `200` proposta `sessaoSchema`                                                 | 400, 401 `credenciais-invalidas`, 429                              | não existe                                |
-| `GET /api/sessao`                          | —                                          | `200` proposta `sessaoSchema`                                                 | 401 `sessao-encerrada`                                             | não existe                                |
+| `GET /api/parceiro`                        | —                                          | `200` proposta `parceiroPublicoSchema`                                        | 404 `parceiro_indisponivel`, 502                                   | não existe (marca vem do CMS direto)      |
+| `POST /api/sessao/login`                   | proposta `entrarSchema` (`cpf`, `senha`)   | `200` proposta `etapaLoginSchema` (`{ etapa: 'token' }`)                      | 400, 401 `credenciais_invalidas`, 404 `parceiro_indisponivel`, 429 | não existe (login simulado no front)      |
+| `POST /api/sessao/token`                   | proposta `confirmarTokenSchema` (`codigo`) | `200` proposta `sessaoSchema`                                                 | 400, 401 `credenciais_invalidas`, 429                              | não existe                                |
+| `GET /api/sessao`                          | —                                          | `200` proposta `sessaoSchema`                                                 | 401 `sessao_encerrada`                                             | não existe                                |
 | `DELETE /api/sessao`                       | —                                          | `204`                                                                         | —                                                                  | não existe                                |
 | `GET /api/contas`                          | `listarContasSchema` (`{}`)                | `200` `listaContasSchema`                                                     | 401, 502                                                           | existe, com sessão fixa                   |
 | `PUT /api/sessao/conta`                    | `contaSchema` (`{ conta }`)                | `200` proposta `sessaoSchema`                                                 | 400, 401, 404 `nao-encontrado`                                     | não existe (`ContasServico.trocar` prevê) |
-| `GET /api/contas/{conta}`                  | caminho: `contaSchema`                     | `200` `contaBancariaSchema`                                                   | 401, 404, 409 `conta-trocada`, 502                                 | existe                                    |
+| `GET /api/contas/{conta}`                  | caminho: `contaSchema`                     | `200` `contaBancariaSchema`                                                   | 401, 404, 409 `conta_trocada`, 502                                 | existe                                    |
 | `GET /api/contas/{conta}/inicio`           | caminho: `contaSchema`                     | `200` proposta `inicioSchema`                                                 | 401, 404, 409, 502                                                 | não existe                                |
 | `GET /api/contas/{conta}/saldo`            | caminho: `contaSchema`                     | `200` `saldoSchema`                                                           | 401, 403, 404, 409, 502                                            | existe                                    |
 | `GET /api/contas/{conta}/lancamentos`      | consulta: `listarLancamentosSchema`        | `200` `paginaLancamentosSchema`                                               | 400, 401, 403, 404, 409, 502                                       | existe                                    |
@@ -404,7 +404,7 @@ App: igual, mas o passo 1 a 4 é "pergunta ao core o parceiro com o id de `X-Par
 
 Corpo de sucesso (proposta `parceiroPublicoSchema`): `{ parceiro: { nome }, marca: <o que o CMS devolve hoje> }`. **Não** devolve o `id` do parceiro, CNPJ nem situação.
 
-Corpo de indisponível: `{ "erro": "parceiro-indisponivel", "mensagem": "Endereço indisponível." }`, **idêntico** para desconhecido, reservado, suspenso e canal desligado (RN-07, H14.5.b).
+Corpo de indisponível: `{ "erro": "parceiro_indisponivel", "mensagem": "Endereço indisponível." }`, **idêntico** para desconhecido, reservado, suspenso e canal desligado (RN-07, H14.5.b).
 
 #### 4.2.2 Login: `POST /api/sessao/login` e `POST /api/sessao/token`
 
@@ -431,7 +431,7 @@ token ───────────────────────▶ P
 ```
 
 - O CPF **não** vai sozinho ao servidor: o passo do CPF é só no front (formato). Mandar CPF e senha juntos evita que alguém descubra quem é cliente testando CPFs (R10 da ADR-001).
-- **Qualquer** falha de senha (CPF inexistente, senha errada, pessoa sem vínculo ativo **neste** parceiro, credencial bloqueada) responde o mesmo `401 credenciais-invalidas` com o mesmo corpo e tempo parecido (o core sempre calcula o hash da senha, mesmo sem pessoa; SDD-01).
+- **Qualquer** falha de senha (CPF inexistente, senha errada, pessoa sem vínculo ativo **neste** parceiro, credencial bloqueada) responde o mesmo `401 credenciais_invalidas` com o mesmo corpo e tempo parecido (o core sempre calcula o hash da senha, mesmo sem pessoa; SDD-01).
 - O segredo da sessão é **novo** no passo 6 (contra fixação de sessão); o do desafio morre.
 - **Corpo para o app** (proposta): `etapaLoginSchema` ganha `desafio` (string opaca) só quando `canal = app`; `sessaoSchema` ganha `segredo` só quando `canal = app`. No web, os segredos vão só no cookie e nunca no corpo.
 
@@ -620,18 +620,20 @@ export const inicioSchema = z.object({
 })
 
 export const codigoErroBffSchema = z.enum([
+  // os cinco primeiros são os que o IB já consome: lista fechada, sem código novo (SDD-00 7.3)
   'validacao',
   'nao-encontrado',
   'nao-autorizado', // legado: sai quando o IB parar de esperar (B5)
   'limite',
   'indisponivel',
-  'sessao-encerrada',
-  'credenciais-invalidas',
-  'sem-permissao',
-  'conta-trocada',
-  'parceiro-indisponivel',
-  'muitas-tentativas',
-  'tente-novamente',
+  'sessao_encerrada',
+  'credenciais_invalidas',
+  'sem_permissao',
+  'conta_trocada',
+  'parceiro_indisponivel',
+  'muitas_tentativas',
+  'tente_novamente',
+  'idempotencia_ausente', // 19/12
 ])
 export const erroBffSchema = z.object({
   erro: codigoErroBffSchema,
@@ -665,8 +667,8 @@ Mudanças propostas em schemas que **já existem**:
 
 - **B-01.** O parceiro de todo pedido vem **só** do `Host` (web) ou do `X-Parceiro` (app). Nunca do corpo, da consulta, nem de cookie (RN-06).
 - **B-02.** Nenhuma regra muda por canal, além de 1.4. Mesmo pedido, mesma sessão, mesmo resultado no web e no app (RN-14, RN-21, H14.12.c).
-- **B-03.** Endereço desconhecido, reservado, parceiro suspenso e canal desligado dão a **mesma** resposta (`404 parceiro-indisponivel`, mesmo corpo), sem marca e sem lista de parceiros (RN-07).
-- **B-04.** A sessão está presa ao parceiro e ao canal em que nasceu. Pedido com sessão de outro parceiro ou de outro canal: `401 sessao-encerrada`, como se não houvesse sessão (ADR-001, R2).
+- **B-03.** Endereço desconhecido, reservado, parceiro suspenso e canal desligado dão a **mesma** resposta (`404 parceiro_indisponivel`, mesmo corpo), sem marca e sem lista de parceiros (RN-07).
+- **B-04.** A sessão está presa ao parceiro e ao canal em que nasceu. Pedido com sessão de outro parceiro ou de outro canal: `401 sessao_encerrada`, como se não houvesse sessão (ADR-001, R2).
 
 **Rotas e permissão**
 
@@ -683,10 +685,10 @@ Mudanças propostas em schemas que **já existem**:
 
 - **B-13.** O identificador de sessão é aleatório, com 32 bytes (`randomBytes(32)`, em base64url), e só o SHA-256 dele é gravado (3.2). Ele nunca aparece em log, URL, corpo de erro, nem no corpo de resposta do web.
 - **B-14.** O identificador muda no login (passo do token). Na troca de conta ele **não** muda (D-B12): não há ganho de privilégio de anônimo para autenticado, e trocar o segredo do app no meio do uso cria corrida entre telas.
-- **B-15.** Sessão vence por inatividade e por tempo absoluto (D-B01). Vencida, responde `401 sessao-encerrada`. Os tempos são os mesmos nos dois canais.
+- **B-15.** Sessão vence por inatividade e por tempo absoluto (D-B01). Vencida, responde `401 sessao_encerrada`. Os tempos são os mesmos nos dois canais.
 - **B-16.** No web, toda escrita (`POST`, `PUT`, `PATCH`, `DELETE`) exige `Origin` igual a `https://{Host}` (em `dev`, `http://{Host}`) e `Content-Type: application/json`. Com `SameSite=Lax`, isso barra formulário e `fetch` de outro site (CSRF).
 - **B-17.** "Sair" encerra a sessão no core e apaga o cookie (web) ou o segredo guardado (app). Pedido de saída sem sessão responde `204` igual.
-- **B-18.** Uma conta ativa por sessão. Pedido para outra conta da mesma pessoa: `409 conta-trocada` (o front recarrega a sessão). Conta que não é da pessoa ou é de outro parceiro: `404 nao-encontrado`, mesmo corpo de conta inventada (RN-05, H14.3.b).
+- **B-18.** Uma conta ativa por sessão. Pedido para outra conta da mesma pessoa: `409 conta_trocada` (o front recarrega a sessão). Conta que não é da pessoa ou é de outro parceiro: `404 nao-encontrado`, mesmo corpo de conta inventada (RN-05, H14.3.b).
 - **B-19.** A lista de contas e a escolha só mostram contas com vínculo ativo, conta ativa e empresa ativa, **do parceiro da sessão** (RN-08, RN-12, RN-28, Q14.11).
 - **B-20.** Uma conta disponível só: o BFF escolhe sozinho ao passar o token (RN-09).
 
@@ -700,8 +702,8 @@ Mudanças propostas em schemas que **já existem**:
 
 **Escritas**
 
-- **B-26.** Toda escrita que mexe em dinheiro leva uma chave de idempotência gerada **pelo front**, uma por intenção ("Confirmar"), e reenviada igual em toda nova tentativa. Na transferência, a chave é o `id` de `confirmarTransferenciaSchema` (como hoje); nas outras, o cabeçalho `Idempotency-Key`. O BFF repassa sem trocar; sem chave, `400 validacao`.
-- **B-27.** O BFF **nunca repete sozinho** uma escrita. Tempo esgotado ou `503` do core numa escrita: `503 tente-novamente`; o front repete com a **mesma** chave (SDD-00, 10.3).
+- **B-26.** Toda escrita leva uma chave de idempotência gerada **pela tela**, uma por intenção ("Confirmar"), e reenviada igual em toda nova tentativa (regra única do SDD-00 6.2; o core exige chave em **toda** escrita, não só nas de dinheiro). Na transferência, a chave é o `id` de `confirmarTransferenciaSchema` (como hoje); nas outras, o cabeçalho `Idempotency-Key`. O BFF repassa sem trocar; sem chave, `400 idempotencia_ausente` (alinhamento de 19/12).
+- **B-27.** O BFF **nunca repete sozinho** uma escrita. Tempo esgotado ou `503` do core numa escrita: `503 tente_novamente`; o front repete com a **mesma** chave (SDD-00, 10.3).
 - **B-28.** Ações sensíveis que pedem senha e token (RN-26) mandam senha e código junto do pedido; o BFF repassa ao core, que confere (SDD-01/02). O BFF não guarda nem registra os dois.
 
 ---
@@ -715,9 +717,9 @@ O BFF **não trava conta**: a trava é do core (SDD-00, 6.1). O BFF só garante 
 | Situação                                                       | Como o BFF trata                                                                                                                                        |
 | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Dois "Confirmar" iguais (clique duplo, rede lenta)             | mesma chave → o core devolve a mesma resposta (`Idempotent-Replayed: true`); o BFF repassa igual                                                        |
-| Duas abas, uma troca de conta e a outra transfere              | a aba antiga manda a conta velha no caminho → `409 conta-trocada`; nada é gravado                                                                       |
+| Duas abas, uma troca de conta e a outra transfere              | a aba antiga manda a conta velha no caminho → `409 conta_trocada`; nada é gravado                                                                       |
 | Dois `PUT /api/sessao/conta` ao mesmo tempo (duas abas)        | o core grava em ordem; vale o último; o cache de sessão do BFF é limpo nos dois; a outra aba recebe `409` no próximo pedido                             |
-| Token confirmado duas vezes (duplo clique no token)            | o desafio é de uso único (`consumido_em`); o segundo recebe `401 credenciais-invalidas`, e o front já tem a sessão do primeiro                          |
+| Token confirmado duas vezes (duplo clique no token)            | o desafio é de uso único (`consumido_em`); o segundo recebe `401 credenciais_invalidas`, e o front já tem a sessão do primeiro                          |
 | Três códigos errados em paralelo                               | o core soma `erros_token` com `UPDATE ... SET erros_token = erros_token + 1 ... RETURNING`; ao chegar a 3, `consumido_em` é preenchido; vale para todos |
 | Sessão encerrada na retaguarda enquanto um pedido está no meio | o pedido que já passou da conferência termina; os seguintes, em até 10 s, recebem `401`                                                                 |
 | Transferência e "Encerrar todas as sessões" ao mesmo tempo     | se a conferência veio antes, a transferência termina (é uma operação legítima daquele instante); a trilha mostra as duas na ordem                       |
@@ -726,14 +728,14 @@ O BFF **não trava conta**: a trava é do core (SDD-00, 6.1). O BFF só garante 
 
 - **Onde nasce:** no front, em UUID, ao abrir a confirmação. Hoje o IB já manda o `id` na transferência.
 - **Escopo:** é o do core (`parceiro`, `escopo`, `chave`; SDD-00, 6.2). O BFF não guarda chaves.
-- **Repetição do front:** com `503 tente-novamente` ou falha de rede, o front repete **a mesma** chave até 3 vezes, com espera de 1 s, 2 s e 4 s; depois mostra o erro. Com `409 validacao` ("Identificador já usado"), o front **não** repete: é outro pedido com a chave velha (defeito do front).
+- **Repetição do front:** com `503 tente_novamente` ou falha de rede, o front repete **a mesma** chave até 3 vezes, com espera de 1 s, 2 s e 4 s; depois mostra o erro. Com `409 validacao` ("Identificador já usado"), o front **não** repete: é outro pedido com a chave velha (defeito do front).
 - **Leitura:** `GET` não leva chave. O BFF não repete leitura sozinho; o front repete se quiser.
 
 ### 6.3 Tempos limite
 
 | Trecho                 | Limite | Ao passar                                                        |
 | ---------------------- | ------ | ---------------------------------------------------------------- |
-| Pedido inteiro no BFF  | 10 s   | `503 tente-novamente` (escrita) ou `502 indisponivel` (leitura)  |
+| Pedido inteiro no BFF  | 10 s   | `503 tente_novamente` (escrita) ou `502 indisponivel` (leitura)  |
 | Cada chamada ao core   | 5 s    | idem                                                             |
 | Chamada ao CMS (marca) | 3 s    | responde o parceiro com a marca do cache, se houver; senão `502` |
 
@@ -743,27 +745,28 @@ O BFF **não trava conta**: a trava é do core (SDD-00, 6.1). O BFF só garante 
 
 ### 7.1 Formato
 
-Todo erro do BFF tem o corpo `erroBffSchema` (4.6): `{ erro, mensagem, requisicao }`. Os nomes `erro` e `mensagem` são os de hoje (`apps/bff/src/servidor.ts`), então o IB atual continua lendo. A mensagem é em português, segura para mostrar, e nunca traz SQL, pilha, nome de tabela, id de outro parceiro, CPF, nem o valor recebido.
+Todo erro do BFF tem o corpo `erroBffSchema` (4.6): `{ erro, mensagem, requisicao, campos? }` (`campos` em lista `[{ campo, problema }]` no `400 validacao`, regra comum dos BFFs no SDD-00 7.3). **Caixa (alinhamento de 19/12):** todo código novo é `snake_case`, como no core e nos outros BFFs; só os códigos que o IB já consome hoje (`validacao`, `nao-encontrado`, `nao-autorizado`, `limite`, `indisponivel`) ficam como estão na v1, numa lista fechada. A troca de `nao-encontrado` para `nao_encontrado` fica para um cartão do front-web junto com o BFF (muda o enum de `apps/ib/src/servicos/api/bff.ts` e as telas que comparam o código). Os nomes `erro` e `mensagem` são os de hoje (`apps/bff/src/servidor.ts`), então o IB atual continua lendo. A mensagem é em português, segura para mostrar, e nunca traz SQL, pilha, nome de tabela, id de outro parceiro, CPF, nem o valor recebido.
 
 ### 7.2 Catálogo do BFF
 
 | HTTP | `erro`                  | Mensagem                                                                 | Quando                                                                  | O que o front faz                                     |
 | ---- | ----------------------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------- | ----------------------------------------------------- |
 | 400  | `validacao`             | Confira os dados enviados.                                               | schema recusou; corpo grande; tipo de conteúdo errado; dois transportes | mostra no formulário                                  |
-| 401  | `credenciais-invalidas` | CPF, senha ou token não conferem.                                        | qualquer falha de login (4.2.2)                                         | fica no login                                         |
-| 401  | `sessao-encerrada`      | Sua sessão terminou. Entre de novo.                                      | sem sessão, vencida, encerrada, de outro parceiro ou canal              | vai para o login do mesmo endereço                    |
-| 403  | `sem-permissao`         | Você não tem permissão para esta operação.                               | 2.4, passos 4, 5 e 6                                                    | tela de acesso negado (H14.11.b), com volta ao Início |
+| 400  | `idempotencia_ausente`  | Falta a chave de idempotência.                                           | escrita sem chave (B-26; defeito da tela)                               | erro genérico; não repete                             |
+| 401  | `credenciais_invalidas` | CPF, senha ou token não conferem.                                        | qualquer falha de login (4.2.2)                                         | fica no login                                         |
+| 401  | `sessao_encerrada`      | Sua sessão terminou. Entre de novo.                                      | sem sessão, vencida, encerrada, de outro parceiro ou canal              | vai para o login do mesmo endereço                    |
+| 403  | `sem_permissao`         | Você não tem permissão para esta operação.                               | 2.4, passos 4, 5 e 6                                                    | tela de acesso negado (H14.11.b), com volta ao Início |
 | 404  | `nao-encontrado`        | Não encontrado.                                                          | rota fora da tabela; conta, lançamento ou recurso que não é da sessão   | aviso; não diz se existe                              |
-| 404  | `parceiro-indisponivel` | Endereço indisponível.                                                   | B-03                                                                    | página neutra, sem marca (RN-07)                      |
-| 409  | `conta-trocada`         | Você trocou de conta em outra janela. Vamos recarregar.                  | B-18                                                                    | recarrega `/api/sessao` e a tela                      |
+| 404  | `parceiro_indisponivel` | Endereço indisponível.                                                   | B-03                                                                    | página neutra, sem marca (RN-07)                      |
+| 409  | `conta_trocada`         | Você trocou de conta em outra janela. Vamos recarregar.                  | B-18                                                                    | recarrega `/api/sessao` e a tela                      |
 | 409  | `validacao`             | Identificador já usado em outra transferência.                           | core `chave_em_uso` (hoje)                                              | mostra o erro; não repete                             |
 | 422  | `limite`                | Saldo insuficiente. / Saldo acima do limite. / Valor acima do permitido. | core `saldo_insuficiente`, `saldo_invalido`, `valor_acima_do_limite`    | mostra o erro                                         |
-| 429  | `muitas-tentativas`     | Muitas tentativas. Aguarde alguns minutos.                               | 3.5                                                                     | bloqueia o botão até o `Retry-After`                  |
+| 429  | `muitas_tentativas`     | Muitas tentativas. Aguarde alguns minutos.                               | 3.5                                                                     | bloqueia o botão até o `Retry-After`                  |
 | 501  | `nao_implementado`      | —                                                                        | rota `simulada: true` (B-06); legado, sem `mensagem`                    | usa o simulado (como hoje)                            |
 | 502  | `indisponivel`          | O serviço está indisponível no momento.                                  | core ou CMS fora, resposta fora do schema, erro inesperado              | aviso genérico                                        |
-| 503  | `tente-novamente`       | Serviço ocupado. Tente de novo em instantes.                             | core `503 tente_novamente`; tempo esgotado em escrita                   | repete com a mesma chave (6.2)                        |
+| 503  | `tente_novamente`       | Serviço ocupado. Tente de novo em instantes.                             | core `503 tente_novamente`; tempo esgotado em escrita                   | repete com a mesma chave (6.2)                        |
 
-O `401`/`403` de hoje com `erro: 'nao-autorizado'` muda para `sessao-encerrada` e `sem-permissao` na etapa B5, depois de o IB aceitar os dois (etapa B1).
+O `401`/`403` de hoje com `erro: 'nao-autorizado'` muda para `sessao_encerrada` e `sem_permissao` na etapa B5, depois de o IB aceitar os dois (etapa B1).
 
 ### 7.3 Do core para o BFF (`traduzirErro`)
 
@@ -771,15 +774,15 @@ O `401`/`403` de hoje com `erro: 'nao-autorizado'` muda para `sessao-encerrada` 
 | ----------------------------------------------------------------------------------------- | ------------------------------------------------------- |
 | `400 entrada_invalida`                                                                    | `400 validacao`                                         |
 | `400 idempotencia_ausente`, `401 nao_autenticado`                                         | `502 indisponivel` + log `erro` (defeito do BFF)        |
-| `403 sem_permissao`                                                                       | `403 sem-permissao` (a segunda trava recusou)           |
-| `403 produto_indisponivel`                                                                | `403 sem-permissao`                                     |
+| `403 sem_permissao`                                                                       | `403 sem_permissao` (a segunda trava recusou)           |
+| `403 produto_indisponivel`                                                                | `403 sem_permissao`                                     |
 | `404 conta_inexistente`, `operacao_inexistente`                                           | `404 nao-encontrado`                                    |
-| `404 parceiro_indisponivel`                                                               | `404 parceiro-indisponivel` e limpa o cache do parceiro |
+| `404 parceiro_indisponivel`                                                               | `404 parceiro_indisponivel` e limpa o cache do parceiro |
 | `404 nao_encontrado`                                                                      | `502 indisponivel` + log `erro`                         |
 | `409 chave_em_uso`                                                                        | `409 validacao` (hoje)                                  |
 | `422 saldo_insuficiente`, `saldo_invalido`, `valor_acima_do_limite`, `conta_indisponivel` | `422 limite` com a mensagem de cada um                  |
 | `500 erro_interno`, qualquer outro, rede, tempo em leitura                                | `502 indisponivel`                                      |
-| `503 tente_novamente`, tempo em escrita                                                   | `503 tente-novamente`, `Retry-After` do core            |
+| `503 tente_novamente`, tempo em escrita                                                   | `503 tente_novamente`, `Retry-After` do core            |
 
 ---
 
@@ -802,7 +805,7 @@ O BFF não tem trilha própria. Os eventos abaixo são gravados **pelo core**, n
 | `sessao.login_recusado`  | core, nos dois passos                           | senha ou token errados (sem CPF aberto; `alvo` = `pessoa_id` se existir)                        |
 | `sessao.conta_escolhida` | core, no `PUT /sessoes/{id}/conta`              | escolha e troca de conta                                                                        |
 | `sessao.encerrar`        | core                                            | saída, vencimento, "Encerrar todas as sessões", parceiro suspenso                               |
-| `seguranca.recusa`       | core, chamado pelo BFF (sem esperar a resposta) | `403 sem-permissao` do passo 6 de 2.4, em **qualquer** rota (RN-39 pede "registra a tentativa") |
+| `seguranca.recusa`       | core, chamado pelo BFF (sem esperar a resposta) | `403 sem_permissao` do passo 6 de 2.4, em **qualquer** rota (RN-39 pede "registra a tentativa") |
 
 - O evento de recusa leva: sessão, vínculo, conta, rota (padrão), linha e caixa exigidas. Nunca o corpo.
 - A chamada do evento **não atrasa** a resposta: o BFF responde o `403` e manda o evento em seguida, com até 2 tentativas. Se falhar, log `erro` com a `requisicao`.
@@ -818,56 +821,56 @@ Formato **Dado / Quando / Então**. Os testes do BFF rodam com um core falso (o 
 ### Parceiro e canal
 
 - **T-B01.** **Dado** `Host: aurora.localhost:5250`, **quando** `GET /api/parceiro`, **então** `200` com o nome e a marca do Aurora, `Vary` com `Host`, e sem `id`, CNPJ nem situação no corpo.
-- **T-B02.** **Dado** os hosts `naoexiste.localhost`, `api.localhost`, o de um parceiro suspenso e `aurora.outrodominio.com`, **quando** `GET /api/parceiro`, **então** os quatro respondem `404 parceiro-indisponivel` com corpo byte a byte igual (fora `requisicao`).
+- **T-B02.** **Dado** os hosts `naoexiste.localhost`, `api.localhost`, o de um parceiro suspenso e `aurora.outrodominio.com`, **quando** `GET /api/parceiro`, **então** os quatro respondem `404 parceiro_indisponivel` com corpo byte a byte igual (fora `requisicao`).
 - **T-B03.** **Dado** `Host: AURORA.localhost.` (maiúscula e ponto final), **quando** `GET /api/parceiro`, **então** responde o Aurora.
 - **T-B04.** **Dado** `X-Forwarded-Host: boreal.localhost` com `Host: aurora.localhost` e sem `BFF_CONFIAR_PROXY`, **quando** pede, **então** vale o Aurora.
 - **T-B05.** **Dado** `X-Canal: app` e `X-Parceiro: boreal`, **quando** `GET /api/parceiro`, **então** responde o Boreal, qualquer que seja o `Host`.
-- **T-B06.** **Dado** o Aurora com `canais: ['web']`, **quando** o app pede com `X-Parceiro: aurora`, **então** `404 parceiro-indisponivel` igual ao de T-B02.
-- **T-B07.** **Dado** o cache do Aurora preenchido e o Aurora suspenso no core, **quando** um pedido com sessão chega e o core responde `404 parceiro_indisponivel`, **então** o BFF responde `404 parceiro-indisponivel` e o próximo `GET /api/parceiro` já não usa o cache.
+- **T-B06.** **Dado** o Aurora com `canais: ['web']`, **quando** o app pede com `X-Parceiro: aurora`, **então** `404 parceiro_indisponivel` igual ao de T-B02.
+- **T-B07.** **Dado** o cache do Aurora preenchido e o Aurora suspenso no core, **quando** um pedido com sessão chega e o core responde `404 parceiro_indisponivel`, **então** o BFF responde `404 parceiro_indisponivel` e o próximo `GET /api/parceiro` já não usa o cache.
 - **T-B08.** **Dado** `GET /api/parceiro` em `aurora` e em seguida em `boreal`, **quando** os dois respondem, **então** cada um tem a sua marca (cache com chave por host; R13).
 
 ### Login
 
 - **T-B09.** **Dado** CPF e senha certos no Aurora, **quando** `POST /api/sessao/login`, **então** `200 { etapa: 'token' }`, cookie `ib_desafio` com `HttpOnly`, `SameSite=Strict`, `Path=/api/sessao` e sem `Domain`; nenhum segredo no corpo.
-- **T-B10.** **Dado** quatro pedidos de login (CPF inexistente; senha errada; CPF com vínculo só no Boreal; credencial bloqueada), **quando** feitos no Aurora, **então** os quatro respondem `401 credenciais-invalidas` com o mesmo corpo.
+- **T-B10.** **Dado** quatro pedidos de login (CPF inexistente; senha errada; CPF com vínculo só no Boreal; credencial bloqueada), **quando** feitos no Aurora, **então** os quatro respondem `401 credenciais_invalidas` com o mesmo corpo.
 - **T-B11.** **Dado** CPF com dígito verificador errado ou senha com 7 dígitos, **quando** login, **então** `400 validacao` e o core não é chamado.
 - **T-B12.** **Dado** um desafio aberto, **quando** `POST /api/sessao/token` com o código certo, **então** `200 sessaoSchema`, cookie `__Host-ib_sessao` novo com `HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/` e sem `Domain`; `ib_desafio` apagado; o segredo da sessão é diferente do do desafio.
-- **T-B13.** **Dado** um desafio, **quando** três códigos errados chegam, **então** o terceiro e qualquer código depois (mesmo o certo) recebem `401 credenciais-invalidas`.
-- **T-B14.** **Dado** um desafio criado há 5 min e 1 s, **quando** o código certo chega, **então** `401 credenciais-invalidas`.
+- **T-B13.** **Dado** um desafio, **quando** três códigos errados chegam, **então** o terceiro e qualquer código depois (mesmo o certo) recebem `401 credenciais_invalidas`.
+- **T-B14.** **Dado** um desafio criado há 5 min e 1 s, **quando** o código certo chega, **então** `401 credenciais_invalidas`.
 - **T-B15.** **Dado** um desafio, **quando** o código certo chega duas vezes ao mesmo tempo, **então** só uma sessão é criada.
-- **T-B16.** **Dado** 5 senhas erradas para o mesmo CPF no Aurora em 15 min, **quando** chega a sexta (mesmo certa), **então** `429 muitas-tentativas` com `Retry-After`, e o core não é chamado.
+- **T-B16.** **Dado** 5 senhas erradas para o mesmo CPF no Aurora em 15 min, **quando** chega a sexta (mesmo certa), **então** `429 muitas_tentativas` com `Retry-After`, e o core não é chamado.
 - **T-B17.** **Dado** 21 logins do mesmo IP em 1 minuto, **quando** chega o 21º, **então** `429`.
 - **T-B18.** **Dado** o app (`X-Canal: app`), **quando** faz login e token, **então** o desafio e o segredo vêm no corpo, nenhum `Set-Cookie` é enviado, e os pedidos seguintes com `Authorization: Bearer` funcionam.
 - **T-B19.** **Dado** o log técnico de toda a suíte de login, **quando** procurado pelo CPF (com e sem máscara), pela senha, pelo código e pelos segredos, **então** nada aparece.
 
 ### Sessão
 
-- **T-B20.** **Dado** uma sessão do Aurora, **quando** o mesmo cookie é mandado com `Host: boreal.localhost`, **então** `401 sessao-encerrada` (R2).
-- **T-B21.** **Dado** uma sessão do app, **quando** o segredo dela vai num cookie com `X-Canal` ausente, **então** `401 sessao-encerrada`.
+- **T-B20.** **Dado** uma sessão do Aurora, **quando** o mesmo cookie é mandado com `Host: boreal.localhost`, **então** `401 sessao_encerrada` (R2).
+- **T-B21.** **Dado** uma sessão do app, **quando** o segredo dela vai num cookie com `X-Canal` ausente, **então** `401 sessao_encerrada`.
 - **T-B22.** **Dado** um pedido com cookie de sessão **e** `Authorization`, **quando** chega, **então** `400 validacao`.
-- **T-B23.** **Dado** uma sessão parada além do tempo de inatividade, **quando** pede, **então** `401 sessao-encerrada`; e a trilha tem `sessao.encerrar` com motivo `inatividade`.
+- **T-B23.** **Dado** uma sessão parada além do tempo de inatividade, **quando** pede, **então** `401 sessao_encerrada`; e a trilha tem `sessao.encerrar` com motivo `inatividade`.
 - **T-B24.** **Dado** uma sessão, **quando** `DELETE /api/sessao`, **então** `204`, o cookie volta apagado e o mesmo segredo depois recebe `401`. Sem sessão, `DELETE` também dá `204`.
 - **T-B25.** **Dado** uma sessão do Operador, **quando** a retaguarda encerra as sessões dele, **então** em até 10 s os pedidos recebem `401`.
-- **T-B26.** **Dado** escrita no web com `Origin: https://malicioso.example`, **quando** chega, **então** `403 sem-permissao` e o core não é chamado. Sem `Origin`, também `403`.
+- **T-B26.** **Dado** escrita no web com `Origin: https://malicioso.example`, **quando** chega, **então** `403 sem_permissao` e o core não é chamado. Sem `Origin`, também `403`.
 
 ### Contas
 
 - **T-B27.** **Dado** uma pessoa com uma conta só no Aurora, **quando** passa o token, **então** a sessão já vem com a conta escolhida e o menu.
 - **T-B28.** **Dado** uma pessoa com três contas no Aurora (uma bloqueada) e duas no Boreal, **quando** `GET /api/contas` no Aurora, **então** vêm só as duas disponíveis do Aurora (RN-12, RN-28; H14.6.g).
 - **T-B29.** **Dado** a conta bloqueada, uma conta do Boreal e uma conta inventada, **quando** `PUT /api/sessao/conta` com cada uma, **então** as três respondem `404 nao-encontrado` com o mesmo corpo.
-- **T-B30.** **Dado** a sessão na conta 1, **quando** `GET /api/contas/conta-2/lancamentos` (conta 2 é da pessoa), **então** `409 conta-trocada`; com uma conta de outra pessoa, `404 nao-encontrado` igual ao de conta inventada (R1, R7).
+- **T-B30.** **Dado** a sessão na conta 1, **quando** `GET /api/contas/conta-2/lancamentos` (conta 2 é da pessoa), **então** `409 conta_trocada`; com uma conta de outra pessoa, `404 nao-encontrado` igual ao de conta inventada (R1, R7).
 - **T-B31.** **Dado** Master na conta 1 e Operador só com Extrato na conta 2, **quando** troca para a conta 2, **então** a sessão nova tem o menu só com `inicio`, `extrato`, `ajuda` e os itens do avatar do mínimo, sem precisar de novo login (RN-11, H14.6.d).
 - **T-B32.** **Dado** uma empresa suspensa com a única conta da pessoa, **quando** a pessoa passa o token, **então** a sessão vem sem conta e `GET /api/contas` traz `itens: []`.
 
 ### Permissão e menu
 
-- **T-B33.** **Dado** um Operador sem `transacional`, **quando** `POST /api/contas/{c}/transferencias`, **então** `403 sem-permissao`, o core de transferência não é chamado, e um evento `seguranca.recusa` é mandado (RN-39; H14.11.c).
-- **T-B34.** **Dado** um Operador só com `transacional` › `visualizar`, **quando** transfere, **então** `403 sem-permissao` e nada é gravado (H14.15.b).
+- **T-B33.** **Dado** um Operador sem `transacional`, **quando** `POST /api/contas/{c}/transferencias`, **então** `403 sem_permissao`, o core de transferência não é chamado, e um evento `seguranca.recusa` é mandado (RN-39; H14.11.c).
+- **T-B34.** **Dado** um Operador só com `transacional` › `visualizar`, **quando** transfere, **então** `403 sem_permissao` e nada é gravado (H14.15.b).
 - **T-B35.** **Dado** o mesmo Operador, **quando** `GET /api/contas/{c}/lancamentos`, **então** `200` só com lançamentos de `Pix`, `TED`, `TEF`, `Boleto` e `Convênio` (B-21), e `GET /saldo` dá `403`.
 - **T-B36.** **Dado** um Master, **quando** a sessão é montada, **então** o menu tem todos os itens dos produtos do parceiro, e `cartoes`, `multicontas`, `credito` e `acessos` aparecem.
 - **T-B37.** **Dado** um Operador só com `cobranca.emissao` › `incluir`, **quando** a sessão é montada, **então** `cobranca` aparece no lateral com `modo: 'emissao'` e não aparece nos cartões da Home (RN-37).
 - **T-B38.** **Dado** um Operador com `aprovar` em `transacional`, **quando** a sessão é montada, **então** `aprovacoes` aparece; sem `aprovar` em nenhuma linha, não aparece (RN-35).
-- **T-B39.** **Dado** o parceiro sem o produto `pix`, **quando** um Master monta a sessão, **então** `pix` não aparece; e um pedido a uma rota de Pix recebe `403 sem-permissao` **sem** evento de segurança.
+- **T-B39.** **Dado** o parceiro sem o produto `pix`, **quando** um Master monta a sessão, **então** `pix` não aparece; e um pedido a uma rota de Pix recebe `403 sem_permissao` **sem** evento de segurança.
 - **T-B40.** **Dado** um Operador logado com `transacional` › `incluir`, **quando** o Master tira essa caixa, **então** a sessão atual continua transferindo (Q14.10) até sair; no próximo login, `403`.
 - **T-B41.** **Dado** a mesma pessoa, conta e fotografia, **quando** a mesma lista de pedidos é feita pelo web e pelo app, **então** status e corpos são iguais, fora `requisicao` (B-02; H14.12.a e c).
 - **T-B42.** **Dado** um corpo de transferência com `executadoPor: 'outra-pessoa'`, **quando** chega, **então** o core recebe `X-Ator` da sessão e o corpo repassado não tem `executadoPor` (R5).
@@ -879,8 +882,8 @@ Formato **Dado / Quando / Então**. Os testes do BFF rodam com um core falso (o 
 - **T-B45.** **Dado** `valor: 0.29` na transferência, **quando** chega, **então** o core recebe `valorCentavos: 29`. **Dado** `valor: 10.555`, **então** `400 validacao` e o core não é chamado.
 - **T-B46.** **Dado** um extrato com lançamentos de `+10,10` e `+20,20`, **quando** o BFF soma, **então** `entradas` é `30.3` exato (soma em centavos).
 - **T-B47.** **Dado** uma transferência com chave K que o core já efetivou, **quando** o mesmo pedido chega com K, **então** o BFF devolve o mesmo resultado e o core recebeu K nas duas vezes.
-- **T-B48.** **Dado** o core sem responder por 5 s numa transferência, **quando** o tempo esgota, **então** `503 tente-novamente`, e o BFF chamou o core **uma** vez só.
-- **T-B49.** **Dado** o core respondendo `503 tente_novamente` com `Retry-After: 1`, **quando** o BFF traduz, **então** `503 tente-novamente` com `Retry-After: 1`.
+- **T-B48.** **Dado** o core sem responder por 5 s numa transferência, **quando** o tempo esgota, **então** `503 tente_novamente`, e o BFF chamou o core **uma** vez só.
+- **T-B49.** **Dado** o core respondendo `503 tente_novamente` com `Retry-After: 1`, **quando** o BFF traduz, **então** `503 tente_novamente` com `Retry-After: 1`.
 - **T-B50.** **Dado** o core respondendo `500` com pilha no corpo, ou uma conta fora do `contaCoreSchema`, **quando** o BFF traduz, **então** `502 indisponivel` sem nada do corpo do core, e log `erro` com a `requisicao`.
 - **T-B51.** **Dado** cada código do core da tabela 7.3, **quando** traduzido, **então** sai o código do BFF da tabela, e todo corpo de erro passa em `erroBffSchema`.
 - **T-B52.** **Dado** qualquer resposta com dado de conta, **quando** sai, **então** tem `Cache-Control: no-store`.
@@ -902,7 +905,7 @@ Formato **Dado / Quando / Então**. Os testes do BFF rodam com um core falso (o 
 | ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | `sessoes.ts`: mapa fixo `usuario-demo` / `usuario-atlas` lido de `x-sessao`         | sessão no core (SDD-01). Até lá, fica atrás de `BFF_SESSAO=demo` (só `dev` e testes); fora disso, `x-sessao` é ignorado |
 | `sessoes.ts`: `cadastro` com CNPJ e categoria fixos                                 | empresa e conta no core (SDD-01, SDD-03)                                                                                |
-| `autorizar()`: conta fora da sessão → `403 nao-autorizado`                          | conferência 7 de 2.4: `409 conta-trocada` ou `404 nao-encontrado`                                                       |
+| `autorizar()`: conta fora da sessão → `403 nao-autorizado`                          | conferência 7 de 2.4: `409 conta_trocada` ou `404 nao-encontrado`                                                       |
 | `servidor.ts`: roteamento por `if` e regex; rota desconhecida → `501`               | tabela `rotasBff` (B-05); `501` só para `simulada: true` (B-06)                                                         |
 | `clienteCore.ts`: `/core/...` sem versão, sem cabeçalhos                            | `/core/v1/...` com os cabeçalhos de 4.3 (F4 do SDD-00)                                                                  |
 | `erros.ts`: `traduzirErro()` com 5 códigos                                          | tabela 7.3                                                                                                              |
@@ -920,10 +923,10 @@ Cada etapa é um cartão, entra sozinha na `develop` com `npm run check` verde e
 | Etapa  | O quê                                                                                                                                                  | Quem                       | Depende de                    | Pronto quando                                                                                                   |
 | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------- | ----------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | **B0** | Contratos da 4.6 (`sessao-bff.ts`, `erroBffSchema`, `pode()`, `montarMenu()`), com testes                                                              | arquiteto                  | SDD-00 F0; catálogo do SDD-02 | testes do pacote verdes; nada muda no IB                                                                        |
-| **B1** | IB e app aceitam os códigos novos de erro (`falhaSchema` → `erroBffSchema`), tratam `409 conta-trocada`, `429`, `503` (repetir com a mesma chave)      | front-web, mobile          | B0                            | testes do IB e do app verdes; sem mudança visível                                                               |
+| **B1** | IB e app aceitam os códigos novos de erro (`falhaSchema` → `erroBffSchema`), tratam `409 conta_trocada`, `429`, `503` (repetir com a mesma chave)      | front-web, mobile          | B0                            | testes do IB e do app verdes; sem mudança visível                                                               |
 | **B2** | BFF: `rotasBff`, pipeline de 2.4 (com a sessão fixa ainda), `X-Requisicao`, log técnico, tradução 7.3, cabeçalhos do core (F4 do SDD-00), `inicio`     | backend                    | B0; SDD-00 F1                 | `apps/bff/src/servidor.test.ts` verde sem mudar asserções, salvo `403`→`404`/`409` (10.3); T-B43, T-B45 a T-B53 |
 | **B3** | Parceiro por endereço (`/api/parceiro`), login, sessões, cookie e bearer, conta ativa; `BFF_SESSAO=demo` só em `dev`                                   | backend                    | SDD-01 no core                | T-B01 a T-B32; [nav] T-B54 a T-B56                                                                              |
-| **B4** | Fotografia de permissões, menu, `sem-permissao`, eventos de segurança, contato do Master; `saldo` nulo depois de o front tratar                        | backend                    | SDD-02; contrato `saldo` nulo | T-B33 a T-B44                                                                                                   |
+| **B4** | Fotografia de permissões, menu, `sem_permissao`, eventos de segurança, contato do Master; `saldo` nulo depois de o front tratar                        | backend                    | SDD-02; contrato `saldo` nulo | T-B33 a T-B44                                                                                                   |
 | **B5** | IB: login pelo BFF, `usePermissao`/menu por `sessao.menu`, tela de acesso negado; App: login e menu. BFF tira o `nao-autorizado` legado e o `X-Sessao` | front-web, mobile, backend | B3, B4                        | critérios H14.4, H14.5, H14.6, H14.10 a H14.12, H14.15 no navegador                                             |
 | **B6** | Extrato e detalhe pelo core; Multicontas                                                                                                               | backend                    | SDD-03                        | mesmos testes do extrato de hoje, com o filtro no core                                                          |
 | **B7** | TED, agendamento, Aprovações, favorecidos, pagamentos; depois Pix e cobrança. Cada rota sai do simulado quando ganha core                              | backend                    | SDD-04, SDD-05, cobrança      | nenhuma rota `simulada: true` das áreas entregues                                                               |
@@ -932,8 +935,8 @@ Cada etapa é um cartão, entra sozinha na `develop` com `npm run check` verde e
 
 ### 10.3 O que quebra e como migrar
 
-- **`403 nao-autorizado` → `404`/`409`.** Hoje, pedir uma conta fora da sessão dá `403`. Passa a dar `404 nao-encontrado` (conta que não é da pessoa) ou `409 conta-trocada` (conta da pessoa que não é a ativa). Os testes do BFF que conferem `403` mudam na B2, com esta seção como justificativa.
-- **`401` sem `X-Sessao`.** Continua `401` (código `sessao-encerrada` a partir da B5; `nao-autorizado` até lá).
+- **`403 nao-autorizado` → `404`/`409`.** Hoje, pedir uma conta fora da sessão dá `403`. Passa a dar `404 nao-encontrado` (conta que não é da pessoa) ou `409 conta_trocada` (conta da pessoa que não é a ativa). Os testes do BFF que conferem `403` mudam na B2, com esta seção como justificativa.
+- **`401` sem `X-Sessao`.** Continua `401` (código `sessao_encerrada` a partir da B5; `nao-autorizado` até lá).
 - **`contaBancariaSchema.saldo` nulo.** Quebra quem lê como número. O IB e o app tratam `null` na B1, antes de o BFF mandar `null` na B4.
 - **App.** Hoje consulta `/contas` com `X-Sessao: usuario-demo`. Até a B5, o BFF em `dev` aceita isso; o app ganha login na B5.
 

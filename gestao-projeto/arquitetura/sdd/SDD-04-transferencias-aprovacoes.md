@@ -218,24 +218,25 @@ A história legível de cada transferência (o painel e a retaguarda mostram), u
 
 ### 3.4 `core.limite_versao` (só inclusão)
 
-O limite **configurado** de cada combinação. A vigente é a de maior `versao` por (`conta_id`, `tipo`, `pessoa`, `periodo`).
+O limite **configurado** de cada combinação. A vigente é a de maior `versao` por (`conta_id`, `tipo`, `pessoa`, `periodo`) **entre as que já têm `vigente_desde <= now()`** (alinhamento de 19/12, pedido do SDD-05: um aumento pode ficar agendado para valer depois do prazo regulatório; vale para todos os tipos, e sem prazo a versão nasce vigente).
 
-| Coluna                     | Tipo          | Regra                                                                                                                             |
-| -------------------------- | ------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `conta_id`                 | `text`        | PK parte 1; FK composta → `conta(id, parceiro_id)`                                                                                |
-| `tipo`                     | `text`        | PK parte 2; `CHECK (tipo IN ('Pix','TED','TEF','Pagamentos','Saque','Compras'))` (os 6 de `limites.ts`)                           |
-| `pessoa`                   | `text`        | PK parte 3; `CHECK (pessoa IN ('pj','pf'))`                                                                                       |
-| `periodo`                  | `text`        | PK parte 4; `CHECK (periodo IN ('diurno','noturno'))`                                                                             |
-| `versao`                   | `integer`     | PK parte 5; começa em 1                                                                                                           |
-| `parceiro_id`              | `text`        | `NOT NULL`                                                                                                                        |
-| `total_centavos`           | `bigint`      | `NOT NULL`, `CHECK (total_centavos >= 0)`; teto do período                                                                        |
-| `por_operacao_centavos`    | `bigint`      | `NOT NULL`, `CHECK (por_operacao_centavos > 0)`; teto de **uma** operação                                                         |
-| `nao_cadastrados_centavos` | `bigint`      | `NOT NULL`, `CHECK (nao_cadastrados_centavos >= 0)`; sublimite do período para destino **não** cadastrado como favorecido (D4-04) |
-| `origem`                   | `text`        | `NOT NULL`, `CHECK (origem IN ('padrao','cliente','retaguarda','pedido','migracao','semente'))`                                   |
-| `pedido_id`                | `text`        | nulo; FK → `limite_pedido(id)` quando veio de um pedido aprovado                                                                  |
-| `criado_por`               | `text`        | `NOT NULL`                                                                                                                        |
-| `motivo`                   | `text`        | nulo; obrigatório quando `origem = 'retaguarda'`                                                                                  |
-| `criado_em`                | `timestamptz` | `NOT NULL DEFAULT now()`                                                                                                          |
+| Coluna                     | Tipo          | Regra                                                                                                                                                                                        |
+| -------------------------- | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `conta_id`                 | `text`        | PK parte 1; FK composta → `conta(id, parceiro_id)`                                                                                                                                           |
+| `tipo`                     | `text`        | PK parte 2; `CHECK (tipo IN ('Pix','TED','TEF','Pagamentos','Saque','Compras'))` (os 6 de `limites.ts`)                                                                                      |
+| `pessoa`                   | `text`        | PK parte 3; `CHECK (pessoa IN ('pj','pf'))`                                                                                                                                                  |
+| `periodo`                  | `text`        | PK parte 4; `CHECK (periodo IN ('diurno','noturno'))`                                                                                                                                        |
+| `versao`                   | `integer`     | PK parte 5; começa em 1                                                                                                                                                                      |
+| `parceiro_id`              | `text`        | `NOT NULL`                                                                                                                                                                                   |
+| `total_centavos`           | `bigint`      | `NOT NULL`, `CHECK (total_centavos >= 0)`; teto do período                                                                                                                                   |
+| `por_operacao_centavos`    | `bigint`      | `NOT NULL`, `CHECK (por_operacao_centavos > 0)`; teto de **uma** operação                                                                                                                    |
+| `nao_cadastrados_centavos` | `bigint`      | `NOT NULL`, `CHECK (nao_cadastrados_centavos >= 0)`; sublimite do período para destino **não** cadastrado como favorecido (D4-04)                                                            |
+| `origem`                   | `text`        | `NOT NULL`, `CHECK (origem IN ('padrao','cliente','retaguarda','pedido','migracao','semente'))`                                                                                              |
+| `pedido_id`                | `text`        | nulo; FK → `limite_pedido(id)` quando veio de um pedido aprovado                                                                                                                             |
+| `criado_por`               | `text`        | `NOT NULL`                                                                                                                                                                                   |
+| `motivo`                   | `text`        | nulo; obrigatório quando `origem = 'retaguarda'`                                                                                                                                             |
+| `criado_em`                | `timestamptz` | `NOT NULL DEFAULT now()`                                                                                                                                                                     |
+| `vigente_desde`            | `timestamptz` | `NOT NULL DEFAULT now()`; a partir de quando a versão vale (SDD-05, 19/12). Alteração com `vigente_desde` no futuro responde `resultado: 'agendado'` em `resultadoAlteracaoLimiteCoreSchema` |
 
 **Sem linha gravada** para uma combinação, vale o **padrão do parceiro** (3.10). A abertura da conta não precisa gravar 24 linhas: a primeira mudança grava a versão 1.
 
@@ -270,7 +271,7 @@ Quanto de cada limite foi usado. Uma linha por operação que consome, gravada *
 | `criado_por`     | `text`        | `NOT NULL`                                                                |
 | `criado_em`      | `timestamptz` | `NOT NULL DEFAULT now()`                                                  |
 
-Sem linha: vale `limites.inicioNoturnoPadrao` do parceiro (3.10; padrão **19**, como o simulado). Diurno = das **6h** até uma hora antes do início do noturno; noturno = do início até **5h59** (simulado, `faixas()` em `servicos/simulado/limites.ts`).
+Sem linha: vale `limites.inicioNoturnoPadrao` do parceiro (3.10; padrão **20**, alinhamento de 19/12 com o SDD-05; recomendação em D4-16, decisão do Tide). O horário é **um só para todos os tipos** da conta (TED, TEF, Pix, pagamentos); o SDD-05 não tem horário próprio. Diurno = das **6h** até uma hora antes do início do noturno; noturno = do início até **5h59** (simulado, `faixas()` em `servicos/simulado/limites.ts`).
 
 ### 3.7 `core.limite_pedido` e `core.limite_pedido_decisao` (só inclusão)
 
@@ -386,7 +387,7 @@ Acrescentados a `configuracaoParceiroSchema` (versão do schema sobe; campos nov
 | `transferencias.agendamentoMaxDias`           | inteiro, padrão `365` (D4-09)                                                  | data máxima de agendamento (R4-33)        |
 | `transferencias.tentativasAgendado`           | lista de horas, padrão `['06:00','12:00','16:00']` (D4-08)                     | tarefa de agendados (R4-38)               |
 | `aprovacoes.prazoDias`                        | inteiro, padrão `30` (D4-11)                                                   | expiração de pendência (R4-31)            |
-| `limites.inicioNoturnoPadrao`                 | `19`                                                                           | 3.6                                       |
+| `limites.inicioNoturnoPadrao`                 | `20` (era 19 até 19/12; D4-16)                                                 | 3.6                                       |
 | `limites.padrao[tipo][pessoa][periodo]`       | `{ totalCentavos, porOperacaoCentavos, naoCadastradosCentavos }`               | limite sem versão gravada (3.4)           |
 | `limites.maximoPacote[tipo][pessoa][periodo]` | centavos; padrão = **2 ×** o padrão (`FATOR_MAXIMO_DO_PACOTE = 2` do simulado) | até onde o cliente ajusta sozinho (R4-48) |
 
@@ -1102,7 +1103,7 @@ Nesta subseção (TT-38 a TT-58), salvo dito, os limites de A são outros, para 
 - **TT-47.** **Dado** uma pendência de `500000` e saldo de A `400000` no momento do voto final, **quando** O2 aprova, **então** `recusadas` com `saldo_insuficiente`, o voto **não** fica gravado, o item continua `pendente` com 0 votos, trilha `aprovacao.recusar_voto`.
 - **TT-48.** **Dado** um lote de 3 ids (um válido, um já decidido, um de outra conta), **quando** O2 aprova, **então** `200` com 1 em `decididas` e 2 em `recusadas` (`aprovacao_ja_decidida`, `aprovacao_inexistente`); a confirmação foi consumida.
 - **TT-49.** **Dado** o mesmo lote repetido com a mesma `Idempotency-Key`, **quando** chega, **então** a mesma resposta, `Idempotent-Replayed: true`, nenhum voto novo.
-- **TT-50.** **Dado** O2 reprova com motivo "Fornecedor errado", **quando** grava, **então** item `reprovada`, transferência `reprovada` com o motivo; **quando** O3 tenta aprovar depois, **então** `aprovacao_ja_decidida`. Reprovar sem motivo: `400 entrada_invalida`.
+- **TT-50.** **Dado** O2 reprova com motivo "Fornecedor errado", **quando** grava, **então** item `reprovada`, transferência `reprovada` com o motivo; **quando** O3 tenta aprovar depois, **então** `aprovacao_ja_decidida`. Reprovar sem motivo: `400 motivo_obrigatorio` (código único de falta de motivo, SDD-00 7.2).
 - **TT-51.** **Dado** uma pendência iniciada por O1, **quando** O1 cancela, **então** item e transferência `cancelada`; **quando** O6 (outro Operador, com P) tenta cancelar, **então** `403`; **quando** M1 cancela, **então** `200`.
 - **TT-52.** **Dado** O2 com `tr:V,P` e sem `ge:P`, **quando** lista a fila com itens de transacional e de cobrança, **então** só os de transacional, e `pendentesPorTipo` sem `Instrução de cobrança` nem `Troca de cedente` (SDD-02 T-53).
 - **TT-53.** **Dado** a alçada de O2 subida de `1000000` para `5000000` com O2 logado, **quando** O2 aprova um item de `2000000` na mesma sessão, **então** `fora_da_alcada` (fotografia); depois de novo login, aprova (Q14.10).
@@ -1211,3 +1212,4 @@ Nenhuma bloqueia T0 e T1. Até o Tide responder, os devs seguem a recomendação
 - **D4-13 [aberto] Reservar saldo ao entrar na fila ou no agendamento.** **Recomendação:** não reservar (R4-21, R4-34): reservar trava dinheiro do cliente por até 30 dias sem que ele veja por quê, e o saldo é conferido de novo na execução. Se o Tide quiser reservar, a reserva vira um bloqueio administrativo do SDD-03 (tipo novo `reserva_aprovacao`), liberado na decisão.
 - **D4-14 [aberto] Faixa e alçada do iniciador juntos.** A Q14.4 dá as faixas à conta e a alçada à pessoa, sem dizer como combinam quando o valor está dentro da alçada de quem inicia mas numa faixa de 2 ou mais aprovações. **Recomendação:** dentro da alçada de quem inicia, segue sem fila (a alçada é "até quanto a pessoa faz sozinha", SDD-02 D-09); acima, a faixa diz quantos aprovam, **sem contar** quem iniciou. Alternativa, se o Tide preferir: a faixa vale sempre, e quem inicia dentro da própria alçada conta como uma das aprovações.
 - **D4-15 [aberto] As faixas valem também para Cobrança › Gestão?** A Q14.4 fala de "faixa de valor" sem separar as linhas. **Recomendação:** as mesmas faixas da conta para as duas áreas; se precisar separar, `faixa_aprovacao_versao` ganha a coluna `area`.
+- **D4-16 [aberto] Início do período noturno: 19h ou 20h** (comercial e regulatório; alinhamento de 19/12). Este SDD dizia 19h (como o simulado); o SDD-05 (D5-09 e) trouxe o pedido do PO de 20h. **Recomendação:** padrão do parceiro **20h**, um só horário para todos os tipos da conta, com as opções 19h a 22h mantidas para o cliente. Motivo: 20h é o início do noturno no Pix pelo regulamento do Banco Central (a confirmar pelo Compliance, SDD-05 D5-15), e um horário só evita que o mesmo valor seja diurno numa TED e noturno num Pix. Efeito: o simulado de hoje (`servicos/simulado/limites.ts`, 19h) passa a 20h no cartão de migração do IB; quem já escolheu um horário não muda. O texto deste SDD já segue a recomendação. Quem decide: Tide.

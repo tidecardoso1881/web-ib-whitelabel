@@ -90,7 +90,7 @@ Toda leitura de dado de cliente exige `X-Motivo` e grava trilha `acesso_dado_cli
 | Trocar o perfil de tarifa de uma conta       | `POST /core/v1/admin/contas/{conta}/perfil-tarifa`                                  | idem                                                   | **sim** (idem)                         |
 | Isentar tarifa pendente ou cobrada           | `POST /core/v1/admin/tarifas/{id}/isencao`                                          | papel "operação financeira" (D-09)                     | [aberto] D3-09                         |
 
-"Passa por workflow" quer dizer: o BFF da retaguarda só chama o core **depois** da aprovação; o core grava, com o ator que aprovou por último e o motivo, e não conhece o workflow (como a configuração do parceiro, SDD-00 seção 8).
+"Passa por workflow" quer dizer (alinhamento de 19/12, regra do SDD-08): o BFF da retaguarda **abre uma solicitação** no core, e quem grava, depois da aprovação, é o **aplicador** do SDD-08, dentro do core, com o ator que aprovou por último e o motivo "Solicitação {numero}". A rota de escrita correspondente **sai do `rotasCoreV1`** e vira o serviço que o aplicador chama (como a configuração do parceiro, SDD-00 seção 8). Os tipos de solicitação que faltam no catálogo do SDD-08 (3.3) para as linhas "sim" acima (`tarifa.perfil.alterar`, `conta.perfil_tarifa.trocar`, `conta.encerrar`) entram lá no cartão de contratos deste SDD (E0); até entrarem, essas três escritas não têm rota (ver SDD-B3 DR-09).
 
 ---
 
@@ -128,19 +128,20 @@ Colunas que **já existem** no SDD-00: `id`, `parceiro_id`, `natureza`, `agencia
 
 Uma linha por ordem de bloqueio. Só `INSERT`.
 
-| Coluna                      | Tipo          | Regra                                                                                                         |
-| --------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------- |
-| `id`                        | `text`        | PK                                                                                                            |
-| `parceiro_id`               | `text`        | `NOT NULL`                                                                                                    |
-| `conta_id`                  | `text`        | `NOT NULL`; FK composta (`conta_id`, `parceiro_id`) → `conta(id, parceiro_id)`                                |
-| `tipo`                      | `text`        | `NOT NULL`, `CHECK (tipo IN ('judicial','administrativo','garantia'))` (D3-04)                                |
-| `valor_solicitado_centavos` | `bigint`      | `NOT NULL`, `CHECK (> 0)`                                                                                     |
-| `valor_bloqueado_centavos`  | `bigint`      | `NOT NULL`, `CHECK (valor_bloqueado_centavos >= 0 AND valor_bloqueado_centavos <= valor_solicitado_centavos)` |
-| `referencia`                | `text`        | nulo; número do processo, ofício ou contrato, até 150 caracteres                                              |
-| `motivo`                    | `text`        | `NOT NULL`                                                                                                    |
-| `ator_id`                   | `text`        | `NOT NULL` (operador)                                                                                         |
-| `requisicao_id`             | `text`        | `NOT NULL`                                                                                                    |
-| `criado_em`                 | `timestamptz` | `NOT NULL DEFAULT now()`                                                                                      |
+| Coluna                      | Tipo          | Regra                                                                                                                                                      |
+| --------------------------- | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`                        | `text`        | PK                                                                                                                                                         |
+| `parceiro_id`               | `text`        | `NOT NULL`                                                                                                                                                 |
+| `conta_id`                  | `text`        | `NOT NULL`; FK composta (`conta_id`, `parceiro_id`) → `conta(id, parceiro_id)`                                                                             |
+| `tipo`                      | `text`        | `NOT NULL`, `CHECK (tipo IN ('judicial','administrativo','garantia','cautelar_pix'))` (D3-04; `cautelar_pix` do SDD-05, alinhamento de 19/12)              |
+| `pix_med_id`                | `text`        | nulo; FK → `pix_med(id)` (SDD-05); `CHECK ((tipo = 'cautelar_pix') = (pix_med_id IS NOT NULL))`; a coluna e a FK entram na migração do SDD-05 (`0006_pix`) |
+| `valor_solicitado_centavos` | `bigint`      | `NOT NULL`, `CHECK (> 0)`                                                                                                                                  |
+| `valor_bloqueado_centavos`  | `bigint`      | `NOT NULL`, `CHECK (valor_bloqueado_centavos >= 0 AND valor_bloqueado_centavos <= valor_solicitado_centavos)`                                              |
+| `referencia`                | `text`        | nulo; número do processo, ofício ou contrato, até 150 caracteres                                                                                           |
+| `motivo`                    | `text`        | `NOT NULL`                                                                                                                                                 |
+| `ator_id`                   | `text`        | `NOT NULL` (operador)                                                                                                                                      |
+| `requisicao_id`             | `text`        | `NOT NULL`                                                                                                                                                 |
+| `criado_em`                 | `timestamptz` | `NOT NULL DEFAULT now()`                                                                                                                                   |
 
 Índice: (`conta_id`, `criado_em` desc).
 
@@ -248,21 +249,22 @@ PK (`conta_id`, `desde`). O perfil vigente da conta numa data `d` é o de maior 
 
 Uma linha por **uso de serviço tarifável** ou por **mensalidade devida**, inclusive os gratuitos (eles contam a cota). Só `INSERT`.
 
-| Coluna               | Tipo          | Regra                                                                                |
-| -------------------- | ------------- | ------------------------------------------------------------------------------------ |
-| `id`                 | `text`        | PK                                                                                   |
-| `parceiro_id`        | `text`        | `NOT NULL`                                                                           |
-| `conta_id`           | `text`        | `NOT NULL`; FK composta → `conta`                                                    |
-| `servico`            | `text`        | `NOT NULL`, FK → `servico_tarifavel(codigo)`                                         |
-| `competencia`        | `date`        | `NOT NULL`; primeiro dia do mês (`CHECK (extract(day from competencia) = 1)`)        |
-| `ordem_no_mes`       | `integer`     | `NOT NULL`, `CHECK (> 0)`; 1 para o primeiro uso do serviço na competência           |
-| `gratuita`           | `boolean`     | `NOT NULL`                                                                           |
-| `valor_centavos`     | `bigint`      | `NOT NULL`, `CHECK (valor_centavos >= 0)`; `CHECK (gratuita = (valor_centavos = 0))` |
-| `perfil_id`          | `text`        | `NOT NULL`                                                                           |
-| `perfil_versao`      | `integer`     | `NOT NULL`; versão usada no cálculo (prova da regra aplicada)                        |
-| `origem_operacao_id` | `text`        | FK → `operacao(id)`; nulo só para `mensalidade`                                      |
-| `data_contabil`      | `date`        | `NOT NULL`                                                                           |
-| `criada_em`          | `timestamptz` | `NOT NULL DEFAULT now()`                                                             |
+| Coluna               | Tipo          | Regra                                                                                                                                                                                                                                                         |
+| -------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`                 | `text`        | PK                                                                                                                                                                                                                                                            |
+| `parceiro_id`        | `text`        | `NOT NULL`                                                                                                                                                                                                                                                    |
+| `conta_id`           | `text`        | `NOT NULL`; FK composta → `conta`                                                                                                                                                                                                                             |
+| `servico`            | `text`        | `NOT NULL`, FK → `servico_tarifavel(codigo)`                                                                                                                                                                                                                  |
+| `competencia`        | `date`        | `NOT NULL`; primeiro dia do mês (`CHECK (extract(day from competencia) = 1)`)                                                                                                                                                                                 |
+| `ordem_no_mes`       | `integer`     | `NOT NULL`, `CHECK (> 0)`; 1 para o primeiro uso do serviço na competência                                                                                                                                                                                    |
+| `gratuita`           | `boolean`     | `NOT NULL`                                                                                                                                                                                                                                                    |
+| `valor_centavos`     | `bigint`      | `NOT NULL`, `CHECK (valor_centavos >= 0)`; `CHECK (gratuita = (valor_centavos = 0))`                                                                                                                                                                          |
+| `perfil_id`          | `text`        | `NOT NULL`                                                                                                                                                                                                                                                    |
+| `perfil_versao`      | `integer`     | `NOT NULL`; versão usada no cálculo (prova da regra aplicada)                                                                                                                                                                                                 |
+| `origem_operacao_id` | `text`        | FK → `operacao(id)`; nulo só para `mensalidade` ou quando `origem_boleto_id` está preenchido                                                                                                                                                                  |
+| `origem_boleto_id`   | `text`        | nulo; boleto emitido que gerou a tarifa (SDD-07, `boleto-emitido` não tem operação de dinheiro); `CHECK (origem_operacao_id IS NOT NULL OR servico = 'mensalidade' OR origem_boleto_id IS NOT NULL)`; coluna criada pela migração do SDD-07 (`0007_cobranca`) |
+| `data_contabil`      | `date`        | `NOT NULL`                                                                                                                                                                                                                                                    |
+| `criada_em`          | `timestamptz` | `NOT NULL DEFAULT now()`                                                                                                                                                                                                                                      |
 
 UQ (`conta_id`, `servico`, `competencia`, `ordem_no_mes`): rede de segurança da contagem de gratuidades e garantia de **uma mensalidade por competência**. Índices: (`parceiro_id`, `criada_em`); (`conta_id`, `competencia`); (`origem_operacao_id`).
 
@@ -270,16 +272,16 @@ UQ (`conta_id`, `servico`, `competencia`, `ordem_no_mes`): rede de segurança da
 
 O que aconteceu com uma tarifa de valor maior que zero. Só `INSERT`.
 
-| Coluna        | Tipo          | Regra                                                                         |
-| ------------- | ------------- | ----------------------------------------------------------------------------- |
-| `tarifa_id`   | `text`        | PK, FK → `tarifa(id)` (uma baixa por tarifa)                                  |
-| `parceiro_id` | `text`        | `NOT NULL`                                                                    |
-| `tipo`        | `text`        | `NOT NULL`, `CHECK (tipo IN ('cobrada','isentada'))`                          |
-| `operacao_id` | `text`        | FK → `operacao(id)`; `CHECK ((tipo = 'cobrada') = (operacao_id IS NOT NULL))` |
-| `motivo`      | `text`        | `CHECK (tipo = 'cobrada' OR motivo IS NOT NULL)`                              |
-| `ator_tipo`   | `text`        | `NOT NULL` (`sistema` na cobrança, `operador` na isenção)                     |
-| `ator_id`     | `text`        | `NOT NULL`                                                                    |
-| `quando`      | `timestamptz` | `NOT NULL DEFAULT now()`                                                      |
+| Coluna        | Tipo          | Regra                                                                                            |
+| ------------- | ------------- | ------------------------------------------------------------------------------------------------ |
+| `tarifa_id`   | `text`        | PK, FK → `tarifa(id)` (uma baixa por tarifa)                                                     |
+| `parceiro_id` | `text`        | `NOT NULL`                                                                                       |
+| `tipo`        | `text`        | `NOT NULL`, `CHECK (tipo IN ('cobrada','isentada'))`                                             |
+| `operacao_id` | `text`        | FK → `operacao(id)`; `CHECK ((tipo = 'cobrada') = (operacao_id IS NOT NULL))`                    |
+| `motivo`      | `text`        | `CHECK (tipo = 'cobrada' OR motivo IS NOT NULL)`                                                 |
+| `ator_tipo`   | `text`        | `NOT NULL` (`sistema` na cobrança e na isenção automática da C-20; `operador` na isenção manual) |
+| `ator_id`     | `text`        | `NOT NULL`                                                                                       |
+| `quando`      | `timestamptz` | `NOT NULL DEFAULT now()`                                                                         |
 
 **Situação de uma tarifa** (derivada): `gratuita` se `valor_centavos = 0`; `pendente` se valor > 0 e sem baixa; `cobrada` ou `isentada` conforme a baixa. "Tarifas pendentes" da tela do Tarifário (handoff 4.4) é a contagem das pendentes.
 
@@ -323,7 +325,7 @@ Não há escrita do IB neste SDD: o cliente só **lê** conta, saldo, extrato e 
 
 ### 4.2 Rotas da retaguarda (token `CORE_TOKEN_RETAGUARDA`)
 
-Leitura exige `X-Motivo` (senão `400 entrada_invalida`) e grava trilha `acesso_dado_cliente` (R-17). Escrita exige `Idempotency-Key` e `X-Ator: operador:<id>` (R-14).
+Leitura exige `X-Acesso` ou `X-Motivo` (senão `400 motivo_obrigatorio`; regras do SDD-10) e grava trilha `acesso_dado_cliente` (R-17). Escrita exige `Idempotency-Key` e `X-Ator: operador:<id>` (R-14).
 
 | Método e rota                                         | Pedido                                                                                          | Resposta 2xx                                                                    | Erros                                                                                                         | Hoje                                                |
 | ----------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
@@ -408,7 +410,7 @@ export const paginaExtratoCoreSchema = z.object({
 })
 
 // Bloqueio (3.2 e 3.3).
-export const tipoBloqueioSchema = z.enum(['judicial', 'administrativo', 'garantia'])
+export const tipoBloqueioSchema = z.enum(['judicial', 'administrativo', 'garantia', 'cautelar_pix']) // cautelar_pix: SDD-05, só o core cria (MED)
 export const novoBloqueioCoreSchema = z.strictObject({
   tipo: tipoBloqueioSchema,
   valorCentavos: centavosPositivosSchema,
@@ -613,10 +615,11 @@ Numeradas como **C-NN** (contas) para não colidir com R-01 a R-23 do SDD-00, qu
 
 - **C-15.** Uma versão nova de perfil de tarifa vale a partir de `vigenteDesde`, que tem de ser **depois de hoje** (data contábil do parceiro); senão `422 vigencia_invalida`. Não se muda tarifa com efeito no passado nem no dia corrente. Antecedência mínima para aumento: D3-08.
 - **C-16.** A troca de perfil de uma conta vale a partir de `desde`, também depois de hoje. Mudança no meio do mês: os usos a partir de `desde` seguem o perfil novo, e a contagem de gratuidades **continua** na competência (a cota não recomeça; o perfil novo diz só o limite).
-- **C-17.** Quando um módulo efetiva uma operação tarifável, ele chama, **na mesma transação e com a conta travada**, `registrarUso(tx, { conta, servico, origemOperacao })`. A função: acha o perfil vigente da conta e a versão vigente dele na data contábil; se o serviço não está na versão, não grava nada; senão conta os usos do serviço na competência (`ordem = quantidade + 1`), marca `gratuita` se `ordem <= gratuitas_mes`, e grava a linha em `core.tarifa` com o valor da versão (0 se gratuita).
+- **C-17.** Quando um módulo efetiva uma operação tarifável, ele chama, **na mesma transação e com a conta travada**, `registrarUso(tx, { conta, servico, origemOperacao })` (ou `origemBoleto` no lugar de `origemOperacao`, para a tarifa de boleto emitido do SDD-07; alinhamento de 19/12). A função: acha o perfil vigente da conta e a versão vigente dele na data contábil; se o serviço não está na versão, não grava nada; senão conta os usos do serviço na competência (`ordem = quantidade + 1`), marca `gratuita` se `ordem <= gratuitas_mes`, e grava a linha em `core.tarifa` com o valor da versão (0 se gratuita).
 - **C-18.** A **cobrança** de tarifa não acontece na transação do cliente: a linha de `core.tarifa` nasce pendente e o **cobrador** (tarefa do core, a cada minuto) cobra. Assim a transferência do cliente não trava a conta interna de tarifas e nunca falha por causa da tarifa. O cobrador, por conta, em ordem de `criada_em` (a mais antiga primeiro): trava a conta e `interna:{parceiro}:tarifas` (em ordem de id, SDD-00 6.1); se `valor <= disponível`, grava a operação `tarifa` (−valor na conta, +valor na interna, `canal = 'Tarifa'`, `tipo = 'Tarifa ' + nome do serviço`, `contraparte` = nome do parceiro, `descricao` = nome do serviço e competência) e a baixa `cobrada`; se não, **para naquela conta** (fila estrita: a mais antiga primeiro) e tenta no próximo ciclo. Ver D3-06 sobre cobrar em parte.
 - **C-19.** Conta `bloqueada` ainda paga tarifa (é débito do banco, não do cliente), sempre dentro do disponível. Conta `encerrada` não gera uso nem mensalidade, e o cobrador ignora tarifa dela (que não deveria existir, C-03).
-- **C-20.** Isentar: tarifa **pendente** ganha baixa `isentada` com motivo. Tarifa **cobrada** ganha uma operação `tarifa_devolucao` (+valor na conta, −valor na interna) e a resposta mostra a situação `isentada`; a baixa `cobrada` original fica (P4), e a situação derivada passa a considerar a devolução (`tarifa_id` na `operacao.pedido` da devolução; uma devolução só por tarifa, com UQ parcial em `operacao` sobre `pedido->>'tarifa'` onde `tipo = 'tarifa_devolucao'`). Isentar tarifa gratuita: `422 tarifa_gratuita`; isentar de novo: `409 tarifa_ja_isentada`.
+- **C-20.** Isentar: tarifa **pendente** ganha baixa `isentada` com motivo. Tarifa **cobrada** ganha uma operação `tarifa_devolucao` (+valor na conta, −valor na interna) e a resposta mostra a situação `isentada`; a baixa `cobrada` original fica (P4), e a situação derivada passa a considerar a devolução (`tarifa_id` na `operacao.pedido` da devolução; uma devolução só por tarifa, com UQ parcial em `operacao` sobre `pedido->>'tarifa'` onde `tipo = 'tarifa_devolucao'`). Isentar tarifa gratuita: `422 tarifa_gratuita`; isentar de novo: `409 tarifa_ja_isentada`. **Isenção automática (alinhamento de 19/12, SDD-05 R5-26):** quando a operação que gerou a tarifa é rejeitada ou devolvida pelo próprio sistema (por exemplo, Pix rejeitado pelo SPI), o módulo dono isenta na mesma transação da rejeição, com ator `sistema` e motivo fixo `"Operação rejeitada: <id>"`; a regra de pendente e cobrada acima vale igual.
+- **C-17a.** `tarifaPrevista(conta, servico)` (alinhamento de 19/12, pedido do SDD-05): função **só de leitura**, sem trava, que devolve `{ valorCentavos, gratuita, ordem }` que o próximo `registrarUso` gravaria agora (mesmo perfil, versão e contagem da C-17, contando as linhas com `origem_operacao_id` e com `origem_boleto_id`). Serve para mostrar a tarifa antes de confirmar; o valor gravado é sempre o da C-17 na efetivação.
 - **C-21.** Mensalidade: no dia `diaCobrancaMensalidade` da configuração do parceiro (padrão 1), a tarefa diária grava, para toda conta `ativa` ou `bloqueada` aberta antes do início da competência, uma linha `servico = 'mensalidade'`, `ordem_no_mes = 1`, com `mensalidade_centavos` da versão vigente no dia; a UQ garante uma por competência mesmo se a tarefa rodar duas vezes. Mensalidade 0 grava linha gratuita. Pró-rata e mês de abertura: D3-06.
 
 **Acesso e Multicontas**
