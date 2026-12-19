@@ -96,7 +96,7 @@ Toda leitura de dado de cliente exige `X-Motivo` e grava trilha `acesso_dado_cli
 
 ## 3. Modelo de dados no Supabase/PostgreSQL
 
-Valem os princípios P1 a P8 do SDD-00 (esquema `core`, papel `core_app`, política `core_app_tudo` por tabela, nada apagado, `parceiro_id` em tudo, dinheiro em `bigint` de centavos, `timestamptz` em UTC, data contábil `date` no fuso do parceiro, ids `text`). As tabelas novas entram na migração `0003_contas_extrato` (as `0001` e `0002` são da fundação e do SDD-01).
+Valem os princípios P1 a P8 do SDD-00 (esquema `core`, papel `core_app`, política `core_app_tudo` por tabela, nada apagado, `parceiro_id` em tudo, dinheiro em `bigint` de centavos, `timestamptz` em UTC, data contábil `date` no fuso do parceiro, ids `text`). As tabelas novas entram na migração `0004_contas_extrato` (as `0001` a `0003` são da fundação, do SDD-01 e do SDD-02).
 
 ### 3.1 `core.conta` (completa a da fundação)
 
@@ -848,7 +848,7 @@ Começam depois da F1 do SDD-00 (core em arquivo com a fundação) e, para o que
 | **E1** | Core em arquivo: conta completa, situação, saldo com bloqueado e disponível, `/saldo`, `/extrato` (filtros, página, totais, saldos inicial e final), `/lancamentos/{id}`, bloqueios, abertura, situação | backend   | testes TC-01 a TC-35 (os que não pedem [PG]) e TC-61 a TC-63 verdes; testes de hoje do core e do BFF passam                                                |
 | **E2** | Tarifário: tabelas, `registrarUso`, cobrador, mensalidade, isenção, `/tarifas`, semente do perfil                                                                                                       | backend   | TC-38 a TC-54 verdes (os sem [PG]); `registrarUso` chamado pela transferência de hoje (TED, que no core é TEF: ver D3-13)                                  |
 | **E3** | BFF: extrato, detalhe e saldo passam a usar as rotas novas; `extrato.ts` vira conversão de reais e junção de futuros; tarifas e multicontas do IB passam do simulado para o BFF                         | backend   | TC-65 verde; testes de navegador do Extrato, Tarifas e Multicontas verdes; **o IB vê dados do core em Tarifas e Multicontas** (mudança visível, combinada) |
-| **E4** | Migração SQL `0003_contas_extrato` e implementação Postgres das rotas; importador da F3 do SDD-00 ganha os campos novos com os valores padrão                                                           | backend   | mesma suíte em arquivo e em Postgres; testes [PG] verdes                                                                                                   |
+| **E4** | Migração SQL `0004_contas_extrato` e implementação Postgres das rotas; importador da F3 do SDD-00 ganha os campos novos com os valores padrão                                                           | backend   | mesma suíte em arquivo e em Postgres; testes [PG] verdes                                                                                                   |
 | **E5** | Tirar a rota `GET /core/v1/contas/{conta}/lancamentos` (lista sem página)                                                                                                                               | backend   | nenhuma chamada a ela no log por uma semana                                                                                                                |
 
 **Como voltar atrás:** E0 a E2 são código novo ao lado do antigo. Na E3, o BFF volta a chamar `/lancamentos` e a filtrar em memória (a função de hoje fica até a E5). Na E4, `CORE_ARMAZENAMENTO=arquivo` (SDD-00 F5).
