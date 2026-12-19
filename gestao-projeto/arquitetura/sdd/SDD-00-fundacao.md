@@ -99,6 +99,7 @@ O Master (RN-29) tem todas as caixas. A Sinergia pode tudo (Q14.6, c), sempre co
 - **P1. O banco só guarda.** Sem funções, gatilhos ou procedimentos com regra de negócio (decisão de 14/12). São permitidas as **restrições de integridade**: `NOT NULL`, `UNIQUE`, chave estrangeira e `CHECK` simples de domínio (por exemplo, valor diferente de zero). Ver D-03.
 - **P2. Esquema próprio.** Tudo fica no esquema `core`, que **não** é exposto pela API automática do Supabase (Data API/PostgREST expõe só o que estiver na lista; `core` não entra). Os papéis `anon` e `authenticated` não recebem nenhum privilégio no esquema.
 - **P3. Papel próprio do core.** O core conecta com o papel `core_app` (sem `BYPASSRLS`, sem ser dono das tabelas). A chave de serviço do Supabase **nunca** é usada pelo core. Migrações rodam com outro papel, `core_migracao`, dono das tabelas.
+- **P3a. RLS ligado sozinho no projeto (revisão do orquestrador, 18/12).** O projeto `sinergia-ib-dev` foi criado com a Data API desligada e com o RLS ligado automaticamente em toda tabela nova. Com RLS ligado e sem política, `core_app` (sem `BYPASSRLS`) não enxerga nenhuma linha. Por isso a migração `0001_fundacao` cria, em cada tabela do esquema `core`, uma política `core_app_tudo` (`FOR ALL TO core_app USING (true) WITH CHECK (true)`), que não decide nada de negócio: só libera o papel do core. O isolamento continua no repositório escopado (P5) até o SDD-01 trocar essa política pela de `parceiro_id` (D-02). O teste T-12 ganha um par: `core_app` lê e grava com o RLS ligado; `anon` e `authenticated` não leem nada.
 - **P4. Nada é apagado.** `core_app` não recebe `DELETE` em nenhuma tabela. Tabelas de registro (`operacao`, `lancamento`, `idempotencia`, `trilha`, `trilha_selo`) recebem só `SELECT` e `INSERT`. Correção é sempre um novo registro.
 - **P5. Toda tabela de negócio tem `parceiro_id`.** Isolamento por parceiro segue a ADR-001, opção A (repositório escopado). As políticas de linha (RLS, opção B) são a QA.1, ainda aberta: ver D-02.
 - **P6. Dinheiro é `bigint` em centavos.** Nunca `numeric`, `real`, `double` ou `money`.
@@ -541,6 +542,7 @@ COMMIT
 ### 6.4 Conexão com o Supabase
 
 - O core usa conexão direta ao Postgres (driver `pg`, ver D-01), **não** o cliente REST do Supabase: transação, `FOR UPDATE` e `SET LOCAL` exigem SQL numa conexão.
+- No plano gratuito, a conexão direta do Supabase é só IPv6. Em máquina ou rede sem IPv6 (o ZBook e o Vaio, por exemplo), usar o **pooler em modo sessão** (porta 5432 do Supavisor), que aceita IPv4.
 - Pool do core: 10 conexões por instância (ajustável por `CORE_DB_POOL`). Usar o pooler do Supabase em **modo sessão** ou conexão direta; em modo transação, desligar instruções preparadas nomeadas.
 - `CORE_DATABASE_URL` vem do ambiente e é segredo; nunca aparece em log, erro ou resposta.
 
