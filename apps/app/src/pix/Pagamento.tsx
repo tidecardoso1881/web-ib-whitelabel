@@ -15,6 +15,8 @@ import {
   LinhaLista,
   valorMonetario,
 } from '../ui'
+import { confirmarTransacao } from '../seguranca/confirmacao'
+import { ConfirmacaoSenhaToken } from '../seguranca/ConfirmacaoSenhaToken'
 import { Tela, Contas } from './AreaPix'
 import { hoje, valorPix, limitePix, type Contato } from './regras'
 interface FinalizarProps {
@@ -31,14 +33,23 @@ export function Finalizar({ alvo, data, inicial = '', favorito = false }: Finali
   const [resultado, concluir] = useState('')
   const [ocupado, ocupar] = useState(false)
   const [erro, falhou] = useState(false)
-  const [senha, digitar] = useState('')
+  const [etapa, mudarEtapa] = useState<'resumo' | 'senha'>('resumo')
   const s = useTema()
   const quantia = valorPix.safeParse(valor).data
   const tef = alvo.canal === 'TEF'
   const destino = contas.find((c) => c.conta === alvo.chave && c.id !== conta.id)
   const limite = alvo.canal === 'Pix' ? Math.min(limitePix, conta.saldo) : conta.saldo
   async function confirmar() {
-    if (!quantia || !data || ocupado || senha !== '1234') return
+    if (ocupado) return
+    ocupar(true)
+    falhou(false)
+    const como = await confirmarTransacao()
+    if (como === 'biometria') return enviar()
+    ocupar(false)
+    if (como === 'senha') mudarEtapa('senha')
+  }
+  async function enviar() {
+    if (!quantia || !data) return ocupar(false)
     ocupar(true)
     falhou(false)
     try {
@@ -67,7 +78,7 @@ export function Finalizar({ alvo, data, inicial = '', favorito = false }: Finali
       return
     }
     abrir('')
-    digitar('')
+    mudarEtapa('resumo')
     falhou(false)
   }
   if (resultado && alvo.canal === 'Pix' && data && quantia)
@@ -120,26 +131,16 @@ export function Finalizar({ alvo, data, inicial = '', favorito = false }: Finali
           <BotaoPrimario titulo="Voltar ao Pix" aoTocar={fechar} />
         ) : (
           <>
-            <Campo
-              rotulo="Senha de demonstração (1234)"
-              secureTextEntry
-              keyboardType="number-pad"
-              value={senha}
-              maxLength={4}
-              onChangeText={digitar}
-              erro={senha.length === 4 && senha !== '1234' ? 'Senha incorreta.' : undefined}
-            />
+            {etapa === 'senha' ? (
+              <ConfirmacaoSenhaToken ocupado={ocupado} aoConfirmar={enviar} />
+            ) : (
+              <BotaoPrimario titulo="Confirmar" ocupado={ocupado} aoTocar={confirmar} />
+            )}
             {erro && (
               <Text accessibilityRole="alert" style={s.erro}>
                 Não foi possível confirmar. Tente novamente.
               </Text>
             )}
-            <BotaoPrimario
-              titulo="Confirmar"
-              ocupado={ocupado}
-              desabilitado={senha !== '1234'}
-              aoTocar={confirmar}
-            />
             <BotaoSecundario titulo="Cancelar" desabilitado={ocupado} aoTocar={fechar} />
           </>
         )}
