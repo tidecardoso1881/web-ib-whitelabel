@@ -2,6 +2,37 @@
 
 Mais recentes no topo. "Tide" = decidido pelo Tide; "proposta aceita" = recomendação aprovada pelo Tide; "proposta do PM" = recomendação que ainda espera o ok do Tide.
 
+## 19/12/2026
+
+### Respostas do Tide pelo painel (19/12)
+
+- **Alinhamento dos SDDs do core:** aprovadas as recomendações do arquiteto, com uma mudança: **o CMS não usa token, abre só com senha, porque é interno** (ajuste no SDD-B4, cartão P97).
+- **Regras de sessão e acesso do IB (web e app):** aprovadas as 7 recomendações (sessão de 10 min sem uso e 8 h no total; encerrar todas as sessões em até 10 s; permissão retirada vale no próximo login; bloqueio derruba as sessões na hora; quem só vê transações vê o extrato sem saldo; itens que todo usuário vê; contato do Master com nome e e-mail).
+- **Lista de ajustes finos do Monte seu banco e da retaguarda:** sai da fila; o Tide cria o backlog quando puder.
+- **Telas aprovadas e na develop:** cabeçalho claro do app (PR 137), Caixa de e-mail do formulário (PR 142) e Pix do app (PR 144).
+
+### Transferência acima do limite e aprovação vencida (Tide, 19/12, painel)
+
+- **D4-03:** transferência acima do limite é recusada na hora, com a mensagem do limite. Hoje a demo manda para Aprovações; muda na construção do core.
+- **D4-11:** pedido de aprovação que passa da data vence e não é executado. Hoje a demo executa atrasado; muda na construção do core.
+- **O clique do Tide no painel vale como a resposta dele** (aprovar, recusar ou comentar), sem confirmação na thread. Confirmação escrita só para merge na main ou para algo irreversível.
+
+### Aceite, merge e quem é gargalo (Tide, 19/12)
+
+- **O aceite do Tide é só validação de tela.** Diff, CI, testes e merge na **develop** de cartões técnicos e de documentos ficam com o orquestrador, depois de conferir o diff e todos os checks verdes. Não esperam o Tide.
+- **Merge na `main` (produção) continua precisando do ok explícito do Tide.**
+- **"Precisa de você" no painel mostra só telas para validar e decisões**, sempre com a evidência pronta.
+- **Revisão em paralelo:** duas vagas de revisor, cada cartão independente segue sozinho, do mais antigo para o mais novo. O Tide é o único gargalo por desenho.
+
+### Prioridade do core e regra do banco (Tide, 19/12)
+
+- **O core vem antes do visual.** A prioridade é a fundação do core (SDD-00, etapas F0 a F5), para o IB fazer simulações com dados reais de razão. As telas ficam para depois.
+- **Driver do Postgres: `pg`** (node-postgres), como recomendou a D-01 do SDD-00. Migrações com executor próprio, sem biblioteca de migração.
+- **Toda mudança no Supabase é migração versionada no repositório** (`apps/core/migracoes/`). Nada é criado à mão no painel do Supabase. Cada migração descreve papéis, privilégios e as políticas de linha (RLS) por parceiro.
+- **O revisor confere a regra do banco** em toda entrega que mexe em banco: migração versionada, privilégios e RLS conforme o SDD, e nenhum código lendo a conexão de produção.
+- **Nada é aplicado no Supabase sem o ok do Tide.** A chave do banco fica só no usuário do Tide no ZBook; os agentes testam contra um Postgres de teste e nunca usam a conexão do Supabase.
+- **Sem agente próprio para o Supabase.** O backend cuida do banco.
+
 ## 18/12/2026
 
 ### Parceiro, pacote de configuração e e-mail de teste (Tide, 18/12)
