@@ -108,7 +108,13 @@ Fonte das decisões: o arquivo `handoff-retaguarda-E14-E15.md` (jornadas da reta
 - **RN-19.14** Só parceiro **ativo** aparece no passo 1. Fonte: handoff, 4.2.
 - **RN-19.15** A conta não avança sem **ao menos um Master**. Se o CPF já existe, nasce só o vínculo novo, mantendo senha e token. Fonte: Tide, Q14.8 e Q14.5.
 - **RN-19.16** Cadastro de cliente PJ exige identificação e qualificação, inclusive de beneficiário final, **antes** de iniciar o relacionamento. Fonte: Circular BCB nº 3.978/2020 (conforme E15, consulta de 18/12/2026): **verificar** o texto consolidado e **se e como se aplica ao parceiro**, que depende do enquadramento regulatório dele.
-- **[aberto]** Documentos e checagens exigidos (KYC); se a abertura passa pelo workflow de aprovação; o que a conta herda do parceiro (perfil de tarifa, limite de aprovação, modelos de conta).
+- **RN-19.39** _(P107-PO-AJUSTE-07-TARIFARIO-PADRAO; decisão do Tide em 19/12/2026)_ Ao abrir a conta PJ, ela recebe o **tarifário padrão vigente do parceiro** naquele momento, e o sistema **registra a versão aplicada** (ex.: V1). Fonte: Tide.
+- **RN-19.40** Mudar o tarifário padrão do parceiro (publicar V2) **não altera** o tarifário das contas já abertas: elas seguem na versão que receberam. Só as contas abertas **a partir da vigência** da nova versão recebem V2. Fonte: Tide.
+- **RN-19.41** Alterar o tarifário de uma conta existente é sempre **ação explícita**, pelo fluxo já previsto de mudança de tarifa (RN-19.5, RN-19.21), com vigência e histórico: fica registrado quem mudou, de qual versão para qual, quando passa a valer e o motivo. Fonte: Tide.
+- **RN-19.42** Permissões e alçadas do usuário continuam no **vínculo** dele com a conta; **não** são herdadas com o tarifário. Fonte: Tide.
+- **RN-19.43** Esta história não define valores de tarifa nem altera o tarifário de nenhuma conta real. Fonte: Tide.
+- **[aberto]** Documentos e checagens exigidos (KYC); se a abertura passa pelo workflow de aprovação; o que a conta herda do parceiro além do tarifário: **limite de aprovação e modelos de conta** (o item tarifário está fechado pelas RN-19.39 a RN-19.43; os demais seguem em aberto e não foram decididos neste ajuste).
+- **[dúvida para o Tide]** Se o parceiro ainda não tiver tarifário padrão vigente no dia da abertura, a conta deve ficar sem tarifário (e a abertura seguir) ou a abertura deve ser **barrada** até o parceiro publicar um padrão? **Recomendação:** barrar a abertura com aviso claro, para nenhuma conta nascer sem tarifa registrada.
 
 **Confirmação.**
 
@@ -116,6 +122,11 @@ Fonte das decisões: o arquivo `handoff-retaguarda-E14-E15.md` (jornadas da reta
 - **b. Dado** uma empresa nova com CNPJ válido, **quando** avanço sem informar um Master, **então** vejo o erro e não consigo seguir. (RN-19.15)
 - **c. Dado** um Master com CPF que já é usuário de outro parceiro, **quando** concluo, **então** nasce só o vínculo novo e nenhum dado do outro parceiro aparece. (RN-19.15)
 - **d. Dado** a conta concluída, **quando** abro Gestão de contas, **então** ela aparece com o parceiro, e o Master recebe o convite no endereço do parceiro. (H14.2)
+- **e. Dado** o parceiro com tarifário padrão V1 vigente, **quando** abro a conta A, **então** A fica associada a V1 e a versão V1 aparece registrada na conta. (RN-19.39)
+- **f. Dado** a conta A em V1 e a publicação de V2 pelo parceiro, **quando** consulto A depois da vigência de V2, **então** A continua em V1, sem nenhuma mudança automática. (RN-19.40)
+- **g. Dado** V2 já vigente, **quando** abro a conta B, **então** B recebe V2 e a versão V2 fica registrada. (RN-19.39, RN-19.40)
+- **h. Dado** a conta A em V1, **quando** o operador quer passá-la para V2, **então** só consegue pelo fluxo de mudança de tarifa, com vigência, motivo e histórico mostrando V1 → V2 e quem fez. (RN-19.41)
+- **i. Dado** um usuário com alçada na conta, **quando** o tarifário da conta é associado ou alterado, **então** as permissões e a alçada dele não mudam. (RN-19.42)
 
 ### F19.4 · Ficha cadastral
 
