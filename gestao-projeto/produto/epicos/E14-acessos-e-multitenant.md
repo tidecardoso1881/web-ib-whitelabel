@@ -217,6 +217,7 @@ Cada história tem **Cartão** (quem quer o quê e para quê), **Conversa** (o q
 - Suposição S1: o mesmo CNPJ em dois parceiros são dois cadastros sem ligação entre eles.
 - A lista de Contas da retaguarda (titular, agência, número, saldo) hoje não tem parceiro. Ela passa a ser filtrada por parceiro.
 - O primeiro usuário da empresa é o Master, criado pelo mesmo convite da H14.8.
+- **Ajuste 01 (decisão do Tide, 19/12/2026; cartão P101-PO-AJUSTE-01-ATIVACAO-CONTA):** cadastrar empresa e conta **não libera a conta para movimentar**. A conta nasce "Em abertura", pode ficar incompleta e só passa a "Ativa" com a validação da empresa concluída e os poderes de pelo menos um Master confirmados **para aquela conta**. Parceiro ativo não substitui a validação da empresa, e a validação de um parceiro não vale em outro (RN-02). As regras e as dúvidas para o Tide estão na **H19.3** (RN-19.17 a RN-19.19, E19); a pessoa que já existe é reaproveitada, os poderes não.
 
 **Confirmação.**
 
@@ -227,6 +228,7 @@ Cada história tem **Cartão** (quem quer o quê e para quê), **Conversa** (o q
 - **e. Dado** uma empresa, **quando** adiciono uma conta com agência e número, **então** a conta aparece nessa empresa e só nela. (RN-01)
 - **f. Dado** a empresa nova, **quando** informo nome, CPF válido e e-mail do Master, **então** ele entra como "Convite enviado" com o tipo de acesso Master. (RN-01, RN-29)
 - **g. Dado** qualquer cadastro ou edição acima, **quando** concluo, **então** o histórico da retaguarda mostra quem fez, quando e o quê. (RN-25)
+- **h.** (Ajuste 01) **Dado** a empresa e a conta recém-cadastradas, **quando** a Sinergia ainda não concluiu a validação da empresa ou não confirmou os poderes do Master, **então** a conta aparece como "Em abertura" e nenhuma movimentação é aceita. (H19.3, RN-19.17 e RN-19.18)
 
 #### H14.3 Isolar os dados de cada parceiro
 
