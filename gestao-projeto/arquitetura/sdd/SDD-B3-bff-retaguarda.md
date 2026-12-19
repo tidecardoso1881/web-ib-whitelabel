@@ -404,7 +404,23 @@ Pedido (proposta `onboardingSchema`): `{ parceiro, empresa: { existente: id } | 
 
 Orquestração: duas escritas no core, **sem transação entre elas**. Chaves derivadas da chave da tela `K`: `K:empresa` e `K:conta`. Se a segunda falhar, a tela mostra o erro e o operador repete com a **mesma** `K`: a empresa já criada volta pela idempotência e só a conta é tentada de novo (RT-21). Resposta: `201 { empresa, conta, master }`.
 
-Não entram na v1: KYC e documentos, aprovação da abertura, usuários além do Master (handoff 4.2 [aberto]; ver DR-05).
+**Condições para a conta movimentar (Ajuste 01, decisão do Tide de 19/12/2026; cartão P101-PO-AJUSTE-01-ATIVACAO-CONTA; histórias H19.3 e H14.2).** Na v1, a Sinergia conduz o Onboarding aqui. O `POST /api/onboarding` **salva a proposta mesmo incompleta**: a conta volta `em_abertura` e **não movimenta** (SDD-03, C-33 e C-34). A tela mostra o que falta, e a conta só passa a movimentar quando as duas condições do SDD-01 (R-35) estão cumpridas e alguém da Sinergia pede a liberação:
+
+| Rota do BFF                                           | Exige                | Core                                                                                           |
+| ----------------------------------------------------- | -------------------- | ---------------------------------------------------------------------------------------------- |
+| `POST /api/onboarding/empresas/{e}/validacao`         | onboarding › I, M, K | `POST /admin/empresas/{e}/verificacao` (marca a validação da empresa titular)                  |
+| `POST /api/onboarding/contas/{c}/masters/{v}/poderes` | onboarding › I, M, K | `POST /admin/contas/{c}/usuarios/{v}/poderes` (poderes do Master **nesta conta**)              |
+| `POST /api/onboarding/contas/{c}/liberar`             | onboarding › I, M, K | `POST /admin/contas/{c}/situacao` com `ativa`; o core confere a R-35 (`422 ativacao_pendente`) |
+
+Regras desta parte:
+
+- Parceiro ativo (passo 1) **não** substitui a validação da empresa titular.
+- CPF que já existe reaproveita a identidade (Q14.5), mas os poderes de Master são confirmados de novo **para esta conta**; confirmação de outra conta, empresa ou parceiro não conta.
+- Nada de um parceiro aparece na proposta de outro (o mesmo CNPJ em dois parceiros são duas empresas, cada uma com a sua validação).
+- Na demonstração (`CORE_AMBIENTE=demo`), as contas da semente já vêm liberadas com marcações de dados fictícios; a tela mostra o selo "demonstração", e isso **não é prova de validação real** (SDD-01, R-37).
+- A exigência da caixa (só "Incluir" de onboarding) é provisória: quem pode validar, confirmar e liberar é dúvida para o Tide (DR-20).
+
+Não entram na v1: a **lista** de documentos e de verificações (o core guarda só o resultado; DR-20), usuários além do Master (handoff 4.2 [aberto]; ver DR-05).
 
 #### 4.5.3 Ficha cadastral
 
@@ -1090,7 +1106,7 @@ Nenhuma bloqueia M0 a M3. Cada uma traz a recomendação; até o Tide responder,
 - **DR-02 [aberto] Provedor de identidade e biblioteca.** **Recomendação:** OIDC com o provedor corporativo que a Sinergia já usa (Google Workspace ou Microsoft Entra), com segundo fator obrigatório no próprio provedor; biblioteca `jose` para validar o `id_token`. Assim o SSO do CMS (D4) sai de graça e o desligamento de um funcionário na Sinergia corta a retaguarda junto. Alternativa sem provedor: senha + TOTP próprios no core (mais código, mais risco). Quem decide: Tide (provedor, cadastro do cliente OIDC e `package.json`).
 - **DR-03 [aberto] Mudança de matriz do operador vale quando?** **Recomendação:** no próximo login (mesma regra do IB, Q14.10), com "Encerrar sessões do operador" para o urgente. Se o Tide preferir "na hora" para tirar acesso, o core encerra as sessões com `matriz_alterada` quando a nova matriz tira alguma caixa.
 - **DR-04 [aberto] Troca de Master passa pelo workflow?** O Tide disse que a Sinergia "operacionaliza" a pedido da empresa, sem falar de aprovação. **Recomendação:** sem workflow na v1, com motivo obrigatório, reautenticação e trilha; se houver fraude por engenharia social (alguém ligando como a empresa), acrescentar um segundo aprovador pelo SDD-08 com um tipo novo `conta.master.trocar`.
-- **DR-05 [aberto] Onboarding:** KYC e documentos; aprovação da abertura; usuários além do Master (handoff 4.2). **Recomendação:** v1 cria só empresa, conta e Master, sem aprovação; o Master cria os demais no IB (Q14.1). KYC entra num SDD próprio.
+- **DR-05 [aberto] Onboarding:** KYC e documentos; aprovação da abertura; usuários além do Master (handoff 4.2). **Recomendação:** v1 cria só empresa, conta e Master; o Master cria os demais no IB (Q14.1). KYC entra num SDD próprio. **Atualizado pelo Ajuste 01 (19/12, cartão P101-PO-AJUSTE-01-ATIVACAO-CONTA):** a conta criada fica em abertura e só movimenta depois da validação da empresa e da confirmação dos poderes de um Master (4.5.2); o que ainda está aberto disso é a DR-20.
 - **DR-06 [aberto] Edições da ficha que pedem aprovação** (ex.: representante legal). **Recomendação:** nenhuma na v1, todas com motivo e trilha; quando o Tide listar, cada uma vira um tipo do SDD-08.
 - **DR-07 [aberto] Grupos de contas.** Só aparece no print. **Recomendação:** o desenho da 3.2 (lista fixa ou filtro salvo, compartilhado por todos os operadores com `contas › V`), sem dono pessoal.
 - **DR-08 [aberto] Ajuste e estorno acima de um valor passam por aprovação?** (SDD-00 D-09). **Recomendação:** caixa `F` para fazer; acima de R$ 10.000,00 (`1000000` centavos, configurável) abre solicitação num tipo novo do SDD-08 `conta.ajuste` com um aprovador do papel `diretor_operacional`.
@@ -1105,3 +1121,4 @@ Nenhuma bloqueia M0 a M3. Cada uma traz a recomendação; até o Tide responder,
 - **DR-17 [aberto] Solicitações Gerais:** tipos além de Limites (Favorecidos, Tarifa manutenção, do print), prazos e uso do workflow (SDD-08 D-08). **Recomendação:** v1 só com Limites (SDD-04); os outros entram com um SDD próprio de solicitações de cliente, fora do workflow da Sinergia.
 - **DR-18 [aberto] O parceiro vê o log de acesso da Sinergia?** (Q14.6, SDD-01 D-12). Afeta o recorte. **Recomendação:** não na v1; com o recorte ligado, o operador do parceiro vê os acessos da Sinergia aos clientes dele com ator "Sinergia" e categoria, sem o texto do motivo.
 - **DR-19 [aberto] Recorte por parceiro:** quando ligar e quais áreas o parceiro tem. **Recomendação:** as áreas da RT-31, o mesmo login OIDC (o parceiro com o próprio provedor ou convite por e-mail com segundo fator), e só depois da primeira venda (Q14.7).
+- **DR-20 [aberto, dúvida para o Tide] O que falta decidir para liberar a conta PJ** (Ajuste 01, cartão P101-PO-AJUSTE-01-ATIVACAO-CONTA). O pedido do Tide manda **não fechar** três pontos: (1) a **lista de documentos** e de verificações da empresa e dos poderes do Master; (2) **quem aprova** a validação, a confirmação e a liberação da conta; (3) o **enquadramento regulatório** (RN-19.16: se e como a Circular BCB nº 3.978/2020 se aplica ao parceiro). **Recomendação:** (1) sai de uma conversa do Tide com o jurídico e a conformidade, e o core guarda só o resultado, sem mudar o modelo (SDD-01, D-14); (2) um operador da Sinergia marca e confirma, e a liberação passa pelo workflow (SDD-08) com um segundo operador, para ninguém liberar sozinho (SDD-01, D-15); (3) confirmar com o jurídico antes da primeira conta real. Até a resposta, nenhuma conta real é liberada para movimentar.
