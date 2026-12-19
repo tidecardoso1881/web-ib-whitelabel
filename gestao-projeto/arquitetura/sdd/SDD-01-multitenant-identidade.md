@@ -47,16 +47,16 @@ Fazer o core saber, em todo pedido, **de qual parceiro** ele é e **quem** o faz
 
 ### Não entra (e onde fica)
 
-| Assunto                                                                     | Onde                                                    |
-| --------------------------------------------------------------------------- | ------------------------------------------------------- |
-| Matriz de permissões, catálogo, `pode()`, alçada, mínimo de todos           | SDD-02 (este SDD só guarda o **tipo** Master/Operador)  |
-| Estados da conta (bloqueio judicial, encerramento), saldo, extrato          | SDD-03                                                  |
-| Workflow de aprovação da retaguarda (X9)                                    | SDD próprio da retaguarda; o core grava só o aprovado   |
-| Onboarding (KYC, documentos, aprovação da abertura)                         | [aberto] no E14; o core oferece as rotas de cadastro    |
-| Marca (logo, cores, layout): conteúdo                                       | CMS (X11, E15); o core guarda só `marca_id`             |
-| Esqueci a senha, ativação e troca de token, dispositivos, horário de acesso | SDD de segurança da pessoa (fora da fila); ver D-07     |
-| Operadores da retaguarda (crachá, papéis)                                   | SDD do BFF da retaguarda; aqui só o `X-Ator: operador:` |
-| Telas, código, migrações aplicadas, mudança em `packages/contratos`         | fora deste cartão                                       |
+| Assunto                                                                     | Onde                                                                                                                                       |
+| --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Matriz de permissões, catálogo, `pode()`, alçada, mínimo de todos           | SDD-02 (este SDD só guarda o **tipo** Master/Operador)                                                                                     |
+| Estados da conta (bloqueio judicial, encerramento), saldo, extrato          | SDD-03                                                                                                                                     |
+| Workflow de aprovação da retaguarda (X9)                                    | SDD-08; o aplicador, dentro do core, grava só o aprovado                                                                                   |
+| Onboarding (KYC, documentos, aprovação da abertura)                         | [aberto] no E14; o core oferece as rotas de cadastro                                                                                       |
+| Marca (logo, cores, layout): conteúdo                                       | CMS (X11, E15), dono do conteúdo; o parceiro guarda só `marca_id`; o dado do CMS fica em tabelas `cms_*` do core (SDD-B4; SDD-00 8 e D-14) |
+| Esqueci a senha, ativação e troca de token, dispositivos, horário de acesso | SDD de segurança da pessoa (fora da fila); ver D-07                                                                                        |
+| Operadores da retaguarda (crachá, papéis)                                   | SDD do BFF da retaguarda; aqui só o `X-Ator: operador:`                                                                                    |
+| Telas, código, migrações aplicadas, mudança em `packages/contratos`         | fora deste cartão                                                                                                                          |
 
 ---
 
@@ -348,6 +348,8 @@ Convenções do SDD-00 (4.1): prefixo `/core/v1`, `Authorization` de serviço, `
 | `POST /core/v1/admin/pessoas/{pessoa}/credencial/desbloquear` | `{}`                                     | `200` `{ situacao }`                                      | 404                                                                                   |
 
 Toda rota `/admin` grava trilha com o motivo (R-17 do SDD-00). Cadastro e mudança de parceiro chegam **já aprovados** pelo workflow da retaguarda (X9), como a configuração no SDD-00.
+
+**Alinhamento de 19/12 (SDD-00, 13.1, linha 1):** as cinco escritas de parceiro acima (`POST /admin/parceiros`, `PATCH /admin/parceiros/{p}`, `/situacao`, `/dominios` e `/dominios/{host}/desativar`) **não entram no `rotasCoreV1`**: são os serviços que o aplicador do SDD-08 chama para os tipos `parceiro.cadastrar`, `parceiro.alterar`, `parceiro.situacao.alterar` e `parceiro.dominio.*`. Pedido, resposta, erros e regras desta tabela continuam valendo para esses serviços; o BFF da retaguarda abre uma solicitação (`POST /core/v1/admin/solicitacoes`) em vez de chamá-las. As leituras e as rotas de empresa, conta, vínculo e pessoa continuam chamáveis.
 
 ### 4.4 Propostas de contrato (não editar o pacote neste cartão)
 

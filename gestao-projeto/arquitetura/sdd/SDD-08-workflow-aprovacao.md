@@ -43,17 +43,17 @@ Garantir que **nenhuma mudança governada entra em vigor sem as aprovações exi
 
 ### Não entra (e onde fica)
 
-| Assunto                                                                                     | Onde                                                 |
-| ------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| Aprovações do IB (alçada por valor, Master e Operador)                                      | SDD-02 (filtro) e SDD-04 (motor)                     |
-| Login, crachá e SSO dos operadores da Sinergia na retaguarda e no CMS                       | SDD do BFF da retaguarda e SDD do CMS                |
-| Matriz de permissões da retaguarda (áreas e caixas por operador da Sinergia)                | SDD do BFF da retaguarda (aqui só a proposta da 2.2) |
-| Campos do parceiro, domínio, configuração                                                   | SDD-01 e SDD-00 (aqui só o pedido de mudança deles)  |
-| Rascunho, prévia, link de prévia, verificação antes de enviar, agendamento, desfazer do CMS | SDD do CMS (E15, H15.24 a H15.32)                    |
-| Solicitações Gerais (pedidos de clientes do IB para a retaguarda)                           | fora da v1; ver D-08                                 |
-| Abertura de conta, ajuste e estorno pelo workflow                                           | fora da v1; ver D-09                                 |
-| Envio de e-mail ou push de aviso                                                            | fora; o core só expõe a contagem (4.2)               |
-| Telas, código, migrações aplicadas, mudança em `packages/contratos`                         | fora deste cartão                                    |
+| Assunto                                                                                     | Onde                                                                                   |
+| ------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Aprovações do IB (alçada por valor, Master e Operador)                                      | SDD-02 (filtro) e SDD-04 (motor)                                                       |
+| Login, crachá e SSO dos operadores da Sinergia na retaguarda e no CMS                       | SDD do BFF da retaguarda e SDD do CMS                                                  |
+| Matriz de permissões da retaguarda (áreas e caixas por operador da Sinergia)                | SDD do BFF da retaguarda (aqui só a proposta da 2.2)                                   |
+| Campos do parceiro, domínio, configuração                                                   | SDD-01 e SDD-00 (aqui só o pedido de mudança deles)                                    |
+| Rascunho, prévia, link de prévia, verificação antes de enviar, agendamento, desfazer do CMS | SDD-B4 (E15, H15.24 a H15.32); o dado fica em tabelas `cms_*` do core (SDD-00 8, D-14) |
+| Solicitações Gerais (pedidos de clientes do IB para a retaguarda)                           | fora da v1; ver D-08                                                                   |
+| Abertura de conta, ajuste e estorno pelo workflow                                           | fora da v1; ver D-09                                                                   |
+| Envio de e-mail ou push de aviso                                                            | fora; o core só expõe a contagem (4.2)                                                 |
+| Telas, código, migrações aplicadas, mudança em `packages/contratos`                         | fora deste cartão                                                                      |
 
 ---
 
@@ -298,14 +298,14 @@ Convenções do SDD-00 (4.1): prefixo `/core/v1`, JSON, `Idempotency-Key` em tod
 
 ### 4.1 Schemas que já existem e são usados
 
-| Schema                                                            | Arquivo                                 | Uso aqui                                                                                     |
-| ----------------------------------------------------------------- | --------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `identificadorSchema`, `textoSchema`                              | `packages/contratos/src/comum.ts`       | ids, nota, comentário, motivo                                                                |
-| `filtrosPaginaSchema`, `paginaSchema()`                           | `comum.ts`                              | listas paginadas                                                                             |
-| `marcaSalvaSchema` (base)                                         | `marcas.ts`                             | conteúdo de `cms.marca.alterar` até o SDD do CMS definir o schema de marca do cadastro único |
-| `erroCoreSchema`, `chaveIdempotenciaSchema`                       | proposta do SDD-00 (`core-fundacao.ts`) | formato de erro e chave                                                                      |
-| `novoParceiroSchema`, `alterarParceiroSchema`, `parceiroIdSchema` | proposta do SDD-01                      | conteúdo de `parceiro.cadastrar` e `parceiro.alterar`                                        |
-| `configuracaoParceiroSchema`                                      | proposta do SDD-00                      | conteúdo de `parceiro.configuracao.alterar`                                                  |
+| Schema                                                            | Arquivo                                 | Uso aqui                                                                                                    |
+| ----------------------------------------------------------------- | --------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `identificadorSchema`, `textoSchema`                              | `packages/contratos/src/comum.ts`       | ids, nota, comentário, motivo                                                                               |
+| `filtrosPaginaSchema`, `paginaSchema()`                           | `comum.ts`                              | listas paginadas                                                                                            |
+| `marcaSalvaSchema` (base)                                         | `marcas.ts`                             | **não** é mais conteúdo de `cms.marca.alterar` (19/12): a solicitação leva só `{ versaoCms, resumo }` (4.4) |
+| `erroCoreSchema`, `chaveIdempotenciaSchema`                       | proposta do SDD-00 (`core-fundacao.ts`) | formato de erro e chave                                                                                     |
+| `novoParceiroSchema`, `alterarParceiroSchema`, `parceiroIdSchema` | proposta do SDD-01                      | conteúdo de `parceiro.cadastrar` e `parceiro.alterar`                                                       |
+| `configuracaoParceiroSchema`                                      | proposta do SDD-00                      | conteúdo de `parceiro.configuracao.alterar`                                                                 |
 
 Os schemas de `aprovacoes.ts` (`pendenciaSchema`, `motivoReprovacaoSchema`) **não** são reaproveitados: são do IB, com valor em reais e 140 caracteres de motivo.
 
@@ -319,7 +319,7 @@ Token: **R** = `CORE_TOKEN_RETAGUARDA`; **C** = `CORE_TOKEN_CMS` (proposta, D-03
 | `GET /core/v1/admin/aprovacao/fluxos/{tipo}/versoes` | R     | —                                     | `200` `fluxoAprovacaoSchema[]`                    | 401, 404 `tipo_inexistente`                                                                                                                                                                       |
 | `GET /core/v1/admin/aprovacao/papeis`                | R, C  | —                                     | `200` `papelAprovacaoSchema[]` com membros ativos | 401                                                                                                                                                                                               |
 | `GET /core/v1/admin/aprovacao/meus-papeis`           | R, C  | —                                     | `200` `{ papeis: papelAprovacaoId[] }`            | 401                                                                                                                                                                                               |
-| `POST /core/v1/admin/solicitacoes`                   | R, C  | `abrirSolicitacaoSchema`              | `201` `solicitacaoSchema`                         | 400, 401, 403 `sem_permissao`, 404 `alvo_inexistente`, 409 `solicitacao_aberta_no_alvo`, 409 `alvo_alterado`, 422 `papel_sem_membro`, 422 `conteudo_invalido`                                     |
+| `POST /core/v1/admin/solicitacoes`                   | R     | `abrirSolicitacaoSchema`              | `201` `solicitacaoSchema`                         | 400, 401, 403 `sem_permissao`, 404 `alvo_inexistente`, 409 `solicitacao_aberta_no_alvo`, 409 `alvo_alterado`, 422 `papel_sem_membro`, 422 `conteudo_invalido`                                     |
 | `GET /core/v1/admin/solicitacoes`                    | R, C  | consulta `listarSolicitacoesSchema`   | `200` `paginaSchema(resumoSolicitacaoSchema)`     | 400, 401                                                                                                                                                                                          |
 | `GET /core/v1/admin/solicitacoes/caixa`              | R, C  | consulta `{ visao, pagina, tamanho }` | `200` `paginaSchema(resumoSolicitacaoSchema)`     | 400, 401                                                                                                                                                                                          |
 | `GET /core/v1/admin/solicitacoes/contagem`           | R, C  | —                                     | `200` `contagemSolicitacoesSchema`                | 401                                                                                                                                                                                               |
@@ -454,8 +454,8 @@ export const dadosSolicitacaoSchema = z.discriminatedUnion('tipo', [
   z.strictObject({
     tipo: z.literal('cms.marca.alterar'),
     parceiro: parceiroIdSchema,
-    dados: marcaDoParceiroSchema,
-  }), // SDD do CMS
+    dados: z.strictObject({ versaoCms: z.int().positive(), resumo: textoSchema }),
+  }), // alinhamento de 19/12: só a versão do CMS e o resumo (SDD-B4 R-17)
   z.strictObject({
     tipo: z.literal('cms.conteudo.alterar'),
     parceiro: parceiroIdSchema,
@@ -584,7 +584,7 @@ export const contagemSolicitacoesSchema = z.object({
 })
 ```
 
-`marcaDoParceiroSchema`, `conteudoDoParceiroSchema` e `primeiraConfiguracaoCmsSchema` são do SDD do CMS; até ele existir, `cms.marca.alterar` usa o corpo de `marcaSalvaSchema` sem os campos gerados, e os outros dois tipos ficam `ativo = false` no catálogo.
+**Alinhamento de 19/12 (SDD-00, 13.1, linha 19):** as solicitações `cms.*` **nunca** levam a marca ou o conteúdo inteiros. Levam só `{ versaoCms, resumo }` (e `secao` em `cms.conteudo.alterar`; `primeiraConfiguracaoCmsSchema = { itens: [{ secao, versaoCms, resumo }] }`), como define o SDD-B4 (R-17, 4.5). A versão é imutável no CMS (tabelas `cms_*` do core, SDD-B4), então aprovar uma versão é aprovar exatamente aquele conteúdo. O aplicador de `cms.*` grava o **ponteiro de publicação** (`parceiro_publicacao_cms`, SDD-B4 R-21), não a marca. As solicitações `cms.*` são abertas só pelas rotas `/core/v1/cms/*` do SDD-B4 ("enviar para aprovação"); `POST /admin/solicitacoes` com tipo `cms.*` responde `422 use_enviar_do_cms`. Decidir, reabrir, cancelar e ler continuam nas rotas deste SDD.
 
 Também entram em `codigoErroCoreSchema` (SDD-00) os códigos novos da seção 7, e em `rotasCoreV1` as rotas da 4.2. Nada muda em schema existente: **sem quebra**.
 
@@ -630,7 +630,7 @@ Também entram em `codigoErroCoreSchema` (SDD-00) os códigos novos da seção 7
 **Chamadores e dados**
 
 - **R-18.** O BFF dos clientes não alcança nenhuma rota deste SDD (`404 nao_encontrado`, SDD-00 R-21).
-- **R-19.** Com o token do CMS, o core só aceita abrir, decidir, reabrir, cancelar e ler solicitações de tipos `origem = 'cms'`; outros tipos respondem `404 solicitacao_inexistente` (não revela que existem). Com o token da retaguarda, todos.
+- **R-19.** Com o token do CMS, o core só aceita decidir, reabrir, cancelar e ler solicitações de tipos `origem = 'cms'` (abrir é pelas rotas `/core/v1/cms/*` do SDD-B4; 4.4); outros tipos respondem `404 solicitacao_inexistente` (não revela que existem). Com o token da retaguarda, todos.
 - **R-20.** Dados pessoais no conteúdo (por exemplo, CPF e telefone do contato do parceiro vindos do Monte seu banco, D5) ficam **só** em `solicitacao_rodada.dados` e `antes`. A trilha guarda o id da solicitação e só os nomes dos campos que mudaram, nunca os valores pessoais (SDD-00 R-15).
 - **R-21.** Nada é apagado: rodadas, caixinhas e decisões são só de inclusão; a solicitação muda só nas colunas de 3.10.
 
@@ -659,7 +659,7 @@ Trava não obtida em 2 s, impasse ou falha de serialização: até 3 repetiçõe
 
 ### 6.2 Idempotência
 
-Toda escrita exige `Idempotency-Key` (SDD-00 6.2). Escopos: `admin.solicitacoes.abrir`, `admin.solicitacoes.aprovar`, `admin.solicitacoes.reprovar`, `admin.solicitacoes.reabrir`, `admin.solicitacoes.cancelar`. O resumo inclui a rota com o `{id}` e o ator. Quem gera a chave é o BFF da retaguarda ou o servidor do CMS, **uma por clique** de Confirmar.
+Toda escrita exige `Idempotency-Key` (SDD-00 6.2). Escopos: `admin.solicitacoes.abrir`, `admin.solicitacoes.aprovar`, `admin.solicitacoes.reprovar`, `admin.solicitacoes.reabrir`, `admin.solicitacoes.cancelar`. O resumo inclui a rota com o `{id}` e o ator. Quem gera a chave é a **tela** (da retaguarda ou do CMS), **uma por clique** de Confirmar, e o BFF repassa (regra única do SDD-00 6.2, alinhamento de 19/12).
 
 - Repetição com a mesma chave e o mesmo pedido: mesma resposta, `Idempotent-Replayed: true`; nenhuma decisão a mais.
 - Erros de negócio (`409`, `422`) são guardados e repetidos, como no SDD-00. Isso inclui `409 rodada_desatualizada` e `409 conflito_versao`: o front recarrega a solicitação e usa chave nova no próximo clique.
@@ -736,7 +736,7 @@ Formato **Dado / Quando / Então**. "[PG]" = exige Postgres; os outros rodam tam
 ### Dia a dia (diretor comercial)
 
 - **T-05.** **Dado** `aurora` ativo, **quando** G abre `parceiro.configuracao.alterar` com `versaoBaseAlvo` igual à atual, **então** uma caixinha (DC) `falta`; **quando** DC aprova, **então** nova versão de `parceiro_configuracao` com motivo "Solicitação {numero}".
-- **T-06.** **Dado** `cms.marca.alterar` aberta pelo CMS, **quando** DC aprova pelo CMS, **então** a marca do cadastro único muda e a solicitação fica `aprovada`.
+- **T-06.** **Dado** `cms.marca.alterar` aberta pelo CMS com `{ versaoCms: 7, resumo }`, **quando** DC aprova pelo CMS, **então** o ponteiro de publicação da marca do parceiro passa a apontar a versão 7 e a solicitação fica `aprovada`.
 
 ### Reprovação e reabertura da mesma solicitação
 
@@ -834,7 +834,7 @@ Cada etapa é um cartão, entra na `develop` com `npm run check` verde e **não 
 ### 10.3 O que cada um muda
 
 - **Backend (core):** W1 a W4.
-- **BFF da retaguarda:** repassar as rotas da 4.2, gerar `Idempotency-Key` por clique, consultar a contagem para o sino.
+- **BFF da retaguarda:** repassar as rotas da 4.2, repassar a `Idempotency-Key` que a tela gera por clique (SDD-00 6.2), consultar a contagem para o sino.
 - **CMS:** em W4, trocar a gravação direta por abertura de solicitação; mostrar caixinhas e situação.
 - **Front-web (retaguarda):** telas de W5. **IB e app:** nada.
 
@@ -846,7 +846,7 @@ Nenhuma bloqueia W0 a W2. Cada uma traz a recomendação; até o Tide responder,
 
 - **D-01 [aberto] Onde se configura o workflow** (E15, A1). **Recomendação:** em Parametrizações da retaguarda, numa aba "Aprovações" com papéis, membros e fluxos por tipo; toda mudança ali vira solicitação `aprovacao.*` (R-01). O core não depende da resposta.
 - **D-02 [aberto] Quais mudanças do dia a dia vão ao workflow** (E15, A4). O Tide disse "qualquer troca". **Recomendação:** todas as do catálogo 3.3, sem isenção. Se o Tide isentar alguma, a isenção vira um tipo sem fluxo, decisão explícita, e não uma regra escondida no código; hoje o core exige ao menos uma caixinha (R-02).
-- **D-03 [aberto] Como o CMS chama o core.** O SDD-00 prevê só dois chamadores; o CMS é sistema à parte, com acesso próprio (D4), e precisa abrir e aprovar solicitações. **Recomendação:** um terceiro token, `CORE_TOKEN_CMS`, limitado às rotas deste SDD para tipos `cms.*` e às leituras de marca e conteúdo (R-19). A alternativa, passar pelo BFF da retaguarda, mistura os dois acessos que o Tide quis separados.
+- **D-03 [aberto] Como o CMS chama o core.** (Levada ao SDD-00 como D-13 em 19/12; o SDD-00 já tem o terceiro token em 2.1 e 6.5.) O SDD-00 prevê só dois chamadores; o CMS é sistema à parte, com acesso próprio (D4), e precisa abrir e aprovar solicitações. **Recomendação:** um terceiro token, `CORE_TOKEN_CMS`, limitado às rotas deste SDD para tipos `cms.*` e às leituras de marca e conteúdo (R-19). A alternativa, passar pelo BFF da retaguarda, mistura os dois acessos que o Tide quis separados.
 - **D-04 [aberto] Aviso urgente e suspensão urgente** (E15, A2). Pela D2 tudo passa pelo diretor comercial. A RN-26 deixava o aviso urgente sem revisão, e suspender um parceiro (Q14.11) pode ser urgente (fraude, incidente). **Recomendação:** sem atalho na v1: o diretor comercial aprova pelo celular, e a solicitação mostra "urgente" no topo da caixa dele. Se o Tide quiser atalho, criar um tipo `*.urgente` com fluxo próprio (por exemplo, qualquer diretor) e revisão depois, nunca uma rota que pule o core.
 - **D-05 [aberto] Quem aprova mudança de papéis, membros e fluxos.** Ninguém disse; é o ponto mais sensível (quem se põe no papel de CEO aprova parceiro sozinho). **Recomendação:** abrem o diretor operacional ou o CEO/COO; aprovam **os dois** papéis (com R-08, duas pessoas diferentes); a reprovação volta ao CEO/COO. Os primeiros membros entram por script de implantação com a lista do Tide.
 - **D-06 [aberto] "CEO ou COO" é um papel ou dois?** O Tide disse "o CEO (ou COO)". **Recomendação:** um papel `ceo_coo` com os dois como membros; qualquer um deles marca a caixinha. E a "tripla validação" exige três **pessoas** diferentes (R-08): confirmar com o Tide que uma pessoa com dois cargos não marca duas caixinhas.

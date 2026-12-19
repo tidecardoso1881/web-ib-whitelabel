@@ -28,7 +28,7 @@ Este documento diz como funciona o **CMS da Sinergia** do lado do servidor: o **
 | Ligar a marca                           | SDD-09 R-10: `PUT /core/v1/cms/parceiros/{p}/marca { marcaId }`                                         | `POST /core/v1/cms/parceiros/{p}/assistente` grava `marca_id` na mesma transação (mesma regra: uma vez só). A rota do SDD-09 sai do registro                                                                     |
 | `PUT /api/cms/marcas/{id}`              | SDD-08 W4: deixa de gravar direto                                                                       | Continua **só para a marca da vitrine** (anônima, SDD-B2). Marca de parceiro nunca passa por ela (R-27)                                                                                                          |
 | Conteúdo de `cms.primeira_configuracao` | SDD-08 4.4: `primeiraConfiguracaoCmsSchema` "do SDD do CMS"                                             | `{ itens: [{ secao, versaoCms, resumo }] }` (4.5); o aplicador grava uma linha de `parceiro_publicacao_cms` por item                                                                                             |
-| Quem é o ator com o token do CMS        | SDD-08 4.2: `X-Ator` posto pelo CMS                                                                     | O core **tira o ator da sessão** (`X-Sessao`); `X-Ator`, se vier, tem de ser igual (R-03)                                                                                                                        |
+| Quem é o ator com o token do CMS        | SDD-08 4.2: `X-Ator` posto pelo CMS                                                                     | O core **tira o ator da sessão** (`X-Sessao-Operador`); `X-Ator`, se vier, tem de ser igual (R-03)                                                                                                               |
 | Corpo até 16 KB (SDD-00 4.1)            | todas as rotas                                                                                          | Exceção só para `POST /core/v1/cms/parceiros/{p}/imagens` (3 MB) e para o rascunho (64 KB) (4.1)                                                                                                                 |
 
 ---
@@ -101,7 +101,7 @@ sequenceDiagram
 | Chamador                 | Chama                                                                    | Como se identifica                                                                                                    |
 | ------------------------ | ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
 | Telas do CMS (navegador) | BFF do CMS, `/api/cms/*`                                                 | cookie `__Host-cms_sessao` (HttpOnly, Secure, SameSite=Lax) e `Origin` igual à do CMS nas escritas                    |
-| BFF do CMS               | core, `/core/v1/cms/*` e as rotas do SDD-08                              | `Authorization: Bearer CORE_TOKEN_CMS` + `X-Sessao` (o core acha o operador pela sessão, R-03)                        |
+| BFF do CMS               | core, `/core/v1/cms/*` e as rotas do SDD-08                              | `Authorization: Bearer CORE_TOKEN_CMS` + `X-Sessao-Operador` (o core acha o operador pela sessão, R-03)               |
 | BFF da retaguarda        | core, `POST /core/v1/admin/cms/sso`                                      | `CORE_TOKEN_RETAGUARDA` + `X-Ator: operador:<id>` (SDD-00)                                                            |
 | BFF do IB (SDD-B1)       | BFF do CMS, `GET /api/cms/marcas/{marcaId}` e `GET /api/cms/publico/...` | sem sessão: são dados públicos (o que já está no ar); o BFF do CMS chama o core só nas rotas `/core/v1/cms/publico/*` |
 | Comercial (SDD-B2)       | BFF do CMS, marca da vitrine                                             | como hoje (anônimo)                                                                                                   |
@@ -355,11 +355,11 @@ O passo N está **concluído** quando existe linha para ele. O passo 5 não tem 
 ### 4.1 Convenções
 
 - Core: as do SDD-00 4.1 (`/core/v1`, JSON, `Idempotency-Key` em toda escrita, `X-Requisicao`, erro no `erroCoreSchema`).
-- Com `CORE_TOKEN_CMS`, toda rota `/core/v1/cms/*` (menos `sso/trocar`, `sessoes` e `publico/*`) e toda rota do SDD-08 exigem **`X-Sessao`**. O core acha a sessão pelo resumo, confere que está ativa e não expirou, confere o acesso ao CMS e usa `operador:<id>` como ator. `X-Ator`, se vier, tem de ser igual (R-03).
+- Com `CORE_TOKEN_CMS`, toda rota `/core/v1/cms/*` (menos `sso/trocar`, `sessoes` e `publico/*`) e toda rota do SDD-08 exigem **`X-Sessao-Operador`**. O core acha a sessão pelo resumo, confere que está ativa e não expirou, confere o acesso ao CMS e usa `operador:<id>` como ator. `X-Ator`, se vier, tem de ser igual (R-03).
 - Rotas deste SDD **não usam** `X-Parceiro` (o parceiro vem no caminho, como no SDD-09).
-- Limites de corpo: 16 KB (SDD-00), **menos** `PUT .../rascunho` (64 KB: a marca tem só referências de imagem) e `POST .../imagens` (3 MB: 2 MB em base64).
+- Limites de corpo: 16 KB (SDD-00), **menos** `PUT .../rascunho` (64 KB: a marca tem só referências de imagem) e `POST .../imagens` (3 MB: 2 MB em base64), declarados como `limiteCorpo` na entrada do `rotasCoreV1` (SDD-00 4.1 e 4.3, alinhamento de 19/12); acima do limite, o core responde `413 corpo_grande_demais` e o BFF devolve `413 limite_excedido`.
 - **Exceção à idempotência (SDD-00 R-14):** `sso/trocar` e `sessoes` **não** guardam resposta na tabela `idempotencia`, porque a resposta é um segredo (o token da sessão; SDD-00 R-15). Elas são de uso único por natureza: a repetição de um ticket já usado é `401`.
-- BFF do CMS: JSON UTF-8, `Cache-Control: no-store` (menos imagens, R-25), erro `{ erro, mensagem }` como o `apps/cms` de hoje, códigos em `snake_case`.
+- BFF do CMS: JSON UTF-8, `Cache-Control: no-store` (menos imagens, R-25), erro `{ erro, mensagem, requisicao, campos? }` (os dois primeiros como o `apps/cms` de hoje; formato comum dos BFFs, SDD-00 7.3), códigos em `snake_case`.
 
 ### 4.2 Schemas que já existem e são usados
 
@@ -375,7 +375,7 @@ O passo N está **concluído** quando existe linha para ele. O passo 5 não tem 
 
 ### 4.3 Rotas do core
 
-Token: **C** = `CORE_TOKEN_CMS`; **R** = `CORE_TOKEN_RETAGUARDA`. "Sessão" = exige `X-Sessao`. "Ed." = exige nível `edicao`.
+Token: **C** = `CORE_TOKEN_CMS`; **R** = `CORE_TOKEN_RETAGUARDA`. "Sessão" = exige `X-Sessao-Operador`. "Ed." = exige nível `edicao`.
 
 **SSO e sessão**
 
@@ -421,13 +421,13 @@ Token: **C** = `CORE_TOKEN_CMS`; **R** = `CORE_TOKEN_RETAGUARDA`. "Sessão" = ex
 | `GET /core/v1/cms/publico/parceiros/{p}/conteudo/{secao}` | `200` `conteudoPublicadoSchema` (vigente)                              | 404 `nao_encontrado` |
 | `GET /core/v1/cms/publico/parceiros/{p}/imagens/{resumo}` | `200` `{ tipo, base64 }`, só se a imagem está numa versão já publicada | 404 `nao_encontrado` |
 
-As rotas do **SDD-08** (`/core/v1/admin/solicitacoes...`) continuam como estão; com o token C elas passam a exigir `X-Sessao` e só enxergam tipos `cms.*` (SDD-08 R-19). **Abrir e reabrir** `cms.*` não usa `POST /admin/solicitacoes` direto: usa `.../enviar` (acima), que cria a versão e abre a solicitação na **mesma transação** (R-16). `POST /core/v1/admin/solicitacoes` com tipo `cms.marca.alterar`, `cms.conteudo.alterar` ou `cms.primeira_configuracao` responde `422 use_enviar_do_cms` (sem isso, uma solicitação poderia apontar para versão de outra seção).
+As rotas do **SDD-08** (`/core/v1/admin/solicitacoes...`) continuam como estão; com o token C elas passam a exigir `X-Sessao-Operador` e só enxergam tipos `cms.*` (SDD-08 R-19). **Abrir e reabrir** `cms.*` não usa `POST /admin/solicitacoes` direto: usa `.../enviar` (acima), que cria a versão e abre a solicitação na **mesma transação** (R-16). `POST /core/v1/admin/solicitacoes` com tipo `cms.marca.alterar`, `cms.conteudo.alterar` ou `cms.primeira_configuracao` responde `422 use_enviar_do_cms` (sem isso, uma solicitação poderia apontar para versão de outra seção).
 
 **Sai do registro:** `PUT /core/v1/cms/parceiros/{p}/marca` (SDD-09 4.3), substituída por `POST .../assistente` (R-09).
 
 ### 4.4 Rotas do BFF do CMS (telas → BFF)
 
-O BFF repassa ao core trocando o cookie por `X-Sessao`. Tudo que o core responde volta igual, menos onde a coluna "o BFF faz" diz.
+O BFF repassa ao core trocando o cookie por `X-Sessao-Operador`. Tudo que o core responde volta igual, menos onde a coluna "o BFF faz" diz.
 
 | Método e rota do BFF                                                                                                | Rota do core                                                            | O BFF faz                                                                                                                                                      |
 | ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -716,7 +716,7 @@ Mudanças em schemas que já existem ou já foram propostos:
 
 - **R-01.** Só entra no CMS quem tem acesso **ativo** em `cms_acesso` (D4: acesso próprio). Ter acesso à retaguarda **não** dá acesso ao CMS, e o contrário também não. Parceiro, Master e cliente nunca têm acesso (não existe ator deles nestas rotas).
 - **R-02.** O CMS **não lê nem grava** dado cadastral do parceiro (X11): o token C só alcança `parceiroCmsSchema` (SDD-09 R-09) e as tabelas `cms_*`. Qualquer campo fora do schema da seção (por exemplo `cnpj` ou `dominio` dentro da marca) é recusado pelo schema estrito (`422 conteudo_invalido`).
-- **R-03.** Com o token C, o ator é **sempre** o operador da sessão (`X-Sessao`). Sessão ausente, encerrada, ociosa há mais de 15 min (RN-07, proposta) ou além do prazo absoluto: `401 sessao_invalida`, e a sessão ociosa ou expirada é encerrada com o motivo. `X-Ator` diferente do da sessão: `401`.
+- **R-03.** Com o token C, o ator é **sempre** o operador da sessão (`X-Sessao-Operador`). Sessão ausente, encerrada, ociosa há mais de 15 min (RN-07, proposta) ou além do prazo absoluto: `401 sessao_invalida`, e a sessão ociosa ou expirada é encerrada com o motivo. `X-Ator` diferente do da sessão: `401`.
 - **R-04.** **SSO**: o ticket tem 32 bytes aleatórios, vale **60 s**, serve **uma vez** e só para o operador que o pediu; o core guarda só o SHA-256. A troca é o `UPDATE ... WHERE usado_em IS NULL AND expira_em > now() RETURNING` (3.4): ticket inexistente, expirado, já usado ou de operador sem acesso ativo dão **o mesmo** `401 ticket_invalido`. O ticket viaja no **corpo** de um `POST` de formulário, nunca na URL (não fica em histórico, log nem `Referer`).
 - **R-05.** O BFF do CMS só aceita `POST /api/cms/sso/entrar` com `Origin` na lista `CMS_ORIGENS_SSO` (evita alguém logar a vítima na conta dele). Toda outra escrita do BFF exige `Origin` igual à do próprio CMS. O `destino` só aceita caminho interno (`^/[a-z0-9/_-]*$`); nada de URL de fora.
 - **R-06.** Acesso tirado ou reduzido para `consulta` (aplicador de `cms.acesso.alterar`): todas as sessões do operador no CMS são encerradas **na mesma transação** (`acesso_alterado`). Ver D-04.
@@ -844,16 +844,16 @@ Formato `erroCoreSchema` (SDD-00 7.1).
 
 ### 7.2 O BFF do CMS para as telas
 
-O BFF devolve `{ erro, mensagem }` com o **mesmo código e a mesma mensagem** do core para os `4xx` de negócio, e acrescenta:
+O BFF devolve `{ erro, mensagem, requisicao, campos? }` (regra comum dos BFFs, SDD-00 7.3, alinhamento de 19/12) com o **mesmo código e a mesma mensagem** do core para os `4xx` de negócio, e acrescenta:
 
-| HTTP | `erro`            | Mensagem                                     | Quando                                            |
-| ---- | ----------------- | -------------------------------------------- | ------------------------------------------------- |
-| 401  | `sessao_invalida` | Sua sessão terminou. Entre de novo.          | sem cookie; core `401`                            |
-| 403  | `origem_invalida` | Pedido recusado.                             | `Origin` fora da regra (R-05)                     |
-| 413  | `limite_excedido` | O corpo excede o limite.                     | corpo acima do limite da rota                     |
-| 415  | `tipo_invalido`   | Tipo de conteúdo não aceito.                 | `Content-Type` errado (como hoje)                 |
-| 502  | `indisponivel`    | O serviço está indisponível no momento.      | core fora, `5xx` do core, resposta fora do schema |
-| 503  | `tente_novamente` | Serviço ocupado. Tente de novo em instantes. | repasse; a tela repete com a **mesma** chave      |
+| HTTP | `erro`             | Mensagem                                     | Quando                                                                |
+| ---- | ------------------ | -------------------------------------------- | --------------------------------------------------------------------- |
+| 401  | `sessao_encerrada` | Sua sessão terminou. Entre de novo.          | sem cookie; core `401 sessao_invalida` (mesmo código dos outros BFFs) |
+| 403  | `origem_recusada`  | Pedido recusado.                             | `Origin` fora da regra (R-05) (mesmo código do B2 e do B3)            |
+| 413  | `limite_excedido`  | O corpo excede o limite.                     | corpo acima do limite da rota                                         |
+| 415  | `tipo_invalido`    | Tipo de conteúdo não aceito.                 | `Content-Type` errado (como hoje)                                     |
+| 502  | `indisponivel`     | O serviço está indisponível no momento.      | core fora, `5xx` do core, resposta fora do schema                     |
+| 503  | `tente_novamente`  | Serviço ocupado. Tente de novo em instantes. | repasse; a tela repete com a **mesma** chave                          |
 
 Erro inesperado: `500 erro_interno` "Falha ao acessar o CMS.", pilha só no log técnico.
 
@@ -887,7 +887,7 @@ Salvamento automático **não** vai para a trilha (seria uma linha a cada poucos
 
 ### 8.2 Log técnico
 
-Do BFF do CMS e do core, como no SDD-00 9.4 (rota sem ids, status, tempo, `requisicao`). **Nunca** grava: ticket, cookie, `X-Sessao`, senha, código, corpo do rascunho, base64 ou bytes de imagem, nota de mudança. Nível `aviso` para `401 ticket_invalido` repetido do mesmo IP (mais de 5 por minuto) e para `imagem_do_pedido_recusada`; `erro` para leitura pública cuja versão vigente não passa no schema (não deveria acontecer).
+Do BFF do CMS e do core, como no SDD-00 9.4 (rota sem ids, status, tempo, `requisicao`). **Nunca** grava: ticket, cookie, `X-Sessao-Operador`, senha, código, corpo do rascunho, base64 ou bytes de imagem, nota de mudança. Nível `aviso` para `401 ticket_invalido` repetido do mesmo IP (mais de 5 por minuto) e para `imagem_do_pedido_recusada`; `erro` para leitura pública cuja versão vigente não passa no schema (não deveria acontecer).
 
 ---
 
@@ -906,7 +906,7 @@ Formato **Dado / Quando / Então**. "[PG]" = exige Postgres; "[BFF]" = teste do 
 - **T-07.** [BFF] **Dado** `destino = 'https://evil.example'`, **quando** a retaguarda pede o ticket, **então** `400 entrada_invalida`.
 - **T-08.** **Dado** uma sessão parada há 16 min, **quando** chega qualquer rota, **então** `401 sessao_invalida` e a sessão fica `ociosa`.
 - **T-09.** **Dado** G com sessão aberta, **quando** a solicitação `cms.acesso.alterar` com `nivel: 'nenhum'` é aprovada, **então** a sessão de G fica `acesso_alterado` na mesma transação e a próxima chamada dá `401`.
-- **T-10.** **Dado** uma chamada com token C, `X-Sessao` de G e `X-Ator: operador:DC`, **então** `401`.
+- **T-10.** **Dado** uma chamada com token C, `X-Sessao-Operador` de G e `X-Ator: operador:DC`, **então** `401`.
 - **T-11.** **Dado** DC com nível `consulta`, **quando** salva um rascunho, **então** `403 sem_permissao`; **quando** abre a lista, **então** `200`.
 - **T-12.** **Dado** a trilha e o log técnico de toda a suíte, **quando** procurados pelos tickets, tokens de sessão, senhas e códigos usados, **então** não aparecem.
 
