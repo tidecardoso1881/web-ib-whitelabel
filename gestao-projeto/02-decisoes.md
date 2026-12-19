@@ -67,6 +67,7 @@ Respostas de 19h40: (a) perfil por usuário; (b) nenhuma caixa marca outra sozin
 - **Q14.13 a Q14.16** (abaixo): sem resposta do Tide; vale a recomendação do PM até ele responder.
 - **Mínimo de todos:** se Início, Segurança, Notificações, Ajuda e Trocar de conta entram além do que o Tide listou; e se "Dados cadastrais" é o cadastro da pessoa ou os dados da empresa.
 - **Permissões:** lista completa de áreas da matriz (o print está cortado); se o Alterar de Limites marca Visualizar sozinho (proposta: sim).
+- **Workflow de aprovação (resposta f):** onde se configura (tela e quem configura) os aprovadores em paralelo e os papéis (gerente comercial, diretores, CEO/COO).
 - **Log da Sinergia:** se o parceiro vê o log de acesso aos dados dos clientes.
 - **Onboarding:** KYC e documentos exigidos, se a abertura passa por aprovação, quem são os usuários iniciais, o que a conta herda do parceiro.
 - **Gestão de contas:** tema Boletos registrados, lista de temas, significado de "Aprovadores" e de "Excluir", quais lotes pedem aprovação.

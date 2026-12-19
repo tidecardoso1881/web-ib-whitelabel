@@ -104,7 +104,7 @@ Um mesmo CPF é **uma identidade só** (CPF, senha e token) com **vínculos** a 
 Os nomes abaixo valem em todo o épico. Neste épico "cliente" não é usado sozinho: nos documentos antigos ele ora é o parceiro (CMS, arquitetura), ora é a empresa. Os exemplos são fictícios.
 
 - **Sinergia.** Empresa que vende a solução e é dona da retaguarda. Topo da hierarquia.
-- **Parceiro.** Empresa que contrata a Sinergia para virar banco digital. Tem subdomínio e marca no CMS. É o "cliente" dos documentos de arquitetura e CMS. Exemplo: Banco Aurora, em `aurora.sinergia.com.br`.
+- **Parceiro.** Empresa que contrata a Sinergia para virar banco digital. Tem domínio e marca no CMS. É o "cliente" dos documentos de arquitetura e CMS. Exemplo: Banco Aurora, em `aurora.sinergia.com.br`.
 - **Empresa.** Cliente PJ de um parceiro. Pertence a um só parceiro. Exemplo: Atlas Comércio.
 - **Conta.** Conta bancária de uma empresa (agência e número). Uma empresa pode ter várias.
 - **Usuário.** Pessoa com acesso a uma conta, identificada pelo CPF. A mesma pessoa pode ser usuária de várias contas, com tipo de acesso e matriz próprios em cada uma.
@@ -193,16 +193,16 @@ Cada história tem **Cartão** (quem quer o quê e para quê), **Conversa** (o q
 
 **Conversa.**
 
-- Campos mínimos propostos: nome de exibição, razão social, CNPJ, subdomínio e situação (Ativo ou Suspenso). A lista final é do design e do arquiteto.
+- Campos mínimos propostos: nome de exibição, razão social, CNPJ, domínio e situação (Ativo ou Suspenso). A lista final é do design e do arquiteto.
 - A marca (logo, cores, imagens e layout do login) fica no CMS. A retaguarda só liga o parceiro à marca dele.
 - O parceiro nasce no **cadastro único** da retaguarda, em Parametrizações, com **domínio**, canais, produtos e status (X1, X11), e passa pelo workflow de aprovação (X9). Só a Sinergia opera a retaguarda na primeira entrega (Q14.7). Suspender: ninguém entra, a página de indisponibilidade sem marca assume o domínio e as sessões caem (Q14.11).
 
 **Confirmação.**
 
-- **a. Dado** um operador da Sinergia, **quando** abre "Parceiros" na retaguarda, **então** vê a lista com nome, subdomínio e situação de cada parceiro, e uma busca.
-- **b. Dado** o formulário "Novo parceiro", **quando** informo nome, razão social, CNPJ válido e um subdomínio livre e confirmo, **então** o parceiro aparece na lista como "Ativo" e a tela mostra o endereço `subdomínio.sinergia.com.br`. (RN-03, RN-04)
-- **c. Dado** um subdomínio já usado ou reservado, **quando** confirmo, **então** vejo o erro no campo e o parceiro não é criado. (RN-04)
-- **d. Dado** um subdomínio com maiúscula, acento, espaço ou símbolo, **quando** saio do campo, **então** vejo o erro e a regra de escrita. (RN-04)
+- **a. Dado** um operador da Sinergia, **quando** abre "Parceiros" na retaguarda, **então** vê a lista com nome, domínio e situação de cada parceiro, e uma busca.
+- **b. Dado** o formulário "Novo parceiro", **quando** informo nome, razão social, CNPJ válido e um domínio livre e confirmo, **então** o parceiro aparece na lista como "Ativo" e a tela mostra o endereço de entrada (na demo, no formato `nome.sinergia.com.br`). (RN-03, RN-04)
+- **c. Dado** um domínio já usado ou reservado, **quando** confirmo, **então** vejo o erro no campo e o parceiro não é criado. (RN-04)
+- **d. Dado** um domínio com maiúscula, acento, espaço ou símbolo, **quando** saio do campo, **então** vejo o erro e a regra de escrita. (RN-04)
 - **e. Dado** um parceiro cadastrado, **quando** edito o nome de exibição e confirmo, **então** a lista mostra o valor novo e a mudança vai para o histórico. (RN-25)
 - **f. Dado** um parceiro, **quando** o suspendo ou reativo, com confirmação, **então** a situação muda na lista e vai para o histórico; o domínio passa a mostrar a página de indisponibilidade sem login, todas as sessões caem e os dados ficam só na retaguarda (Q14.11).
 - **g. Dado** uma pessoa que não é operador da Sinergia (só se a Q14.7 liberar operadores de parceiro), **quando** abre a retaguarda, **então** não vê "Parceiros" e a rota é bloqueada. (RN-03)
@@ -240,14 +240,14 @@ Cada história tem **Cartão** (quem quer o quê e para quê), **Conversa** (o q
 
 **Confirmação.**
 
-- **a. Dado** dois parceiros com empresas diferentes, **quando** uma pessoa entra pelo subdomínio do parceiro A, **então** nenhuma tela, lista, busca ou aviso mostra empresa, conta ou usuário do parceiro B. (RN-05)
+- **a. Dado** dois parceiros com empresas diferentes, **quando** uma pessoa entra pelo domínio do parceiro A, **então** nenhuma tela, lista, busca ou aviso mostra empresa, conta ou usuário do parceiro B. (RN-05)
 - **b. Dado** uma conta do parceiro B, **quando** a pessoa logada pelo parceiro A tenta abri-la por endereço ou por pedido direto ao servidor, **então** é recusada e a resposta não diz se a conta existe. (RN-05)
 - **c. Dado** os perfis, usuários e históricos de um parceiro, **quando** o outro parceiro abre as telas equivalentes, **então** vê só os dele. (RN-05)
 - **d. Dado** um operador de parceiro (só se a Q14.7 liberar), **quando** abre a retaguarda, **então** enxerga só o parceiro dele. (RN-05)
 
 ### F14.2 · Subdomínio e marca por parceiro
 
-#### H14.4 Entrar pelo subdomínio do parceiro
+#### H14.4 Entrar pelo domínio do parceiro
 
 **Cartão.** Como pessoa de uma empresa, quero abrir o endereço do meu banco e ver a marca dele, para saber que estou no lugar certo.
 
@@ -259,9 +259,9 @@ Cada história tem **Cartão** (quem quer o quê e para quê), **Conversa** (o q
 
 **Confirmação.**
 
-- **a. Dado** o parceiro Aurora com subdomínio `aurora`, **quando** abro `aurora.sinergia.com.br`, **então** o login mostra o logo, o nome, as cores, a imagem e o layout do Aurora, vindos do CMS. (RN-06)
+- **a. Dado** o parceiro Aurora com domínio `aurora.sinergia.com.br` (formato da demo), **quando** abro esse endereço, **então** o login mostra o logo, o nome, as cores, a imagem e o layout do Aurora, vindos do CMS. (RN-06)
 - **b. Dado** dois parceiros com marcas diferentes, **quando** abro os dois endereços, **então** cada login mostra só a marca do seu parceiro, sem nada do outro. (RN-06, RN-05)
-- **c. Dado** que entrei pelo subdomínio de um parceiro, **quando** uso o banco (menu, Home, comprovantes), **então** logo e cores são os desse parceiro em todas as telas. (RN-06)
+- **c. Dado** que entrei pelo domínio de um parceiro, **quando** uso o banco (menu, Home, comprovantes), **então** logo e cores são os desse parceiro em todas as telas. (RN-06)
 - **d. Dado** que mudo a marca do parceiro no CMS, **quando** recarrego o login, **então** a marca nova aparece sem publicar o IB de novo. (RN-06)
 - **e. Dado** uma marca sem algum item (por exemplo, sem logo), **quando** o login abre, **então** aparece o espaço neutro do logo, nunca um item de outro parceiro. (RN-06, RN-05)
 
@@ -276,9 +276,9 @@ Cada história tem **Cartão** (quem quer o quê e para quê), **Conversa** (o q
 
 **Confirmação.**
 
-- **a. Dado** um subdomínio que não existe, **quando** abro o endereço, **então** vejo uma página sem marca, com o símbolo de indisponibilidade, dizendo que o endereço não foi encontrado, sem formulário de login e sem lista de parceiros. (RN-07)
+- **a. Dado** um domínio que não existe, **quando** abro o endereço, **então** vejo uma página de endereço não encontrado, sem login e sem lista de parceiros; que ela também seja sem marca e com o símbolo de indisponibilidade é **proposta** (a resposta e do Tide trata só da suspensão). (RN-07)
 - **b. Dado** essa página, **quando** leio o texto, **então** ele não revela quais parceiros existem. (RN-07, RN-05)
-- **c. Dado** um parceiro suspenso, **quando** abro o subdomínio dele, **então** vejo a mesma página de indisponibilidade, sem login e sem marca. (RN-07)
+- **c. Dado** um parceiro suspenso, **quando** abro o domínio dele, **então** vejo a mesma página de indisponibilidade, sem login e sem marca. (RN-07)
 
 ### F14.3 · Escolha de conta no login
 
@@ -320,7 +320,7 @@ Cada história tem **Cartão** (quem quer o quê e para quê), **Conversa** (o q
 
 - **a. Dado** um Master, **quando** abro "Novo usuário" e chego ao passo 2, **então** escolho o tipo de acesso; para Operador vejo a matriz com as linhas e as quatro permissões, e para Master não vejo matriz. (RN-29, RN-30, RN-31)
 - **b. Dado** um Operador, **quando** marco as permissões e confirmo com senha e token, **então** ele passa a ter só o que marquei, a mudança vale no próximo login (Q14.10) e o Histórico mostra quem, quando e o que mudou (de → para). (RN-30, RN-18, RN-25, RN-26)
-- **c. Dado** a matriz, **quando** marco Incluir, Alterar ou Aprovar numa linha sem Visualizar, **então** o banco marca Visualizar junto e avisa. A exceção é Cobrança › Emissão, que só tem Incluir. (RN-16, RN-37)
+- **c. Dado** a matriz, **quando** marco Incluir/alterar/excluir ou Aprovar numa linha sem Visualizar, **então** o banco marca Visualizar junto e avisa. Para o "Alterar" de Limites vale **[aberto]**, proposta: marca também. A exceção é Cobrança › Emissão, que só tem Incluir. (RN-16, RN-37)
 - **d. Dado** a matriz, **quando** olho a coluna "Alterar", **então** ela existe só na linha Limites; nas outras linhas a célula é "não se aplica". (RN-36)
 - **e. Dado** um Operador sem nenhuma permissão marcada, **quando** confirmo, **então** o banco avisa que ele terá só o mínimo de todos (Q14.8) e pede uma segunda confirmação. (RN-40)
 - **f. Dado** um usuário Master, **quando** abro as permissões dele, **então** vejo "Acesso completo a todas as funcionalidades" e nenhuma matriz. (RN-29)
@@ -522,7 +522,7 @@ Cada regra traz a origem (Tide, Existente, Proposta ou Pendente) e as histórias
 
 ### Endereço e marca
 
-- **RN-06.** O subdomínio identifica o parceiro e a marca dele (logo, nome, cores, imagens e layout do login) vem do CMS, nunca do navegador. Origem: Tide e Existente (decisão de 14/12). Histórias: H14.4.
+- **RN-06.** O domínio identifica o parceiro e a marca dele (logo, nome, cores, imagens e layout do login) vem do CMS, nunca do navegador. Origem: Tide e Existente (decisão de 14/12). Histórias: H14.4.
 - **RN-07.** Em endereço desconhecido ou de parceiro suspenso, aparece uma página **sem nenhuma marca** (só um símbolo de indisponibilidade) e sem login. Origem: Tide (Q14.11, resposta e). Histórias: H14.5.
 
 ### Entrada e contas
@@ -539,7 +539,7 @@ Cada regra traz a origem (Tide, Existente, Proposta ou Pendente) e as histórias
 - **RN-13.** A matriz dá, por área, até quatro permissões: Visualizar, Incluir/alterar/excluir, Alterar (só em Limites) e Aprovar. As áreas e as telas de cada uma estão na matriz de permissões. Origem: Tide (protótipo; responde a Q14.3). Histórias: H14.7, H14.10.
 - **RN-14.** Sem acesso a uma funcionalidade, o item some do menu e a rota é bloqueada; o servidor também recusa (RN-21). Vale no IB web e no app. Origem: Tide. Histórias: H14.7, H14.10, H14.11, H14.12.
 - **RN-15.** Funcionalidade com telas filhas: sem acesso à funcionalidade, todas as filhas somem e ficam bloqueadas (Pix: Pagar, Cobrar, Ler QR Code, Chaves, Agendado, Extrato Pix e Devolver). Origem: Proposta (o registro da vitrine já liga filhos a pais). Histórias: H14.10, H14.11.
-- **RN-16.** Não se age sobre o que não se vê: Incluir, Alterar e Aprovar numa linha incluem Visualizar da mesma linha, e a matriz marca Visualizar junto. Vale só nas áreas que têm Visualizar; Emissão (só Incluir) e Tarifas (só Visualizar) não marcam nada (RN-37). Desmarcar Visualizar desmarca o resto da área (proposta). Origem: Tide (resposta b) e Proposta. Histórias: H14.7, H14.10.
+- **RN-16.** Não se age sobre o que não se vê: Incluir/alterar/excluir e Aprovar numa linha incluem Visualizar da mesma linha, e a matriz marca Visualizar junto. Se o "Alterar" de Limites também marca Visualizar está **[aberto]** (proposta: sim). Vale só nas áreas que têm Visualizar; Emissão (só Incluir) e Tarifas (só Visualizar) não marcam nada (RN-37). Desmarcar Visualizar desmarca o resto da área (proposta). Origem: Tide (resposta b) e Proposta. Histórias: H14.7, H14.10.
 - **RN-17.** Os 4 perfis fixos (Administrador, Aprovador, Operador e Consulta) e a aba Perfis só de leitura saem. Ficam dois tipos de acesso (RN-29) e a matriz por usuário (RN-30). Na migração dos dados simulados, o Administrador vira Master e os outros viram Operador com a matriz equivalente à atual (`matrizDe`), conferida pelo po-conta. Origem: Existente, que muda no E14 (protótipo). Histórias: H14.7, H14.10.
 - **RN-18.** Mudança de tipo de acesso, de matriz, de alçada ou bloqueio vale para todas as sessões da pessoa e para o web e o app ao mesmo tempo. Passa a valer no **próximo login**; o botão "Encerrar todas as sessões" (retaguarda e Gestão de acessos) cobre o urgente (Q14.10, X8). Origem: Tide. Histórias: H14.7, H14.8, H14.12.
 - **RN-19.** Proteções: o usuário logado não bloqueia nem exclui a si mesmo (Existente); a conta tem sempre pelo menos um Master e a troca de Master é só pela Sinergia (Tide, Q14.8). Origem: Existente e Tide. Histórias: H14.7, H14.8.
@@ -552,7 +552,7 @@ Cada regra traz a origem (Tide, Existente, Proposta ou Pendente) e as histórias
 - **RN-33.** Com Visualizar e sem Incluir, o Operador vê a área (saldo, extrato e consultas, painéis, listas, comprovantes) e não executa: todo botão, campo ou atalho que cria, altera, exclui ou paga fica **oculto**, a rota de ação é bloqueada e o servidor recusa. Exportar, baixar, copiar e compartilhar o que ele já vê são leitura. Origem: Tide (regra) e Proposta (ocultar, e exportar como leitura). Histórias: H14.15.
 - **RN-34.** Incluir, alterar e excluir permite executar tudo o que a linha cobre (criar, editar, excluir, pagar, transferir, emitir), inclusive cancelar agendamentos e devolver Pix. Operação acima da alçada vai para Aprovações (RN-20). Ações sensíveis continuam pedindo senha e token (RN-26). Origem: Tide. Histórias: H14.15.
 - **RN-35.** Aprovar permite aprovar e reprovar o que exige alçada, só nas linhas em que a pessoa o tem (Transacional: transferências e pagamentos; Cobrança › Gestão: instruções de boleto e troca de cedente) e só dentro da alçada dela. "Aprovações" não é uma linha: o item aparece no menu e na Home só para quem tem Aprovar em alguma linha, e para o Master. Origem: Tide (protótipo) e Proposta. Histórias: H14.9, H14.16.
-- **RN-36.** "Alterar" só existe em Limites. Com Visualizar o Operador vê os limites; com Alterar ele pede mudança de limite e muda o horário do período noturno, sempre com senha e token. Alterar inclui Visualizar. Origem: Tide. Histórias: H14.7, H14.15.
+- **RN-36.** "Alterar" só existe em Limites. Com Visualizar o Operador vê os limites; com Alterar ele pede mudança de limite e muda o horário do período noturno, sempre com senha e token. Se Alterar marca Visualizar junto: **[aberto]**, proposta: sim. Origem: Tide. Histórias: H14.7, H14.15.
 - **RN-37.** Cobrança tem duas linhas independentes. **Emissão** (só Incluir): quem a tem emite boleto e vê só o comprovante do que acabou de emitir, sem painel, boletos, protestos, pagadores nem links. **Gestão** (Visualizar, Incluir e Aprovar): quem só tem Visualizar consulta e não emite nem cria instruções. Origem: Tide (protótipo). Histórias: H14.10, H14.15.
 - **RN-38.** Segregação de funções: ninguém aprova o que ele mesmo iniciou, nem o Master; ninguém altera a própria matriz, o próprio tipo de acesso nem a própria alçada; a conta nunca fica sem Master. Origem: Proposta (Q14.16). Histórias: H14.8, H14.16.
 - **RN-40.** Funcionalidade sem linha na matriz (Gestão de acessos, Dados cadastrais, Cartões, Crédito, Multicontas, Documentos) é só do Master até a Q14.15 responder. Os itens do mínimo de todos (Q14.8) ficam fora da matriz e visíveis a todos. Origem: Proposta (decorre de "Operador só o que estiver marcado"; Q14.15 e Q14.8). Histórias: H14.7, H14.10.

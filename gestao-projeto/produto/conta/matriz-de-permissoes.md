@@ -24,7 +24,7 @@ O perfil de acesso é **por usuário** (em cada conta em que ele tem vínculo). 
 | ----- | -------------------------- | ------------------------------------------------------------------------------------------------------ |
 | **V** | Visualizar                 | Somente leitura: vê painéis, listas, saldo, extrato, consultas, comprovantes e pode exportar o que vê. |
 | **I** | Incluir, alterar e excluir | Executa: cria, edita, exclui, paga, transfere, emite. Inclui V da mesma linha (RN-16).                 |
-| **A** | Alterar                    | Só em Limites: muda limites. Inclui V.                                                                 |
+| **A** | Alterar                    | Só em Limites: muda limites. Marcar V junto: **[aberto]**, proposta: sim.                              |
 | **P** | Aprovar                    | Aprova e reprova o que exige alçada, dentro da alçada dela. Inclui V da mesma linha.                   |
 
 ### As seis linhas da matriz (protótipo)
