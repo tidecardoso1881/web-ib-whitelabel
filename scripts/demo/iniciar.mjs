@@ -1,6 +1,6 @@
 import { once } from 'node:events'
 import { createServer } from 'node:net'
-import { mkdtemp, readFile, rm } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { build, preview } from 'vite'
@@ -17,11 +17,30 @@ import { html, json, pagina, servidorPagina } from './paginas.mjs'
 const dados = process.env.DEMO_DADOS
 const pastaCms = dados ?? join(import.meta.dirname, '../../apps/cms/.dados')
 const host = '127.0.0.1'
+// Parceiro de demonstração: a marca Sinergia Soft do design system, gravada no CMS local com ID fixo.
+const idSinergia = 'sinergia-soft'
+// Mesma marca de packages/ui/src/theme/brands (o pacote do tema não roda em Node puro). O IB valida ao carregar.
+const marcaSinergia = {
+  id: idSinergia,
+  name: 'Sinergia Soft',
+  tagline: 'Tecnologia e Inovação',
+  colors: { primary: '#3CC8C1', secondary: '#7FA7FF', base: '#0B1220', baseEnd: '#0D3B40' },
+  logo: {
+    default: '/brands/sinergia-soft/logo.svg',
+    negative: '/brands/sinergia-soft/logo-negativo.svg',
+    symbol: '/brands/sinergia-soft/symbol.svg',
+  },
+  background: { style: 'gradient' },
+  login: { layout: 'split-left' },
+  fonts: { brand: 'Montserrat' },
+  defaultTheme: 'dark',
+}
 const url = (porta) => 'http://' + host + ':' + porta
 const produtos = [
   ['Comercial', 5401, '/'],
   ['Marcas do CMS', 5402, '/'],
   ['Internet Banking', 5403, '/entrar'],
+  ['IB da Sinergia', 5403, '/entrar?marca=' + idSinergia],
   ['Catálogo de componentes', 5403, '/componentes'],
   ['Retaguarda', 5404, '/'],
   ['Caixa de e-mail', 5407, '/'],
@@ -42,6 +61,20 @@ function indice() {
     if (rota === '/api/status') return json(res, await Promise.all(produtos.map(verificar)))
     res.writeHead(404).end()
   })
+}
+
+async function semearSinergia() {
+  const arquivo = join(pastaCms, 'marcas.json')
+  const texto = await readFile(arquivo, 'utf8').catch((erro) => {
+    if (erro.code === 'ENOENT') return '[]'
+    throw erro
+  })
+  const lista = marcaSalvaSchema.array().parse(JSON.parse(texto))
+  if (lista.some((item) => item.id === idSinergia)) return
+  const agora = new Date().toISOString()
+  lista.push({ id: idSinergia, criadaEm: agora, atualizadaEm: agora, marca: marcaSinergia })
+  await mkdir(pastaCms, { recursive: true })
+  await writeFile(arquivo, JSON.stringify(lista))
 }
 
 function leitura() {
@@ -126,6 +159,7 @@ async function iniciar() {
   await Promise.all(configs.map((config) => build(config)))
   await subir(criarCore(repositorioCore(dados)), 5406)
   await subir(criarBff(clienteHttp(url(5406))), 5405)
+  await semearSinergia()
   await subir(leitura(), 5402)
   await subir(criarCaixa(dados ? join(dados, 'mensagens.json') : undefined), 5407)
   for (const [i, { porta, proxy }] of apps.entries()) {
