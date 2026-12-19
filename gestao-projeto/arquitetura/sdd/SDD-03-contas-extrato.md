@@ -35,7 +35,7 @@ Que o cliente (IB web e app) e a Sinergia (retaguarda) vejam **o mesmo saldo e o
 
 ### Entra
 
-1. A tabela `core.conta` completa: empresa, modelo, situação (ativa, bloqueada, encerrada), abertura e encerramento.
+1. A tabela `core.conta` completa: empresa, modelo, situação (em abertura, ativa, bloqueada, encerrada), abertura e encerramento. "Em abertura" vem do Ajuste 01 (cartão P101-PO-AJUSTE-01-ATIVACAO-CONTA).
 2. Saldo contábil, saldo bloqueado e saldo disponível; saldo numa data.
 3. Lançamentos: leitura de um e lista; o formato do lançamento no extrato.
 4. Extrato com filtros (período, canais, tipo, entradas e saídas, valor mínimo e máximo, busca) e paginação, com totais e saldo inicial e final do período.
@@ -102,16 +102,16 @@ Valem os princípios P1 a P8 do SDD-00 (esquema `core`, papel `core_app`, polít
 
 Colunas que **já existem** no SDD-00: `id`, `parceiro_id`, `natureza`, `agencia`, `numero`, `titular`, `situacao`, `saldo_centavos`, `versao`, `criado_em`. Este SDD acrescenta e fecha:
 
-| Coluna               | Tipo          | Regra                                                                                                                                                                            |
-| -------------------- | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `empresa_id`         | `text`        | nulo só quando `natureza = 'interna'`; FK composta (`empresa_id`, `parceiro_id`) → `empresa(id, parceiro_id)` (SDD-01); `CHECK (natureza = 'interna' OR empresa_id IS NOT NULL)` |
-| `modelo`             | `text`        | `NOT NULL DEFAULT 'movimento'`, `CHECK (modelo IN ('movimento','escrow'))` (prints de Gestão de contas, handoff 4.4)                                                             |
-| `categoria`          | `text`        | nulo; nome comercial mostrado no IB (hoje "Conta PJ Empresarial", em `apps/bff/src/sessoes.ts`). Ver D3-12                                                                       |
-| `situacao`           | `text`        | `NOT NULL DEFAULT 'ativa'`, `CHECK (situacao IN ('ativa','bloqueada','encerrada'))` (fecha o "até lá: `ativa`" do SDD-00)                                                        |
-| `situacao_desde`     | `timestamptz` | `NOT NULL DEFAULT now()`                                                                                                                                                         |
-| `bloqueado_centavos` | `bigint`      | `NOT NULL DEFAULT 0`; `CHECK (bloqueado_centavos >= 0)`; `CHECK (natureza = 'interna' OR bloqueado_centavos <= saldo_centavos)`                                                  |
-| `aberta_em`          | `date`        | `NOT NULL`; data contábil da abertura                                                                                                                                            |
-| `encerrada_em`       | `date`        | nulo; `CHECK ((situacao = 'encerrada') = (encerrada_em IS NOT NULL))`                                                                                                            |
+| Coluna               | Tipo          | Regra                                                                                                                                                                                          |
+| -------------------- | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `empresa_id`         | `text`        | nulo só quando `natureza = 'interna'`; FK composta (`empresa_id`, `parceiro_id`) → `empresa(id, parceiro_id)` (SDD-01); `CHECK (natureza = 'interna' OR empresa_id IS NOT NULL)`               |
+| `modelo`             | `text`        | `NOT NULL DEFAULT 'movimento'`, `CHECK (modelo IN ('movimento','escrow'))` (prints de Gestão de contas, handoff 4.4)                                                                           |
+| `categoria`          | `text`        | nulo; nome comercial mostrado no IB (hoje "Conta PJ Empresarial", em `apps/bff/src/sessoes.ts`). Ver D3-12                                                                                     |
+| `situacao`           | `text`        | `NOT NULL DEFAULT 'em_abertura'`, `CHECK (situacao IN ('em_abertura','ativa','bloqueada','encerrada'))` (fecha o "até lá: `ativa`" do SDD-00; `em_abertura` e o padrão vêm do Ajuste 01, C-33) |
+| `situacao_desde`     | `timestamptz` | `NOT NULL DEFAULT now()`                                                                                                                                                                       |
+| `bloqueado_centavos` | `bigint`      | `NOT NULL DEFAULT 0`; `CHECK (bloqueado_centavos >= 0)`; `CHECK (natureza = 'interna' OR bloqueado_centavos <= saldo_centavos)`                                                                |
+| `aberta_em`          | `date`        | `NOT NULL`; data contábil da abertura                                                                                                                                                          |
+| `encerrada_em`       | `date`        | nulo; `CHECK ((situacao = 'encerrada') = (encerrada_em IS NOT NULL))`                                                                                                                          |
 
 Índices novos: (`parceiro_id`, `empresa_id`); (`parceiro_id`, `situacao`). A UQ (`parceiro_id`, `agencia`, `numero`) do SDD-00 continua.
 
@@ -333,7 +333,7 @@ Leitura exige `X-Acesso` ou `X-Motivo` (senão `400 motivo_obrigatorio`; regras 
 | `GET /core/v1/admin/contas/{conta}`                   | —                                                                                               | `200` proposta `contaAdminSchema`                                               | 401, 404                                                                                                      | não existe                                          |
 | `GET /core/v1/admin/contas/{conta}/extrato`           | igual à rota do IB                                                                              | igual à rota do IB                                                              | igual                                                                                                         | não existe                                          |
 | `POST /core/v1/admin/contas`                          | proposta `aberturaContaCoreSchema`                                                              | `201` proposta `contaAdminSchema`                                               | 400, 401, 404 `empresa_inexistente`, 404 `perfil_tarifa_inexistente`, 409 `numero_em_uso`, 409 `chave_em_uso` | não existe (só semente)                             |
-| `POST /core/v1/admin/contas/{conta}/situacao`         | proposta `situacaoContaCoreSchema`                                                              | `200` proposta `contaAdminSchema`                                               | 400, 401, 404, 409 `situacao_invalida`, 422 `conta_com_pendencias`                                            | não existe                                          |
+| `POST /core/v1/admin/contas/{conta}/situacao`         | proposta `situacaoContaCoreSchema`                                                              | `200` proposta `contaAdminSchema`                                               | 400, 401, 404, 409 `situacao_invalida`, 422 `conta_com_pendencias`, 422 `ativacao_pendente` (C-33)            | não existe                                          |
 | `GET /core/v1/admin/contas/{conta}/bloqueios`         | consulta opcional `abertos=true`                                                                | `200` proposta `bloqueioCoreSchema[]`                                           | 401, 404                                                                                                      | não existe                                          |
 | `POST /core/v1/admin/contas/{conta}/bloqueios`        | proposta `novoBloqueioCoreSchema`                                                               | `201` proposta `bloqueioCoreSchema`                                             | 400, 401, 404, 409 `chave_em_uso`, 422 `conta_indisponivel`                                                   | não existe                                          |
 | `POST /core/v1/admin/bloqueios/{bloqueio}/liberacoes` | proposta `liberacaoBloqueioCoreSchema`                                                          | `201` proposta `bloqueioCoreSchema`                                             | 400, 401, 404 `bloqueio_inexistente`, 409 `bloqueio_encerrado`, 422 `valor_acima_do_bloqueado`                | não existe                                          |
@@ -352,7 +352,8 @@ Arquivo novo proposto: `packages/contratos/src/core-extrato.ts` (o arquiteto cri
 
 ```ts
 // Situação e modelo da conta (3.1).
-export const situacaoContaSchema = z.enum(['ativa', 'bloqueada', 'encerrada'])
+// 'em_abertura': Ajuste 01 (P101-PO-AJUSTE-01-ATIVACAO-CONTA), regra C-33.
+export const situacaoContaSchema = z.enum(['em_abertura', 'ativa', 'bloqueada', 'encerrada'])
 export const modeloContaSchema = z.enum(['movimento', 'escrow'])
 
 // Saldo (3.1). disponivelCentavos = saldoCentavos - bloqueadoCentavos.
@@ -590,8 +591,8 @@ Numeradas como **C-NN** (contas) para não colidir com R-01 a R-23 do SDD-00, qu
 
 **Situação da conta**
 
-- **C-01.** Situações: `ativa` (movimenta), `bloqueada` (aceita **crédito**, recusa **débito** pedido pelo cliente ou pela retaguarda, exceto cobrança de tarifa, C-19; ver D3-02), `encerrada` (não aceita lançamento nenhum). Lançar em conta fora do permitido: `422 conta_indisponivel` (R-12 do SDD-00 fica refinada por esta regra).
-- **C-02.** Transições permitidas: `ativa → bloqueada`, `bloqueada → ativa`, `ativa → encerrada`, `bloqueada → encerrada`. **`encerrada` é final**: pedido de sair dela é `409 situacao_invalida`. Pedir a situação em que a conta já está também é `409 situacao_invalida` (evita trilha vazia).
+- **C-01.** Situações: `em_abertura` (proposta salva pela Sinergia, ainda **sem movimentação real**: não aceita lançamento nenhum, nem crédito nem débito; C-33), `ativa` (movimenta), `bloqueada` (aceita **crédito**, recusa **débito** pedido pelo cliente ou pela retaguarda, exceto cobrança de tarifa, C-19; ver D3-02), `encerrada` (não aceita lançamento nenhum). Lançar em conta fora do permitido: `422 conta_indisponivel` (R-12 do SDD-00 fica refinada por esta regra).
+- **C-02.** Transições permitidas: `em_abertura → ativa` (só com a C-33 cumprida), `em_abertura → encerrada` (desistência da abertura), `ativa → bloqueada`, `bloqueada → ativa`, `ativa → encerrada`, `bloqueada → encerrada`. **`encerrada` é final**: pedido de sair dela é `409 situacao_invalida`. Pedir a situação em que a conta já está também é `409 situacao_invalida` (evita trilha vazia).
 - **C-03.** Encerrar exige, com a conta travada: saldo 0, bloqueado 0, nenhuma tarifa pendente e nenhum agendamento futuro (consulta ao módulo do SDD-04; até ele existir, a condição é verdadeira). Faltando qualquer uma: `422 conta_com_pendencias`, com `detalhes` dizendo quais (`saldo`, `bloqueio`, `tarifa_pendente`, `agendamento`), sem valores.
 - **C-04.** Conta `encerrada` continua legível para sempre (extrato, saldo 0, tarifas) **na retaguarda**: nada é apagado (P4). No IB ela não é lida: toda rota do IB com `{conta}` de uma conta `encerrada` devolve `404 conta_inexistente`, a conta não aparece na lista de contas e fica fora do consolidado (C-23 a C-25); por isso a C-22 nunca aceita o vínculo de conta encerrada no IB. Segue a recomendação da D3-03; se o Tide escolher a alternativa da D3-03, esta regra, a C-22 e o TC-07 mudam juntos.
 - **C-05.** Empresa suspensa (Q14.11) não muda a situação da conta: o bloqueio é no login e no BFF (SDD-01). O core recusa as rotas do IB para contas de empresa suspensa com `404 conta_inexistente` (mesmo corpo de conta inexistente) e continua atendendo a retaguarda.
@@ -632,14 +633,20 @@ Numeradas como **C-NN** (contas) para não colidir com R-01 a R-23 do SDD-00, qu
 **Bloqueio de saldo**
 
 - **C-26.** Bloquear: com a conta travada, `valor_bloqueado = min(valorSolicitado, disponível)`; grava o bloqueio e soma em `conta.bloqueado_centavos`. Se o disponível for 0, grava com `valor_bloqueado = 0` (a ordem fica registrada) e a resposta mostra `valorBloqueadoCentavos: 0`. O que faltou **não** é bloqueado depois automaticamente (D3-05).
-- **C-27.** Só se bloqueia em conta `ativa` ou `bloqueada`; conta `encerrada`: `422 conta_indisponivel`.
+- **C-27.** Só se bloqueia em conta `ativa` ou `bloqueada`; conta `encerrada` (ou `em_abertura`, que não tem saldo, C-33): `422 conta_indisponivel`.
 - **C-28.** Liberar: com a conta travada, `valor` (ou o restante, se ausente) tem de ser `<= restante` do bloqueio (`422 valor_acima_do_bloqueado`); bloqueio com restante 0: `409 bloqueio_encerrado`. Subtrai de `conta.bloqueado_centavos`.
 - **C-29.** Invariante: para toda conta, `bloqueado_centavos = soma(valor_bloqueado_centavos) − soma(liberações)` dos seus bloqueios, e `0 <= bloqueado_centavos <= saldo_centavos`. A conferência diária do SDD-00 (9.3, item 4) passa a conferir também esta.
 - **C-30.** Bloqueio é dado da conta e não de outro parceiro: `{bloqueio}` de outro parceiro é `404 bloqueio_inexistente`.
 
 **Abertura**
 
-- **C-31.** Abrir: a empresa tem de existir no parceiro (`404 empresa_inexistente`); o perfil de tarifa informado, ou o `perfilPadrao` da configuração, tem de existir no parceiro e ter versão vigente hoje (`404 perfil_tarifa_inexistente`). Na mesma transação: `conta` (`situacao = 'ativa'`, `aberta_em` = hoje, saldo 0, versão 0), `conta_perfil_tarifa` com `desde` = hoje (exceção a C-16: na abertura vale no próprio dia), idempotência e trilha. Número: D3-11; número repetido na agência: `409 numero_em_uso`.
+- **C-31.** Abrir: a empresa tem de existir no parceiro (`404 empresa_inexistente`); o perfil de tarifa informado, ou o `perfilPadrao` da configuração, tem de existir no parceiro e ter versão vigente hoje (`404 perfil_tarifa_inexistente`). Na mesma transação: `conta` (`situacao = 'em_abertura'`, conforme a C-33; `aberta_em` = hoje, saldo 0, versão 0), `conta_perfil_tarifa` com `desde` = hoje (exceção a C-16: na abertura vale no próprio dia), idempotência e trilha. Número: D3-11; número repetido na agência: `409 numero_em_uso`.
+
+**Condições para movimentar a conta PJ (Ajuste 01, decisão do Tide de 19/12/2026; cartão P101-PO-AJUSTE-01-ATIVACAO-CONTA; histórias H19.3 e H14.2)**
+
+- **C-33.** Toda conta de cliente aberta pela retaguarda nasce `em_abertura` e **não movimenta dinheiro de verdade** enquanto estiver assim: nenhum lançamento (crédito, débito, tarifa, mensalidade, bloqueio) é aceito (`422 conta_indisponivel`). Ela só passa a `ativa` por um pedido da retaguarda (`POST /admin/contas/{conta}/situacao` com `ativa`), e o core, com a conta travada, confere a R-35 do SDD-01: empresa titular com a validação concluída **e** pelo menos um Master válido com poderes confirmados **para esta conta**. Faltando qualquer uma: `422 ativacao_pendente`, com `detalhes` dizendo o que falta (`validacao_empresa`, `poderes_master`), e a situação não muda. Parceiro ativo e habilitado não supre a validação da empresa. A conta não passa a `ativa` sozinha quando as condições se cumprem: alguém da Sinergia pede; quem pode pedir é dúvida para o Tide (D-15 do SDD-01).
+- **C-34.** Conta `em_abertura` pode ser **salva e editada** pela retaguarda com dados incompletos (validação pendente, Master sem poderes confirmados): é assim que a Sinergia guarda uma proposta que ainda não terminou (R-36 do SDD-01). No IB ela não está disponível: não aparece como conta que se possa escolher (SDD-01, R-18 e R-19, "conta não ativa") e não entra no consolidado. Na retaguarda, a lista de contas mostra a situação "Em abertura" e o que falta.
+- **C-35.** Contas `ativa` da semente de demonstração (10.1) usam validações marcadas com dados fictícios (R-37 do SDD-01). Isso **não é prova de validação real** e nenhum importador leva essas marcações para outro ambiente.
 
 **Gerais**
 
@@ -675,22 +682,23 @@ Vale o roteiro 6.1 do SDD-00 (transação `READ COMMITTED`, `SELECT ... FOR UPDA
 
 Formato e códigos do SDD-00 (seção 7) continuam. Códigos novos deste SDD:
 
-| HTTP | `erro`                      | Mensagem                                         | Quando                                                  | O BFF traduz para           |
-| ---- | --------------------------- | ------------------------------------------------ | ------------------------------------------------------- | --------------------------- |
-| 404  | `lancamento_inexistente`    | Lançamento não encontrado.                       | `{id}` não é da conta (ou não existe)                   | `404 nao-encontrado` (hoje) |
-| 404  | `empresa_inexistente`       | Empresa não encontrada.                          | C-31                                                    | só retaguarda               |
-| 404  | `perfil_tarifa_inexistente` | Perfil de tarifa não encontrado.                 | C-31, troca de perfil                                   | só retaguarda               |
-| 404  | `bloqueio_inexistente`      | Bloqueio não encontrado.                         | C-30                                                    | só retaguarda               |
-| 404  | `tarifa_inexistente`        | Tarifa não encontrada.                           | isenção de tarifa que não existe ou é de outro parceiro | só retaguarda               |
-| 409  | `situacao_invalida`         | A conta não pode passar para esta situação.      | C-02                                                    | só retaguarda               |
-| 409  | `numero_em_uso`             | Já existe conta com este número nesta agência.   | C-31                                                    | só retaguarda               |
-| 409  | `nome_em_uso`               | Já existe perfil com este nome.                  | perfil novo com nome repetido no parceiro               | só retaguarda               |
-| 409  | `bloqueio_encerrado`        | Este bloqueio já foi liberado.                   | C-28                                                    | só retaguarda               |
-| 409  | `tarifa_ja_isentada`        | Esta tarifa já foi isentada.                     | C-20                                                    | só retaguarda               |
-| 422  | `conta_com_pendencias`      | A conta tem pendências e não pode ser encerrada. | C-03 (com `detalhes`)                                   | só retaguarda               |
-| 422  | `valor_acima_do_bloqueado`  | Valor acima do saldo bloqueado.                  | C-28                                                    | só retaguarda               |
-| 422  | `vigencia_invalida`         | A nova regra precisa começar depois de hoje.     | C-15, C-16                                              | só retaguarda               |
-| 422  | `tarifa_gratuita`           | Esta tarifa não foi cobrada.                     | C-20                                                    | só retaguarda               |
+| HTTP | `erro`                      | Mensagem                                              | Quando                                                  | O BFF traduz para           |
+| ---- | --------------------------- | ----------------------------------------------------- | ------------------------------------------------------- | --------------------------- |
+| 404  | `lancamento_inexistente`    | Lançamento não encontrado.                            | `{id}` não é da conta (ou não existe)                   | `404 nao-encontrado` (hoje) |
+| 404  | `empresa_inexistente`       | Empresa não encontrada.                               | C-31                                                    | só retaguarda               |
+| 404  | `perfil_tarifa_inexistente` | Perfil de tarifa não encontrado.                      | C-31, troca de perfil                                   | só retaguarda               |
+| 404  | `bloqueio_inexistente`      | Bloqueio não encontrado.                              | C-30                                                    | só retaguarda               |
+| 404  | `tarifa_inexistente`        | Tarifa não encontrada.                                | isenção de tarifa que não existe ou é de outro parceiro | só retaguarda               |
+| 409  | `situacao_invalida`         | A conta não pode passar para esta situação.           | C-02                                                    | só retaguarda               |
+| 409  | `numero_em_uso`             | Já existe conta com este número nesta agência.        | C-31                                                    | só retaguarda               |
+| 409  | `nome_em_uso`               | Já existe perfil com este nome.                       | perfil novo com nome repetido no parceiro               | só retaguarda               |
+| 409  | `bloqueio_encerrado`        | Este bloqueio já foi liberado.                        | C-28                                                    | só retaguarda               |
+| 409  | `tarifa_ja_isentada`        | Esta tarifa já foi isentada.                          | C-20                                                    | só retaguarda               |
+| 422  | `conta_com_pendencias`      | A conta tem pendências e não pode ser encerrada.      | C-03 (com `detalhes`)                                   | só retaguarda               |
+| 422  | `ativacao_pendente`         | A conta ainda não pode movimentar: faltam validações. | C-33 (com `detalhes`; Ajuste 01)                        | só retaguarda               |
+| 422  | `valor_acima_do_bloqueado`  | Valor acima do saldo bloqueado.                       | C-28                                                    | só retaguarda               |
+| 422  | `vigencia_invalida`         | A nova regra precisa começar depois de hoje.          | C-15, C-16                                              | só retaguarda               |
+| 422  | `tarifa_gratuita`           | Esta tarifa não foi cobrada.                          | C-20                                                    | só retaguarda               |
 
 Códigos que **já existem** e ganham uso novo: `422 conta_indisponivel` (C-01, C-27; o BFF dos clientes traduz para `422 limite` com a mensagem "Conta indisponível para movimentação.", fechando o "a confirmar no SDD-03" do SDD-00 7.2); `422 saldo_insuficiente` (C-08, inclusive quando o motivo é o bloqueio, sem dizer isso ao cliente); `409 conflito_versao` (nova versão de perfil, troca de perfil no mesmo dia); `404 conta_inexistente` (C-05, C-22).
 
@@ -814,11 +822,22 @@ Formato Dado / Quando / Então. "[PG]" = exige Postgres; os outros rodam também
 
 ### Abertura e contrato
 
-- **TC-61.** **Dado** uma empresa do parceiro e o perfil padrão configurado, **quando** a retaguarda abre a conta sem `perfilTarifa`, **então** `201`, situação `ativa`, saldo 0, perfil = o padrão desde hoje, trilha `conta.abrir`.
+- **TC-61.** **Dado** uma empresa do parceiro e o perfil padrão configurado, **quando** a retaguarda abre a conta sem `perfilTarifa`, **então** `201`, situação `em_abertura` (C-33; antes do Ajuste 01 era `ativa`), saldo 0, perfil = o padrão desde hoje, trilha `conta.abrir`.
 - **TC-62.** **Dado** uma empresa de outro parceiro, **quando** abre a conta, **então** `404 empresa_inexistente`.
 - **TC-63.** **Dado** a mesma chave K na abertura repetida, **quando** chega, **então** a mesma conta volta com `Idempotent-Replayed: true`, sem conta nova.
 - **TC-64.** **Dado** o registro `rotasCoreV1`, **quando** o OpenAPI é gerado, **então** todas as rotas da seção 4 estão nele, e o teste de conformidade (T-52 do SDD-00) passa para cada uma.
 - **TC-65.** **Dado** os testes de hoje de `apps/bff/src/servidor.test.ts` sobre extrato, **quando** o BFF passa a usar `/extrato` do core (E3), **então** passam sem mudar asserção.
+
+### Condições para movimentar (Ajuste 01, cartão P101-PO-AJUSTE-01-ATIVACAO-CONTA)
+
+- **TC-66.** **Dado** uma conta `em_abertura`, **quando** chega um crédito, um débito, uma tarifa ou um bloqueio, **então** `422 conta_indisponivel` e saldo, lançamentos e tarifas não mudam (C-33).
+- **TC-67.** **Dado** uma conta `em_abertura` com a empresa pendente e o Master com poderes confirmados, **quando** a retaguarda pede `ativa`, **então** `422 ativacao_pendente` com `detalhes` só com `validacao_empresa`.
+- **TC-68.** **Dado** a empresa validada e o único Master sem poderes confirmados, **quando** pede `ativa`, **então** `422 ativacao_pendente` com `detalhes` só com `poderes_master`.
+- **TC-69.** **Dado** a empresa validada e um Master em `convite` com poderes confirmados para esta conta, **quando** pede `ativa`, **então** `200`, `situacao = 'ativa'` e trilha `conta.situacao.alterar` com o motivo.
+- **TC-70.** **Dado** o parceiro ativo e a empresa pendente, **quando** pede `ativa`, **então** `422 ativacao_pendente` (parceiro habilitado não substitui a validação da empresa).
+- **TC-71.** **Dado** a pessoa com poderes confirmados na conta A, **quando** a conta B (mesma pessoa como Master, sem confirmação em B) pede `ativa`, **então** `422 ativacao_pendente` com `poderes_master`.
+- **TC-72.** **Dado** uma conta `em_abertura`, **quando** o Master entra no IB, **então** ela não pode ser escolhida (`422 conta_indisponivel`) e não aparece no consolidado (C-34).
+- **TC-73.** **Dado** uma conta `ativa`, **quando** pede `em_abertura`, **então** `409 situacao_invalida` (C-02).
 
 ---
 
@@ -828,7 +847,7 @@ Formato Dado / Quando / Então. "[PG]" = exige Postgres; os outros rodam também
 
 | Hoje                                                                                                                | Vai para                                                                                                                                                                                                                                            |
 | ------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ContaCore` com `id`, `agencia`, `numero`, `titular`, `saldo` (`apps/core/src/semente.ts`)                          | `core.conta` completa (3.1); a semente ganha empresa, `modelo = 'movimento'`, `situacao = 'ativa'`, `aberta_em`, perfil de tarifa                                                                                                                   |
+| `ContaCore` com `id`, `agencia`, `numero`, `titular`, `saldo` (`apps/core/src/semente.ts`)                          | `core.conta` completa (3.1); a semente ganha empresa, `modelo = 'movimento'`, `situacao = 'ativa'` (com validações de demonstração, C-35), `aberta_em`, perfil de tarifa                                                                            |
 | CNPJ e categoria fixos no BFF (`apps/bff/src/sessoes.ts`, mapa `cadastro`)                                          | CNPJ na empresa (SDD-01); categoria em `conta.categoria`; o BFF para de inventar                                                                                                                                                                    |
 | `GET /core/contas/{id}/lancamentos?de&ate` devolvendo tudo; o BFF filtra, soma e pagina (`apps/bff/src/extrato.ts`) | `GET /core/v1/contas/{conta}/extrato` com filtro, soma e página no core; o BFF só converte centavos ↔ reais e junta futuros                                                                                                                         |
 | Detalhe do lançamento: o BFF baixa a lista e procura (`apps/bff/src/servidor.ts`)                                   | `GET /core/v1/contas/{conta}/lancamentos/{id}`                                                                                                                                                                                                      |
@@ -881,3 +900,4 @@ Nenhuma bloqueia E0 e E1. Cada uma traz a recomendação; até o Tide responder,
 - **D3-13 [aberto] TEF entre contas do mesmo banco é tarifável?** A transferência de hoje do core é TEF; o tarifário simulado tem TED e não tem TEF. **Recomendação:** TEF não é tarifada (não está no catálogo); a TED, quando o SDD-04 trouxer TED para outro banco, chama `registrarUso('ted')`.
 - **D3-14 [aberto] Estorno da operação devolve a tarifa?** **Recomendação:** não automaticamente; a retaguarda isenta (C-20) quando for o caso, com motivo. Assim o estorno do SDD-00 não precisa conhecer tarifa.
 - **D3-15 [aberto] Multicontas para Operador** (Q14.15). **Recomendação:** seguir a RN-40 (só Master) até a resposta; quando liberar para Operador, o core não muda (C-23 já filtra por `extrato.visualizar` em cada conta), só a conferência do BFF.
+- **D3-16 [aberto, dúvida para o Tide] Conta em abertura pode receber dinheiro?** (Ajuste 01, cartão P101-PO-AJUSTE-01-ATIVACAO-CONTA.) A decisão de 19/12 diz que não há movimentação real antes das validações. **Recomendação:** nem crédito nem débito (C-33), porque receber dinheiro de quem ainda não foi validado já é movimentação; o depósito inicial, se houver, entra depois da liberação. Quem libera a conta, a lista de documentos e o enquadramento regulatório ficam com as dúvidas D-14 e D-15 do SDD-01.
