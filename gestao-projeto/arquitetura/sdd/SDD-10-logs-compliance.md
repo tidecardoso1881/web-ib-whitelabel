@@ -106,15 +106,15 @@ erDiagram
 
 Colunas novas ou com regra nova (as outras seguem o SDD-00, 3.2):
 
-| Coluna             | Tipo          | Regra                                                                                                                                             |
-| ------------------ | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ator_tipo`        | `text`        | `NOT NULL`, `CHECK (ator_tipo IN ('vinculo','pessoa','operador','sistema'))` (`pessoa` vem do SDD-01)                                             |
-| `acao`             | `text`        | `NOT NULL`; **só** valores do catálogo (seção 8.1). `CHECK (acao ~ '^[a-z_]+(\.[a-z_]+)*$')` no banco; a lista fechada é conferida no core (R-12) |
-| `motivo`           | `text`        | obrigatório quando `ator_tipo = 'operador'`: `CHECK (ator_tipo <> 'operador' OR motivo IS NOT NULL)`; até 500 caracteres                          |
-| `acesso_id`        | `text`        | **nova**; nulo; FK → `acesso_cliente(id)`; preenchida quando a linha nasce de uma leitura ou ação sob um acesso aberto                            |
-| `categoria_motivo` | `text`        | **nova**; nulo; cópia da categoria do acesso (3.2), para filtrar sem junção                                                                       |
-| `dispositivo`      | `text`        | **nova**; nulo; resumo do agente do navegador ou do app, até 200 caracteres (RN-47 pede "de onde: IP e aparelho")                                 |
-| `quando`           | `timestamptz` | `NOT NULL DEFAULT now()` (do SDD-00); é a hora **do banco**, nunca a enviada pelo BFF                                                             |
+| Coluna             | Tipo          | Regra                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| ------------------ | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ator_tipo`        | `text`        | `NOT NULL`, `CHECK (ator_tipo IN ('vinculo','pessoa','operador','sistema'))` (`pessoa` vem do SDD-01)                                                                                                                                                                                                                                                                                                                            |
+| `acao`             | `text`        | `NOT NULL`; **só** valores do catálogo (seção 8.1). `CHECK (acao ~ '^[a-z_]+(\.[a-z_]+)*$')` no banco; a lista fechada é conferida no core (R-12)                                                                                                                                                                                                                                                                                |
+| `motivo`           | `text`        | obrigatório quando `ator_tipo = 'operador'`, **exceto** nas ações com `exigeMotivo: false` no `catalogoTrilha` (R-12a): `CHECK (ator_tipo <> 'operador' OR motivo IS NOT NULL OR acao IN ('acesso_lista_cliente','acesso_cliente.encerrar','logs.consultar','logs.exportar','trilha.conferir','seguranca.recusa'))`; até 500 caracteres. A lista do `CHECK` é cópia da do catálogo e o teste T-02 confere que as duas são iguais |
+| `acesso_id`        | `text`        | **nova**; nulo; FK → `acesso_cliente(id)`; preenchida quando a linha nasce de uma leitura ou ação sob um acesso aberto                                                                                                                                                                                                                                                                                                           |
+| `categoria_motivo` | `text`        | **nova**; nulo; cópia da categoria do acesso (3.2), para filtrar sem junção                                                                                                                                                                                                                                                                                                                                                      |
+| `dispositivo`      | `text`        | **nova**; nulo; resumo do agente do navegador ou do app, até 200 caracteres (RN-47 pede "de onde: IP e aparelho")                                                                                                                                                                                                                                                                                                                |
+| `quando`           | `timestamptz` | `NOT NULL DEFAULT now()` (do SDD-00); é a hora **do banco**, nunca a enviada pelo BFF                                                                                                                                                                                                                                                                                                                                            |
 
 Índices (os do SDD-00 ficam; trocam a ordem secundária para o cursor da seção 4):
 
@@ -477,6 +477,13 @@ export const catalogoTrilha = {
     area: 'acessos',
     rotulo: 'Tipo de acesso alterado',
     naConta: 'acessos',
+    exigeMotivo: true,
+  },
+  'logs.consultar': {
+    area: 'compliance',
+    rotulo: 'Logs consultados',
+    naConta: null,
+    exigeMotivo: false,
   },
   // ... uma entrada por linha de 8.1
 } as const satisfies Record<
@@ -485,6 +492,8 @@ export const catalogoTrilha = {
     area: z.infer<typeof areaTrilhaSchema>
     rotulo: string
     naConta: 'acessos' | 'sessoes' | 'seguranca' | null
+    /** Linha gravada por operador precisa de motivo? (R-12a). Só vale para `ator_tipo = 'operador'`. */
+    exigeMotivo: boolean
   }
 >
 ```
@@ -528,7 +537,8 @@ Mudanças em schemas que já existem:
 **Trilha de operações e de permissões (RN-25, H14.13)**
 
 - **R-11.** Toda escrita do core grava sua linha na trilha **na mesma transação** (SDD-00 R-16), incluindo as recusas guardadas na idempotência (`operacao.recusar`). Isso cobre a trilha de **operações** (dinheiro, SDD-00 e SDD-03 a SDD-05) e a de **mudanças de permissão e acesso** (SDD-01 e SDD-02).
-- **R-12.** O core só aceita `acao` do catálogo (8.1). Gravar ação fora dele é erro de programação: lança exceção, desfaz a transação e o teste T-02 pega. Ação nova entra pelo contrato (`catalogoTrilha`), com área e rótulo.
+- **R-12.** O core só aceita `acao` do catálogo (8.1). Gravar ação fora dele é erro de programação: lança exceção, desfaz a transação e o teste T-02 pega. Ação nova entra pelo contrato (`catalogoTrilha`), com área, rótulo e `exigeMotivo`.
+- **R-12a.** **Motivo do operador por ação.** Toda linha gravada com `ator_tipo = 'operador'` leva `motivo`, **exceto** as ações com `exigeMotivo: false` no `catalogoTrilha`. A lista fechada dessas exceções na v1 é: `acesso_lista_cliente` (R-06, D-03), `acesso_cliente.encerrar` (encerrar não abre dado; R-09), `logs.consultar` e `logs.exportar` (R-23, D-07), `trilha.conferir` (conferência pedida pela tela, corpo `{}`; 4.3) e `seguranca.recusa` (a recusa pode acontecer justamente porque não havia motivo ou acesso válido; R-17). Nessas ações o core grava o motivo **se** ele veio (por exemplo `X-Acesso` vigente) e grava `null` se não veio; nunca recusa o pedido por falta de motivo. Todas as outras ações do catálogo têm `exigeMotivo: true`: o core confere antes de gravar (sem motivo, `400 entrada_invalida` com `campo: 'X-Motivo'`, e nada é lido nem escrito) e o `CHECK` de 3.1 é a segunda barreira. Ação nova entra com `exigeMotivo: true`, a não ser que o SDD dela justifique a exceção, e a lista do `CHECK` muda na mesma migração.
 - **R-13.** Mudança de permissão registra **de → para** completo do que mudou (H14.13.a): tipo de acesso, situação, e (SDD-02) cada caixa da matriz que mudou como `{ area, permissao, de, para }` e a alçada em centavos. Nunca a matriz inteira quando só uma caixa mudou (ADR-001, 1.4).
 - **R-14.** Toda linha tem `requisicao_id`. Uma mesma requisição que grava várias linhas (troca de Master: promoção, saída, encerramento de sessões) usa o mesmo `requisicao_id`, para o Logs mostrar o conjunto.
 - **R-15.** A trilha guarda **ids**; nomes são resolvidos na consulta (pessoa pelo vínculo, empresa pela razão social atual). Exceção: `alvo.rotulo` de linhas cujo alvo não tem tabela (por exemplo busca sem resultado). Assim o registro não espalha dado pessoal e um nome corrigido aparece corrigido (ver D-11).
@@ -641,6 +651,8 @@ Fonte única: `catalogoTrilha` (4.6). "Na conta" diz em qual filtro do Históric
 
 Os SDDs seguintes **confirmam** os nomes reservados ou os trocam no `catalogoTrilha`; ação fora do catálogo não grava (R-12).
 
+**Motivo do operador (`exigeMotivo`, R-12a):** `false` só em `acesso_lista_cliente`, `acesso_cliente.encerrar`, `logs.consultar`, `logs.exportar`, `trilha.conferir` e `seguranca.recusa`; `true` em todas as outras linhas desta tabela, inclusive as reservadas. A regra só vale para `ator_tipo = 'operador'`; linhas de `vinculo`, `pessoa` e `sistema` não têm motivo.
+
 ### 8.2 O que cada linha tem de responder
 
 | Pergunta      | Coluna                                               |
@@ -682,6 +694,8 @@ Segue a SDD-00, 9.4 e a SDD-01, 8.2. Acrescenta:
 
 - **T-01.** **Dado** o `rotasCoreV1`, **quando** o teste do pacote roda, **então** toda rota tem `dadoCliente` e toda rota `detalhe` tem `alvo`; rota nova sem os campos quebra o teste.
 - **T-02.** **Dado** cada escrita da suíte inteira, **quando** termina, **então** toda `acao` gravada está em `catalogoTrilha`; **dado** um código que tenta gravar `acao = 'inventada'`, **então** a transação é desfeita.
+- **T-02a.** **Dado** o `catalogoTrilha` e a migração da trilha, **quando** o teste roda, **então** a lista do `CHECK` de `motivo` (3.1) é igual às ações com `exigeMotivo: false`; **dado** um `INSERT` direto com `ator_tipo = 'operador'`, `acao = 'vinculo.tipo.alterar'` e `motivo` nulo, **então** o banco recusa; **dado** o mesmo `INSERT` com `acao = 'logs.consultar'`, **então** o banco aceita (R-12a).
+- **T-02b.** **Dado** um operador que pede a troca de tipo de um vínculo (rota que grava `vinculo.tipo.alterar`, SDD-01) sem `X-Motivo`, **quando** o core recebe, **então** `400 entrada_invalida` com `campo: 'X-Motivo'` e nada é gravado (R-05, R-12a).
 
 ### Motivo antes de abrir
 
@@ -698,7 +712,7 @@ Segue a SDD-00, 9.4 e a SDD-01, 8.2. Acrescenta:
 - **T-13.** **Dado** a abertura repetida com a mesma `Idempotency-Key`, **quando** enviada duas vezes, **então** um só acesso, uma só `acesso_cliente.abrir` e `Idempotent-Replayed: true` na segunda.
 - **T-14.** **Dado** a gravação da `acesso_dado_cliente` falhando (simulada), **quando** Ana lê A1 com acesso válido, **então** `503 tente_novamente` e o corpo não contém nenhum dado de A1 (R-07).
 - **T-15.** **Dado** Ana com acesso à A1, **quando** muda o tipo de um vínculo de A1 sem `X-Motivo`, **então** `400 entrada_invalida`; com `X-Motivo`, **então** `200` e a linha `vinculo.tipo.alterar` tem o motivo da ação e o `acesso_id`.
-- **T-16.** **Dado** a lista `GET /admin/parceiros/aurora/empresas` sem motivo, **quando** pedida, **então** `200` e uma linha `acesso_lista_cliente` com `depois.quantidade` e **sem** razão social, CNPJ ou número de conta.
+- **T-16.** **Dado** a lista `GET /admin/parceiros/aurora/empresas` sem motivo, **quando** pedida, **então** `200` e uma linha `acesso_lista_cliente` com `depois.quantidade` e **sem** razão social, CNPJ ou número de conta; a linha tem `motivo` nulo e o `CHECK` de 3.1 aceita, porque `acesso_lista_cliente` tem `exigeMotivo: false` (R-06, R-12a).
 - **T-17.** **Dado** um painel `agregado` por parceiro, **quando** lido, **então** `200` e nenhuma linha na trilha.
 - **T-18.** **Dado** o BFF dos clientes (sessão de P) lendo o extrato de A1, **quando** lê, **então** nenhuma linha na trilha (SDD-00 D-04) e o cabeçalho `X-Acesso`, se enviado, é ignorado.
 - **T-19.** **Dado** Ana abre 31 acessos em 1 hora, **quando** abre o 31º, **então** `201` e o log técnico tem `acessos_em_excesso` com o id de Ana e sem motivo.
@@ -723,7 +737,7 @@ Segue a SDD-00, 9.4 e a SDD-01, 8.2. Acrescenta:
 - **T-29.** **Dado** o filtro `parceiro=aurora`, **quando** consulta, **então** nenhuma linha de `boreal` nem de plataforma; com `parceiro=plataforma`, só linhas sem parceiro.
 - **T-30.** **Dado** o filtro `area=acessos`, **quando** consulta, **então** só ações cuja área no catálogo é `acessos`.
 - **T-31.** **Dado** o filtro `acesso=<id do acesso de Ana>`, **quando** consulta, **então** vê tudo o que esse acesso leu e fez, e só isso.
-- **T-32.** **Dado** cada consulta e exportação de Logs, **quando** feita, **então** há uma linha `logs.consultar` ou `logs.exportar` com os filtros em `depois` e o ator.
+- **T-32.** **Dado** cada consulta e exportação de Logs, **quando** feita, **então** há uma linha `logs.consultar` ou `logs.exportar` com os filtros em `depois` e o ator; o pedido sem `X-Motivo` responde `200` e a linha fica com `motivo` nulo, aceita pelo `CHECK` de 3.1 (`exigeMotivo: false`; R-23, R-12a, D-07).
 - **T-33.** **Dado** o pedido de titular de P, **quando** Ana lê `GET /admin/pessoas/P/trilha` com acesso à pessoa, **então** vê as linhas em que P é ator (`pessoa:P` e os vínculos de P em `aurora` e `boreal`) ou alvo, e nenhuma de outra pessoa.
 
 ### Exportação
@@ -749,7 +763,7 @@ Segue a SDD-00, 9.4 e a SDD-01, 8.2. Acrescenta:
 - **T-46.** [PG] **Dado** a transação T1 que insere `seq = 10` e demora 40 s para confirmar, e T2 que insere `seq = 11` e confirma logo, **quando** a selagem roda 1 minuto depois, **então** não sela nenhuma das duas antes de 5 minutos e, depois, sela as duas no mesmo lote; a conferência dá `ok`.
 - **T-47.** [PG] **Dado** a trilha selada, **quando** uma linha é alterada à mão (como dono) e a conferência roda, **então** `trilha_conferencia.resultado = 'divergente'`, `primeiro_selo_divergente` aponta o lote e o log técnico tem `trilha_divergente`. (Amplia a T-42 do SDD-00.)
 - **T-48.** **Dado** uma conferência `ok`, **quando** termina, **então** o log técnico tem `trilha_ancora` com o mesmo hash de `trilha_conferencia.hash_ancora`.
-- **T-49.** **Dado** uma conferência em andamento, **quando** a retaguarda pede outra, **então** `409 conferencia_em_andamento`.
+- **T-49.** **Dado** uma conferência em andamento, **quando** a retaguarda pede outra, **então** `409 conferencia_em_andamento`. A primeira, pedida com corpo `{}` e sem `X-Motivo`, gravou `trilha.conferir` com `motivo` nulo (R-12a).
 - **T-50.** [PG] **Dado** o papel `core_app`, **quando** tenta `UPDATE` ou `DELETE` em `trilha`, `trilha_selo`, `trilha_conferencia`, ou `UPDATE` em `acesso_cliente.motivo`, **então** `permission denied`.
 
 ### Dados sensíveis
