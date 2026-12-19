@@ -466,6 +466,8 @@ export const aberturaContaCoreSchema = z.strictObject({
 export const situacaoContaCoreSchema = z.strictObject({
   situacao: situacaoContaSchema,
   motivo: textoSchema,
+  // Ajuste 05 (P105-PO-AJUSTE-05-OPERADOR-ATIVACAO), C-37: obrigatório só em em_abertura → ativa.
+  referenciaEvidencias: textoSchema.optional(),
 })
 export const filtrosContasAdminSchema = z.strictObject({
   parceiro: identificadorSchema.optional(), // X3: coluna e filtro de Parceiro
@@ -644,9 +646,15 @@ Numeradas como **C-NN** (contas) para não colidir com R-01 a R-23 do SDD-00, qu
 
 **Condições para movimentar a conta PJ (Ajuste 01, decisão do Tide de 19/12/2026; cartão P101-PO-AJUSTE-01-ATIVACAO-CONTA; histórias H19.3 e H14.2)**
 
-- **C-33.** Toda conta de cliente aberta pela retaguarda nasce `em_abertura` e **não movimenta dinheiro de verdade** enquanto estiver assim: nenhum lançamento (crédito, débito, tarifa, mensalidade, bloqueio) é aceito (`422 conta_indisponivel`). Ela só passa a `ativa` por um pedido da retaguarda (`POST /admin/contas/{conta}/situacao` com `ativa`), e o core, com a conta travada, confere a R-35 do SDD-01: empresa titular com a validação concluída **e** pelo menos um Master válido com poderes confirmados **para esta conta**. Faltando qualquer uma: `422 ativacao_pendente`, com `detalhes` dizendo o que falta (`validacao_empresa`, `poderes_master`), e a situação não muda. Parceiro ativo e habilitado não supre a validação da empresa. A conta não passa a `ativa` sozinha quando as condições se cumprem: alguém da Sinergia pede; quem pode pedir é dúvida para o Tide (D-15 do SDD-01).
+- **C-33.** Toda conta de cliente aberta pela retaguarda nasce `em_abertura` e **não movimenta dinheiro de verdade** enquanto estiver assim: nenhum lançamento (crédito, débito, tarifa, mensalidade, bloqueio) é aceito (`422 conta_indisponivel`). Ela só passa a `ativa` por um pedido da retaguarda (`POST /admin/contas/{conta}/situacao` com `ativa`), e o core, com a conta travada, confere a R-35 do SDD-01: empresa titular com a validação concluída **e** pelo menos um Master válido com poderes confirmados **para esta conta**. Faltando qualquer uma: `422 ativacao_pendente`, com `detalhes` dizendo o que falta (`validacao_empresa`, `poderes_master`), e a situação não muda. Parceiro ativo e habilitado não supre a validação da empresa. A conta não passa a `ativa` sozinha quando as condições se cumprem: um operador autorizado da Sinergia pede (C-36, Ajuste 05).
 - **C-34.** Conta `em_abertura` pode ser **salva e editada** pela retaguarda com dados incompletos (validação pendente, Master sem poderes confirmados): é assim que a Sinergia guarda uma proposta que ainda não terminou (R-36 do SDD-01). No IB ela não está disponível: não aparece como conta que se possa escolher (SDD-01, R-18 e R-19, "conta não ativa") e não entra no consolidado. Na retaguarda, a lista de contas mostra a situação "Em abertura" e o que falta.
 - **C-35.** Contas `ativa` da semente de demonstração (10.1) usam validações marcadas com dados fictícios (R-37 do SDD-01). Isso **não é prova de validação real** e nenhum importador leva essas marcações para outro ambiente.
+
+**Quem registra a ativação da conta PJ na v1 (Ajuste 05, decisão do Tide de 19/12/2026; cartão P105-PO-AJUSTE-05-OPERADOR-ATIVACAO; história H19.3)**
+
+- **C-36.** Na retaguarda da Sinergia, **o mesmo operador**, se autorizado, pode conferir o cadastro (validação da empresa e poderes do Master) e registrar a ativação da conta (`em_abertura → ativa`). **Não há segunda aprovação obrigatória** no fluxo padrão da v1: a ativação não é um tipo de solicitação do SDD-08 e o core não recusa o pedido porque quem o faz foi quem validou ou confirmou. As travas continuam as da C-33: conta incompleta fica salva em abertura (C-34), e com validação pendente ou poderes do Master não confirmados a resposta é `422 ativacao_pendente`. Quem é "operador autorizado" é a caixa da retaguarda (SDD-B3, 4.5.2 e DR-20).
+- **C-37.** A ativação deixa registrado, na trilha `conta.situacao.alterar` (8.1): **quem** registrou (o operador, ator da trilha), **quando** (data e hora da trilha), **a decisão** (`situacao` de `em_abertura` para `ativa`, com o motivo) e a **referência às evidências** conferidas (`referenciaEvidencias`, texto obrigatório só nesta transição; faltando: `400 entrada_invalida`). O core guarda a referência, não os documentos; o formato dela é a D3-17.
+- **C-38.** Essa regra é uma **decisão de produto** para a v1 e **não dispensa** nenhuma exigência que se aplique à operação real (documentos, verificações, conformidade, enquadramento regulatório): esses pontos continuam abertos na DR-20 do SDD-B3 e nas D-14 e D-15 do SDD-01. Ela também **não muda** o workflow de aprovação do parceiro (X9, SDD-08), que segue com os aprovadores dele.
 
 **Gerais**
 
@@ -713,7 +721,7 @@ Códigos que **já existem** e ganham uso novo: `422 conta_indisponivel` (C-01, 
 | `acao`                        | Quando                                                           | `alvo_tipo` / `alvo_id` | `antes` / `depois` (só o que mudou)                                                |
 | ----------------------------- | ---------------------------------------------------------------- | ----------------------- | ---------------------------------------------------------------------------------- |
 | `conta.abrir`                 | C-31                                                             | `conta` / id            | `depois`: empresa, agência, número, modelo, perfil                                 |
-| `conta.situacao.alterar`      | C-02                                                             | `conta` / id            | `situacao`                                                                         |
+| `conta.situacao.alterar`      | C-02                                                             | `conta` / id            | `situacao`; na ativação, `depois` traz também `referenciaEvidencias` (C-37)        |
 | `bloqueio.criar`              | C-26                                                             | `bloqueio` / id         | `depois`: tipo, solicitado, bloqueado, referência; e `bloqueado_centavos` da conta |
 | `bloqueio.liberar`            | C-28                                                             | `bloqueio` / id         | restante e `bloqueado_centavos` da conta                                           |
 | `tarifa.perfil.criar`         | perfil novo                                                      | `perfil_tarifa` / id    | `depois`: nome e versão 1                                                          |
@@ -839,6 +847,12 @@ Formato Dado / Quando / Então. "[PG]" = exige Postgres; os outros rodam também
 - **TC-72.** **Dado** uma conta `em_abertura`, **quando** o Master entra no IB, **então** ela não pode ser escolhida (`422 conta_indisponivel`) e não aparece no consolidado (C-34).
 - **TC-73.** **Dado** uma conta `ativa`, **quando** pede `em_abertura`, **então** `409 situacao_invalida` (C-02).
 
+### Quem registra a ativação (Ajuste 05, cartão P105-PO-AJUSTE-05-OPERADOR-ATIVACAO)
+
+- **TC-74.** **Dado** uma conta `em_abertura` em que o **mesmo operador** marcou a validação da empresa e confirmou os poderes do Master, **quando** esse operador pede `ativa` com motivo e `referenciaEvidencias`, **então** `200`, `situacao = 'ativa'`, nenhuma solicitação do SDD-08 é aberta e a trilha `conta.situacao.alterar` tem o operador como ator, a data, a situação antes e depois, o motivo e a referência (C-36, C-37).
+- **TC-75.** **Dado** uma conta `em_abertura` com tudo conferido, **quando** pede `ativa` sem `referenciaEvidencias`, **então** `400 entrada_invalida` e a situação não muda (C-37).
+- **TC-76.** **Dado** o mesmo operador e uma conta com validação pendente, **quando** pede `ativa` com referência, **então** `422 ativacao_pendente` (C-33 vale igual, com ou sem segunda pessoa).
+
 ---
 
 ## 10. Migração do que o core simulado já faz (`apps/core`)
@@ -900,4 +914,5 @@ Nenhuma bloqueia E0 e E1. Cada uma traz a recomendação; até o Tide responder,
 - **D3-13 [aberto] TEF entre contas do mesmo banco é tarifável?** A transferência de hoje do core é TEF; o tarifário simulado tem TED e não tem TEF. **Recomendação:** TEF não é tarifada (não está no catálogo); a TED, quando o SDD-04 trouxer TED para outro banco, chama `registrarUso('ted')`.
 - **D3-14 [aberto] Estorno da operação devolve a tarifa?** **Recomendação:** não automaticamente; a retaguarda isenta (C-20) quando for o caso, com motivo. Assim o estorno do SDD-00 não precisa conhecer tarifa.
 - **D3-15 [aberto] Multicontas para Operador** (Q14.15). **Recomendação:** seguir a RN-40 (só Master) até a resposta; quando liberar para Operador, o core não muda (C-23 já filtra por `extrato.visualizar` em cada conta), só a conferência do BFF.
-- **D3-16 [aberto, dúvida para o Tide] Conta em abertura pode receber dinheiro?** (Ajuste 01, cartão P101-PO-AJUSTE-01-ATIVACAO-CONTA.) A decisão de 19/12 diz que não há movimentação real antes das validações. **Recomendação:** nem crédito nem débito (C-33), porque receber dinheiro de quem ainda não foi validado já é movimentação; o depósito inicial, se houver, entra depois da liberação. Quem libera a conta, a lista de documentos e o enquadramento regulatório ficam com as dúvidas D-14 e D-15 do SDD-01.
+- **D3-16 [aberto, dúvida para o Tide] Conta em abertura pode receber dinheiro?** (Ajuste 01, cartão P101-PO-AJUSTE-01-ATIVACAO-CONTA.) A decisão de 19/12 diz que não há movimentação real antes das validações. **Recomendação:** nem crédito nem débito (C-33), porque receber dinheiro de quem ainda não foi validado já é movimentação; o depósito inicial, se houver, entra depois da liberação. A lista de documentos e o enquadramento regulatório ficam com as dúvidas D-14 e D-15 do SDD-01; quem libera foi decidido no Ajuste 05 (C-36: o operador autorizado, sem segunda aprovação obrigatória na v1).
+- **D3-17 [aberto, dúvida para o Tide] Como se escreve a referência às evidências da ativação?** (Ajuste 05, cartão P105-PO-AJUSTE-05-OPERADOR-ATIVACAO; H19.3.) A decisão de 19/12 pede registrar a referência às evidências, sem dizer qual. **Recomendação:** texto livre curto (até 500 caracteres) dizendo onde estão as evidências conferidas (por exemplo, número do protocolo ou pasta do cadastro), sem copiar documento nem dado pessoal para a trilha. Isso **não define** quais documentos são obrigatórios: essa lista segue aberta (DR-20 do SDD-B3, D-14 do SDD-01).
