@@ -1,0 +1,377 @@
+import { z } from 'zod'
+import { identificadorSchema, textoSchema } from './comum.ts'
+import { boletoCoreSchema } from './core-boletos.ts'
+import { centavosPositivosSchema, type CodigoErroCore } from './core-comum.ts'
+import {
+  ajusteCoreSchema,
+  comprovanteCoreSchema,
+  contaCoreSchema,
+  lancamentoCoreSchema,
+  operacaoCoreSchema,
+  periodoCoreSchema,
+  transferenciaCoreSchema,
+} from './core-contas.ts'
+
+// Contratos da fundação do core (SDD-00, 4.3) e registro das rotas da v1 (4.2).
+export * from './core-comum.ts'
+export {
+  operacaoCoreSchema,
+  tiposOperacaoCore,
+  type OperacaoCore,
+  type TipoOperacaoCore,
+} from './core-contas.ts'
+
+/** Estorno de uma operação inteira (R-05, R-10). Só a retaguarda estorna na v1. */
+export const estornoCoreSchema = z.strictObject({
+  operacao: identificadorSchema,
+  motivo: textoSchema,
+})
+
+export const canaisParceiro = ['web', 'app'] as const
+export const produtosParceiro = [
+  'extrato',
+  'transferencias',
+  'pix',
+  'cobranca',
+  'cartoes',
+  'credito',
+] as const
+
+/** Configuração do parceiro (seção 8). Marca, cores e textos ficam no CMS, não aqui. */
+export const configuracaoParceiroSchema = z.strictObject({
+  fuso: z.literal('America/Sao_Paulo'), // único valor aceito na v1 (D-06)
+  banco: z.strictObject({
+    codigo: z.string().regex(/^\d{3}$/),
+    agenciaPadrao: identificadorSchema,
+  }),
+  canais: z.array(z.enum(canaisParceiro)).min(1),
+  produtos: z.array(z.enum(produtosParceiro)),
+  limites: z.strictObject({ valorMaximoOperacaoCentavos: centavosPositivosSchema }),
+})
+/** Nova versão da configuração, com trava otimista em `versaoAtual` (6.3). */
+export const novaConfiguracaoParceiroSchema = z.strictObject({
+  versaoAtual: z.int().nonnegative(),
+  dados: configuracaoParceiroSchema,
+  motivo: textoSchema,
+})
+export const configuracaoParceiroVersaoSchema = z.object({
+  parceiro: identificadorSchema,
+  versao: z.int().positive(),
+  dados: configuracaoParceiroSchema,
+  criadoEm: z.iso.datetime({ offset: true }),
+  criadoPor: identificadorSchema,
+})
+
+// Pedidos e respostas pequenos das rotas da tabela 4.2.
+export const corpoVazioCoreSchema = z.strictObject({})
+export const contaCaminhoCoreSchema = z.strictObject({ conta: identificadorSchema })
+export const boletoCaminhoCoreSchema = z.strictObject({ id: identificadorSchema })
+export const parceiroCaminhoCoreSchema = z.strictObject({ parceiro: identificadorSchema })
+export const filtroBoletosCoreSchema = z.strictObject({
+  status: boletoCoreSchema.shape.status.optional(),
+})
+export const sementeCoreSchema = z.object({ restaurada: z.literal(true) })
+export const saudeCoreSchema = z.object({ ok: z.literal(true), banco: z.literal('ok') })
+export const documentoOpenApiSchema = z
+  .looseObject({ openapi: z.string(), info: z.object({}).loose(), paths: z.object({}).loose() })
+  .describe('Documento OpenAPI 3.1 do core, gerado a partir de rotasCoreV1.')
+
+/** Cabeçalhos de entrada da v1 (4.1). */
+export const cabecalhosCore = {
+  autorizacao: 'Authorization',
+  parceiro: 'X-Parceiro',
+  ator: 'X-Ator',
+  motivo: 'X-Motivo',
+  canal: 'X-Canal',
+  requisicao: 'X-Requisicao',
+  ipOrigem: 'X-Ip-Origem',
+  idempotencia: 'Idempotency-Key',
+} as const
+/** Cabeçalhos de saída da v1 (4.1). */
+export const cabecalhosRespostaCore = {
+  requisicao: 'X-Requisicao',
+  repeticao: 'Idempotent-Replayed',
+  tenteDepois: 'Retry-After',
+} as const
+
+export const atorCoreSchema = z
+  .string()
+  .max(160)
+  .regex(/^(?:vinculo|operador):[A-Za-z0-9_.:-]+$/)
+export const canalCoreSchema = z.enum(canaisParceiro)
+export const motivoCoreSchema = z.string().min(1).max(500)
+
+export type RotaCore = {
+  /** Método HTTP. Escrita é sempre POST na v1. */
+  metodo: 'GET' | 'POST'
+  /** Caminho no formato OpenAPI, com parâmetros entre chaves. */
+  caminho: `/core/v1/${string}`
+  /** Identificador estável (operationId). */
+  id: string
+  resumo: string
+  caminhoParametros?: z.ZodObject
+  consulta?: z.ZodObject
+  pedido?: z.ZodType
+  resposta: z.ZodType
+  status: 200 | 201
+  /** Escrita exige `Idempotency-Key` e `X-Ator` (R-14). */
+  escrita: boolean
+  /** Rota da retaguarda: só com o token da retaguarda (R-21). */
+  admin: boolean
+  /** Exige `X-Parceiro`. Só o documento OpenAPI dispensa. */
+  parceiro: boolean
+  /** A chave de idempotência pode vir no corpo em vez do cabeçalho. */
+  chaveNoCorpo?: boolean
+  /** Só existe com CORE_AMBIENTE=demo (R-23). */
+  somenteDemo?: boolean
+  /** Erros que a rota pode devolver. `erro_interno` vale para todas e não é listado. */
+  erros: readonly CodigoErroCore[]
+}
+
+const errosEscrita = ['entrada_invalida', 'idempotencia_ausente', 'nao_autenticado'] as const
+
+/** Registro das rotas da v1: fonte única para o servidor do core e para o OpenAPI (4.4). */
+export const rotasCoreV1 = [
+  {
+    metodo: 'GET',
+    caminho: '/core/v1/contas/{conta}',
+    id: 'contas.obter',
+    resumo: 'Dados e saldo de uma conta.',
+    caminhoParametros: contaCaminhoCoreSchema,
+    resposta: contaCoreSchema,
+    status: 200,
+    escrita: false,
+    admin: false,
+    parceiro: true,
+    erros: ['nao_autenticado', 'conta_inexistente', 'parceiro_indisponivel'],
+  },
+  {
+    metodo: 'GET',
+    caminho: '/core/v1/contas/{conta}/lancamentos',
+    id: 'contas.lancamentos',
+    resumo: 'Lançamentos de uma conta no período.',
+    caminhoParametros: contaCaminhoCoreSchema,
+    consulta: periodoCoreSchema,
+    resposta: lancamentoCoreSchema.array(),
+    status: 200,
+    escrita: false,
+    admin: false,
+    parceiro: true,
+    erros: ['entrada_invalida', 'nao_autenticado', 'conta_inexistente', 'parceiro_indisponivel'],
+  },
+  {
+    metodo: 'POST',
+    caminho: '/core/v1/transferencias',
+    id: 'transferencias.criar',
+    resumo: 'Transferência entre contas do mesmo parceiro.',
+    pedido: transferenciaCoreSchema,
+    resposta: comprovanteCoreSchema,
+    status: 201,
+    escrita: true,
+    admin: false,
+    parceiro: true,
+    chaveNoCorpo: true,
+    erros: [
+      ...errosEscrita,
+      'produto_indisponivel',
+      'conta_inexistente',
+      'parceiro_indisponivel',
+      'chave_em_uso',
+      'saldo_insuficiente',
+      'saldo_invalido',
+      'valor_acima_do_limite',
+      'conta_indisponivel',
+      'tente_novamente',
+    ],
+  },
+  {
+    metodo: 'POST',
+    caminho: '/core/v1/estornos',
+    id: 'estornos.criar',
+    resumo: 'Estorno de uma operação. Na v1, só com o token da retaguarda.',
+    pedido: estornoCoreSchema,
+    resposta: operacaoCoreSchema,
+    status: 201,
+    escrita: true,
+    admin: true,
+    parceiro: true,
+    erros: [
+      ...errosEscrita,
+      'operacao_inexistente',
+      'chave_em_uso',
+      'ja_estornada',
+      'saldo_insuficiente',
+      'estorno_invalido',
+      'tente_novamente',
+    ],
+  },
+  {
+    metodo: 'GET',
+    caminho: '/core/v1/admin/contas',
+    id: 'admin.contas.listar',
+    resumo: 'Todas as contas do parceiro, para a retaguarda.',
+    resposta: contaCoreSchema.array(),
+    status: 200,
+    escrita: false,
+    admin: true,
+    parceiro: true,
+    erros: ['nao_autenticado'],
+  },
+  {
+    metodo: 'POST',
+    caminho: '/core/v1/admin/ajustes',
+    id: 'admin.ajustes.criar',
+    resumo: 'Ajuste de saldo pela retaguarda.',
+    pedido: ajusteCoreSchema,
+    resposta: lancamentoCoreSchema,
+    status: 201,
+    escrita: true,
+    admin: true,
+    parceiro: true,
+    erros: [
+      ...errosEscrita,
+      'conta_inexistente',
+      'chave_em_uso',
+      'saldo_insuficiente',
+      'saldo_invalido',
+      'conta_indisponivel',
+      'tente_novamente',
+    ],
+  },
+  {
+    metodo: 'GET',
+    caminho: '/core/v1/admin/boletos',
+    id: 'admin.boletos.listar',
+    resumo: 'Boletos do parceiro, com filtro opcional por situação.',
+    consulta: filtroBoletosCoreSchema,
+    resposta: boletoCoreSchema.array(),
+    status: 200,
+    escrita: false,
+    admin: true,
+    parceiro: true,
+    erros: ['entrada_invalida', 'nao_autenticado'],
+  },
+  {
+    metodo: 'POST',
+    caminho: '/core/v1/admin/boletos/{id}/compensar',
+    id: 'admin.boletos.compensar',
+    resumo: 'Simula a compensação de um boleto. Só fora de produção.',
+    caminhoParametros: boletoCaminhoCoreSchema,
+    pedido: corpoVazioCoreSchema,
+    resposta: boletoCoreSchema,
+    status: 200,
+    escrita: true,
+    admin: true,
+    parceiro: true,
+    somenteDemo: true,
+    erros: [
+      ...errosEscrita,
+      'nao_encontrado',
+      'boleto_inexistente',
+      'chave_em_uso',
+      'boleto_cancelado',
+      'tente_novamente',
+    ],
+  },
+  {
+    metodo: 'POST',
+    caminho: '/core/v1/admin/estornos',
+    id: 'admin.estornos.criar',
+    resumo: 'Estorno de uma operação pela retaguarda.',
+    pedido: estornoCoreSchema,
+    resposta: operacaoCoreSchema,
+    status: 201,
+    escrita: true,
+    admin: true,
+    parceiro: true,
+    erros: [
+      ...errosEscrita,
+      'operacao_inexistente',
+      'chave_em_uso',
+      'ja_estornada',
+      'saldo_insuficiente',
+      'estorno_invalido',
+      'tente_novamente',
+    ],
+  },
+  {
+    metodo: 'GET',
+    caminho: '/core/v1/admin/parceiros/{parceiro}/configuracao',
+    id: 'admin.parceiros.configuracao.obter',
+    resumo: 'Versão vigente da configuração do parceiro.',
+    caminhoParametros: parceiroCaminhoCoreSchema,
+    resposta: configuracaoParceiroVersaoSchema,
+    status: 200,
+    escrita: false,
+    admin: true,
+    parceiro: true,
+    erros: ['nao_autenticado', 'parceiro_indisponivel'],
+  },
+  {
+    metodo: 'POST',
+    caminho: '/core/v1/admin/parceiros/{parceiro}/configuracao',
+    id: 'admin.parceiros.configuracao.criar',
+    resumo: 'Grava uma nova versão, já aprovada, da configuração do parceiro.',
+    caminhoParametros: parceiroCaminhoCoreSchema,
+    pedido: novaConfiguracaoParceiroSchema,
+    resposta: configuracaoParceiroVersaoSchema,
+    status: 201,
+    escrita: true,
+    admin: true,
+    parceiro: true,
+    erros: [
+      ...errosEscrita,
+      'parceiro_indisponivel',
+      'chave_em_uso',
+      'conflito_versao',
+      'tente_novamente',
+    ],
+  },
+  {
+    metodo: 'POST',
+    caminho: '/core/v1/admin/semente',
+    id: 'admin.semente.restaurar',
+    resumo: 'Restaura os dados de demonstração.',
+    pedido: corpoVazioCoreSchema,
+    resposta: sementeCoreSchema,
+    status: 200,
+    escrita: true,
+    admin: true,
+    parceiro: true,
+    somenteDemo: true,
+    erros: [...errosEscrita, 'nao_encontrado'],
+  },
+  {
+    metodo: 'GET',
+    caminho: '/core/v1/saude',
+    id: 'saude.obter',
+    resumo: 'Saúde do core e do banco.',
+    resposta: saudeCoreSchema,
+    status: 200,
+    escrita: false,
+    admin: false,
+    parceiro: true,
+    erros: ['tente_novamente'],
+  },
+  {
+    metodo: 'GET',
+    caminho: '/core/v1/openapi.json',
+    id: 'openapi.obter',
+    resumo: 'Este contrato, em OpenAPI 3.1.',
+    resposta: documentoOpenApiSchema,
+    status: 200,
+    escrita: false,
+    admin: false,
+    parceiro: false,
+    erros: [],
+  },
+] as const satisfies readonly RotaCore[]
+
+export type IdRotaCore = (typeof rotasCoreV1)[number]['id']
+
+export type EstornoCore = z.infer<typeof estornoCoreSchema>
+export type ConfiguracaoParceiro = z.infer<typeof configuracaoParceiroSchema>
+export type NovaConfiguracaoParceiro = z.infer<typeof novaConfiguracaoParceiroSchema>
+export type ConfiguracaoParceiroVersao = z.infer<typeof configuracaoParceiroVersaoSchema>
+export type FiltroBoletosCore = z.infer<typeof filtroBoletosCoreSchema>
+export type SaudeCore = z.infer<typeof saudeCoreSchema>
