@@ -42,7 +42,7 @@ Dependência: a Res. BCB 443 remete horários, prazos operacionais, devoluções
 
 **RN-BD-07 — Boleto não encontrado.** Sem registro na base, o pagamento não é feito. Mensagem: "Não encontramos este boleto. Confira o código ou fale com quem o emitiu." _Fonte:_ F5 (material secundário) e lógica da NPC. **[mercado, verificar em F2]**. _Consulta:_ 18/12/2026.
 
-**RN-BD-08 — Consulta e pagamento são passos separados.** Consultar não debita. O resultado da consulta tem identificação própria e validade curta. O core confirma o valor no momento do débito. Se o valor mudou entre a consulta e a confirmação, volta ao usuário com o novo valor antes de debitar. _Fonte:_ decisão de produto (PO), pela natureza dos encargos (RN-BD-12 a 15). Prazo de validade da consulta: **[aberto]** (ver Dúvidas).
+**RN-BD-08 — Consulta e pagamento são passos separados.** Consultar não debita. O resultado da consulta tem identificação própria e validade curta. O core confirma o valor no momento do débito. Se o valor mudou entre a consulta e a confirmação, volta ao usuário com o novo valor antes de debitar. _Fonte:_ decisão de produto (PO), pela natureza dos encargos (RN-BD-12 a 15). Prazo de validade da consulta: **[aberto]** (ver Dúvidas). _Consulta:_ 18/12/2026.
 
 **RN-BD-09 — Quem pode pagar.** Qualquer conta com permissão de pagar e saldo suficiente; o pagador não precisa ser o pagador indicado no boleto. Boleto com CPF ou CNPJ de pagador diferente é pago normalmente, mas o comprovante mostra o pagador do boleto e quem pagou. _Fonte:_ F5 e prática de mercado. **[mercado, verificar em F2]**. _Consulta:_ 18/12/2026.
 
@@ -62,13 +62,13 @@ Dependência: a Res. BCB 443 remete horários, prazos operacionais, devoluções
 
 **RN-BD-16 — Valor máximo por tipo de canal.** A Res. 443 **não** fixa valor mínimo nem máximo de pagamento de boleto. O único valor numérico é o **VR-Boleto de R$ 250.000,00** (art. 19), que decide a liquidação (RN-BD-21). O teto de pagamento no Portal IB é um limite **do banco** (limite de transação e diário da conta), não da norma. _Fonte:_ F1 arts. 16 e 19. **[firme]**. _Consulta:_ 18/12/2026.
 
-**RN-BD-17 — Valor mínimo prático.** Não há valor mínimo regulatório. Valor mínimo de R$ 0,01 é o da moeda; boleto com valor zero após descontos: pagamento recusado pela base, repassar a mensagem. **[aberto]** se o banco quer um piso próprio (ver Dúvidas).
+**RN-BD-17 — Valor mínimo prático.** Não há valor mínimo regulatório. Valor mínimo de R$ 0,01 é o da moeda; boleto com valor zero após descontos: pagamento recusado pela base, repassar a mensagem. _Fonte:_ F1 (a Res. 443 não fixa valor mínimo, lida na íntegra) e decisão de produto (PO). **[aberto]** se o banco quer um piso próprio (ver Dúvidas). _Consulta:_ 18/12/2026.
 
 ## 4. Horário de corte e data de liquidação
 
 **RN-BD-18 — Pagamento a qualquer hora.** Boleto registrado pode ser **pago e aceito a qualquer hora e dia** do calendário, inclusive fim de semana e feriado, pelo pagador; a **liquidação** financeira ocorre no dia útil conforme RN-BD-21. _Fonte:_ mercado (pagamento 24x7 do boleto na NPC), F2. A Res. 443 delega horários à convenção (art. 20, III). **[mercado, verificar o texto da convenção e a data de início]**. _Consulta:_ 18/12/2026.
 
-**RN-BD-19 — Corte do dia.** Pagamento feito até o corte do banco conta como pago **no mesmo dia útil**; depois do corte, a data de pagamento do comprovante é a do dia útil seguinte para fins de liquidação. O corte do banco do parceiro **não** vem da norma. Hipótese de trabalho: seguir o corte da liquidação do arranjo (compensação do boleto), a confirmar. **[aberto]** (ver Dúvidas). Referência de mercado, não regra: bancos usam entre 16h e 22h conforme tipo de boleto (F5).
+**RN-BD-19 — Corte do dia.** Pagamento feito até o corte do banco conta como pago **no mesmo dia útil**; depois do corte, a data de pagamento do comprovante é a do dia útil seguinte para fins de liquidação. O corte do banco do parceiro **não** vem da norma. Hipótese de trabalho: seguir o corte da liquidação do arranjo (compensação do boleto), a confirmar. _Fonte:_ F1 art. 20, III (horários delegados à convenção), F5 e decisão de produto (PO). **[aberto]** (ver Dúvidas). Referência de mercado, não regra: bancos usam entre 16h e 22h conforme tipo de boleto (F5). _Consulta:_ 18/12/2026.
 
 **RN-BD-20 — Boleto vencido em dia não útil.** Boleto que vence em sábado, domingo ou feriado nacional pode ser pago no dia útil seguinte **sem encargos**. O core usa o calendário de dias úteis nacional (Febraban). _Fonte:_ prática Febraban/NPC. **[mercado, verificar em F2/F3]**. _Consulta:_ 18/12/2026.
 
@@ -76,21 +76,21 @@ Dependência: a Res. BCB 443 remete horários, prazos operacionais, devoluções
 
 **RN-BD-22 — Devolução e acerto.** Devoluções e acertos de diferença usam o sistema da liquidação original; feitos pelo STR, até as 12h; quando detectável por automação, até o dia útil seguinte. _Fonte:_ Res. BCB 443, art. 18, §§1º e 2º. **[firme]**. _Consulta:_ 18/12/2026.
 
-**RN-BD-23 — Limite noturno.** O limite reduzido de períodos noturnos (Pix e TED) **não** foi confirmado para boleto. Um blog de banco cita R$ 1.000 entre 20h e 6h para boleto via Pix/TED, mas a Res. 443 não traz isso. Não implementar como regra de norma. _Fonte:_ F5 apenas. **[aberto, verificar em normativos.bcb.gov.br]** (ver Dúvidas).
+**RN-BD-23 — Limite noturno.** O limite reduzido de períodos noturnos (Pix e TED) **não** foi confirmado para boleto. Um blog de banco cita R$ 1.000 entre 20h e 6h para boleto via Pix/TED, mas a Res. 443 não traz isso. Pista para verificar: a Res. BCB nº 142/2021 pode ter criado limite noturno (R$ 1.000, das 20h às 6h) para Pix, TED, liquidação de boleto e outros; texto não conferido, **verificar**. Não implementar como regra de norma até confirmar. _Fonte:_ F5; Res. BCB 142/2021 só como pista. **[aberto, verificar em normativos.bcb.gov.br]** (ver Dúvidas). _Consulta:_ 18/12/2026.
 
 ## 5. Agendamento e débito
 
-**RN-BD-24 — Pagar agora e agendar.** Pagar agora debita na hora. Agendar permite data futura em dia útil até o vencimento ou o limite de pagamento do boleto (o que for menor). Não agendar além do último dia pagável. No dia, o core reconsulta a base: valor mudou, falhou ou já pago, não paga e avisa. _Fonte:_ decisão de produto, com consulta de F2 por RN-BD-08. Janela máxima de agendamento: **[aberto]**.
+**RN-BD-24 — Pagar agora e agendar.** Pagar agora debita na hora. Agendar permite data futura em dia útil até o vencimento ou o limite de pagamento do boleto (o que for menor). Não agendar além do último dia pagável. No dia, o core reconsulta a base: valor mudou, falhou ou já pago, não paga e avisa. _Fonte:_ decisão de produto, com consulta de F2 por RN-BD-08. Janela máxima de agendamento: **[aberto]**. _Consulta:_ 18/12/2026.
 
-**RN-BD-25 — Saldo e limites.** Débito só com saldo (mais limite, se houver) e dentro dos limites do canal (RN-BD-16). Saldo insuficiente: "Saldo insuficiente para este pagamento." Nada é debitado e o boleto não é marcado como pago. _Fonte:_ decisão de produto.
+**RN-BD-25 — Saldo e limites.** Débito só com saldo (mais limite, se houver) e dentro dos limites do canal (RN-BD-16). Saldo insuficiente: "Saldo insuficiente para este pagamento." Nada é debitado e o boleto não é marcado como pago. _Fonte:_ decisão de produto (PO). _Consulta:_ 18/12/2026.
 
-**RN-BD-26 — Idempotência.** O mesmo pedido (mesma chave de idempotência) repetido não debita duas vezes. O mesmo boleto não pode ter dois pagamentos em curso na mesma conta. _Fonte:_ decisão de produto, requisito do core.
+**RN-BD-26 — Idempotência.** O mesmo pedido (mesma chave de idempotência) repetido não debita duas vezes. O mesmo boleto não pode ter dois pagamentos em curso na mesma conta. _Fonte:_ decisão de produto, requisito do core (PO). _Consulta:_ 18/12/2026.
 
-**RN-BD-27 — Aprovação.** Pagamento em conta com alçada segue a dupla aprovação da área de aprovações. O débito só ocorre após a aprovação final, e a reconsulta à base (RN-BD-08) é refeita nesse momento. _Fonte:_ épico E09 e decisão de produto.
+**RN-BD-27 — Aprovação.** Pagamento em conta com alçada segue a dupla aprovação da área de aprovações. O débito só ocorre após a aprovação final, e a reconsulta à base (RN-BD-08) é refeita nesse momento. _Fonte:_ épico E09 e decisão de produto (PO). _Consulta:_ 18/12/2026.
 
 **RN-BD-28 — Comprovante.** Mostra: beneficiário e CNPJ ou CPF, pagador do boleto, valor original, juros, multa, desconto, valor pago, data de vencimento, data e hora do pagamento, autenticação e linha digitável. _Fonte:_ prática de mercado (cartilhas NPC mostram juros, multa e desconto no comprovante: F5). **[mercado]**. _Consulta:_ 18/12/2026.
 
-**RN-BD-29 — Estorno.** Boleto pago com sucesso **não** se cancela pelo canal. Erro do banco ou pagamento indevido segue o fluxo de devolução e acerto (RN-BD-22) e o atendimento. _Fonte:_ F1 art. 18. **[firme no princípio]**.
+**RN-BD-29 — Estorno.** Boleto pago com sucesso **não** se cancela pelo canal. Erro do banco ou pagamento indevido segue o fluxo de devolução e acerto (RN-BD-22) e o atendimento. _Fonte:_ F1 art. 18. **[firme no princípio]**. _Consulta:_ 18/12/2026.
 
 ## 6. DDA (Débito Direto Autorizado)
 
@@ -98,25 +98,27 @@ Observação: a Res. 443 **não menciona o DDA** (lida na íntegra). As regras d
 
 **RN-BD-30 — O que é.** O DDA entrega ao pagador, eletronicamente, os boletos registrados contra o seu CPF ou CNPJ, pelo banco em que ele aderiu, sem o papel. _Fonte:_ F2/F5. **[mercado, verificar]**. _Consulta:_ 18/12/2026.
 
-**RN-BD-31 — Adesão.** A adesão é por CPF ou CNPJ, feita pelo cliente (empresa: por quem tem poder), com consentimento registrado (data, hora, quem aderiu e versão do termo). O cliente só pode ter **uma instituição** ativa por CPF/CNPJ no DDA (a inclusão em outro banco substitui a anterior, pela regra da Núclea). Termo de adesão: Nubank e Bradesco publicam o seu; o do banco do parceiro: **[aberto]**. _Fonte:_ F2/F5. **[mercado, verificar]**.
+**RN-BD-31 — Adesão.** A adesão é por CPF ou CNPJ, feita pelo cliente (empresa: por quem tem poder), com consentimento registrado (data, hora, quem aderiu e versão do termo). O cliente só pode ter **uma instituição** ativa por CPF/CNPJ no DDA (a inclusão em outro banco substitui a anterior, pela regra da Núclea). Termo de adesão: Nubank e Bradesco publicam o seu; o do banco do parceiro: **[aberto]**. _Fonte:_ F2/F5. **[mercado, verificar]**. _Consulta:_ 18/12/2026.
 
-**RN-BD-32 — Cancelamento da adesão.** O cliente cancela a qualquer momento. Cancelada a adesão, os boletos deixam de aparecer; os já pagos permanecem no histórico. _Fonte:_ F5. **[mercado, verificar]**.
+**RN-BD-32 — Cancelamento da adesão.** O cliente cancela a qualquer momento. Cancelada a adesão, os boletos deixam de aparecer; os já pagos permanecem no histórico. _Fonte:_ F5. **[mercado, verificar]**. _Consulta:_ 18/12/2026.
 
-**RN-BD-33 — Consulta.** A lista DDA vem da carga da Núclea, atualizada em ondas durante o dia (frequência: **verificar em F2**). Cada item mostra beneficiário, vencimento, valor e situação. Situações que a tela e o contrato atual do repositório já usam: a vencer, vence hoje, vencido, pago, em aprovação (`packages/contratos/src/dda.ts`). O core deriva "a vencer, vence hoje, vencido" da data de vencimento e do calendário de dias úteis (RN-BD-20), e "pago" e "em aprovação" do estado do pagamento. _Fonte:_ contrato atual do repositório (leitura) e F2.
+**RN-BD-33 — Consulta.** A lista DDA vem da carga da Núclea, atualizada em ondas durante o dia (frequência: **verificar em F2**). Cada item mostra beneficiário, vencimento, valor e situação. Situações que a tela e o contrato atual do repositório já usam: a vencer, vence hoje, vencido, pago, em aprovação (`packages/contratos/src/dda.ts`). O core deriva "a vencer, vence hoje, vencido" da data de vencimento e do calendário de dias úteis (RN-BD-20), e "pago" e "em aprovação" do estado do pagamento. _Fonte:_ contrato atual do repositório (leitura) e F2. **[verificar a frequência em F2]**. _Consulta:_ 18/12/2026.
 
-**RN-BD-34 — Autorização de pagamento DDA.** O DDA lista e dá acesso ao boleto, **mas não debita sozinho**. Cada pagamento exige a ação do usuário (ou a aprovação, RN-BD-27). O "Débito Direto Autorizado" automático (débito sem ação, por autorização prévia em lote) não está no escopo desta fase. _Fonte:_ decisão de produto, a confirmar pelo Tide. **[aberto]**.
+**RN-BD-34 — Autorização de pagamento DDA.** O DDA lista e dá acesso ao boleto, **mas não debita sozinho**. Cada pagamento exige a ação do usuário (ou a aprovação, RN-BD-27). O "Débito Direto Autorizado" automático (débito sem ação, por autorização prévia em lote) não está no escopo desta fase. _Fonte:_ decisão de produto (PO), a confirmar pelo Tide. **[aberto]**. _Consulta:_ 18/12/2026.
 
-**RN-BD-35 — Pagar um ou vários.** Pagar mais de um boleto DDA de uma vez (até 100 por pedido, conforme o contrato atual) debita cada um **separadamente**, e o resultado é por item: pagos, recusados e motivo. Um erro não derruba os demais. _Fonte:_ `packages/contratos/src/dda.ts` (limite 100) e decisão de produto.
+**RN-BD-35 — Pagar um ou vários.** Pagar mais de um boleto DDA de uma vez (até 100 por pedido, conforme o contrato atual) debita cada um **separadamente**, e o resultado é por item: pagos, recusados e motivo. Um erro não derruba os demais. _Fonte:_ `packages/contratos/src/dda.ts` (limite 100) e decisão de produto (PO). _Consulta:_ 18/12/2026.
 
-**RN-BD-36 — Boleto DDA obedece às regras de pagamento.** Toda consulta, valor, encargos, horário e liquidação são os das seções 2 a 5; o DDA só muda a forma de **chegar** ao boleto. _Fonte:_ decisão de produto.
+**RN-BD-36 — Boleto DDA obedece às regras de pagamento.** Toda consulta, valor, encargos, horário e liquidação são os das seções 2 a 5; o DDA só muda a forma de **chegar** ao boleto. _Fonte:_ decisão de produto (PO). _Consulta:_ 18/12/2026.
 
-**RN-BD-37 — Segregação por conta e multiempresa.** A lista DDA é do CNPJ titular da conta; um usuário só vê os boletos do titular a que tem acesso (ADR-001, multitenant e autorização). Um parceiro não vê dados de outro. _Fonte:_ ADR-001 (anexos de 18/12/2026).
+**RN-BD-37 — Segregação por conta e multiempresa.** A lista DDA é do CNPJ titular da conta; um usuário só vê os boletos do titular a que tem acesso (ADR-001, multitenant e autorização). Um parceiro não vê dados de outro. _Fonte:_ ADR-001 (anexos de 18/12/2026). _Consulta:_ 18/12/2026.
 
-**RN-BD-38 — LGPD.** O DDA expõe dados de terceiros (beneficiário, valores). Acesso registrado em auditoria (quem, quando, o quê); retenção conforme a política do banco. _Fonte:_ Lei 13.709/2018 (LGPD). **[verificar prazo de retenção]**.
+**RN-BD-38 — LGPD.** O DDA expõe dados de terceiros (beneficiário, valores). Acesso registrado em auditoria (quem, quando, o quê); retenção conforme a política do banco. _Fonte:_ Lei 13.709/2018 (LGPD). **[verificar prazo de retenção]**. _Consulta:_ 18/12/2026.
 
 ## 7. Auditoria e erros (resumo para o core)
 
-**RN-BD-39 — Registro.** Todo pagamento grava: usuário, conta, identificação da consulta, código, valor pago e componentes, data e hora, resultado, e o que a base devolveu. **RN-BD-40 — Falha da base.** Se a Núclea estiver indisponível, não debita e informa: "Não foi possível consultar o boleto agora. Tente de novo em instantes." Não existe pagamento "às cegas". _Fonte:_ decisão de produto.
+**RN-BD-39 — Registro.** Todo pagamento grava: usuário, conta, identificação da consulta, código, valor pago e componentes, data e hora, resultado, e o que a base devolveu. _Fonte:_ decisão de produto (PO), requisito de auditoria do core (LGPD, RN-BD-38). _Consulta:_ 18/12/2026.
+
+**RN-BD-40 — Falha da base.** Se a Núclea estiver indisponível, não debita e informa: "Não foi possível consultar o boleto agora. Tente de novo em instantes." Não existe pagamento "às cegas". _Fonte:_ decisão de produto (PO), com base em RN-BD-06. _Consulta:_ 18/12/2026.
 
 ---
 
@@ -127,7 +129,7 @@ Observação: a Res. 443 **não menciona o DDA** (lida na íntegra). As regras d
 | 1   | Boleto no vencimento     | Atlas Comércio paga duplicata da Ateliê Verde, original R$ 1.250,00, vence 22/12/2026, paga 22/12                                                                                                    | Valor R$ 1.250,00 (RN-BD-11)                                                                             |
 | 2   | Vencido com encargos     | Original R$ 1.250,00, vencido 5 dias, multa 2% (R$ 25,00) e juros de 1% ao mês pro rata, calculados pela base: R$ 1.250,00 + 25,00 + R$ 2,08 = R$ 1.277,08 (valor ilustrativo, o core usa o da base) | Paga R$ 1.277,08 (RN-BD-13)                                                                              |
 | 3   | Desconto por antecipação | Nova Rota, R$ 800,00 com 5% até 15/12; paga em 14/12                                                                                                                                                 | R$ 760,00 (RN-BD-12)                                                                                     |
-| 4   | Vence no sábado          | Vence sáb. 20/12/2026, paga seg. 22/12                                                                                                                                                               | Sem encargos (RN-BD-20)                                                                                  |
+| 4   | Vence no sábado          | Vence sáb. 19/12/2026, paga seg. 21/12/2026                                                                                                                                                          | Sem encargos (RN-BD-20)                                                                                  |
 | 5   | Código inválido          | DV não confere                                                                                                                                                                                       | Rejeita sem consultar (RN-BD-03)                                                                         |
 | 6   | Parcial                  | Marina Duarte paga R$ 300,00 de R$ 1.000,00 num boleto que aceita parcial com mínimo de R$ 200,00                                                                                                    | Aceita; saldo continua devido (RN-BD-15)                                                                 |
 | 7   | Valor alto               | Boleto de R$ 300.000,00                                                                                                                                                                              | Valor acima do VR-Boleto, liquidação STR em até 60 min (RN-BD-21), sujeito ao limite da conta (RN-BD-16) |
@@ -138,7 +140,7 @@ Observação: a Res. 443 **não menciona o DDA** (lida na íntegra). As regras d
 
 1. **Manual da Núclea (convenção, NPC, DDA).** Sem credenciamento não li o texto oficial. Todo item marcado "verificar em F2" depende disso. _Pergunta ao Tide:_ o banco tem acesso (como participante) ao manual atual?
 2. **Horário de corte do banco do parceiro** (RN-BD-19): usar o corte da compensação do arranjo ou definir o do banco? Quem decide: Tide com a operação.
-3. **Limite noturno para boleto** (RN-BD-23): existe norma? Confirmar em normativos.bcb.gov.br e com o Compliance. Até lá, não aplicar.
+3. **Limite noturno para boleto** (RN-BD-23): existe norma? Verificar a Res. BCB nº 142/2021 (pista, texto não conferido) e confirmar em normativos.bcb.gov.br e com o Compliance. Até lá, não aplicar.
 4. **Validade da consulta** (RN-BD-08) e **janela máxima de agendamento** (RN-BD-24): definir em minutos e em dias.
 5. **Piso de valor próprio** (RN-BD-17) e **tetos por perfil/canal** (RN-BD-16): vêm da área de limites.
 6. **DDA automático** (débito sem ação, RN-BD-34): entra em outra fase? Hoje o contrato só lista e paga por ação.
