@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Demonstração local</title>
+    <link rel="stylesheet" href="/demo.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Demonstração local</h1>
+      <p role="status">Consultando os produtos…</p>
+      <nav aria-label="Produtos"></nav>
+    </main>
+    <script>
+      const nav = document.querySelector('nav')
+      async function verificar() {
+        try {
+          const resposta = await fetch('/api/status')
+          const itens = await resposta.json()
+          document.querySelector('p').textContent = 'Disponibilidade atualizada a cada 5 segundos.'
+          for (const [i, { nome, url, ok }] of itens.entries()) {
+            let link = nav.children[i]
+            if (!link) {
+              link = document.createElement('a')
+              link.href = url
+              const titulo = document.createElement('strong')
+              titulo.textContent = nome
+              link.append(titulo, document.createElement('span'))
+              nav.append(link)
+            }
+            const indicador = link.querySelector('span')
+            indicador.dataset.ok = ok
+            indicador.textContent = ok ? 'Disponível' : 'Indisponível'
+          }
+        } catch {
+          for (const indicador of nav.querySelectorAll('span')) {
+            indicador.dataset.ok = false
+            indicador.textContent = 'Sem conexão'
+          }
+          document.querySelector('p').textContent =
+            'Falha ao consultar os produtos. Tentando novamente…'
+        }
+      }
+      verificar()
+      setInterval(verificar, 5000)
+    </script>
+  </body>
+</html>
