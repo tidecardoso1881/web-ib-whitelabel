@@ -40,7 +40,7 @@ Estado de cada tema, copiado da MAT §1 (conferir lá antes de qualquer revisão
 ### 2.1 Índice proposto
 
 1. **O que é o produto.** Banco digital para empresas, vendido como marca branca, em três canais: internet banking, app e retaguarda de operação. Fonte do escopo: Especificação do core §1, `00-visao-objetivo.md`.
-2. **O que o parceiro recebe.** Marca própria montada no editor, internet banking e app com a identidade dele, retaguarda operada pela Sinergia. Etiqueta: demonstrado (MAT §2.7 a §2.9).
+2. **O que o parceiro recebe.** Marca própria montada no editor, internet banking e app com a identidade dele, retaguarda de operação (3 telas na demonstração). Etiqueta: demonstrado (MAT §2.7 a §2.9). Quem opera depois da entrega **não** é prometido: a MAT §2.7 diz "operação real 24 h: sem evidência", a MAT §3 item 4 diz que não existe operação, e a pergunta M-06 está aberta. Qualquer frase sobre isso é **dependência**, não promessa.
 3. **O que você pode ver hoje.** Uma tabela só, com a lista dos temas da seção 1 e uma coluna "estado" com as quatro etiquetas. Abre com a frase: "Todo valor mostrado é fictício." (MAT §3, item 3).
 4. **Como o dinheiro é protegido (desenho).** Valor em centavos inteiros, lançamentos que não se editam, operação que soma zero. Etiqueta: **alvo**, exceto o que a MAT §2.1 marca como verificado em arquivo.
 5. **O que depende de parceiros regulados.** Lista curta e honesta: Pix, TED, boleto e cobrança reais precisam de instituição, liquidante e registradora que ainda não estão definidos (MAT §2.2 a §2.5, §4 M-01 a M-05).
@@ -49,8 +49,8 @@ Estado de cada tema, copiado da MAT §1 (conferir lá antes de qualquer revisão
 
 ### 2.2 O que entra
 
-- Frases do tipo "demonstrado em ambiente de demonstração" para Pix, boleto, cobrança, aprovações e retaguarda (MAT §1: nenhum está em "implementado e verificado", exceto os limites de retaguarda e CMS parciais).
-- Saldo, extrato e TEF entre contas da sessão como único caminho **implementado e verificado**, com o limite junto: "armazenamento em arquivo, sem login, sem trilha" (MAT §2.1).
+- Frases do tipo "demonstrado em ambiente de demonstração" para Pix, boleto, cobrança, aprovações e retaguarda (MAT §1: nenhum está em "implementado e verificado", exceto retaguarda e CMS, que a matriz marca como "parcial").
+- Saldo, extrato e TEF entre contas da sessão como único caminho **implementado e verificado**, com o limite como a matriz o escreve: "arquivo JSON, sem trava de banco, sem partidas dobradas, sem trilha"; a sessão é fixa, sem login real (MAT §2.1, §2.2).
 - O roteiro como **alvo**, com a palavra "proposta".
 - As quatro condições de parceiro externo como **dependência declarada** (MAT §2.2 a §2.5).
 
