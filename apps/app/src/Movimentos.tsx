@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { View, Text } from 'react-native'
 import type { Lancamento } from '@ib/contratos/lancamentos'
-import { cliente } from './servicos/bff'
+import { cliente } from './servicos/cliente'
 import { porDia, reais } from './formatar'
 import { useTema } from './tema'
 import { Botao } from './Botao'
