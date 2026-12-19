@@ -1,6 +1,6 @@
 # E16 · App da conta PJ
 
-**Canal mobile · Tamanho G · PO: PO Conta · Situação: em dev (Expo no repositório, versões de teste) · Escrito pelo PM em 18/12/2026**
+**Canal mobile · Tamanho G · PO: PO Conta · Situação do épico: em refinamento (a menos adiantada das histórias; Expo no repositório, versões de teste) · Escrito pelo PM em 18/12/2026 · 3C revisado pelo PO Conta em 19/12/2026 (situação por história abaixo)**
 
 Padrão de escrita: [backlog/README.md](../backlog/README.md). Visão geral: [índice](../backlog/indice.md).
 
@@ -47,6 +47,8 @@ Protótipo do app do Tide (Figma, páginas de app, em `.figma-cache/`): Login, H
 
 #### H16.1 Entrar no app com CPF, senha e token
 
+**Situação:** em dev.
+
 **Cartão.** Como pessoa que usa o app do banco, quero entrar com CPF, senha e token, para acessar a conta da minha empresa pelo celular.
 
 **Conversa.**
@@ -64,6 +66,8 @@ Protótipo do app do Tide (Figma, páginas de app, em `.figma-cache/`): Login, H
 - **d. Dado** o token `000000`, **quando** confirmo, **então** vejo o erro e posso tentar de novo, sem perder o CPF. (RN-16.8)
 
 #### H16.2 Escolher e trocar a conta no app
+
+**Situação:** pronto para dev (3C completo; depende da F14.3 do E14 e aguarda a revisão do PM).
 
 **Cartão.** Como pessoa com acesso a mais de uma conta, quero escolher e trocar de conta no app, para operar a empresa certa.
 
@@ -84,6 +88,8 @@ Protótipo do app do Tide (Figma, páginas de app, em `.figma-cache/`): Login, H
 
 #### H16.3 Ver saldo e extrato no celular
 
+**Situação:** em dev.
+
 **Cartão.** Como usuário no celular, quero ver o saldo e o extrato da conta, para conferir o caixa onde estiver.
 
 **Conversa.**
@@ -102,6 +108,8 @@ Protótipo do app do Tide (Figma, páginas de app, em `.figma-cache/`): Login, H
 ### F16.3 · Pix no celular
 
 #### H16.4 Pagar Pix pelo celular (chave, copia e cola, QR Code pela câmera)
+
+**Situação:** em dev (limite noturno e regras do arranjo seguem em **verificar**, no E6).
 
 **Cartão.** Como usuário no celular, quero pagar um Pix por chave, por copia e cola ou apontando a câmera para o QR Code, para quitar uma cobrança sem digitar.
 
@@ -122,6 +130,8 @@ Protótipo do app do Tide (Figma, páginas de app, em `.figma-cache/`): Login, H
 
 #### H16.5 Receber Pix: cobrar com QR Code e minhas chaves
 
+**Situação:** pronto para dev (3C completo; entra na segunda versão de loja se a Q16.1 seguir a recomendação; aguarda a revisão do PM).
+
 **Cartão.** Como usuário no celular, quero gerar um QR Code de cobrança e ver minhas chaves Pix, para receber de um cliente na hora.
 
 **Conversa.**
@@ -139,6 +149,8 @@ Protótipo do app do Tide (Figma, páginas de app, em `.figma-cache/`): Login, H
 ### F16.4 · Transferir entre contas
 
 #### H16.6 Transferir entre contas do mesmo banco (TEF)
+
+**Situação:** pronto para dev (3C completo; depende do SDD-04 e aguarda a revisão do PM).
 
 **Cartão.** Como usuário no celular, quero transferir para outra conta do mesmo banco, para mover dinheiro entre empresas do grupo sem abrir o computador.
 
@@ -158,6 +170,8 @@ Protótipo do app do Tide (Figma, páginas de app, em `.figma-cache/`): Login, H
 ### F16.5 · Aprovar pelo celular
 
 #### H16.7 Aprovar ou reprovar uma operação pelo celular
+
+**Situação:** em refinamento (as regras vêm do E9, que o PO Pagamentos ainda detalha no P64).
 
 **Cartão.** Como aprovador, quero aprovar ou reprovar pelo celular o que espera a minha alçada, para liberar um pagamento sem esperar chegar ao escritório.
 
@@ -179,6 +193,8 @@ Protótipo do app do Tide (Figma, páginas de app, em `.figma-cache/`): Login, H
 
 #### H16.8 Entrar e confirmar com biometria
 
+**Situação:** em dev (RN-16.25 e a Q16.2 continuam abertas).
+
 **Cartão.** Como usuário no celular, quero entrar e confirmar operações com a digital ou o rosto, para ser rápido sem enfraquecer a segurança.
 
 **Conversa.**
@@ -196,6 +212,8 @@ Protótipo do app do Tide (Figma, páginas de app, em `.figma-cache/`): Login, H
 
 #### H16.9 Sessão que expira e que a empresa pode encerrar
 
+**Situação:** em refinamento (o tempo de expiração é decisão do SDD-B1; ver Q2.2 do E2).
+
 **Cartão.** Como Master da conta, quero que a sessão do app acabe sozinha e que eu possa encerrar todas as sessões de um usuário, para limitar o estrago de um celular perdido.
 
 **Conversa.**
@@ -208,10 +226,13 @@ Protótipo do app do Tide (Figma, páginas de app, em `.figma-cache/`): Login, H
 
 - **a. Dado** que deixei o app parado além do tempo, **quando** volto, **então** vejo o login e nenhuma tela mostra dado da conta. (RN-16.26)
 - **b. Dado** que o Master encerrou todas as sessões do meu usuário, **quando** uso o app, **então** a próxima ação leva ao login. (RN-16.27)
+- **c. Dado** que o app foi para segundo plano e voltei antes do tempo limite, **quando** abro de novo, **então** continuo na tela em que estava, sem pedir login. (RN-16.26)
 
 ### F16.7 · Aparência e marca
 
 #### H16.10 Tema claro e escuro e marca do parceiro
+
+**Situação:** em dev.
 
 **Cartão.** Como usuário no celular, quero o app com a marca do meu banco e nos temas claro e escuro, para reconhecer o banco e ler bem em qualquer luz.
 
@@ -231,6 +252,8 @@ Protótipo do app do Tide (Figma, páginas de app, em `.figma-cache/`): Login, H
 
 #### H16.11 Abrir o app em modo demonstração
 
+**Situação:** em dev.
+
 **Cartão.** Como comercial da Sinergia, quero abrir o app sem servidor, com dados fictícios, para mostrar o app numa reunião sem depender de rede.
 
 **Conversa.**
@@ -247,6 +270,8 @@ Protótipo do app do Tide (Figma, páginas de app, em `.figma-cache/`): Login, H
 
 #### H16.12 Instalar a versão de teste no celular
 
+**Situação:** em dev.
+
 **Cartão.** Como Tide ou time da Sinergia, quero instalar uma versão de teste do app no celular, para conferir os critérios no aparelho de verdade.
 
 **Conversa.**
@@ -258,8 +283,11 @@ Protótipo do app do Tide (Figma, páginas de app, em `.figma-cache/`): Login, H
 
 - **a. Dado** o arquivo de teste gerado, **quando** instalo num celular Android, **então** o app abre e mostra a marca do parceiro escolhido no build. (RN-16.1)
 - **b. Dado** o app instalado, **quando** abro Ajustes > Sobre, **então** vejo a versão, o parceiro e o ambiente. (RN-16.32)
+- **c. Dado** o link de instalação de uma versão de teste, **quando** a abro num celular sem convite para o teste, **então** a instalação é recusada com uma mensagem clara e nenhum dado é exposto. (RN-16.31)
 
 #### H16.13 Receber mudança pequena sem passar pela loja
+
+**Situação:** em refinamento (falta o SDD do pipeline do app, do arquiteto).
 
 **Cartão.** Como parceiro, quero que uma correção pequena chegue aos meus clientes sem esperar a aprovação da loja, para corrigir rápido um erro de tela.
 
@@ -273,6 +301,8 @@ Protótipo do app do Tide (Figma, páginas de app, em `.figma-cache/`): Login, H
 
 - **a. Dado** uma correção de texto publicada por atualização remota, **quando** o cliente abre o app, **então** vê o texto novo sem baixar versão nova. (RN-16.5)
 - **b. Dado** uma mudança que exige biblioteca nativa, **quando** tento publicá-la por atualização remota, **então** o pipeline recusa e pede versão nova da loja. (RN-16.5)
+- **c. Dado** uma atualização remota que mudaria regra de dinheiro ou permissão, **quando** a revisão confere o pacote, **então** ela é recusada, porque essa regra é só do servidor. (RN-16.33)
+- **d. Dado** uma atualização remota com defeito, **quando** o time a retira, **então** o app volta à versão anterior na próxima abertura. (RN-16.5; **verificar** no SDD do pipeline)
 
 ## Fora do escopo
 
