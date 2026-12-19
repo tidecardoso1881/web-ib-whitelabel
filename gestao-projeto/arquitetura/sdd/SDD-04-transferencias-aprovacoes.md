@@ -197,22 +197,22 @@ A história legível de cada transferência (o painel e a retaguarda mostram), u
 
 `core.favorecido_versao`:
 
-| Coluna          | Tipo          | Regra                                                  |
-| --------------- | ------------- | ------------------------------------------------------ |
-| `favorecido_id` | `text`        | PK parte 1; FK → `favorecido(id)`                      |
-| `versao`        | `integer`     | PK parte 2                                             |
-| `parceiro_id`   | `text`        | `NOT NULL`                                             |
-| `nome`          | `text`        | `NOT NULL`                                             |
-| `documento`     | `text`        | `NOT NULL`; só dígitos; dado pessoal (8.2)             |
-| `banco`         | `text`        | `NOT NULL`, 3 dígitos                                  |
-| `agencia`       | `text`        | `NOT NULL`                                             |
-| `numero`        | `text`        | `NOT NULL`                                             |
-| `tipo_conta`    | `text`        | `NOT NULL`, mesmo `CHECK` de 3.1                       |
-| `apelido`       | `text`        | nulo                                                   |
-| `chave_destino` | `text`        | `NOT NULL`; `banco                                     | agencia | numero | documento` normalizado (sem pontuação, maiúsculas), para achar duplicado e casar com a transferência |
-| `removido`      | `boolean`     | `NOT NULL DEFAULT false`; `true` = a versão que remove |
-| `criado_por`    | `text`        | `NOT NULL`                                             |
-| `criado_em`     | `timestamptz` | `NOT NULL DEFAULT now()`                               |
+| Coluna          | Tipo          | Regra                                                                                                                                     |
+| --------------- | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `favorecido_id` | `text`        | PK parte 1; FK → `favorecido(id)`                                                                                                         |
+| `versao`        | `integer`     | PK parte 2                                                                                                                                |
+| `parceiro_id`   | `text`        | `NOT NULL`                                                                                                                                |
+| `nome`          | `text`        | `NOT NULL`                                                                                                                                |
+| `documento`     | `text`        | `NOT NULL`; só dígitos; dado pessoal (8.2)                                                                                                |
+| `banco`         | `text`        | `NOT NULL`, 3 dígitos                                                                                                                     |
+| `agencia`       | `text`        | `NOT NULL`                                                                                                                                |
+| `numero`        | `text`        | `NOT NULL`                                                                                                                                |
+| `tipo_conta`    | `text`        | `NOT NULL`, mesmo `CHECK` de 3.1                                                                                                          |
+| `apelido`       | `text`        | nulo                                                                                                                                      |
+| `chave_destino` | `text`        | `NOT NULL`; `banco\|agencia\|numero\|documento` normalizado (sem pontuação, maiúsculas), para achar duplicado e casar com a transferência |
+| `removido`      | `boolean`     | `NOT NULL DEFAULT false`; `true` = a versão que remove                                                                                    |
+| `criado_por`    | `text`        | `NOT NULL`                                                                                                                                |
+| `criado_em`     | `timestamptz` | `NOT NULL DEFAULT now()`                                                                                                                  |
 
 Índice: (`parceiro_id`, `chave_destino`). A unicidade "um favorecido **ativo** por destino na conta" é regra do core, com a conta travada (R4-14), porque depende da versão vigente.
 
@@ -1087,6 +1087,8 @@ Formato **Dado / Quando / Então**. "[PG]" = exige Postgres (SDD-00 F2); os outr
 - **TT-37.** **Dado** uma TED de `300000` efetivada hoje (uso diurno `300000`), **quando** o liquidante devolve, **então** operação `ted_devolucao` (+300000 em A, −300000 em `ted_saida`), `situacao = 'devolvida'`, consumo `−300000` na mesma janela; uso volta a 0.
 
 ### Alçada, faixas e fila
+
+Nesta subseção (TT-38 a TT-58), salvo dito, os limites de A são outros, para que nenhum caso seja barrado por limite antes de chegar à alçada ou à fila: TEF PJ diurno total `20000000`, por operação `20000000` e não cadastrados `20000000`; `valorMaximoOperacaoCentavos` do parceiro ≥ `20000000`; saldo de A `50000000`; uso do dia 0. Toda TEF é para **B**, cadastrada como **favorecido ativo** de A (destino "cadastrado", R4-15 e R4-43), às 10h de um dia útil. As alçadas são as das convenções acima.
 
 - **TT-38.** **Dado** faixas `[(1000000, 1), (10000000, 2), (null, 3)]`, **quando** O1 inicia TEFs de `1000000`, `1000001`, `10000000` e `10000001`, **então** `aprovacoes_necessarias` = 1, 2, 2, 3.
 - **TT-39.** **Dado** uma pendência de `500000` (1 aprovação) iniciada por O1, **quando** O2 aprova, **então** o item vira `aprovada`, a transferência `efetivada` na mesma transação, voto gravado com `alcada_centavos = 1000000`.
