@@ -3,10 +3,10 @@ import { StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native'
 import { useTema, valorMonetario } from '../ui'
 import { dia } from '../formatar'
 import {
+  amostrarCurva,
   marcasEixo,
   picoFluxo,
   pontosSerie,
-  posicaoRotulo,
   resumoFluxo,
   tracos,
   trechos,
@@ -15,10 +15,11 @@ import {
 } from './regras'
 
 // Medidas só do gráfico, em pontos. Cores e alturas de texto vêm do tema.
-const rotulo = 44 // largura reservada para cada data do eixo
+const rotulo = 44 // largura reservada para cada data do eixo; o gráfico deixa meia largura em cada ponta
 const traco = 4 // comprimento do traço e do vão das linhas verticais
-const espessuraEntradas = 3 // a mais grossa fica atrás: se as linhas se cobrirem, as duas aparecem
+const espessuraEntradas = 2.5 // as entradas ficam à frente
 const espessuraSaidas = 2
+const ponto = 9 // diâmetro dos pontos de início das duas linhas
 const opacidadeGrade = 0.4
 
 interface GraficoLinhasProps {
@@ -30,11 +31,11 @@ interface GraficoLinhasProps {
   oculto: boolean
 }
 
-/** Cada trecho é uma View fina, com a distância entre os pontos como largura, girada pelo ângulo. */
+/** A curva vira trechos curtos: cada um é uma View fina, com o comprimento como largura, girada. */
 function Linha({ pontos, cor, espessura }: { pontos: Ponto[]; cor: string; espessura: number }) {
   return (
     <>
-      {trechos(pontos).map((t, i) => {
+      {trechos(amostrarCurva(pontos)).map((t, i) => {
         // As pontas redondas passam meia espessura de cada lado e tapam a emenda entre trechos.
         const largura = t.comprimento + espessura
         return (
@@ -63,22 +64,54 @@ export function GraficoLinhas({ dias, entradas, saidas, oculto }: GraficoLinhasP
   const altura = 1.5 * s.atalho.minHeight
   const cores = { entradas: s.texto.color, saidas: s.erro.color }
   const grafico = useMemo(() => {
-    if (!largura) return undefined
+    const util = largura - rotulo
+    if (util <= 0) return undefined
     const pico = picoFluxo(dias)
     const serie = (valores: number[]) =>
-      pontosSerie(valores, largura, altura, pico, espessuraEntradas)
+      pontosSerie(valores, util, altura, pico, ponto / 2).map((p) => ({
+        ...p,
+        x: p.x + rotulo / 2,
+      }))
     const pontosEntradas = serie(dias.map((d) => d.entrada))
     return {
       entradas: pontosEntradas,
       saidas: serie(dias.map((d) => d.saida)),
-      marcas: marcasEixo(dias.length, largura, rotulo).map((i) => ({
+      marcas: marcasEixo(dias.length, util, rotulo).map((i) => ({
         data: dia(dias[i].data).slice(0, 5),
         x: pontosEntradas[i].x,
       })),
     }
   }, [dias, largura, altura])
+  const bola = (p: Ponto | undefined, cor: string) =>
+    p && (
+      <View
+        style={{
+          position: 'absolute',
+          left: p.x - ponto / 2,
+          top: p.y - ponto / 2,
+          width: ponto,
+          height: ponto,
+          borderRadius: ponto / 2,
+          backgroundColor: cor,
+        }}
+      />
+    )
   return (
     <View style={s.grupo}>
+      <View style={[s.faixa, { flexWrap: 'wrap' }]}>
+        {[
+          { nome: 'Entradas', seta: '↙', valor: entradas, cor: cores.entradas },
+          { nome: 'Saídas', seta: '↗', valor: saidas, cor: cores.saidas },
+        ].map(({ nome, seta, valor, cor }) => (
+          <Text key={nome} style={s.forte}>
+            {nome}:{' '}
+            <Text aria-hidden style={{ color: cor }}>
+              {seta}
+            </Text>{' '}
+            <Text style={s.texto}>{valorMonetario(valor, oculto)}</Text>
+          </Text>
+        ))}
+      </View>
       {!oculto && (
         // Para o leitor de tela o gráfico é uma imagem com o resumo em texto: datas, linhas e
         // traços ficam escondidos, e os trechos não são lidos um a um.
@@ -90,46 +123,56 @@ export function GraficoLinhas({ dias, entradas, saidas, oculto }: GraficoLinhasP
         >
           <View aria-hidden style={s.grupo}>
             <View style={{ height: s.detalhe.lineHeight }}>
-              {grafico?.marcas.map(({ data, x }) => (
+              {grafico?.marcas.map(({ data, x }, i) => (
                 <View
                   key={data}
                   style={{
                     position: 'absolute',
-                    left: posicaoRotulo(x, largura, rotulo),
+                    left: x - rotulo / 2,
                     width: rotulo,
                     alignItems: 'center',
                   }}
                 >
-                  <Text style={s.detalhe}>{data}</Text>
+                  <Text
+                    style={
+                      i === 0 ? [s.detalhe, { color: s.texto.color, fontWeight: '600' }] : s.detalhe
+                    }
+                  >
+                    {data}
+                  </Text>
                 </View>
               ))}
             </View>
             <View style={{ height: altura }}>
               {grafico && (
                 <>
-                  <View style={[StyleSheet.absoluteFill, { opacity: opacidadeGrade }]}>
-                    {grafico.marcas.map(({ data, x }) =>
+                  <View style={StyleSheet.absoluteFill}>
+                    {grafico.marcas.map(({ data, x }, i) =>
                       tracos(altura, traco, traco).map((t) => (
                         <View
                           key={data + t.topo}
                           style={{
                             position: 'absolute',
-                            left: x - 0.5,
+                            left: x - (i === 0 ? 1 : 0.5),
                             top: t.topo,
-                            width: 1,
+                            width: i === 0 ? 2 : 1,
                             height: t.altura,
-                            backgroundColor: s.detalhe.color,
+                            // A primeira linha vertical é a mais forte: marca o início do período.
+                            backgroundColor: i === 0 ? s.texto.color : s.detalhe.color,
+                            opacity: i === 0 ? 1 : opacidadeGrade,
                           }}
                         />
                       )),
                     )}
                   </View>
+                  <Linha pontos={grafico.saidas} cor={cores.saidas} espessura={espessuraSaidas} />
                   <Linha
                     pontos={grafico.entradas}
                     cor={cores.entradas}
                     espessura={espessuraEntradas}
                   />
-                  <Linha pontos={grafico.saidas} cor={cores.saidas} espessura={espessuraSaidas} />
+                  {bola(grafico.saidas[0], cores.saidas)}
+                  {bola(grafico.entradas[0], cores.entradas)}
                 </>
               )}
             </View>
