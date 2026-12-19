@@ -121,7 +121,7 @@ describe('E3 Estrutura do portal', () => {
   it('menu do usuário: sair encerra a sessão', async () => {
     const user = userEvent.setup()
     render(<App />)
-    await user.click(screen.getByRole('button', { name: `Menu de ${demoUser.nome}` }))
+    await user.click(screen.getByRole('button', { name: `Menu de ${demoUser.nome}, MD` }))
     await user.click(await screen.findByRole('menuitem', { name: 'Encerrar sessão' }))
     await user.click(
       within(
@@ -136,7 +136,7 @@ describe('E3 Estrutura do portal', () => {
     salvarBloqueados(['conta.acessos'])
     const user = userEvent.setup()
     render(<App />)
-    await user.click(screen.getByRole('button', { name: `Menu de ${demoUser.nome}` }))
+    await user.click(screen.getByRole('button', { name: `Menu de ${demoUser.nome}, MD` }))
     await screen.findByRole('menuitem', { name: 'Encerrar sessão' })
     const acessos = screen
       .getAllByRole('menuitem')
@@ -151,7 +151,7 @@ describe('E3 Estrutura do portal', () => {
       vi.stubEnv('VITE_MODO_ADMIN', String(admin))
       const user = userEvent.setup()
       render(<App />)
-      await user.click(screen.getByRole('button', { name: `Menu de ${demoUser.nome}` }))
+      await user.click(screen.getByRole('button', { name: `Menu de ${demoUser.nome}, MD` }))
       const menu = within(await screen.findByRole('menu'))
       for (const name of ['Recursos da demonstração', 'Componentes', 'Tokens e marca']) {
         expect(menu.queryAllByRole('menuitem', { name })).toHaveLength(admin ? 1 : 0)
