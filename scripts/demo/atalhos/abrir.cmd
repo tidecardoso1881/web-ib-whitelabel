@@ -13,6 +13,8 @@ echo Atualizando o codigo...
 git pull --ff-only || echo Aviso: nao consegui atualizar com git pull. Sigo com o codigo atual.
 
 powershell -NoProfile -Command "$h=(Get-FileHash package-lock.json).Hash; $f='node_modules\.lock-demo'; if ((Test-Path node_modules) -and (Test-Path $f) -and ((Get-Content $f) -eq $h)) { exit 0 } else { exit 1 }"
+rem Confere tambem se as dependencias abrem de verdade: uma instalacao interrompida deixa pacotes quebrados.
+if %errorlevel%==0 node -e "import('vite').then(()=>process.exit(0),()=>process.exit(1))"
 if not %errorlevel%==0 (
   echo Instalando dependencias, pode levar alguns minutos...
   call npm ci || (echo Falhou o npm ci. & pause & exit /b 1)
