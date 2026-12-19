@@ -1,7 +1,7 @@
 # UC-04 · Pagar boleto e DDA
 
 **Área:** pagamentos e boletos · **Cartão:** P90-PO-UC-BOLETO · **Data:** 19/12/2026 · **Épico:** E07 (transferir e pagar), com CORE-NEG · **Feature do backlog:** F7.4 (Pagar boleto) e F8.11 / H8.11 (DDA)
-**Origem:** [SDD-06](../../../arquitetura/sdd/SDD-06-boleto-dda.md) (arquiteto, 19/12/2026) e as [regras do PO](../regras/boleto-e-dda.md) (RN-BD-01 a RN-BD-40, 18/12/2026).
+**Origem:** [SDD-06](../../arquitetura/sdd/SDD-06-boleto-dda.md) (arquiteto, 19/12/2026) e as [regras do PO](../regras/boleto-e-dda.md) (RN-BD-01 a RN-BD-40, 18/12/2026).
 **Para quem:** o Tide. Texto sem termo técnico; os códigos RN e R6 aparecem só para quem quiser conferir a regra.
 
 Como ler: **[firme]** = norma oficial lida; **[mercado, verificar]** = padrão do mercado ainda sem o manual oficial na mão; **[dúvida]** = depende de uma decisão do Tide, sempre com recomendação.
@@ -164,7 +164,8 @@ flowchart TD
   S8 -- "sim, hoje" --> S10
   S10 --> S11
   S11 -- "valor mudou" --> E8(["E8 Valor mudou<br/>confirme o novo valor"])
-  S11 -- "já pago ou base fora" --> E4
+  S11 -- "já pago ou cancelado" --> E4
+  S11 -- "base fora do ar" --> E5
   S11 -- "sim" --> S12
   S12 -- "não" --> E12(["E12 Saldo insuficiente"])
   S12 -- "sim" --> S13
@@ -263,7 +264,7 @@ Consulta de 19/12/2026. Onde só li material secundário, está marcado **verifi
 | B6  | **Parcial**: cliente quer pagar parte                                          | Só se a base autorizar; o saldo continua devendo                                                                                        |
 | B7  | **Pagamento de R$ 300.000,00**                                                 | Passa pelo limite e pela alçada; vai para Aprovações; liquida pelo STR em 60 min                                                        |
 | B8  | O **aprovador demora** e o dia acaba                                           | Item expira no fim do dia da data escolhida; não é pago em data que o cliente não escolheu                                              |
-| B9  | **Agendado e sem saldo** no dia                                                | Tenta às 6h, 12h e 16h; se continuar sem saldo, falha no fim do dia e avisa                                                             |
+| B9  | **Agendado e sem saldo** no dia                                                | Tenta às 6h, 12h e 16h; se continuar sem saldo, falha às 16h, na última tentativa, e avisa                                              |
 | B10 | Cliente **agenda e depois paga no código** o mesmo boleto                      | Bloqueia com "já tem um pagamento em andamento" (E13)                                                                                   |
 | B11 | Cliente **paga pelo código** um boleto que também está no DDA                  | O DDA mostra como pago (liga pelo número do boleto na base)                                                                             |
 | B12 | **Pagou errado** (boleto errado, valor errado)                                 | Não há estorno pelo canal; atendimento abre devolução com o banco recebedor                                                             |
