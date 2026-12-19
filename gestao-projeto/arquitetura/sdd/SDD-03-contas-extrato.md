@@ -339,12 +339,17 @@ Um por conta escrow (UQ `conta_id`). Cabeçalho; os dados ficam nas versões.
 | `versao`        | `int`         | `NOT NULL DEFAULT 1`; trava otimista (SDD-00 6.3); sobe a cada correção (C-51)                                   |
 | `criado_em`     | `timestamptz` | `NOT NULL DEFAULT now()`                                                                                         |
 
+UQ (`id`, `parceiro_id`), exigida pela FK composta de `acordo_escrow_versao` (mesmo padrão de `perfil_tarifa`).
+
 #### `core.acordo_escrow_versao`
 
 Só `INSERT`: cada correção feita enquanto a conta está em abertura grava uma linha nova; a anterior fica como histórico (P4). PK (`acordo_id`, `versao`). Os campos podem ficar vazios enquanto a proposta não termina (C-34); a ativação confere todos (C-50).
 
 | Coluna                   | Tipo          | O que é                                                                                               |
 | ------------------------ | ------------- | ----------------------------------------------------------------------------------------------------- |
+| `acordo_id`              | `text`        | FK composta (`acordo_id`, `parceiro_id`) → `acordo_escrow(id, parceiro_id)`                           |
+| `parceiro_id`            | `text`        | `NOT NULL`; isola as linhas por parceiro na RLS (aqui ficam nomes, CPF e CNPJ)                        |
+| `versao`                 | `int`         | `NOT NULL`, `CHECK (versao > 0)`; igual a `acordo_escrow.versao` quando gravada                       |
 | `operacao_referencia`    | `text`        | identificação da operação a que o acordo se liga (por exemplo, número do contrato), até 60 caracteres |
 | `operacao_descricao`     | `text`        | o que é a operação, em uma frase                                                                      |
 | `depositante_nome`       | `text`        | quem deposita                                                                                         |
