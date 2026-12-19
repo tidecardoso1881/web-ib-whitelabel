@@ -191,3 +191,91 @@ it('não repassa resposta inválida do core', async () => {
   const consultar = await iniciar(clienteHttp(base))
   expect((await consultar('/atlas/saldo')).status).toBe(502)
 })
+
+function coreSimulado() {
+  const chamadas: { metodo?: string; cabecalhos: Record<string, unknown> }[] = []
+  let ocupado = 0
+  const servidor = createServer((req, res) => {
+    chamadas.push({ metodo: req.method, cabecalhos: req.headers })
+    req.resume()
+    if (req.method === 'POST' && ocupado > 0) {
+      ocupado--
+      res.writeHead(503).end(JSON.stringify({ erro: 'tente_novamente' }))
+      return
+    }
+    if (req.method === 'POST') {
+      res.writeHead(201).end(JSON.stringify({ id: 'op-1' }))
+      return
+    }
+    res.writeHead(200).end(
+      JSON.stringify({
+        id: 'atlas',
+        agencia: '0001',
+        numero: '12345-6',
+        titular: 'Atlas',
+        saldo: 100,
+      }),
+    )
+  })
+  return { chamadas, servidor, ocupar: (vezes: number) => (ocupado = vezes) }
+}
+
+it('envia token de serviço e os cabeçalhos do core', async () => {
+  const { chamadas, servidor } = coreSimulado()
+  const base = await ouvir(servidor)
+  const consultar = await iniciar(clienteHttp(base, { token: 'segredo', parceiro: '7' }))
+  expect((await consultar('/atlas')).status).toBe(200)
+  expect(chamadas[0].cabecalhos).toMatchObject({
+    authorization: 'Bearer segredo',
+    'x-parceiro': '7',
+    'x-ator': 'vinculo:usuario-demo',
+    'x-canal': 'web',
+  })
+})
+
+it('não repete o 503 sozinho e mantém a chave na nova tentativa', async () => {
+  const { chamadas, servidor, ocupar } = coreSimulado()
+  const base = await ouvir(servidor)
+  const core = clienteHttp(base, { token: 'segredo' }).comContexto?.({
+    ator: 'vinculo:u',
+    canal: 'app',
+  })
+  const entrada = {
+    origem: 'atlas',
+    destino: 'nova-rota',
+    valorCentavos: 100,
+    descricao: 'x',
+    idempotencia: 'k-1',
+  }
+  ocupar(1)
+  await expect(core?.transferir(entrada)).rejects.toMatchObject({
+    status: 503,
+    erro: 'tente_novamente',
+  })
+  expect(chamadas).toHaveLength(1)
+  // A segunda resposta do core simulado não é um comprovante: só a chamada importa.
+  await expect(core?.transferir(entrada)).rejects.toBeDefined()
+  const posts = chamadas.filter((c) => c.metodo === 'POST')
+  expect(posts).toHaveLength(2)
+  for (const post of posts) {
+    expect(post.cabecalhos).toMatchObject({
+      'idempotency-key': 'k-1',
+      'x-canal': 'app',
+      'x-ator': 'vinculo:u',
+      'x-parceiro': '1',
+      authorization: 'Bearer segredo',
+    })
+  }
+})
+
+it('devolve 503 com Retry-After quando o core pede para tentar de novo', async () => {
+  const base = await ouvir(
+    createServer((_req, res) => res.writeHead(503).end('{"erro":"tente_novamente"}')),
+  )
+  const bff = await ouvir(criarServidor(clienteHttp(base)))
+  const resposta = await fetch(bff + '/api/contas/atlas/saldo', {
+    headers: { 'X-Sessao': 'usuario-demo' },
+  })
+  expect(resposta.status).toBe(503)
+  expect(resposta.headers.get('retry-after')).toBe('1')
+})

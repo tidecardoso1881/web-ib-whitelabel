@@ -33,8 +33,11 @@ function decodificar(valor: string) {
   }
 }
 
-async function executar(req: IncomingMessage, core: ClienteCore) {
+async function executar(req: IncomingMessage, base: ClienteCore) {
   const contas = contasDaSessao(req.headers['x-sessao'])
+  const canal = req.headers['x-canal'] === 'app' ? 'app' : 'web'
+  const core =
+    base.comContexto?.({ ator: 'vinculo:' + String(req.headers['x-sessao']), canal }) ?? base
   const [caminho, parametros] = (req.url ?? '').split('?', 2)
   const consulta = new URLSearchParams(parametros)
   if (req.method === 'GET' && caminho === '/api/contas') {
@@ -78,7 +81,9 @@ export function criarServidor(core: ClienteCore) {
     } catch (erro) {
       req.resume()
       const falha = erro instanceof ErroBff ? erro : indisponivel()
-      res.writeHead(falha.status).end(JSON.stringify({ erro: falha.erro, mensagem: falha.message }))
+      res
+        .writeHead(falha.status, falha.status === 503 ? { 'Retry-After': '1' } : {})
+        .end(JSON.stringify({ erro: falha.erro, mensagem: falha.message }))
     }
   })
 }
@@ -86,6 +91,11 @@ export function criarServidor(core: ClienteCore) {
 export function iniciarBff(porta = 5173) {
   const core = clienteHttp(
     process.env.CORE_URL ?? 'http://127.0.0.1:' + (process.env.CORE_PORT ?? porta + 9),
+    {
+      token: process.env.CORE_TOKEN_BFF,
+      parceiro: process.env.CORE_PARCEIRO,
+      prefixo: process.env.CORE_PREFIXO,
+    },
   )
   return criarServidor(core).listen(Number(process.env.BFF_PORT ?? porta + 11), '127.0.0.1')
 }
