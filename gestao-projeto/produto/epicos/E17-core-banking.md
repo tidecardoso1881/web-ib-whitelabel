@@ -173,6 +173,17 @@ Decisões de 18/12/2026 (Tide): core em **Node com TypeScript** (QA.8 fechada); 
 - **b. Dado** que troquei a senha entrando por A, **quando** entro por B, **então** vale a senha nova. (RN-17.16)
 - **c. Dado** um convite para um CPF que já existe em outro parceiro, **quando** o Master convida, **então** só nasce o vínculo novo e nenhum dado do outro vínculo aparece. (RN-17.15, RN-17.6)
 
+**Complemento do critério c** (cartão P103-PO-AJUSTE-03-NOVO-VINCULO; referências: SDD-01 §3.7 e SDD-02, matriz e alçada por vínculo). Vale para o onboarding de acesso à conta PJ; as regras de convite fora desse onboarding **não mudam**.
+
+- **Três coisas distintas.** (1) **Identidade da pessoa:** o CPF, com credencial única; existe uma só. (2) **Vínculo com a conta PJ:** a autorização de uma pessoa operar uma conta específica. (3) **Poderes conferidos nesse vínculo:** a matriz de permissões e a alçada, que pertencem ao vínculo e não à pessoa (SDD-02).
+- **CPF já cadastrado que recebe acesso a outra conta:** mantém-se a identidade e cria-se **só o vínculo autorizado**, com poderes próprios, definidos para aquela conta.
+- **Não copiar permissões:** os poderes de outro vínculo da mesma pessoa não são herdados nem pré-preenchidos.
+- **Não expor outros vínculos:** quem concede o acesso não vê contas, vínculos ou poderes da pessoa em outra conta ou outro parceiro (RN-17.6).
+- **Sem vínculo, sem acesso:** pessoa cadastrada que não tem vínculo com a conta **não ganha acesso** pelo mero cadastro.
+- **Quem administra na v1:** os vínculos deste onboarding são administrados **pela Sinergia, no back-office**.
+- **Aceite documental:** para um CPF existente que recebe acesso a outra conta, nasce só o vínculo, com poderes próprios; nada é copiado nem exposto; sem vínculo, sem acesso.
+- **Dúvida para o Tide (não fechada aqui):** a H17.7 **continua aberta** e este complemento não a encerra. Fica em aberto como o vínculo passará a ser administrado depois da v1 (hoje só a Sinergia). Recomendação: manter a Sinergia como única administradora até o desenho do SDD-02 estar aprovado, e só então avaliar abrir ao Master da empresa, com dupla aprovação.
+
 #### H17.8 Parceiro ou empresa suspensos não operam
 
 **Cartão.** Como operador da Sinergia, quero suspender um parceiro ou uma empresa, para impedir que operem sem apagar nada.
