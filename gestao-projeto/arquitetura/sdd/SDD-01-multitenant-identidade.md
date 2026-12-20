@@ -47,16 +47,16 @@ Fazer o core saber, em todo pedido, **de qual parceiro** ele é e **quem** o faz
 
 ### Não entra (e onde fica)
 
-| Assunto                                                                     | Onde                                                    |
-| --------------------------------------------------------------------------- | ------------------------------------------------------- |
-| Matriz de permissões, catálogo, `pode()`, alçada, mínimo de todos           | SDD-02 (este SDD só guarda o **tipo** Master/Operador)  |
-| Estados da conta (bloqueio judicial, encerramento), saldo, extrato          | SDD-03                                                  |
-| Workflow de aprovação da retaguarda (X9)                                    | SDD próprio da retaguarda; o core grava só o aprovado   |
-| Onboarding (KYC, documentos, aprovação da abertura)                         | [aberto] no E14; o core oferece as rotas de cadastro    |
-| Marca (logo, cores, layout): conteúdo                                       | CMS (X11, E15); o core guarda só `marca_id`             |
-| Esqueci a senha, ativação e troca de token, dispositivos, horário de acesso | SDD de segurança da pessoa (fora da fila); ver D-07     |
-| Operadores da retaguarda (crachá, papéis)                                   | SDD do BFF da retaguarda; aqui só o `X-Ator: operador:` |
-| Telas, código, migrações aplicadas, mudança em `packages/contratos`         | fora deste cartão                                       |
+| Assunto                                                                     | Onde                                                                                                                                                                                                           |
+| --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Matriz de permissões, catálogo, `pode()`, alçada, mínimo de todos           | SDD-02 (este SDD só guarda o **tipo** Master/Operador)                                                                                                                                                         |
+| Estados da conta (bloqueio judicial, encerramento), saldo, extrato          | SDD-03                                                                                                                                                                                                         |
+| Workflow de aprovação da retaguarda (X9)                                    | SDD-08; o aplicador, dentro do core, grava só o aprovado                                                                                                                                                       |
+| Onboarding (KYC, documentos, aprovação da abertura)                         | [aberto] no E14; o core oferece as rotas de cadastro e guarda **só o resultado**: empresa validada e poderes do Master confirmados (3.3, 3.7, R-35; Ajuste 01). Lista de documentos e quem aprova: D-14 e D-15 |
+| Marca (logo, cores, layout): conteúdo                                       | CMS (X11, E15), dono do conteúdo; o parceiro guarda só `marca_id`; o dado do CMS fica em tabelas `cms_*` do core (SDD-B4; SDD-00 8 e D-14)                                                                     |
+| Esqueci a senha, ativação e troca de token, dispositivos, horário de acesso | SDD de segurança da pessoa (fora da fila); ver D-07                                                                                                                                                            |
+| Operadores da retaguarda (crachá, papéis)                                   | SDD do BFF da retaguarda; aqui só o `X-Ator: operador:`                                                                                                                                                        |
+| Telas, código, migrações aplicadas, mudança em `packages/contratos`         | fora deste cartão                                                                                                                                                                                              |
 
 ---
 
@@ -117,19 +117,19 @@ erDiagram
 
 ### 3.1 `core.parceiro` (amplia o SDD-00)
 
-| Coluna          | Tipo          | Regra                                                                         |
-| --------------- | ------------- | ----------------------------------------------------------------------------- |
-| `id`            | `text`        | PK; legível e estável (`aurora`, `boreal`, `demo`), regex `^[a-z0-9-]{2,40}$` |
-| `nome`          | `text`        | `NOT NULL` (nome de exibição; o SDD-00 já tem esta coluna)                    |
-| `razao_social`  | `text`        | `NOT NULL`                                                                    |
-| `cnpj`          | `text`        | `NOT NULL`, 14 dígitos sem máscara, `CHECK (cnpj ~ '^[0-9]{14}$')`; UQ        |
-| `situacao`      | `text`        | `NOT NULL`, `ativo` ou `suspenso` (SDD-00)                                    |
-| `marca_id`      | `text`        | nulo; id da marca no CMS (`marcaIdSchema`)                                    |
-| `contato`       | `jsonb`       | `NOT NULL DEFAULT '{}'`; e-mail, telefone e responsável, validados pelo core  |
-| `versao`        | `integer`     | `NOT NULL DEFAULT 1`; trava otimista das edições                              |
-| `criado_em`     | `timestamptz` | `NOT NULL DEFAULT now()`                                                      |
-| `atualizado_em` | `timestamptz` | `NOT NULL DEFAULT now()`                                                      |
-| `suspenso_em`   | `timestamptz` | nulo; preenchido ao suspender, limpo ao reativar                              |
+| Coluna          | Tipo          | Regra                                                                                                                |
+| --------------- | ------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `id`            | `text`        | PK; legível e estável (`aurora`, `boreal`, `demo`), regex `^[a-z0-9-]{2,40}$`                                        |
+| `nome`          | `text`        | `NOT NULL` (nome de exibição; o SDD-00 já tem esta coluna)                                                           |
+| `razao_social`  | `text`        | `NOT NULL`                                                                                                           |
+| `cnpj`          | `text`        | `NOT NULL`, 14 posições sem máscara, `CHECK (cnpj ~ '^[0-9A-Z]{12}[0-9]{2}$')`; UQ (numérico ou alfanumérico, 3.3.2) |
+| `situacao`      | `text`        | `NOT NULL`, `ativo` ou `suspenso` (SDD-00)                                                                           |
+| `marca_id`      | `text`        | nulo; id da marca no CMS (`marcaIdSchema`)                                                                           |
+| `contato`       | `jsonb`       | `NOT NULL DEFAULT '{}'`; e-mail, telefone e responsável, validados pelo core                                         |
+| `versao`        | `integer`     | `NOT NULL DEFAULT 1`; trava otimista das edições                                                                     |
+| `criado_em`     | `timestamptz` | `NOT NULL DEFAULT now()`                                                                                             |
+| `atualizado_em` | `timestamptz` | `NOT NULL DEFAULT now()`                                                                                             |
+| `suspenso_em`   | `timestamptz` | nulo; preenchido ao suspender, limpo ao reativar                                                                     |
 
 `UPDATE` permitido em `nome`, `razao_social`, `marca_id`, `contato`, `situacao`, `suspenso_em`, `versao`, `atualizado_em` (amplia a tabela 3.4 do SDD-00). `cnpj` e `id` não mudam. Canais e produtos ficam em `parceiro_configuracao` (SDD-00, seção 8). Encerrar parceiro está fora do E14.
 
@@ -149,19 +149,130 @@ erDiagram
 
 ### 3.3 `core.empresa`
 
-| Coluna          | Tipo          | Regra                                                  |
-| --------------- | ------------- | ------------------------------------------------------ |
-| `id`            | `text`        | PK                                                     |
-| `parceiro_id`   | `text`        | `NOT NULL`, FK → `parceiro(id)`                        |
-| `cnpj`          | `text`        | `NOT NULL`, 14 dígitos                                 |
-| `razao_social`  | `text`        | `NOT NULL`                                             |
-| `nome_fantasia` | `text`        | nulo                                                   |
-| `situacao`      | `text`        | `NOT NULL`, `CHECK (situacao IN ('ativa','suspensa'))` |
-| `versao`        | `integer`     | `NOT NULL DEFAULT 1`                                   |
-| `criado_em`     | `timestamptz` | `NOT NULL DEFAULT now()`                               |
-| `atualizado_em` | `timestamptz` | `NOT NULL DEFAULT now()`                               |
+| Coluna          | Tipo          | Regra                                                     |
+| --------------- | ------------- | --------------------------------------------------------- |
+| `id`            | `text`        | PK                                                        |
+| `parceiro_id`   | `text`        | `NOT NULL`, FK → `parceiro(id)`                           |
+| `cnpj`          | `text`        | `NOT NULL`, 14 posições, numérico ou alfanumérico (3.3.2) |
+| `razao_social`  | `text`        | `NOT NULL`                                                |
+| `nome_fantasia` | `text`        | nulo                                                      |
+| `situacao`      | `text`        | `NOT NULL`, `CHECK (situacao IN ('ativa','suspensa'))`    |
+| `versao`        | `integer`     | `NOT NULL DEFAULT 1`                                      |
+| `criado_em`     | `timestamptz` | `NOT NULL DEFAULT now()`                                  |
+| `atualizado_em` | `timestamptz` | `NOT NULL DEFAULT now()`                                  |
 
 UQ (`parceiro_id`, `cnpj`): o mesmo CNPJ em dois parceiros são duas empresas (RN-02, S1). UQ (`id`, `parceiro_id`) para FK composta.
+
+**Validação da empresa (Ajuste 01, decisão do Tide de 19/12/2026; cartão P101-PO-AJUSTE-01-ATIVACAO-CONTA).** Colunas novas, para saber se a empresa titular já passou pelas validações que se aplicam a ela:
+
+| Coluna                      | Tipo          | Regra                                                                                                                  |
+| --------------------------- | ------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `verificacao`               | `text`        | `NOT NULL DEFAULT 'pendente'`, `CHECK (verificacao IN ('pendente','concluida'))`                                       |
+| `verificacao_concluida_em`  | `timestamptz` | nulo; `CHECK ((verificacao = 'concluida') = (verificacao_concluida_em IS NOT NULL))`                                   |
+| `verificacao_concluida_por` | `text`        | nulo; sempre um `operador:` (nunca `sistema`, salvo na semente de demonstração, 10.2)                                  |
+| `verificacao_referencia`    | `text`        | nulo; onde está a prova da validação (número do processo interno, pasta de documentos). Nunca o documento em si (R-09) |
+
+A empresa nasce `pendente`, mesmo quando todos os campos do cadastro estão preenchidos: **cadastro completo não é validação**. O que precisa ser conferido para passar a `concluida` (lista de documentos) e quem pode marcar são **dúvidas para o Tide** (D-14 e D-15); o core guarda só o resultado, com quem marcou e a referência. A validação é da **empresa daquele parceiro**: o mesmo CNPJ em outro parceiro é outra empresa (RN-02) e não aproveita a validação, e o parceiro estar ativo e habilitado **não substitui** a validação da empresa titular (R-35).
+
+#### 3.3.1 Lista base da empresa titular (Ajuste 18, cartão P118-PO-AJUSTE-18-CAMPOS-BASE)
+
+**Para que serve.** Diz o que se exige da **empresa titular** e de quem age por ela, em que momento, e se é regra da Sinergia ou obrigação de norma. Complementa o dicionário do parceiro (SDD-09, 4.8.7) e a lista da conta (SDD-03, C-36). **Não cria cadastro paralelo:** o que já existe aponta para a coluna; o que é "novo" é proposta até o Tide responder (D-19, D-20). Nenhum dado real é coletado para montar este quadro.
+
+**Quem é quem.** O **titular é a empresa**. O **Master é um vínculo** de uma pessoa com a conta (3.7): ele administra os acessos no IB, mas **não se presume representante legal** da empresa. Para ser tratado como quem pode agir pela empresa naquela conta, os poderes dele precisam ser confirmados (3.7, R-35) com base nos representantes e na prova dos poderes da empresa.
+
+**Classes:** **Rascunho** = necessário para salvar a proposta (empresa gravada, conta em abertura, R-36); **Ativação** = necessário para a conta movimentar (R-35; SDD-03, C-33); **Condicional** = só quando a norma aplicável ou o perfil da empresa pedir; **Gerado** = o core grava ou decide pela regra, ninguém declara livremente. **Natureza:** "produto" = regra da Sinergia; "norma a conferir" = pode ser obrigação legal, mas a norma ainda não foi confirmada (3.3.3).
+
+| Item do pedido                                      | Onde fica                                                                                 | Classe      | Natureza         | Observação                                                                                                                  |
+| --------------------------------------------------- | ----------------------------------------------------------------------------------------- | ----------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| CNPJ                                                | `empresa.cnpj`                                                                            | Rascunho    | norma a conferir | numérico ou alfanumérico (3.3.2); o mesmo CNPJ em outro parceiro é outra empresa (RN-02)                                    |
+| Razão social                                        | `empresa.razao_social`                                                                    | Rascunho    | norma a conferir | a conta copia para `titular` na abertura (3.4; SDD-03, C-36)                                                                |
+| Endereço                                            | **novo**: proposta `empresa.endereco`                                                     | Ativação    | norma a conferir | endereço da sede; só retaguarda (D-19)                                                                                      |
+| Atividade                                           | **novo**: proposta `empresa.atividade` (atividade principal, código da Receita)           | Ativação    | norma a conferir | de preferência copiada de consulta à Receita, com a data da consulta, e não digitada livremente (D-19)                      |
+| Contato autorizado                                  | **novo**: proposta `empresa.contato` (nome, e-mail, telefone)                             | Rascunho    | produto          | com quem a Sinergia fala sobre a empresa; pode ser o Master, mas não precisa ser; **não prova poderes**                     |
+| Representantes, identificação e prova dos poderes   | **novo**: proposta lista `empresa.representantes` (nome, CPF, papel, referência da prova) | Ativação    | norma a conferir | quem responde pela empresa; CPF com o mesmo cuidado da R-09; a prova é guardada como **referência**, não o documento (D-19) |
+| Controle e beneficiário final                       | **novo**: proposta `empresa.beneficiariosFinais` (referência da conferência)              | Condicional | norma a conferir | quando a norma aplicável exigir, por exemplo quando o controle não é evidente pelo quadro de sócios (D-20)                  |
+| Dados econômicos (faturamento, patrimônio)          | **novo**: proposta `empresa.dadosEconomicos` (faixa e data de referência)                 | Condicional | norma a conferir | só se a norma ou a avaliação de risco pedir; faixa, não valor exato (D-20)                                                  |
+| Referências às validações                           | `empresa.verificacao_referencia` (3.3) e `vinculo.poderes_referencia` (3.7)               | Ativação    | produto          | onde está a prova; nunca o documento (R-09)                                                                                 |
+| Indicação do Master                                 | vínculo `master` criado na abertura (3.7, R-24)                                           | Rascunho    | produto          | é vínculo, não representante (acima); proposta sem Master é a D-16                                                          |
+| Poderes do Master confirmados                       | `vinculo.poderes_confirmados_*` (3.7)                                                     | Ativação    | produto          | confirmados **por conta** (R-35)                                                                                            |
+| Contexto do parceiro                                | `empresa.parceiro_id`                                                                     | Gerado      | —                | vem do parceiro em que a empresa é cadastrada; o operador não escolhe livremente outro                                      |
+| Situação, validação concluída, quem marcou e quando | `empresa.situacao`, `empresa.verificacao*`                                                | Gerado      | —                | muda só por ação registrada da retaguarda, com ator e trilha (R-37), nunca por campo livre                                  |
+
+Os itens da conta (finalidade, modelo, tarifário, situação, identificadores) estão no SDD-03, C-36.
+
+**Cuidados com o dado.** Coletar só o que está no quadro. Contrato social, procuração e documento de identidade **não entram** no core, na trilha, no log técnico nem em exemplo: o core guarda a referência de onde a prova está. CPF de representante segue a R-09. Exemplos e sementes usam só dado inventado (10.2).
+
+#### 3.3.2 Formato do CNPJ (Ajuste 18, cartão P118-PO-AJUSTE-18-CAMPOS-BASE)
+
+O desenho aceita os dois formatos que a Receita Federal emite: o antigo, só com números, e o novo, com **letras maiúsculas ou números nas 12 primeiras posições** e **2 dígitos verificadores numéricos** no fim (a Receita informou a geração do primeiro CNPJ com letras em julho de 2026). Vale para parceiro (3.1) e empresa (3.3): guardado sem máscara, em maiúsculas, 14 posições; os dois formatos convivem e o antigo não é convertido. A máscara da lista (`cnpjMascarado`) esconde as mesmas posições nos dois formatos. A conta exata do dígito verificador com letras será conferida na norma da Receita antes de implementar (SDD-09, D-14).
+
+#### 3.3.3 Regra de produto ou obrigação de norma (Ajuste 18, cartão P118-PO-AJUSTE-18-CAMPOS-BASE)
+
+Antes de chamar qualquer item de "obrigatório por regulação", é preciso responder, nesta ordem:
+
+1. **Quem provê a conta:** qual instituição autorizada pelo Banco Central é a dona da conta da empresa (o banco que liquida, uma instituição de pagamento ou outro arranjo). Hoje não está definido (enquadramento regulatório em aberto, RN-19.16).
+2. **Que tipo de conta é:** conta de depósitos, conta de pagamento ou outro arranjo (por exemplo, conta de garantia, que o core chama de `escrow`).
+3. **Qual norma se aplica**, com o trecho que serve de **evidência**, a **data** da conferência e **quem** conferiu. Até lá, o item fica como "norma a conferir" e a exigência vale como regra de produto.
+
+| Se a conta for…                                         | Norma a conferir (fonte oficial indicada pelo Tide)                                  | Situação                         |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------ | -------------------------------- |
+| conta de depósitos                                      | Resolução CMN 4.753/2019 (abertura, manutenção e encerramento de conta de depósitos) | **pendente de validação** (D-18) |
+| conta de pagamento                                      | Resolução BCB 96/2021 (abertura, manutenção e encerramento de conta de pagamento)    | **pendente de validação** (D-18) |
+| outro arranjo                                           | a definir com o jurídico                                                             | **pendente de validação** (D-18) |
+| em qualquer caso, beneficiário final e dados econômicos | regras de prevenção à lavagem de dinheiro de quem provê a conta (a identificar)      | **pendente de validação** (D-20) |
+
+Este SDD **não afirma** o que cada norma exige: a tabela só diz onde procurar. O jurídico e quem cuida da conformidade preenchem a evidência; o modelo de dados não muda quando a resposta chegar, só a classe de cada item.
+
+#### 3.3.4 Dicionário de campos da empresa titular e do Master inicial (Ajuste 17, cartão P117-PO-AJUSTE-17-DICIONARIO-EMPRESA-CONTA; E14/H14.2, E19/H19.3)
+
+**Para que serve.** Junta, num lugar só, o que cada campo da **empresa titular** e do **Master inicial** significa, de onde vem, quando é exigido, como é conferido, quem vê e quem pode mudar. Usa só o que já está nos SDDs (3.3, 3.3.1, 3.7; SDD-B3, 4.5.2 e 4.5.3) e **não muda código nem API**. A conta tem o seu dicionário à parte (SDD-03, 5, "Dicionário de campos da conta PJ"): são **três registros separados**, ligados por referência, e nenhum copia o outro.
+
+| Registro        | O que é                                                    | Onde fica                  | Liga-se a                                      |
+| --------------- | ---------------------------------------------------------- | -------------------------- | ---------------------------------------------- |
+| Empresa titular | a pessoa jurídica dona da conta, dentro de **um** parceiro | `core.empresa` (3.3)       | parceiro (`parceiro_id`)                       |
+| Conta PJ        | a conta aberta para a empresa                              | `core.conta` (SDD-03, 3.1) | empresa (`empresa_id`) e parceiro              |
+| Master inicial  | o acesso de uma pessoa à conta, com tipo Master            | `core.vinculo` (3.7)       | pessoa (`pessoa_id`, 3.5) e conta (`conta_id`) |
+
+**Como ler as colunas.** **Etapa:** **R** = exigido para salvar a proposta (rascunho, R-36); **A** = exigido para a conta movimentar (R-35; SDD-03, C-33); **C** = só quando aplicável; **G** = gerado pelo core, ninguém informa; "—" = facultativo. **Fonte:** quem traz o dado (operador na retaguarda, consulta externa, core). **Quem vê:** **Ret** = retaguarda, conforme o papel (matriz do SDD-B3, 2.3) e com motivo (SDD-10); **IB** = Master e Operadores da conta. **Mudança:** **fixo** = não muda depois de gravado; **edita** = a retaguarda altera com versão e trilha (R-34); **ação** = muda só por uma ação própria registrada, nunca por edição livre. "Proposta" = campo que ainda não existe e depende da resposta indicada.
+
+**Empresa titular**
+
+| Campo                                  | Significado                                   | Tipo                                                | Fonte                                             | Etapa | Validação                                                                   | Quem vê                       | Mudança                                    |
+| -------------------------------------- | --------------------------------------------- | --------------------------------------------------- | ------------------------------------------------- | ----- | --------------------------------------------------------------------------- | ----------------------------- | ------------------------------------------ |
+| `id`                                   | código interno da empresa                     | texto                                               | core                                              | G     | —                                                                           | Ret                           | fixo                                       |
+| `parceiro_id`                          | parceiro em que a empresa foi cadastrada      | texto (id do parceiro)                              | core, a partir do parceiro escolhido na tela      | G     | parceiro existe e está ativo (SDD-B3, 4.5.2, passo 1)                       | Ret                           | fixo                                       |
+| `cnpj`                                 | inscrição da empresa na Receita               | texto, 14 posições, sem máscara                     | operador                                          | R     | formato numérico ou com letras (3.3.2); único **dentro do parceiro**        | Ret (inteiro); IB (mascarado) | fixo                                       |
+| `razao_social`                         | nome jurídico da empresa                      | texto                                               | operador (de preferência, conferido na Receita)   | R     | não vazio                                                                   | Ret; IB                       | edita (a conta guarda a cópia da abertura) |
+| `nome_fantasia`                        | nome comercial                                | texto                                               | operador                                          | —     | —                                                                           | Ret; IB                       | edita                                      |
+| Endereço (proposta)                    | endereço da sede                              | estrutura (logradouro, número, cidade, UF, CEP)     | operador                                          | A     | CEP e UF válidos                                                            | Ret                           | edita                                      |
+| Atividade (proposta)                   | atividade principal, código da Receita        | texto e data da consulta                            | consulta à Receita                                | A     | código existente; data da consulta registrada                               | Ret                           | edita (nova consulta)                      |
+| Contato autorizado (proposta)          | com quem a Sinergia fala sobre a empresa      | nome, e-mail, telefone                              | operador                                          | R     | e-mail e telefone válidos; **não prova poderes**                            | Ret                           | edita                                      |
+| Representantes e poderes (proposta)    | quem pode agir pela empresa e com que limites | lista: pessoa, papel, referência da prova, vigência | operador, a partir dos documentos (SDD-B3, 4.5.3) | A     | CPF com o cuidado da R-09; prova de poderes conferida para **esta** empresa | Ret                           | edita (versão nova a cada mudança)         |
+| Beneficiário final (proposta)          | quem controla a empresa de fato               | referência da conferência                           | operador                                          | C     | quando aplicável (D-20)                                                     | Ret                           | edita                                      |
+| Dados econômicos (proposta)            | porte da empresa                              | faixa e data de referência                          | operador                                          | C     | faixa, nunca valor exato (D-20)                                             | Ret                           | edita                                      |
+| `verificacao`                          | se a empresa já passou pela validação         | `pendente` ou `concluida`                           | core, por ação do operador                        | A     | só `operador:` marca (R-37)                                                 | Ret                           | ação (`/verificacao`)                      |
+| `verificacao_concluida_em`, `_por`     | quando e quem marcou                          | data e hora; ator                                   | core                                              | G     | —                                                                           | Ret                           | ação                                       |
+| `verificacao_referencia`               | onde está a prova da validação                | texto (código interno)                              | operador, junto com a marcação                    | A     | nunca o documento nem link aberto (R-09; SDD-B3, 4.5.3)                     | Ret                           | ação                                       |
+| `situacao`                             | se a empresa pode operar                      | `ativa` ou `suspensa`                               | core, por ação do operador                        | G     | transição registrada com motivo                                             | Ret; IB (efeito no login)     | ação (`/situacao`)                         |
+| `versao`, `criado_em`, `atualizado_em` | controle de edição                            | número; datas                                       | core                                              | G     | —                                                                           | Ret                           | core                                       |
+
+**Master inicial**
+
+O Master inicial **não duplica a pessoa**: o pedido traz só o que serve para achar ou criar a identidade (3.5), e o registro do Master é o **vínculo** (3.7). CPF que já existe reaproveita a pessoa, com a senha e o token dela (Q14.5); os poderes são confirmados de novo **para esta conta** (R-35).
+
+| Campo                                                  | Significado                                                    | Tipo                            | Fonte                                | Etapa    | Validação                                                             | Quem vê                             | Mudança                                       |
+| ------------------------------------------------------ | -------------------------------------------------------------- | ------------------------------- | ------------------------------------ | -------- | --------------------------------------------------------------------- | ----------------------------------- | --------------------------------------------- |
+| Pessoa (`vinculo.pessoa_id`)                           | referência à identidade de quem será Master                    | id da pessoa                    | core, achada ou criada pelo CPF      | R (D-16) | CPF válido; uma pessoa por CPF (3.5)                                  | Ret                                 | fixo                                          |
+| CPF, nome, e-mail, celular (no pedido)                 | dados para achar ou criar a pessoa                             | como em `convidarUsuarioSchema` | operador                             | R        | CPF válido; e-mail válido; ficam na **pessoa**, não no vínculo        | Ret (CPF mascarado); IB (o próprio) | na pessoa, não aqui                           |
+| Conta (`vinculo.conta_id`)                             | conta a que o acesso se refere                                 | id da conta                     | core, a conta aberta no mesmo pedido | G        | conta do mesmo parceiro (FK composta)                                 | Ret                                 | fixo                                          |
+| `tipo_acesso`                                          | tipo do acesso                                                 | `master`                        | core                                 | G        | mínimo de um Master (R-24)                                            | Ret; IB (Gestão de acessos)         | ação (troca de Master só pela Sinergia, R-25) |
+| `situacao`                                             | onde está o acesso                                             | situações de 3.7.1              | core                                 | G        | nasce `convite`                                                       | Ret; IB                             | ação                                          |
+| `email_contato`, `celular_contato`                     | contato da pessoa **para esta conta**                          | e-mail; celular                 | operador                             | —        | formato                                                               | Ret; IB                             | edita                                         |
+| `poderes_confirmados_em`, `_por`, `poderes_referencia` | confirmação de que o Master pode agir pela empresa nesta conta | data; ator; código interno      | core, por ação do operador           | A        | prova de poderes conferida (SDD-B3, 4.5.3, item 3); nunca o documento | Ret                                 | ação (`/poderes`)                             |
+
+**Exemplo fictício.** O pedido e a resposta da abertura, com dados inventados, estão no SDD-B3, 4.5.2, separados: o que o operador envia e o que o core devolve não são a mesma coisa.
+
+**O que fica em aberto.** Este dicionário **não decide** quais campos são exigidos por lei (D-18 a D-20), nem a política de numeração da conta (SDD-03, D3-11), nem o que a conta herda do parceiro (SDD-03, D3-A17.1). A conciliação dos contratos de abertura entre este SDD e o SDD-03 é a D-A17.1.
 
 ### 3.4 `core.conta` (colunas novas)
 
@@ -169,7 +280,7 @@ UQ (`parceiro_id`, `cnpj`): o mesmo CNPJ em dois parceiros são duas empresas (R
 | ------------ | ------ | ----------------------------------------------------------------------------------------------------------------------------------- |
 | `empresa_id` | `text` | `NOT NULL` para `natureza = 'cliente'`, nulo para `interna`; FK composta (`empresa_id`, `parceiro_id`) → `empresa(id, parceiro_id)` |
 
-`CHECK ((natureza = 'cliente') = (empresa_id IS NOT NULL))`. `titular` (SDD-00) continua como cópia da razão social no momento da abertura, para o extrato não mudar se a empresa trocar de nome. A conta não pode apontar para empresa de outro parceiro (FK composta, ADR-001 1.1). `categoria` ("Conta PJ Empresarial") e os estados da conta são do SDD-03.
+`CHECK ((natureza = 'cliente') = (empresa_id IS NOT NULL))`. `titular` (SDD-00) continua como cópia da razão social no momento da abertura, para o extrato não mudar se a empresa trocar de nome. A conta não pode apontar para empresa de outro parceiro (FK composta, ADR-001 1.1). `categoria` ("Conta PJ Empresarial") e os estados da conta são do SDD-03. A conta aberta pelo Onboarding nasce **em abertura** e só passa a movimentar quando a R-35 for cumprida (SDD-03, C-33; Ajuste 01, cartão P101-PO-AJUSTE-01-ATIVACAO-CONTA).
 
 ### 3.5 `core.pessoa` (identidade; **sem** `parceiro_id`)
 
@@ -228,6 +339,16 @@ Senha e token **únicos por pessoa**, valendo em todos os parceiros vinculados (
 | `atualizado_em`    | `timestamptz` | `NOT NULL DEFAULT now()`                                                                                  |
 | `ultimo_evento_em` | `timestamptz` | nulo; último login ou ação na conta ("Último evento" do protótipo), atualizado no máximo 1 vez por minuto |
 
+**Poderes do Master confirmados (Ajuste 01, cartão P101-PO-AJUSTE-01-ATIVACAO-CONTA).** Colunas novas, que só fazem sentido no vínculo Master:
+
+| Coluna                    | Tipo          | Regra                                                                                               |
+| ------------------------- | ------------- | --------------------------------------------------------------------------------------------------- |
+| `poderes_confirmados_em`  | `timestamptz` | nulo; preenchido quando a Sinergia confirma que a pessoa pode representar a empresa **nesta conta** |
+| `poderes_confirmados_por` | `text`        | nulo; sempre um `operador:` (nunca `sistema`, salvo na semente de demonstração, 10.2)               |
+| `poderes_referencia`      | `text`        | nulo; onde está a prova (por exemplo, o documento que dá os poderes), sem o documento em si         |
+
+`CHECK (poderes_confirmados_em IS NULL OR tipo_acesso = 'master')`. "Master válido" (3.7.1) e "Master com poderes confirmados" são coisas diferentes: o primeiro garante que a conta sempre tem alguém responsável (R-24); o segundo é uma das condições para a conta movimentar (R-35). Os poderes são confirmados **por vínculo**, isto é, por conta: a mesma pessoa ser Master com poderes confirmados em outra conta, outra empresa ou outro parceiro não vale aqui (a identidade é reaproveitada, Q14.5; os poderes não).
+
 UQ (`conta_id`, `pessoa_id`): uma pessoa tem **um** vínculo por conta (RN-10). Reconvidar quem foi excluído reaproveita a mesma linha (volta a `convite`), com trilha. Índices: (`pessoa_id`, `parceiro_id`) para a lista de contas no login; (`conta_id`, `tipo_acesso`, `situacao`) para a contagem de Masters. Alçada e matriz são do SDD-02 (colunas e tabela novas lá).
 
 #### 3.7.1 Situações do vínculo
@@ -245,7 +366,7 @@ Seguem os status do protótipo (divergência 15 do E14). As transições de tela
 | `cancelado`            | Cancelado            | não          | não                            |
 | `reprovado`            | Reprovado            | não          | não                            |
 
-"Bloqueado" do código de hoje vira `inativo` (D-05). "Master válido" = `tipo_acesso = 'master'` e situação em (`convite`, `em_analise`, `aguardando_biometria`, `ativo`): a conta recém-aberta pelo Onboarding nasce com o Master em `convite` e já cumpre a regra.
+"Bloqueado" do código de hoje vira `inativo` (D-05). "Master válido" = `tipo_acesso = 'master'` e situação em (`convite`, `em_analise`, `aguardando_biometria`, `ativo`): a conta recém-aberta pelo Onboarding nasce com o Master em `convite` e já cumpre a regra. Cumprir a R-24 **não** libera a conta para movimentar: para isso vale a R-35 (Ajuste 01, cartão P101-PO-AJUSTE-01-ATIVACAO-CONTA).
 
 ### 3.8 `core.sessao`
 
@@ -327,27 +448,33 @@ Convenções do SDD-00 (4.1): prefixo `/core/v1`, `Authorization` de serviço, `
 
 ### 4.3 Rotas para o BFF da retaguarda (`CORE_TOKEN_RETAGUARDA`, `X-Ator: operador:`, `X-Motivo`)
 
-| Método e rota                                                 | Pedido                                   | Resposta 2xx                                              | Erros                                                                                 |
-| ------------------------------------------------------------- | ---------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `GET /core/v1/admin/parceiros?busca&situacao`                 | consulta                                 | `200` `parceiroAdminSchema[]`                             | 401                                                                                   |
-| `POST /core/v1/admin/parceiros`                               | `novoParceiroSchema`                     | `201` `parceiroAdminSchema`                               | 400, 409 `parceiro_em_uso` (id ou CNPJ), 409 `dominio_em_uso`, 400 `dominio_invalido` |
-| `PATCH /core/v1/admin/parceiros/{p}`                          | `alterarParceiroSchema`                  | `200` `parceiroAdminSchema`                               | 400, 404 `parceiro_inexistente`, 409 `conflito_versao`                                |
-| `POST /core/v1/admin/parceiros/{p}/situacao`                  | `{ situacao, versaoAtual }`              | `200` `parceiroAdminSchema`                               | 404, 409 `conflito_versao`                                                            |
-| `POST /core/v1/admin/parceiros/{p}/dominios`                  | `{ host, tipo }`                         | `201` `dominioSchema`                                     | 400 `dominio_invalido`, 409 `dominio_em_uso`                                          |
-| `POST /core/v1/admin/parceiros/{p}/dominios/{host}/desativar` | `{}`                                     | `200` `dominioSchema`                                     | 404                                                                                   |
-| `GET /core/v1/admin/parceiros/{p}/empresas?busca`             | consulta                                 | `200` `empresaSchema[]`                                   | 404 `parceiro_inexistente`                                                            |
-| `POST /core/v1/admin/parceiros/{p}/empresas`                  | `novaEmpresaSchema`                      | `201` `empresaSchema`                                     | 400, 409 `cnpj_em_uso`                                                                |
-| `PATCH /core/v1/admin/empresas/{e}`                           | `alterarEmpresaSchema`                   | `200` `empresaSchema`                                     | 404 `empresa_inexistente`, 409 `conflito_versao`                                      |
-| `POST /core/v1/admin/empresas/{e}/situacao`                   | `{ situacao, versaoAtual }`              | `200` `empresaSchema`                                     | 404, 409                                                                              |
-| `POST /core/v1/admin/empresas/{e}/contas`                     | `novaContaSchema` (com o Master inicial) | `201` `{ conta, master: vinculoDaContaSchema }`           | 400, 409 `conta_em_uso` (agência e número)                                            |
-| `GET /core/v1/admin/pessoas?cpf=`                             | consulta (CPF)                           | `200` `pessoaAdminSchema` (vínculos por parceiro e conta) | 404 `pessoa_inexistente`                                                              |
-| `GET /core/v1/admin/contas/{c}/usuarios`                      | —                                        | `200` `vinculoDaContaSchema[]`                            | 404                                                                                   |
-| `PATCH /core/v1/admin/contas/{c}/usuarios/{v}`                | `alterarVinculoSchema` (sem confirmação) | `200` `vinculoDaContaSchema`                              | 404, 409, 422 `ultimo_master`                                                         |
-| `POST /core/v1/admin/contas/{c}/masters/trocar`               | `trocarMasterSchema`                     | `200` `{ novo, anterior }` (`vinculoDaContaSchema`)       | 404, 409 `conflito_versao`, 422 `ultimo_master`                                       |
-| `POST /core/v1/admin/pessoas/{pessoa}/sessoes/encerrar`       | `{ parceiro?: id }`                      | `200` `{ encerradas: number }`                            | 404                                                                                   |
-| `POST /core/v1/admin/pessoas/{pessoa}/credencial/desbloquear` | `{}`                                     | `200` `{ situacao }`                                      | 404                                                                                   |
+| Método e rota                                                 | Pedido                                      | Resposta 2xx                                              | Erros                                                                                 |
+| ------------------------------------------------------------- | ------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `GET /core/v1/admin/parceiros?busca&situacao`                 | consulta                                    | `200` `parceiroAdminSchema[]`                             | 401                                                                                   |
+| `POST /core/v1/admin/parceiros`                               | `novoParceiroSchema`                        | `201` `parceiroAdminSchema`                               | 400, 409 `parceiro_em_uso` (id ou CNPJ), 409 `dominio_em_uso`, 400 `dominio_invalido` |
+| `PATCH /core/v1/admin/parceiros/{p}`                          | `alterarParceiroSchema`                     | `200` `parceiroAdminSchema`                               | 400, 404 `parceiro_inexistente`, 409 `conflito_versao`                                |
+| `POST /core/v1/admin/parceiros/{p}/situacao`                  | `{ situacao, versaoAtual }`                 | `200` `parceiroAdminSchema`                               | 404, 409 `conflito_versao`                                                            |
+| `POST /core/v1/admin/parceiros/{p}/dominios`                  | `{ host, tipo }`                            | `201` `dominioSchema`                                     | 400 `dominio_invalido`, 409 `dominio_em_uso`                                          |
+| `POST /core/v1/admin/parceiros/{p}/dominios/{host}/desativar` | `{}`                                        | `200` `dominioSchema`                                     | 404                                                                                   |
+| `GET /core/v1/admin/parceiros/{p}/empresas?busca`             | consulta                                    | `200` `empresaSchema[]`                                   | 404 `parceiro_inexistente`                                                            |
+| `POST /core/v1/admin/parceiros/{p}/empresas`                  | `novaEmpresaSchema`                         | `201` `empresaSchema`                                     | 400, 409 `cnpj_em_uso`                                                                |
+| `PATCH /core/v1/admin/empresas/{e}`                           | `alterarEmpresaSchema`                      | `200` `empresaSchema`                                     | 404 `empresa_inexistente`, 409 `conflito_versao`                                      |
+| `POST /core/v1/admin/empresas/{e}/situacao`                   | `{ situacao, versaoAtual }`                 | `200` `empresaSchema`                                     | 404, 409                                                                              |
+| `POST /core/v1/admin/empresas/{e}/verificacao`                | `{ situacao, referencia?, versaoAtual }`    | `200` `empresaSchema`                                     | 400, 404, 409 `conflito_versao`                                                       |
+| `POST /core/v1/admin/empresas/{e}/contas`                     | `novaContaSchema` (com o Master inicial)    | `201` `{ conta, master: vinculoDaContaSchema }`           | 400, 409 `conta_em_uso` (agência e número)                                            |
+| `POST /core/v1/admin/contas/{c}/usuarios/{v}/poderes`         | `{ confirmados, referencia?, versaoAtual }` | `200` `vinculoDaContaSchema`                              | 400, 404, 409 `conflito_versao`, 422 `nao_e_master`                                   |
+| `GET /core/v1/admin/pessoas?cpf=`                             | consulta (CPF)                              | `200` `pessoaAdminSchema` (vínculos por parceiro e conta) | 404 `pessoa_inexistente`                                                              |
+| `GET /core/v1/admin/contas/{c}/usuarios`                      | —                                           | `200` `vinculoDaContaSchema[]`                            | 404                                                                                   |
+| `PATCH /core/v1/admin/contas/{c}/usuarios/{v}`                | `alterarVinculoSchema` (sem confirmação)    | `200` `vinculoDaContaSchema`                              | 404, 409, 422 `ultimo_master`                                                         |
+| `POST /core/v1/admin/contas/{c}/masters/trocar`               | `trocarMasterSchema`                        | `200` `{ novo, anterior }` (`vinculoDaContaSchema`)       | 404, 409 `conflito_versao`, 422 `ultimo_master`                                       |
+| `POST /core/v1/admin/pessoas/{pessoa}/sessoes/encerrar`       | `{ parceiro?: id }`                         | `200` `{ encerradas: number }`                            | 404                                                                                   |
+| `POST /core/v1/admin/pessoas/{pessoa}/credencial/desbloquear` | `{}`                                        | `200` `{ situacao }`                                      | 404                                                                                   |
+
+As rotas `/verificacao` e `/poderes` vêm do Ajuste 01 (cartão P101-PO-AJUSTE-01-ATIVACAO-CONTA): registram o **resultado** da validação da empresa e da confirmação dos poderes do Master (R-35). Se essas marcações passam pelo workflow de aprovação (X9) e qual papel da Sinergia pode fazê-las fica para o Tide (D-15); até lá, o core aceita qualquer `operador:` com motivo, como as outras linhas.
 
 Toda rota `/admin` grava trilha com o motivo (R-17 do SDD-00). Cadastro e mudança de parceiro chegam **já aprovados** pelo workflow da retaguarda (X9), como a configuração no SDD-00.
+
+**Alinhamento de 19/12 (SDD-00, 13.1, linha 1):** as cinco escritas de parceiro acima (`POST /admin/parceiros`, `PATCH /admin/parceiros/{p}`, `/situacao`, `/dominios` e `/dominios/{host}/desativar`) **não entram no `rotasCoreV1`**: são os serviços que o aplicador do SDD-08 chama para os tipos `parceiro.cadastrar`, `parceiro.alterar`, `parceiro.situacao.alterar` e `parceiro.dominio.*`. Pedido, resposta, erros e regras desta tabela continuam valendo para esses serviços; o BFF da retaguarda abre uma solicitação (`POST /core/v1/admin/solicitacoes`) em vez de chamá-las. As leituras e as rotas de empresa, conta, vínculo e pessoa continuam chamáveis.
 
 ### 4.4 Propostas de contrato (não editar o pacote neste cartão)
 
@@ -355,10 +482,11 @@ Arquivo novo proposto: `packages/contratos/src/core-identidade.ts`. Formato apro
 
 ```ts
 export const parceiroIdSchema = z.string().regex(/^[a-z0-9-]{2,40}$/)
+// Ajuste 18 (P118-PO-AJUSTE-18-CAMPOS-BASE): aceita o CNPJ só com números e o com letras e números (3.3.2).
 export const cnpjSchema = z
   .string()
-  .transform(onlyDigits)
-  .pipe(z.string().regex(/^\d{14}$/)) // + dígito verificador
+  .transform((v) => v.replace(/[.\/-]/g, '').toUpperCase()) // tira a máscara; letras em maiúsculas
+  .pipe(z.string().regex(/^[0-9A-Z]{12}\d{2}$/)) // + dígito verificador (conta da Receita, a conferir: SDD-09 D-14)
 export const cpfSchema = z.string().refine(isValidCpf, 'CPF inválido').transform(onlyDigits)
 export const senhaEletronicaSchema = z.string().regex(/^\d{8}$/) // igual a trocarSenhaSchema.nova
 export const codigoTokenSchema = z.string().regex(/^\d{6}$/)
@@ -603,6 +731,19 @@ O BFF é o único que fala com o core. Rotas novas ou mudadas:
 
 - **R-34.** Todo cadastro e mudança de parceiro, domínio, empresa, conta, pessoa, credencial, vínculo e sessão grava trilha na mesma transação (RN-25; SDD-00 R-16), sem senha, token, semente nem CPF aberto.
 
+**Condições para a conta PJ movimentar (Ajuste 01, decisão do Tide de 19/12/2026; cartão P101-PO-AJUSTE-01-ATIVACAO-CONTA; histórias H19.3 e H14.2)**
+
+Na v1, quem conduz o Onboarding é a Sinergia, na retaguarda.
+
+- **R-35.** Uma conta de cliente só pode passar a movimentar dinheiro de verdade (SDD-03, C-33) quando as duas condições abaixo forem verdadeiras ao mesmo tempo:
+  1. a **empresa titular** está com a validação `concluida` (3.3);
+  2. a conta tem **pelo menos um Master** "válido" (3.7.1) **com poderes confirmados para esta conta** (3.7).
+
+  O parceiro estar ativo e habilitado não conta como validação da empresa. A identidade da pessoa é reaproveitada (Q14.5), mas a confirmação de poderes feita em outra conta, empresa ou parceiro não vale aqui. O que entra na validação e quem aprova não são decididos neste SDD (D-14, D-15).
+
+- **R-36.** **Proposta incompleta pode ser salva.** A Sinergia pode gravar a empresa e a conta com a validação pendente e com o Master sem poderes confirmados: a conta fica **em abertura** (SDD-03, C-01), sem movimentar, e a retaguarda mostra o que falta. Continua valendo a R-24: a abertura já leva o Master inicial. Se a proposta pode ser salva antes até de ter um Master, é dúvida (D-16).
+- **R-37.** **Demonstração não é prova.** Em `CORE_AMBIENTE=demo`, a semente pode marcar empresas como validadas e Masters com poderes confirmados, para a demonstração funcionar (10.2). Essas marcações têm ator `sistema` e referência fixa "demonstração com dados fictícios"; **não valem como validação real**, não são copiadas por nenhum importador para outro ambiente, e fora de `demo` o core recusa marcação feita por `sistema` (`403 sem_permissao`).
+
 ---
 
 ## 6. Concorrência e idempotência
@@ -773,6 +914,15 @@ Segue a SDD-00, 9.4. Proibido no log: CPF, senha, código de token, token de ses
 - **T-48.** **Dado** a edição de parceiro com `versaoAtual` antiga, **quando** enviada, **então** `409 conflito_versao`.
 - **T-49.** **Dado** qualquer mudança de 8.1, **quando** a gravação da trilha falha (simulada), **então** a mudança inteira é desfeita.
 
+### Condições para movimentar (Ajuste 01, cartão P101-PO-AJUSTE-01-ATIVACAO-CONTA)
+
+- **T-50.** **Dado** uma empresa nova com todos os campos preenchidos, **quando** a retaguarda a cadastra, **então** ela nasce com a validação `pendente` (R-35).
+- **T-51.** **Dado** uma conta aberta pelo Onboarding com a empresa pendente e o Master sem poderes confirmados, **quando** a retaguarda salva, **então** `201`, a conta fica em abertura e nenhuma movimentação é aceita (R-36; SDD-03, TC-66).
+- **T-52.** **Dado** o mesmo CNPJ validado em `aurora`, **quando** a mesma empresa é cadastrada em `boreal`, **então** ela nasce `pendente` em `boreal` (R-35).
+- **T-53.** **Dado** uma pessoa Master com poderes confirmados na conta A, **quando** ela vira Master da conta B, **então** o vínculo em B nasce sem poderes confirmados (R-35).
+- **T-54.** **Dado** um vínculo Operador, **quando** a retaguarda tenta confirmar poderes nele, **então** `422 nao_e_master`.
+- **T-55.** **Dado** `CORE_AMBIENTE` diferente de `demo`, **quando** uma marcação de validação ou de poderes chega com ator `sistema`, **então** `403 sem_permissao` e nada muda (R-37).
+
 ---
 
 ## 10. Migração do que o core simulado já faz
@@ -795,6 +945,7 @@ Segue a SDD-00, 9.4. Proibido no log: CPF, senha, código de token, token de ses
 - Pessoa "Marina Duarte", CPF `123.456.789-09` (o `demoUser` de hoje), id `usuario-demo`: Master nas três contas do `demo`, Operador numa conta do `aurora`; pessoa `usuario-atlas`: Master só em `atlas`. Assim um CPF já tem vínculos em dois parceiros.
 - Conversão dos perfis simulados (ADR-001, seção 5; RN-17): Administrador → `master`; Aprovador, Operador e Consulta → `operador` (a matriz equivalente é do SDD-02).
 - Token em `demo`: para as pessoas da semente, o core aceita qualquer código de 6 dígitos menos `000000` (comportamento de hoje); fora de `demo`, e para qualquer outra pessoa, só TOTP.
+- Validação e poderes em `demo` (Ajuste 01, cartão P101-PO-AJUSTE-01-ATIVACAO-CONTA): as empresas da semente nascem com a validação `concluida` e os Masters com poderes confirmados, com ator `sistema` e referência "demonstração com dados fictícios", para as contas da demonstração movimentarem. Isso **não é evidência de validação real** (R-37).
 - Senha em `demo`: a semente grava o `scrypt` de uma senha comum; para as pessoas da semente, o login aceita **qualquer** senha de 6 a 8 dígitos (comportamento de hoje do IB). As outras pessoas e os testes T-08 a T-16 usam a regra real (R-11, R-12).
 
 ### 10.3 Etapas
@@ -839,3 +990,17 @@ Nenhuma bloqueia I0 e I1. Até o Tide responder, os devs seguem a recomendação
 - **D-11 [aberto] Inativar um usuário derruba as sessões dele na hora?** O E14 (RN-18, Q14.10) diz que bloqueio também vale no próximo login, e o urgente usa o botão. **Recomendação:** manter o E14 como está (R-20) e, na tela de inativar, o IB oferecer "Encerrar as sessões também" já marcado. Assim o Master não esquece, e a regra do Tide continua valendo.
 - **D-12 [aberto] Log do acesso da Sinergia visível ao parceiro** (Q14.6, aberto no E14). O modelo já suporta; a decisão é só de tela.
 - **D-13 [aberto] Chaves de cifra e HMAC.** `CORE_CPF_CHAVE`, `CORE_CPF_CIFRA`, `CORE_SENHA_PIMENTA` e `CORE_TOKEN_CIFRA` são segredos novos. **Recomendação:** variáveis de ambiente do core (como `CORE_DATABASE_URL`), com versão no valor guardado (`v1:...`) para poder trocar a chave depois sem perder dados. Onde guardá-las em produção liga-se à D-10 do SDD-00 (hospedagem).
+- **D-14 [aberto, dúvida para o Tide] O que precisa ser conferido para a empresa ficar validada** (lista de documentos e de verificações; Ajuste 01). O pedido do Tide manda não fechar aqui, e o enquadramento regulatório do parceiro também não está fechado (RN-19.16). **Recomendação:** o core guarda só "pendente" ou "concluída", com quem marcou e onde está a prova (3.3); a lista sai de uma conversa do Tide com o jurídico e com quem cuida da conformidade, e entra depois sem mudar o modelo.
+- **D-15 [aberto, dúvida para o Tide] Quem pode marcar a empresa como validada, confirmar os poderes do Master e liberar a conta** (Ajuste 01). **Recomendação:** marcar e confirmar por um operador da Sinergia; liberar a conta para movimentar com um segundo operador, pelo workflow de aprovação (X9), para que a mesma pessoa não faça tudo sozinha. Quem são essas pessoas liga-se à D-10.
+- **D-16 [aberto, dúvida para o Tide] A proposta pode ser salva sem nenhum Master?** A decisão de 19/12 permite salvar a proposta incompleta; a RN-19.15 e a R-24 exigem o Master já na abertura. **Recomendação:** manter o Master obrigatório para gravar a conta (ele é o contato da empresa) e tratar como "incompleto" o resto (validação e poderes). Se o Tide quiser salvar sem Master, entra um rascunho de proposta antes da conta, sem mudar a R-24.
+- **D-17 [aberto, dúvida para o Tide] Conta já movimentando que perde a condição** (por exemplo, troca de Master pela R-25, com o novo ainda sem poderes confirmados). **Recomendação:** a conta continua movimentando e a retaguarda vê o aviso "Master sem poderes confirmados"; bloquear é decisão da Sinergia, pelo caminho normal (SDD-03, C-02). A regra da R-35 vale para a **primeira** liberação.
+
+Dúvidas da lista base da empresa titular (3.3.1 a 3.3.3; Ajuste 18, cartão P118-PO-AJUSTE-18-CAMPOS-BASE). São **dúvidas para o Tide**; até a resposta, nada muda nos esquemas e nenhum item é declarado obrigatório por norma.
+
+- **D-18 [aberto, dúvida para o Tide] Quem provê a conta da empresa e que tipo de conta ela é.** Sem isso não dá para dizer qual norma se aplica (3.3.3). **Recomendação:** o Tide indica a instituição que será dona das contas (banco que liquida, instituição de pagamento ou outro arranjo) e o tipo de conta; com isso, o jurídico confere a Resolução CMN 4.753 ou a Resolução BCB 96 (ou a norma do arranjo) e devolve, item por item de 3.3.1, "obrigatório por norma" com o trecho e a data, ou "regra de produto". Até lá, tudo vale como regra de produto e a conta não sai da demonstração com dado real.
+- **D-19 [aberto, dúvida para o Tide] Itens novos da empresa: endereço, atividade, contato e representantes.** Nenhum existe hoje na tabela `empresa`. **Recomendação:** endereço, atividade, contato e a lista de representantes entram como colunas novas da empresa, só para a retaguarda; contato basta para salvar a proposta; endereço, atividade e representantes com a referência da prova são exigidos para a conta movimentar, junto com a validação (R-35). A atividade vem de consulta à Receita, com a data, e não digitada livremente. Os representantes são da **empresa** e ficam separados do Master: confirmar os poderes do Master (3.7) passa a ser conferir que ele é um dos representantes, ou que tem procuração deles. Confirma?
+- **D-20 [aberto, dúvida para o Tide] Beneficiário final e dados econômicos: quando exigir.** O pedido diz "quando aplicáveis". **Recomendação:** não exigir de toda empresa. Exigir quando a norma confirmada na D-18 ou a política de prevenção à lavagem de dinheiro de quem provê a conta pedir, ou quando a avaliação de risco da empresa indicar; guardar a **referência** da conferência e faixas (não valores exatos nem documentos). A regra de quando é "aplicável" sai do jurídico e de quem cuida da conformidade. Quem define essa regra?
+
+Dúvida do dicionário da empresa titular e da conta PJ (3.3.4; Ajuste 17, cartão P117-PO-AJUSTE-17-DICIONARIO-EMPRESA-CONTA). O número leva o ajuste para não colidir com dúvidas de outros ajustes.
+
+- **D-A17.1 [aberto, dúvida para o Tide] Dois contratos para abrir a mesma conta.** Este SDD (4.3) abre a conta por `POST /admin/empresas/{e}/contas`, com `novaContaSchema` e o Master inicial; o SDD-03 (4.2) abre por `POST /admin/contas`, com `aberturaContaCoreSchema`, sem Master e com o nome do titular digitado. Os dois esquemas de entrada citados aqui (`novaEmpresaSchema`, `novaContaSchema`) não estão escritos em lugar nenhum, e o SDD-B3 (4.5.2) usa a rota deste SDD. O detalhe está no SDD-03, 5, "Conciliação dos contratos de abertura". **Recomendação:** ficar com **uma** rota, a deste SDD (empresa no caminho, Master no mesmo pedido, o que garante a R-24), com a entrada montada a partir dos dicionários (3.3.4 e SDD-03): sem `titular`, sem `numero` e sem saldo ou situação; e um só nome de erro para número repetido. A mudança no pacote de contratos fica para um cartão de contratos depois da resposta. Confirma?

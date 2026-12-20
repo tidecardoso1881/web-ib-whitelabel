@@ -1,8 +1,83 @@
 # Registro de decisões
 
-Mais recentes no topo. "Tide" = decidido pelo Tide; "proposta aceita" = recomendação aprovada pelo Tide; "proposta do PM" = recomendação que ainda espera o ok do Tide.
+Mais recentes no topo. "Tide" = decidido pelo Tide; "proposta aceita" = recomendação aprovada pelo Tide; "PM" = decisão de produto do PM dentro do que o Tide já definiu, que o Tide pode reverter; "pergunta aberta" = aguarda resposta do Tide.
 
 ## 18/12/2026
+
+### Pix no app: ordem das features (PM)
+
+- **O E6 passa a ter dois canais.** O web continua como está. O app ganha 11 features (F6.A1 a F6.A11), listadas no [E06](produto/epicos/E06-pix.md#pix-no-app) com a tela de referência, o canal e a situação de cada uma. A numeração segue a prioridade de hoje; se a ordem mudar, os códigos ficam.
+- **Quatro etapas.** 1) painel, Transferir, envio por chave e confirmação com comprovante, o primeiro Pix de ponta a ponta; 2) copia e cola, Receber e Ler QR Code; 3) fluxo de caixa, Pix agendado e Minhas chaves; 4) agência e conta. Os critérios (valor, risco, dependência e esforço) e o porquê de cada posição estão no [roadmap](01-roadmap.md#pix-no-app-e6-canal-app).
+- **O gráfico do Fluxo de caixa fica na etapa 3**, apesar de ser um bloco de destaque do protótipo: informa e não move dinheiro, tem esforço grande no celular e os períodos do protótipo não batem com o contrato. O Tide pode subi-lo (Q7).
+- **A tela Transferir do app é uma só.** O PO de Transferências e Pagamentos escreve a história uma vez: o E06 descreve o caminho Pix e o E07, TEF e TED.
+- **Regras que o PO reaproveita do web no app** (já decididas pelo Tide): Pix agendado não é Pix Automático; todo valor respeita "Ocultar valores"; dados fictícios; nada da marca do protótipo; o app usa tema e contratos e a marca vem do CMS (decisões de 14/12). Cada regra que mudar no app é marcada na história.
+- **Pix por aproximação e MED ficam fora** do Pix no app nesta rodada (escopo do pedido).
+- **PO e Design trabalham já; o dev só começa depois da Q1.** Prazos: o Design confirma até segunda 21/12, o PO escreve a etapa 1 até terça 22/12 e a etapa 2 até quarta 23/12.
+
+### Pix no app: perguntas abertas ao Tide
+
+Pergunta aberta, sem regra inventada. A "sugestão do PM" não está decidida: vale só se o Tide concordar.
+
+**Q1. Quando o app começa e com que dados?** O `apps/app` ainda não existe. Na arquitetura, o app (passo 7) vem depois do core e do BFF (passos 5 e 6) e só usa tema, contratos e BFF. O Pix do app espera o BFF ou o app começa antes, com serviço simulado próprio, como o IB fez? **Trava:** o início do desenvolvimento, não o trabalho de PO e Design. **Sugestão do PM:** PO e Design seguem agora; o dev só começa quando houver a base do app e esta resposta.
+
+**Q2. Como o app confirma um envio?** No web, o Pix pede senha eletrônica de 6 dígitos e token. No app, a confirmação é a mesma, ou entra biometria ou a senha do aparelho? Nenhum protótipo mostra a confirmação. **Trava:** F6.A4 e tudo que usa a confirmação (envio por chave, copia e cola, QR Code, agência e conta, agendar e cancelar, chaves). **Sugestão do PM:** a história parte da regra do web e a marca como provisória até a resposta.
+
+**Q3. O app paga Pix com vencimento?** O protótipo do copia e cola traz data de vencimento, valor do título, multa, juros de mora, abatimento, valor a pagar e "Pagar quando" (Escolher data ou No vencimento), além de um campo Valor. O web só trata código com valor fixo, sem esses campos, e o valor do código não pode ser mudado. Quatro perguntas: (a) o app trata esses campos? (b) quem calcula multa, juros e abatimento? (c) "Pagar quando" cria um Pix agendado ou é outra coisa? (d) o campo Valor pode ser editado? O exemplo também não fecha: título de R$ 1.235,00, multa, juros e abatimento zerados e valor a pagar de R$ 1.000,00. É só dado de exemplo ou há um desconto? **Trava:** F6.A5 e, por consequência, F6.A7. **Sugestão do PM:** o PO escreve F6.A5 só depois da resposta, e a data futura só é liberada junto com o Pix agendado (F6.A9).
+
+**Q4. Quais períodos o painel do app usa?** O protótipo usa últimos 7 dias, 15, 30 e 60 no Fluxo de caixa e no Resumo de transações. O web usa 1D, 1S, 1M, 3M, 6M e 1A no fluxo, e o resumo do painel não tem período. A Home do web já usa 7, 15, 30 e 60 no cartão de Pix. O app segue o protótipo? **Trava:** F6.A8 e o bloco Resumo de F6.A1; a resposta muda o contrato do painel (PO de Plataforma). **Sugestão do PM:** seguir o protótipo, que foi desenhado para o celular.
+
+**Q5. O que "Salvar como favorecido" guarda numa transferência por chave?** O protótipo tem o interruptor. O contrato de favorecidos (E07) guarda banco, agência e conta, e uma chave Pix não tem esses dados. No web, "Favorecidos cadastrados" do Pix abre "Em breve" e os contatos recorrentes vêm do histórico de envios. Guardar uma chave como favorecido é regra nova. **Trava:** só o interruptor de F6.A3. **Sugestão do PM:** a primeira entrega de F6.A3 sai sem o interruptor, até haver resposta.
+
+**Q6. Quais atalhos e áreas o app terá além dos quatro protótipos?** O painel mostra os atalhos Pix automático e Limites e um cartão de Aprovações. O web tem ainda Enviar por planilha, Favorecidos cadastrados, Extrato Pix e Organizar atalhos, e a devolução nasce do Extrato; o app não desenha nenhum deles. No app, cada um abre "Em breve", abre a área própria (se o app tiver) ou fica fora? **Trava:** a lista de atalhos de F6.A1. **Sugestão do PM:** Pix automático e Limites "Em breve", como o web fez no início; Aprovações abre a área quando o app tiver uma; Extrato Pix, Devolver Pix, planilha, favorecidos e Organizar atalhos ficam fora até haver protótipo.
+
+**Q7. O gráfico do Fluxo de caixa pode esperar a etapa 3?** O PM o colocou depois de enviar, receber e agendar (ver acima). Concorda? **Se não:** F6.A8 sobe para a etapa 1 e a etapa fica maior (esforço G).
+Mais recentes no topo. "Tide" = decidido pelo Tide; "proposta aceita" = recomendação aprovada pelo Tide; "proposta do PM" = recomendação que ainda espera o ok do Tide.
+
+## 19/12/2026
+
+### Respostas do Tide pelo painel (19/12)
+
+- **Alinhamento dos SDDs do core:** aprovadas as recomendações do arquiteto, com uma mudança: **o CMS não usa token, abre só com senha, porque é interno** (ajuste no SDD-B4, cartão P97).
+- **Regras de sessão e acesso do IB (web e app):** aprovadas as 7 recomendações (sessão de 10 min sem uso e 8 h no total; encerrar todas as sessões em até 10 s; permissão retirada vale no próximo login; bloqueio derruba as sessões na hora; quem só vê transações vê o extrato sem saldo; itens que todo usuário vê; contato do Master com nome e e-mail).
+- **Lista de ajustes finos do Monte seu banco e da retaguarda:** sai da fila; o Tide cria o backlog quando puder.
+- **Telas aprovadas e na develop:** cabeçalho claro do app (PR 137), Caixa de e-mail do formulário (PR 142) e Pix do app (PR 144).
+
+### Transferência acima do limite e aprovação vencida (Tide, 19/12, painel)
+
+- **D4-03:** transferência acima do limite é recusada na hora, com a mensagem do limite. Hoje a demo manda para Aprovações; muda na construção do core.
+- **D4-11:** pedido de aprovação que passa da data vence e não é executado. Hoje a demo executa atrasado; muda na construção do core.
+- **O clique do Tide no painel vale como a resposta dele** (aprovar, recusar ou comentar), sem confirmação na thread. Confirmação escrita só para merge na main ou para algo irreversível.
+
+### Aceite, merge e quem é gargalo (Tide, 19/12)
+
+- **O aceite do Tide é só validação de tela.** Diff, CI, testes e merge na **develop** de cartões técnicos e de documentos ficam com o orquestrador, depois de conferir o diff e todos os checks verdes. Não esperam o Tide.
+- **Merge na `main` (produção) continua precisando do ok explícito do Tide.**
+- **"Precisa de você" no painel mostra só telas para validar e decisões**, sempre com a evidência pronta.
+- **Revisão em paralelo:** duas vagas de revisor, cada cartão independente segue sozinho, do mais antigo para o mais novo. O Tide é o único gargalo por desenho.
+
+### Prioridade do core e regra do banco (Tide, 19/12)
+
+- **O core vem antes do visual.** A prioridade é a fundação do core (SDD-00, etapas F0 a F5), para o IB fazer simulações com dados reais de razão. As telas ficam para depois.
+- **Driver do Postgres: `pg`** (node-postgres), como recomendou a D-01 do SDD-00. Migrações com executor próprio, sem biblioteca de migração.
+- **Toda mudança no Supabase é migração versionada no repositório** (`apps/core/migracoes/`). Nada é criado à mão no painel do Supabase. Cada migração descreve papéis, privilégios e as políticas de linha (RLS) por parceiro.
+- **O revisor confere a regra do banco** em toda entrega que mexe em banco: migração versionada, privilégios e RLS conforme o SDD, e nenhum código lendo a conexão de produção.
+- **Nada é aplicado no Supabase sem o ok do Tide.** A chave do banco fica só no usuário do Tide no ZBook; os agentes testam contra um Postgres de teste e nunca usam a conexão do Supabase.
+- **Sem agente próprio para o Supabase.** O backend cuida do banco.
+
+## 18/12/2026
+
+### Onboarding de parceiro, pacote e e-mail simulado: desenho técnico (proposta do arquiteto, aguarda o Tide)
+
+Detalhes, opções e como reverter: [ADR-002](arquitetura/ADR-002-onboarding-de-parceiro-e-pacote.md).
+
+- **O BFF gera o pacote, não o navegador.** Monta o JSON, calcula o resumo SHA-256, registra o pedido no core e envia o e-mail. → O que roda no navegador pode ser adulterado.
+- **Pacote JSON 1.0.0, até 8 MB, imagens embutidas (nunca por URL), esquema em `packages/contratos`.** Assinatura Ed25519 em produção. → Arquivo completo sozinho; resumo pega erro acidental, registro no core e assinatura pegam fraude.
+- **Formulário e Monte seu banco sem mudança (D5).** O pacote leva só o que já é coletado; subdomínio, canais e produtos ficam no cadastro em Parametrizações. CNPJ opcional no pacote, porque o `lead.ts` atual não tem CNPJ nem CPF (pergunta ao Tide).
+- **A importação nunca confia no arquivo.** Valida tudo de novo, confere o resumo com o registro do pedido no core e junta todos os problemas numa lista. Validar e confirmar são chamadas separadas; repetir a confirmação não duplica. → Atende RN-35 a RN-44.
+- **Importar só pré-preenche (D2, D5).** Confirmar cria o cadastro "Em cadastro" em Retaguarda > Parametrizações; o gerente comercial completa e envia para aprovação (diretor comercial, diretor operacional e CEO/COO, em paralelo, no core). Só com os três votos o parceiro fica ativo e só então aparece no CMS, que recebe o rascunho da marca. Reprovação reabre a mesma solicitação.
+- **Donos (X11, D1, D4):** core com o cadastro único (ID, CNPJ, domínio, canais, produtos, estado, workflow, pedido); CMS, sistema à parte com login próprio e SSO, só com marca e conteúdo por ID, e "Novo parceiro" e "Base de parceiros" lidos do core, sem registro próprio de parceiro; Retaguarda pelo BFF dela; Comercial só coleta e envia. → Duplicidade garantida no banco, não na tela.
+- **E-mail no teste: caixa simulada própria em Node** (recomendada) em vez de Mailpit. → Sem binário externo nem dependência nova, atende a faixa da RN-55 e usa a mesma mensagem que o provedor de produção vai receber.
+- **Perguntas abertas ao Tide:** caixa própria; pedido guardado no core; subdomínio no core; antecipar o BFF da retaguarda e fechar `/core/admin/*` com credencial; o formulário passa a pedir CNPJ e CPF?
 
 ### Parceiro, pacote de configuração e e-mail de teste (Tide, 18/12)
 
@@ -52,6 +127,89 @@ Fonte: `handoff-retaguarda-E14-E15.md` (seções 1.3, 2 e 5); onde divergem, val
 - **A4.** Toda troca do dia a dia vai ao diretor comercial, ou há mudanças de rotina isentas? (levantado pelo PM)
 
 ## 18/12/2026
+
+### E14: proposta do arquiteto (ADR-001, aguarda o Tide)
+
+Proposta técnica completa em [ADR-001 · Multi-tenant e autorização](arquitetura/ADR-001-multitenant-e-autorizacao.md), revisada em 19/12 para seguir as decisões do Tide de 18/12. Em resumo:
+
+- **Dados.** O core guarda parceiro → empresa → conta. A pessoa (CPF) fica separada do **vínculo** pessoa-conta; o vínculo carrega o tipo de perfil, as permissões e a alçada. A senha e o token são **um só por pessoa**, em todos os parceiros (Q14.5). Toda tabela tem a coluna do parceiro e toda consulta passa por um repositório que exige o parceiro; a migração versionada em `apps/core/migracoes/` descreve papéis, privilégios e políticas de linha por parceiro (regra de 19/12).
+- **Parceiro.** No web, o BFF descobre o parceiro pelo endereço e prende a sessão a ele. No app, o ID do parceiro vem no build (um app por parceiro, Q14.12), e a sessão só abre se a pessoa tiver vínculo naquele parceiro.
+- **Autorização.** O BFF decide em toda rota e recusa o que não estiver mapeado; o core confere de novo as escritas. O front recebe as permissões por `GET /api/sessao` e só esconde: **o servidor sempre recusa.** As permissões são copiadas para a sessão no login e valem até o próximo login (Q14.10); "Encerrar todas as sessões" derruba a pessoa no pedido seguinte.
+- **Catálogo** com as seis áreas do protótipo, por área do menu (Q14.3 B), Emissão só com Incluir e Tarifas só com Visualizar (resposta b), mínimo de todos e conta sempre com Master (Q14.8). Vira o contrato `packages/contratos/src/permissoes.ts`, usado por web, app, BFF e core.
+- **Migração** em 8 etapas (M0 a M7), cada uma um cartão, com os 4 perfis de hoje convertidos para Master e Operador.
+- **Achados de segurança no código atual** (entram na migração): quem executa a ação vem do corpo do pedido em Gestão de acessos (`executadoPor`, `usuario`); o CMS grava marcas sem crachá; a retaguarda chama a administração do core direto, sem crachá.
+
+### E14: divergências entre o Figma e o E14 (o arquiteto seguiu o Figma)
+
+A captura do Figma de 18/12 (Gestão de acessos) chegou depois do E14. Onde os dois diferiam, a ADR seguiu o Figma, como pediu o cartão, e o Tide confirmou o Figma nas decisões de 18/12.
+
+- **Perfis.** O E14 falava em perfis nomeados e editáveis (Administrador, Aprovador, Operador, Consulta). O Figma tem dois **tipos**, **Master** (tudo, sem matriz) e **Operador** (só o marcado na matriz), com permissão **por usuário**. **Fechado pelo Tide** (resposta a das 19h40): perfil por usuário, sem perfis da empresa e sem "Reaplicar modelo". A ADR tirou a ideia de "modelos de permissão" opcionais.
+  - Divergência entre fontes: o `handoff-retaguarda-E14-E15.md` (Q14.2 e seção 4.2) ainda fala em perfis padrão do parceiro copiados para a conta, com "Reaplicar modelo", e a revisão de 19/12 pediu à ADR que seguisse isso. A ADR seguiu a resposta a, que o E14 e a matriz registram como posterior e substituta. Se o Tide quiser os perfis padrão de volta, eles entram como uma tabela de modelos copiados para o vínculo, sem mudar o resto.
+- **Níveis.** O Figma tem **Visualizar** (é o somente leitura), **Incluir, alterar e excluir**, **Alterar** (só Limites) e **Aprovar**. Não há "administrar": Gestão de acessos é só do Master. **Fechado pelo Tide** (Q14.3 B): por área do menu.
+- **Emissão de cobrança** tem só "Incluir" e Tarifas só "Visualizar". **Fechado pelo Tide** (resposta b): nenhuma caixa marca outra sozinha, salvo Incluir ou Aprovar marcarem Visualizar nas áreas que o têm. A antiga QA.7 (Emissão ganhar Visualizar) foi retirada.
+- **O Figma mostra o que o E14 não tem:** mais situações de usuário (Em análise, Aguardando biometria, Excluído, Cancelado, Reprovado), novo usuário em 2 passos com documento e horário de acesso geral e por usuário. O modelo da ADR já reserva lugar para o horário; as situações ficam com o po-conta.
+
+### E14: perguntas do arquiteto ao Tide
+
+Revisadas em 19/12 com as decisões do Tide de 18/12 e a regra de banco de 19/12. **Seguem em aberto só a QA.4 e a QA.5.** Para aceitar as duas, responda "ok, recomendações do arquiteto". Para mudar uma, responda com o número e a letra (por exemplo, "QA.5 B"). A M0 (contrato) não depende delas; depende só da Q14.15 do PM (ou da recomendação dele).
+
+Resumo:
+
+- **QA.1 · Isolamento entre parceiros no banco.** **Fechada pela regra do Tide de 19/12:** B, filtro no core e políticas de linha por parceiro descritas na migração versionada desde a primeira.
+- **QA.2 · Granularidade das permissões.** **Fechada pelo Tide (Q14.3 B):** por área do menu. Se Transacional vira oito itens fica para a Q14.13 do PM.
+- **QA.3 · Seguir o Figma (Master e Operador, permissão por usuário)?** **Fechada pelo Tide (resposta a):** sim, perfil por usuário, sem perfis da empresa.
+- **QA.4 · Como a permissão chega ao front.** Em aberto. Recomendação: B, sessão no servidor e `GET /api/sessao`.
+- **QA.5 · Botão de ação sem permissão: some ou fica desabilitado?** Em aberto. Recomendação: A, some.
+- **QA.6 · Funcionalidades que o Figma não lista.** **Substituída** pela Q14.15 do PM e pelo mínimo da Q14.8.
+- **QA.7 · Emissão de cobrança com "Incluir" sem "Visualizar".** **Retirada:** o Tide decidiu Emissão só com Incluir (resposta b).
+- **QA.8 · Core em Node ou C#.** **Fechada pelo Tide em 18/12:** Node com TypeScript.
+
+#### QA.1 Isolamento entre parceiros no banco (fechada pela regra de 19/12)
+
+- **A. Só no código do core.** Toda tabela tem a coluna do parceiro e o core só consulta por um repositório que exige o parceiro.
+- **B. A e políticas de linha por parceiro no Postgres** como segunda trava, com a proibição de editar ou apagar a trilha nos privilégios do papel do core.
+- **C. Um banco ou esquema por parceiro.**
+
+**Fica B.** A regra do Tide de 19/12 pede que toda mudança de banco esteja numa migração versionada em `apps/core/migracoes/`, descrevendo papéis, privilégios e RLS por parceiro, e que aplicar no Supabase seja só com o ok dele. Então as políticas nascem na primeira migração do Postgres, não "depois". Enquanto o core guarda em arquivo, só A protege. C multiplica migração e custo e não combina com o mesmo CPF em vários parceiros.
+
+#### QA.2 Granularidade das permissões (fechada: Q14.3 B)
+
+Por área do menu, como a tela principal do Figma: Transacional (PIX, TED, TEF e pagamentos), Extrato, Limites, Cobrança › Emissão, Cobrança › Gestão e Tarifas. A recomendação anterior (guardar por item) foi retirada. Se a Q14.13 levar Transacional a oito itens, cada item vira uma linha do catálogo, sem mudar o formato do contrato.
+
+#### QA.3 Perfis: seguir o Figma? (fechada: resposta a)
+
+Cada usuário é Master ou Operador; o Operador tem a sua matriz. Não há perfis da empresa, perfis padrão copiados nem modelos de permissão. A conta tem sempre pelo menos um Master, e a troca de Master é só pela Sinergia (Q14.8).
+
+#### QA.4 Como a permissão chega ao front
+
+- **A. Dentro de um token assinado** que o front lê.
+- **B. Sessão guardada no servidor** (cookie protegido no web, token opaco no app) e `GET /api/sessao` com as permissões.
+
+**Recomendação: B.** A permissão nova vale no próximo login (Q14.10), o que um token também faria; o que decide é o botão "Encerrar todas as sessões", que com a sessão no servidor derruba a pessoa no pedido seguinte e com um token só derrubaria quando ele vencesse. O segredo também nunca fica legível pelo navegador. Custo: uma leitura da sessão por pedido e uma chamada a mais ao entrar e ao trocar de conta.
+
+#### QA.5 Botão de ação sem permissão
+
+- **A. Some**, como o item do menu.
+- **B. Fica desabilitado**, com explicação ao passar o mouse.
+
+**Recomendação: A.** Mesma regra do menu, menos texto para escrever e testar. O design pode pedir B em telas onde o botão sumido confunda.
+
+#### QA.6 Funcionalidades que o Figma não lista (substituída)
+
+A proposta anterior liberava Multicontas e Tours a todos e punha Cartões e Crédito na matriz. Fica substituída pelas decisões de 18/12 e pela pergunta do PM:
+
+- **Mínimo de todos (Q14.8, Tide):** sem nenhuma permissão, só Meu perfil, Dados cadastrais, Sair e o contato do Master. Início, Ajuda, Segurança e Notificações para todos seguem como proposta [aberta] na matriz de permissões.
+- **Cartões, Crédito, Multicontas e Documentos:** só Master, pela recomendação do PM na Q14.15, até o Tide responder.
+- **Aprovações** continua não sendo área: aparece para quem tem Aprovar em Transacional ou em Cobrança › Gestão, e para o Master.
+- **Tours** seguem a área de cada tour.
+
+#### QA.7 Emissão de cobrança (retirada)
+
+O Tide decidiu (resposta b): Emissão tem só **Incluir**, que vale sozinho, e nenhuma caixa marca outra, salvo Incluir ou Aprovar marcarem Visualizar nas áreas que têm Visualizar. A ADR segue isso.
+
+#### QA.8 Core em Node ou C# (fechada)
+
+**Decidido pelo Tide em 18/12:** core em Node com TypeScript, e um BFF só para o IB web e o app. O core usa o catálogo e a função de permissão do contrato direto; o catálogo segue como dado puro, com casos de teste em tabela.
 
 ### E14 Acessos e multi-tenant: o que o Tide decidiu (Tide)
 

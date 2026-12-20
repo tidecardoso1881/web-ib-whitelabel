@@ -1,13 +1,20 @@
 // @vitest-environment jsdom
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { axeViolations, renderWithBrand } from '@ib/ui/test/render'
 import { ContactForm } from './ContactForm'
 import { ContatoLauncher } from './ContatoLauncher'
 import { mascararTelefone } from './mascararTelefone'
 import { linkDaMarca } from './linkMarca'
-import { CHAVE_LEAD_ENVIADO, demoSender, EMAIL_QUE_FALHA, type LeadSender } from './leadSender'
+import {
+  caixaSender,
+  CHAVE_LEAD_ENVIADO,
+  demoSender,
+  EMAIL_QUE_FALHA,
+  senderPadrao,
+  type LeadSender,
+} from './leadSender'
 
 const botao = () => screen.getByRole('button', { name: 'Quero o meu banco' })
 
@@ -170,6 +177,69 @@ describe('H13.3 Confirmação', () => {
     expect(await screen.findByText('Seu pedido já foi enviado')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Enviar outra mensagem' }))
     expect(screen.getByRole('textbox', { name: 'Nome' })).toBeInTheDocument()
+  })
+})
+
+describe('P62 Envio para a caixa de e-mail da demo', () => {
+  const lead = {
+    nome: 'Marina Duarte',
+    empresa: 'Atlas',
+    cargo: 'Diretora',
+    email: 'marina@atlas.example',
+    telefone: '(11) 91234-5678',
+    mensagem: 'Quero conhecer.',
+    consentimento: true as const,
+  }
+
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('a entrega dois e-mails com os campos preenchidos', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true })
+    vi.stubGlobal('fetch', fetchMock)
+    await caixaSender.send(lead)
+    const corpos = fetchMock.mock.calls.map(([, init]) => JSON.parse(init.body as string))
+    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual(['/api/mensagens', '/api/mensagens'])
+    expect(corpos[0]).toMatchObject({
+      para: 'comercial@sinergia.demo',
+      assunto: 'Novo pedido: Atlas',
+    })
+    for (const campo of Object.values(lead).slice(0, 6)) expect(corpos[0].texto).toContain(campo)
+    expect(corpos[1]).toEqual({
+      para: 'marina@atlas.example',
+      assunto: 'Recebemos seu pedido',
+      texto: 'Nosso time fala com você em até 1 dia útil.',
+    })
+    expect(sessionStorage.getItem(CHAVE_LEAD_ENVIADO)).not.toBeNull()
+  })
+
+  it('b o e-mail do time traz o link do login com a marca salva', async () => {
+    sessionStorage.setItem('comercial:marca-cms', 'abc123def456')
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true })
+    vi.stubGlobal('fetch', fetchMock)
+    await caixaSender.send(lead)
+    const time = JSON.parse(fetchMock.mock.calls[0][1].body as string)
+    expect(time.texto).toContain('http://localhost:5403/entrar?marca=abc123def456')
+  })
+
+  it('c com a caixa fora do ar, falha e o formulário guarda os dados', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('fetch failed')))
+    const user = userEvent.setup()
+    renderWithBrand(<ContactForm sender={caixaSender} onEnviado={() => {}} />)
+    await preencher(user)
+    await user.click(screen.getByRole('checkbox'))
+    await user.click(screen.getByRole('button', { name: 'Enviar' }))
+    expect(await screen.findByText('Não conseguimos enviar o seu pedido')).toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: 'Nome' })).toHaveValue('Ana Souza')
+    expect(sessionStorage.getItem(CHAVE_LEAD_ENVIADO)).toBeNull()
+  })
+
+  it('c resposta de erro da caixa também falha', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false }))
+    await expect(caixaSender.send(lead)).rejects.toThrow()
+  })
+
+  it('d fora da demo o sender padrão é o demoSender', () => {
+    expect(senderPadrao()).toBe(demoSender)
   })
 })
 

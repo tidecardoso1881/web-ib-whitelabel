@@ -2,6 +2,8 @@
 
 Tudo o que explica **o que** estamos construindo, **por quê**, **em que pé está** e **como trabalhamos**. O código fica no resto do repositório; aqui ficam as definições.
 
+**Procurando um documento?** Veja o [índice de documentos](documentos.md): arquitetura (SDDs, inventário, C4, UML), produto (casos de uso, regras, backlog) e decisões, num lugar só.
+
 | Arquivo                                        | Para que serve                                                    |
 | ---------------------------------------------- | ----------------------------------------------------------------- |
 | [00-visao-objetivo.md](00-visao-objetivo.md)   | Objetivo final da vitrine, público e funil até o contato          |

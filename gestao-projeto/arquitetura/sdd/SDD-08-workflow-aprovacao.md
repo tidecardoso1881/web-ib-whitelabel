@@ -43,17 +43,17 @@ Garantir que **nenhuma mudança governada entra em vigor sem as aprovações exi
 
 ### Não entra (e onde fica)
 
-| Assunto                                                                                     | Onde                                                 |
-| ------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| Aprovações do IB (alçada por valor, Master e Operador)                                      | SDD-02 (filtro) e SDD-04 (motor)                     |
-| Login, crachá e SSO dos operadores da Sinergia na retaguarda e no CMS                       | SDD do BFF da retaguarda e SDD do CMS                |
-| Matriz de permissões da retaguarda (áreas e caixas por operador da Sinergia)                | SDD do BFF da retaguarda (aqui só a proposta da 2.2) |
-| Campos do parceiro, domínio, configuração                                                   | SDD-01 e SDD-00 (aqui só o pedido de mudança deles)  |
-| Rascunho, prévia, link de prévia, verificação antes de enviar, agendamento, desfazer do CMS | SDD do CMS (E15, H15.24 a H15.32)                    |
-| Solicitações Gerais (pedidos de clientes do IB para a retaguarda)                           | fora da v1; ver D-08                                 |
-| Abertura de conta, ajuste e estorno pelo workflow                                           | fora da v1; ver D-09                                 |
-| Envio de e-mail ou push de aviso                                                            | fora; o core só expõe a contagem (4.2)               |
-| Telas, código, migrações aplicadas, mudança em `packages/contratos`                         | fora deste cartão                                    |
+| Assunto                                                                                     | Onde                                                                                                             |
+| ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Aprovações do IB (alçada por valor, Master e Operador)                                      | SDD-02 (filtro) e SDD-04 (motor)                                                                                 |
+| Login, crachá e SSO dos operadores da Sinergia na retaguarda e no CMS                       | SDD do BFF da retaguarda e SDD do CMS                                                                            |
+| Matriz de permissões da retaguarda (áreas e caixas por operador da Sinergia)                | SDD do BFF da retaguarda (aqui só a proposta da 2.2)                                                             |
+| Campos do parceiro, domínio, configuração                                                   | SDD-01 e SDD-00 (aqui só o pedido de mudança deles)                                                              |
+| Rascunho, prévia, link de prévia, verificação antes de enviar, agendamento, desfazer do CMS | SDD-B4 (E15, H15.24 a H15.32); o dado fica em tabelas `cms_*` do core (SDD-00 8, D-14)                           |
+| Solicitações Gerais (pedidos de clientes do IB para a retaguarda)                           | fora da v1; ver D-08                                                                                             |
+| Abertura de conta, ajuste e estorno pelo workflow                                           | fora da v1; ver D-09. **Exceção:** a ativação da conta PJ com a segunda aprovação ligada entra (Ajuste 06, 3.11) |
+| Envio de e-mail ou push de aviso                                                            | fora; o core só expõe a contagem (4.2)                                                                           |
+| Telas, código, migrações aplicadas, mudança em `packages/contratos`                         | fora deste cartão                                                                                                |
 
 ---
 
@@ -106,7 +106,7 @@ Papéis, membros, tipos e fluxos são **da plataforma** (Sinergia), não de um p
 | `criado_em`  | `timestamptz` | `NOT NULL DEFAULT now()`                                 |
 | `criado_por` | `text`        | `NOT NULL` (`operador:<id>` ou `sistema`)                |
 
-Semente (migração `0008_workflow`, ator `sistema`): `gerente_comercial`, `diretor_comercial`, `diretor_operacional`, `ceo_coo` (D2; "CEO ou COO" é um papel só, ver D-06). Papel não é apagado: desativa-se.
+Semente (migração `0008_workflow`, ator `sistema`): `gerente_comercial`, `diretor_comercial`, `diretor_operacional`, `ceo_coo` (D2; "CEO ou COO" é um papel só, ver D-06). Papel não é apagado: desativa-se. O Ajuste 06 acrescenta `operador_ativacao` ("Operador de ativação de conta"), usado só pelo tipo `conta.ativar` (3.11; proposta D-13).
 
 ### 3.2 `core.papel_membro`
 
@@ -136,19 +136,20 @@ Semente (migração `0008_workflow`, ator `sistema`): `gerente_comercial`, `dire
 
 Cada código tem, **no código do core**, um schema de conteúdo e um aplicador (4.4 e 5, R-17). Por isso o catálogo só muda por migração, junto com o código.
 
-| `codigo`                        | Origem     | O que aplica (dono do dado)                                                             | Fluxo semente (3.4)                            |
-| ------------------------------- | ---------- | --------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| `parceiro.cadastrar`            | retaguarda | cria parceiro, domínio inicial e configuração versão 1 (SDD-01 3.1/3.2, SDD-00 8)       | **três** aprovadores (D2, Tide)                |
-| `parceiro.alterar`              | retaguarda | campos cadastrais do parceiro (SDD-01 `alterarParceiroSchema`)                          | diretor comercial (D2, Tide)                   |
-| `parceiro.configuracao.alterar` | retaguarda | nova versão de `parceiro_configuracao` (SDD-00 8)                                       | diretor comercial (D2, Tide)                   |
-| `parceiro.dominio.incluir`      | retaguarda | novo domínio (SDD-01 3.2)                                                               | diretor comercial (D2, Tide)                   |
-| `parceiro.dominio.desativar`    | retaguarda | desativa domínio (SDD-01 3.2)                                                           | diretor comercial (D2, Tide)                   |
-| `parceiro.situacao.alterar`     | retaguarda | ativo ↔ suspenso (SDD-01; Q14.11)                                                       | diretor comercial (proposta; urgência em D-04) |
-| `cms.marca.alterar`             | cms        | campos de marca do cadastro único (X11; dono: SDD do CMS)                               | diretor comercial (D2, Tide)                   |
-| `cms.conteudo.alterar`          | cms        | conteúdo do banco do parceiro (avisos, ajuda, institucional, textos legais; SDD do CMS) | diretor comercial (D2, Tide)                   |
-| `cms.primeira_configuracao`     | cms        | primeira marca e conteúdo do parceiro novo ("Novo parceiro" do CMS, D1)                 | três aprovadores (proposta; ver D-07)          |
-| `aprovacao.fluxo.alterar`       | plataforma | nova versão do fluxo de um tipo (3.4)                                                   | proposta D-05                                  |
-| `aprovacao.papel.alterar`       | plataforma | cria, renomeia ou desativa papel; inclui ou encerra membro (3.1, 3.2)                   | proposta D-05                                  |
+| `codigo`                        | Origem     | O que aplica (dono do dado)                                                               | Fluxo semente (3.4)                            |
+| ------------------------------- | ---------- | ----------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| `parceiro.cadastrar`            | retaguarda | cria parceiro, domínio inicial e configuração versão 1 (SDD-01 3.1/3.2, SDD-00 8)         | **três** aprovadores (D2, Tide)                |
+| `parceiro.alterar`              | retaguarda | campos cadastrais do parceiro (SDD-01 `alterarParceiroSchema`)                            | diretor comercial (D2, Tide)                   |
+| `parceiro.configuracao.alterar` | retaguarda | nova versão de `parceiro_configuracao` (SDD-00 8)                                         | diretor comercial (D2, Tide)                   |
+| `parceiro.dominio.incluir`      | retaguarda | novo domínio (SDD-01 3.2)                                                                 | diretor comercial (D2, Tide)                   |
+| `parceiro.dominio.desativar`    | retaguarda | desativa domínio (SDD-01 3.2)                                                             | diretor comercial (D2, Tide)                   |
+| `parceiro.situacao.alterar`     | retaguarda | ativo ↔ suspenso (SDD-01; Q14.11)                                                         | diretor comercial (proposta; urgência em D-04) |
+| `cms.marca.alterar`             | cms        | campos de marca do cadastro único (X11; dono: SDD do CMS)                                 | diretor comercial (D2, Tide)                   |
+| `cms.conteudo.alterar`          | cms        | conteúdo do banco do parceiro (avisos, ajuda, institucional, textos legais; SDD do CMS)   | diretor comercial (D2, Tide)                   |
+| `cms.primeira_configuracao`     | cms        | primeira marca e conteúdo do parceiro novo ("Novo parceiro" do CMS, D1)                   | três aprovadores (proposta; ver D-07)          |
+| `aprovacao.fluxo.alterar`       | plataforma | nova versão do fluxo de um tipo (3.4)                                                     | proposta D-05                                  |
+| `aprovacao.papel.alterar`       | plataforma | cria, renomeia ou desativa papel; inclui ou encerra membro (3.1, 3.2)                     | proposta D-05                                  |
+| `conta.ativar`                  | retaguarda | `em_abertura → ativa` da conta PJ, só com a segunda aprovação ligada (SDD-03, C-39; 3.11) | segundo operador autorizado (Ajuste 06; D-13)  |
 
 ### 3.4 `core.fluxo_aprovacao` e filhas (só inclusão)
 
@@ -191,25 +192,27 @@ Semente (versão 1 de cada tipo, ator `sistema`, motivo "Decisão do Tide 18/12 
 | `cms.primeira_configuracao` (D-07)                          | `gerente_comercial`              | `diretor_comercial`, `diretor_operacional`, `ceo_coo` | `diretor_comercial`         |
 | demais `parceiro.*` e `cms.*`                               | `gerente_comercial`              | `diretor_comercial`                                   | `diretor_comercial`         |
 | `aprovacao.fluxo.alterar`, `aprovacao.papel.alterar` (D-05) | `diretor_operacional`, `ceo_coo` | `diretor_operacional`, `ceo_coo`                      | `ceo_coo`                   |
+| `conta.ativar` (Ajuste 06, 3.11; proposta D-13)             | `operador_ativacao`              | `operador_ativacao`                                   | `operador_ativacao`         |
 
 ### 3.5 `core.solicitacao`
 
-| Coluna            | Tipo          | Regra                                                                                                                                                                                                                  |
-| ----------------- | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`              | `text`        | PK (`randomUUID()`)                                                                                                                                                                                                    |
-| `numero`          | `bigint`      | UQ, `GENERATED ALWAYS AS IDENTITY`; número curto para a tela ("Solicitação 128")                                                                                                                                       |
-| `tipo`            | `text`        | `NOT NULL`, FK → `tipo_mudanca(codigo)`                                                                                                                                                                                |
-| `parceiro_id`     | `text`        | FK → `parceiro(id)`; nulo em `parceiro.cadastrar` (o parceiro ainda não existe) e nos tipos `aprovacao.*`                                                                                                              |
-| `alvo_chave`      | `text`        | `NOT NULL`; o que a mudança toca (R-03): `parceiro:{id}:cadastro`, `parceiro:{id}:configuracao`, `parceiro:{id}:dominio:{host}`, `parceiro:{id}:marca`, `parceiro:{id}:conteudo:{secao}`, `fluxo:{tipo}`, `papel:{id}` |
-| `origem`          | `text`        | `NOT NULL`: `retaguarda` ou `cms` (de qual token veio)                                                                                                                                                                 |
-| `situacao`        | `text`        | `NOT NULL`, `CHECK (situacao IN ('pendente','reprovada','desatualizada','aprovada','cancelada'))`                                                                                                                      |
-| `rodada`          | `integer`     | `NOT NULL DEFAULT 1`, `CHECK (rodada > 0)`; sobe 1 a cada reabertura                                                                                                                                                   |
-| `solicitante`     | `text`        | `NOT NULL`; `operador:<id>` de quem abriu. **Não muda** na reabertura                                                                                                                                                  |
-| `motivo_situacao` | `text`        | nulo; o comentário da reprovação, o motivo do cancelamento ou da desatualização                                                                                                                                        |
-| `versao`          | `bigint`      | `NOT NULL DEFAULT 1`; trava otimista da solicitação, sobe a cada mudança de situação ou rodada                                                                                                                         |
-| `criada_em`       | `timestamptz` | `NOT NULL DEFAULT now()`                                                                                                                                                                                               |
-| `atualizada_em`   | `timestamptz` | `NOT NULL DEFAULT now()`                                                                                                                                                                                               |
-| `encerrada_em`    | `timestamptz` | nulo; preenchido em `aprovada` e `cancelada`                                                                                                                                                                           |
+| Coluna              | Tipo          | Regra                                                                                                                                                                                                                                                                      |
+| ------------------- | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`                | `text`        | PK (`randomUUID()`)                                                                                                                                                                                                                                                        |
+| `numero`            | `bigint`      | UQ, `GENERATED ALWAYS AS IDENTITY`; número curto para a tela ("Solicitação 128")                                                                                                                                                                                           |
+| `tipo`              | `text`        | `NOT NULL`, FK → `tipo_mudanca(codigo)`                                                                                                                                                                                                                                    |
+| `parceiro_id`       | `text`        | FK → `parceiro(id)`; nulo em `parceiro.cadastrar` (o parceiro ainda não existe) e nos tipos `aprovacao.*`                                                                                                                                                                  |
+| `alvo_chave`        | `text`        | `NOT NULL`; o que a mudança toca (R-03): `parceiro:{id}:cadastro`, `parceiro:{id}:configuracao`, `parceiro:{id}:dominio:{host}`, `parceiro:{id}:marca`, `parceiro:{id}:conteudo:{secao}`, `fluxo:{tipo}`, `papel:{id}`, `parceiro:{id}:conta:{conta}:ativacao` (Ajuste 06) |
+| `origem`            | `text`        | `NOT NULL`: `retaguarda` ou `cms` (de qual token veio)                                                                                                                                                                                                                     |
+| `situacao`          | `text`        | `NOT NULL`, `CHECK (situacao IN ('pendente','reprovada','desatualizada','aprovada','cancelada'))`                                                                                                                                                                          |
+| `rodada`            | `integer`     | `NOT NULL DEFAULT 1`, `CHECK (rodada > 0)`; sobe 1 a cada reabertura                                                                                                                                                                                                       |
+| `solicitante`       | `text`        | `NOT NULL`; `operador:<id>` de quem abriu. **Não muda** na reabertura                                                                                                                                                                                                      |
+| `motivo_situacao`   | `text`        | nulo; o comentário da reprovação, o motivo do cancelamento ou da desatualização                                                                                                                                                                                            |
+| `versao`            | `bigint`      | `NOT NULL DEFAULT 1`; trava otimista da solicitação, sobe a cada mudança de situação ou rodada                                                                                                                                                                             |
+| `criada_em`         | `timestamptz` | `NOT NULL DEFAULT now()`                                                                                                                                                                                                                                                   |
+| `atualizada_em`     | `timestamptz` | `NOT NULL DEFAULT now()`                                                                                                                                                                                                                                                   |
+| `encerrada_em`      | `timestamptz` | nulo; preenchido em `aprovada` e `cancelada`                                                                                                                                                                                                                               |
+| `politica_aplicada` | `jsonb`       | nulo nos outros tipos; em `conta.ativar`, `{ modo: 'dois_operadores', configuracaoVersao }` gravado pelo core na abertura e **nunca mudado** (Ajuste 06, R-24)                                                                                                             |
 
 Índices:
 
@@ -290,6 +293,25 @@ A situação de cada caixinha **é derivada**, nunca gravada:
 | `papel_membro`                                                                                                                              | sim      | sim      | só `fim`, `encerrado_por`                                                             | **não**  |
 | `tipo_mudanca`                                                                                                                              | sim      | não      | não                                                                                   | não      |
 
+`politica_aplicada` é gravada só na inclusão da solicitação e fica fora da lista de `UPDATE`: depois de gravada, nada a muda.
+
+### 3.11 Ativação da conta PJ com segunda aprovação (Ajuste 06)
+
+**Decisão do Tide de 19/12/2026; cartão P106-PO-AJUSTE-06-SEGUNDA-APROVACAO; história H19.3. Complementa o Ajuste 05 (P105-PO-AJUSTE-05-OPERADOR-ATIVACAO).**
+
+A Sinergia pode exigir **segunda aprovação** para ativar a conta PJ desde a v1. É uma opção da configuração de cada parceiro, mudada na retaguarda da Sinergia, no contexto do parceiro, e **vem desligada**. Os dois modos:
+
+| Modo              | Opção              | Como a conta passa de "em abertura" para "ativa"                                                                                                                                                                  |
+| ----------------- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `um_operador`     | desligada (padrão) | Um operador autorizado, depois das validações do Ajuste 01, registra a ativação direto (SDD-03, C-36 e C-37). **Não** abre solicitação deste SDD.                                                                 |
+| `dois_operadores` | ligada             | O primeiro operador autorizado, depois das validações, **abre** uma solicitação `conta.ativar`. Um **segundo** operador autorizado, diferente do primeiro, aprova a caixinha; só então o aplicador ativa a conta. |
+
+Não há segundo motor: o modo `dois_operadores` é este workflow, com um tipo a mais (3.3), um fluxo semente (3.4) e as regras R-22 a R-26. **Não confundir** com a aprovação do parceiro novo (`parceiro.cadastrar`, três aprovadores) nem com as aprovações de transações do IB (SDD-04): são outras coisas e não mudam.
+
+- **Onde fica a opção.** Campo proposto `onboarding.segundaAprovacaoAbertura` (sim ou não, padrão não) na configuração do parceiro (SDD-00, seção 8). Mudar a opção é uma `parceiro.configuracao.alterar` (passa pelo workflow como qualquer configuração; é isso que a torna "configuração autorizada").
+- **Quem é "operador autorizado".** Na retaguarda, a caixa de liberação do onboarding (SDD-B3, 4.5.2 e DR-20); no core, ser membro ativo do papel `operador_ativacao`. Os dois juntos são a proposta da D-13.
+- **Política registrada.** A solicitação guarda o modo e a versão da configuração lida na abertura (`politica_aplicada`, 3.5). No modo `um_operador`, quem registra é a trilha da ativação (SDD-03, C-41).
+
 ---
 
 ## 4. API do core
@@ -298,14 +320,14 @@ Convenções do SDD-00 (4.1): prefixo `/core/v1`, JSON, `Idempotency-Key` em tod
 
 ### 4.1 Schemas que já existem e são usados
 
-| Schema                                                            | Arquivo                                 | Uso aqui                                                                                     |
-| ----------------------------------------------------------------- | --------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `identificadorSchema`, `textoSchema`                              | `packages/contratos/src/comum.ts`       | ids, nota, comentário, motivo                                                                |
-| `filtrosPaginaSchema`, `paginaSchema()`                           | `comum.ts`                              | listas paginadas                                                                             |
-| `marcaSalvaSchema` (base)                                         | `marcas.ts`                             | conteúdo de `cms.marca.alterar` até o SDD do CMS definir o schema de marca do cadastro único |
-| `erroCoreSchema`, `chaveIdempotenciaSchema`                       | proposta do SDD-00 (`core-fundacao.ts`) | formato de erro e chave                                                                      |
-| `novoParceiroSchema`, `alterarParceiroSchema`, `parceiroIdSchema` | proposta do SDD-01                      | conteúdo de `parceiro.cadastrar` e `parceiro.alterar`                                        |
-| `configuracaoParceiroSchema`                                      | proposta do SDD-00                      | conteúdo de `parceiro.configuracao.alterar`                                                  |
+| Schema                                                            | Arquivo                                 | Uso aqui                                                                                                    |
+| ----------------------------------------------------------------- | --------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `identificadorSchema`, `textoSchema`                              | `packages/contratos/src/comum.ts`       | ids, nota, comentário, motivo                                                                               |
+| `filtrosPaginaSchema`, `paginaSchema()`                           | `comum.ts`                              | listas paginadas                                                                                            |
+| `marcaSalvaSchema` (base)                                         | `marcas.ts`                             | **não** é mais conteúdo de `cms.marca.alterar` (19/12): a solicitação leva só `{ versaoCms, resumo }` (4.4) |
+| `erroCoreSchema`, `chaveIdempotenciaSchema`                       | proposta do SDD-00 (`core-fundacao.ts`) | formato de erro e chave                                                                                     |
+| `novoParceiroSchema`, `alterarParceiroSchema`, `parceiroIdSchema` | proposta do SDD-01                      | conteúdo de `parceiro.cadastrar` e `parceiro.alterar`                                                       |
+| `configuracaoParceiroSchema`                                      | proposta do SDD-00                      | conteúdo de `parceiro.configuracao.alterar`                                                                 |
 
 Os schemas de `aprovacoes.ts` (`pendenciaSchema`, `motivoReprovacaoSchema`) **não** são reaproveitados: são do IB, com valor em reais e 140 caracteres de motivo.
 
@@ -319,7 +341,7 @@ Token: **R** = `CORE_TOKEN_RETAGUARDA`; **C** = `CORE_TOKEN_CMS` (proposta, D-03
 | `GET /core/v1/admin/aprovacao/fluxos/{tipo}/versoes` | R     | —                                     | `200` `fluxoAprovacaoSchema[]`                    | 401, 404 `tipo_inexistente`                                                                                                                                                                       |
 | `GET /core/v1/admin/aprovacao/papeis`                | R, C  | —                                     | `200` `papelAprovacaoSchema[]` com membros ativos | 401                                                                                                                                                                                               |
 | `GET /core/v1/admin/aprovacao/meus-papeis`           | R, C  | —                                     | `200` `{ papeis: papelAprovacaoId[] }`            | 401                                                                                                                                                                                               |
-| `POST /core/v1/admin/solicitacoes`                   | R, C  | `abrirSolicitacaoSchema`              | `201` `solicitacaoSchema`                         | 400, 401, 403 `sem_permissao`, 404 `alvo_inexistente`, 409 `solicitacao_aberta_no_alvo`, 409 `alvo_alterado`, 422 `papel_sem_membro`, 422 `conteudo_invalido`                                     |
+| `POST /core/v1/admin/solicitacoes`                   | R     | `abrirSolicitacaoSchema`              | `201` `solicitacaoSchema`                         | 400, 401, 403 `sem_permissao`, 404 `alvo_inexistente`, 409 `solicitacao_aberta_no_alvo`, 409 `alvo_alterado`, 422 `papel_sem_membro`, 422 `conteudo_invalido`                                     |
 | `GET /core/v1/admin/solicitacoes`                    | R, C  | consulta `listarSolicitacoesSchema`   | `200` `paginaSchema(resumoSolicitacaoSchema)`     | 400, 401                                                                                                                                                                                          |
 | `GET /core/v1/admin/solicitacoes/caixa`              | R, C  | consulta `{ visao, pagina, tamanho }` | `200` `paginaSchema(resumoSolicitacaoSchema)`     | 400, 401                                                                                                                                                                                          |
 | `GET /core/v1/admin/solicitacoes/contagem`           | R, C  | —                                     | `200` `contagemSolicitacoesSchema`                | 401                                                                                                                                                                                               |
@@ -391,6 +413,7 @@ export const tipoMudancaSchema = z.enum([
   'cms.primeira_configuracao',
   'aprovacao.fluxo.alterar',
   'aprovacao.papel.alterar',
+  'conta.ativar', // Ajuste 06 (P106-PO-AJUSTE-06-SEGUNDA-APROVACAO), 3.11
 ])
 
 export const situacaoSolicitacaoSchema = z.enum([
@@ -454,8 +477,8 @@ export const dadosSolicitacaoSchema = z.discriminatedUnion('tipo', [
   z.strictObject({
     tipo: z.literal('cms.marca.alterar'),
     parceiro: parceiroIdSchema,
-    dados: marcaDoParceiroSchema,
-  }), // SDD do CMS
+    dados: z.strictObject({ versaoCms: z.int().positive(), resumo: textoSchema }),
+  }), // alinhamento de 19/12: só a versão do CMS e o resumo (SDD-B4 R-17)
   z.strictObject({
     tipo: z.literal('cms.conteudo.alterar'),
     parceiro: parceiroIdSchema,
@@ -500,7 +523,20 @@ export const dadosSolicitacaoSchema = z.discriminatedUnion('tipo', [
       z.strictObject({ acao: z.literal('encerrar_membro'), operador: identificadorSchema }),
     ]),
   }),
+  // Ajuste 06 (P106-PO-AJUSTE-06-SEGUNDA-APROVACAO): só abre com a segunda aprovação ligada (R-22).
+  z.strictObject({
+    tipo: z.literal('conta.ativar'),
+    parceiro: parceiroIdSchema,
+    conta: identificadorSchema,
+    dados: z.strictObject({ motivo: textoSchema, referenciaEvidencias: textoSchema }), // SDD-03 C-37
+  }),
 ])
+
+// Ajuste 06: gravada pelo core na abertura de `conta.ativar`; nunca vem do pedido (R-24).
+export const politicaAprovacaoSchema = z.object({
+  modo: z.enum(['um_operador', 'dois_operadores']),
+  configuracaoVersao: z.int().positive(),
+})
 
 export const abrirSolicitacaoSchema = z.strictObject({
   conteudo: dadosSolicitacaoSchema,
@@ -568,6 +604,7 @@ export const solicitacaoSchema = resumoSolicitacaoSchema.extend({
     }),
   ),
   aplicadaEm: z.iso.datetime({ offset: true }).nullable(),
+  politicaAplicada: politicaAprovacaoSchema.nullable(), // Ajuste 06; nulo fora de `conta.ativar`
 })
 
 export const listarSolicitacoesSchema = filtrosPaginaSchema.extend({
@@ -584,7 +621,7 @@ export const contagemSolicitacoesSchema = z.object({
 })
 ```
 
-`marcaDoParceiroSchema`, `conteudoDoParceiroSchema` e `primeiraConfiguracaoCmsSchema` são do SDD do CMS; até ele existir, `cms.marca.alterar` usa o corpo de `marcaSalvaSchema` sem os campos gerados, e os outros dois tipos ficam `ativo = false` no catálogo.
+**Alinhamento de 19/12 (SDD-00, 13.1, linha 19):** as solicitações `cms.*` **nunca** levam a marca ou o conteúdo inteiros. Levam só `{ versaoCms, resumo }` (e `secao` em `cms.conteudo.alterar`; `primeiraConfiguracaoCmsSchema = { itens: [{ secao, versaoCms, resumo }] }`), como define o SDD-B4 (R-17, 4.5). A versão é imutável no CMS (tabelas `cms_*` do core, SDD-B4), então aprovar uma versão é aprovar exatamente aquele conteúdo. O aplicador de `cms.*` grava o **ponteiro de publicação** (`parceiro_publicacao_cms`, SDD-B4 R-21), não a marca. As solicitações `cms.*` são abertas só pelas rotas `/core/v1/cms/*` do SDD-B4 ("enviar para aprovação"); `POST /admin/solicitacoes` com tipo `cms.*` responde `422 use_enviar_do_cms`. Decidir, reabrir, cancelar e ler continuam nas rotas deste SDD.
 
 Também entram em `codigoErroCoreSchema` (SDD-00) os códigos novos da seção 7, e em `rotasCoreV1` as rotas da 4.2. Nada muda em schema existente: **sem quebra**.
 
@@ -630,9 +667,17 @@ Também entram em `codigoErroCoreSchema` (SDD-00) os códigos novos da seção 7
 **Chamadores e dados**
 
 - **R-18.** O BFF dos clientes não alcança nenhuma rota deste SDD (`404 nao_encontrado`, SDD-00 R-21).
-- **R-19.** Com o token do CMS, o core só aceita abrir, decidir, reabrir, cancelar e ler solicitações de tipos `origem = 'cms'`; outros tipos respondem `404 solicitacao_inexistente` (não revela que existem). Com o token da retaguarda, todos.
+- **R-19.** Com o token do CMS, o core só aceita decidir, reabrir, cancelar e ler solicitações de tipos `origem = 'cms'` (abrir é pelas rotas `/core/v1/cms/*` do SDD-B4; 4.4); outros tipos respondem `404 solicitacao_inexistente` (não revela que existem). Com o token da retaguarda, todos.
 - **R-20.** Dados pessoais no conteúdo (por exemplo, CPF e telefone do contato do parceiro vindos do Monte seu banco, D5) ficam **só** em `solicitacao_rodada.dados` e `antes`. A trilha guarda o id da solicitação e só os nomes dos campos que mudaram, nunca os valores pessoais (SDD-00 R-15).
 - **R-21.** Nada é apagado: rodadas, caixinhas e decisões são só de inclusão; a solicitação muda só nas colunas de 3.10.
+
+**Ativação da conta PJ com segunda aprovação (Ajuste 06, cartão P106-PO-AJUSTE-06-SEGUNDA-APROVACAO; H19.3; ver 3.11)**
+
+- **R-22.** `conta.ativar` só abre com a opção de segunda aprovação **ligada** na configuração vigente do parceiro da conta. Desligada: `422 segunda_aprovacao_desligada` e nada é gravado; a ativação segue o modo `um_operador` (SDD-03, C-36). Ligada, a rota direta de ativação do SDD-03 recusa o pedido (`422 segunda_aprovacao_exigida`, SDD-03 C-39): só o aplicador deste tipo ativa a conta.
+- **R-23.** **Nenhum modo dispensa as validações do Ajuste 01.** Na abertura (e na reabertura), com a conta travada, o core confere que ela está `em_abertura` e que a R-35 do SDD-01 está cumprida (empresa validada e Master com poderes confirmados para esta conta); faltando algo, `422 ativacao_pendente` (SDD-03, C-33) e nada é gravado. Na aplicação (R-14), confere **de novo** a situação, a versão da conta e a R-35; se algo mudou, a solicitação vai para `desatualizada` com o motivo e a conta não é ativada. Editar a proposta da conta depois da abertura muda a versão dela e, por isso, também leva a `desatualizada` (a aprovação dada valia para o que foi visto, RN-25).
+- **R-24.** **A política fica na solicitação.** Na abertura, o core grava em `politica_aplicada` o modo `dois_operadores` e a versão da configuração lida. Mudar a opção depois **não libera** nenhuma solicitação que já aguarda aprovação: ela não é aprovada, nem cancelada, nem perde a caixinha; a reabertura mantém a mesma política. Ela só termina pela aprovação do segundo operador (aplica), pela reprovação seguida de reabertura ou por cancelamento com motivo (R-12, D-12). Enquanto ela estiver aberta, a rota direta de ativação do SDD-03 recusa o pedido com `409 solicitacao_aberta_no_alvo`, **mesmo com a opção já desligada** (SDD-03, C-42). O que fazer com essas solicitações depois de desligar é a D-14.
+- **R-25.** **Duas pessoas diferentes.** O primeiro operador é o solicitante; a R-08 já impede que ele marque a caixinha (`422 aprovar_propria`), e a R-06 recusa a abertura se o papel `operador_ativacao` não tem outro membro ativo além dele (`422 papel_sem_membro`). Assim a mesma pessoa não aprova duas vezes, e até a caixinha ser aprovada a conta fica `em_abertura`, sem movimentar (SDD-03, C-33): ninguém antecipa a ativação. Se o segundo operador precisa ser diferente também de quem validou a empresa ou confirmou o Master é a D-15.
+- **R-26.** O aplicador de `conta.ativar` usa o mesmo serviço da transição `em_abertura → ativa` do SDD-03, com o `motivo` e a `referenciaEvidencias` da rodada. A trilha `conta.situacao.alterar` sai com ator = o segundo operador (último aprovador), `solicitacao_id` preenchido e, em `depois`, a referência, a política aplicada e o solicitante (SDD-03, C-37 e C-41). Na retaguarda, quem abre e quem aprova passam pela caixa do onboarding (SDD-B3, 4.5.2), não por Parametrizações (2.2).
 
 ---
 
@@ -643,7 +688,7 @@ Também entram em `codigoErroCoreSchema` (SDD-00) os códigos novos da seção 7
 Toda escrita roda numa transação `READ COMMITTED` com `lock_timeout = 2s` e `statement_timeout = 5s` (SDD-00 6.1), nesta ordem fixa de travas, para não haver impasse:
 
 1. `SELECT ... FROM core.solicitacao WHERE id = $1 FOR UPDATE` (aprovar, reprovar, reabrir, cancelar).
-2. Na aplicação (R-14) e na abertura com alvo existente: a linha do alvo `FOR UPDATE` (`core.parceiro` para `parceiro.*` e `cms.*`; o maior `fluxo_aprovacao` do tipo; `papel_aprovacao`).
+2. Na aplicação (R-14) e na abertura com alvo existente: a linha do alvo `FOR UPDATE` (`core.parceiro` para `parceiro.*` e `cms.*`; o maior `fluxo_aprovacao` do tipo; `papel_aprovacao`; `core.conta` para `conta.ativar`, Ajuste 06, que também lê a configuração vigente do parceiro dentro da mesma transação).
 3. Se a mudança mexe em saldo (nenhum tipo da v1), as contas, pela ordem do SDD-00.
 
 | Corrida                                                               | O que acontece                                                                                                                                                                     |
@@ -659,7 +704,7 @@ Trava não obtida em 2 s, impasse ou falha de serialização: até 3 repetiçõe
 
 ### 6.2 Idempotência
 
-Toda escrita exige `Idempotency-Key` (SDD-00 6.2). Escopos: `admin.solicitacoes.abrir`, `admin.solicitacoes.aprovar`, `admin.solicitacoes.reprovar`, `admin.solicitacoes.reabrir`, `admin.solicitacoes.cancelar`. O resumo inclui a rota com o `{id}` e o ator. Quem gera a chave é o BFF da retaguarda ou o servidor do CMS, **uma por clique** de Confirmar.
+Toda escrita exige `Idempotency-Key` (SDD-00 6.2). Escopos: `admin.solicitacoes.abrir`, `admin.solicitacoes.aprovar`, `admin.solicitacoes.reprovar`, `admin.solicitacoes.reabrir`, `admin.solicitacoes.cancelar`. O resumo inclui a rota com o `{id}` e o ator. Quem gera a chave é a **tela** (da retaguarda ou do CMS), **uma por clique** de Confirmar, e o BFF repassa (regra única do SDD-00 6.2, alinhamento de 19/12).
 
 - Repetição com a mesma chave e o mesmo pedido: mesma resposta, `Idempotent-Replayed: true`; nenhuma decisão a mais.
 - Erros de negócio (`409`, `422`) são guardados e repetidos, como no SDD-00. Isso inclui `409 rodada_desatualizada` e `409 conflito_versao`: o front recarrega a solicitação e usa chave nova no próximo clique.
@@ -670,27 +715,29 @@ Toda escrita exige `Idempotency-Key` (SDD-00 6.2). Escopos: `admin.solicitacoes.
 
 Formato `erroCoreSchema` (SDD-00 7.1). Códigos novos ou usados aqui:
 
-| HTTP | `erro`                       | Mensagem                                                          | Quando                                                                                         |
-| ---- | ---------------------------- | ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| 400  | `entrada_invalida`           | Confira os dados enviados.                                        | schema do pedido recusou (inclui comentário vazio na reprovação)                               |
-| 401  | `nao_autenticado`            | Acesso não autorizado.                                            | token ausente ou errado; `X-Ator` ausente ou não `operador:`                                   |
-| 403  | `sem_permissao`              | Você não tem o papel exigido para esta ação.                      | R-05, R-09, reabrir ou cancelar sem ser solicitante nem responsável                            |
-| 404  | `solicitacao_inexistente`    | Solicitação não encontrada.                                       | id não existe ou é de tipo fora do token (R-19)                                                |
-| 404  | `tipo_inexistente`           | Tipo de mudança não encontrado.                                   | fluxo de tipo desconhecido ou inativo                                                          |
-| 404  | `alvo_inexistente`           | O item a alterar não foi encontrado.                              | parceiro, domínio ou papel do pedido não existe                                                |
-| 409  | `solicitacao_aberta_no_alvo` | Já existe a solicitação {numero} aberta para este item.           | R-03                                                                                           |
-| 409  | `alvo_alterado`              | Este item mudou desde que você abriu a tela. Recarregue e refaça. | `versaoBaseAlvo` diferente na abertura ou reabertura                                           |
-| 409  | `situacao_invalida`          | Esta solicitação não aceita esta ação na situação atual.          | decidir fora de `pendente`; reabrir fora de `reprovada`/`desatualizada`; mexer em final (R-16) |
-| 409  | `rodada_desatualizada`       | A solicitação foi reaberta. Recarregue para ver a versão atual.   | R-13                                                                                           |
-| 409  | `caixa_ja_decidida`          | Esta aprovação já foi registrada.                                 | UQ de 3.8 por papel                                                                            |
-| 409  | `conflito_versao`            | Os dados mudaram. Recarregue e tente de novo.                     | `versaoAtual` errada (SDD-00)                                                                  |
-| 422  | `aprovar_propria`            | Quem abriu a solicitação não pode aprová-la.                      | R-08                                                                                           |
-| 422  | `uma_caixa_por_pessoa`       | Você já aprovou esta solicitação por outro papel.                 | R-08                                                                                           |
-| 422  | `papel_nao_exigido`          | Este papel não aprova esta solicitação.                           | `papel` do pedido não é caixinha da rodada                                                     |
-| 422  | `papel_sem_membro`           | Não há quem aprove pelo papel {papel}. Ajuste os membros antes.   | R-06, R-02                                                                                     |
-| 422  | `papel_em_uso`               | Este papel está num fluxo em vigor.                               | R-02                                                                                           |
-| 422  | `conteudo_invalido`          | A mudança proposta tem dados inválidos.                           | `dados` não passa no schema do tipo; `detalhes` com os campos                                  |
-| 503  | `tente_novamente`            | Serviço ocupado. Tente de novo em instantes.                      | 6.1                                                                                            |
+| HTTP | `erro`                        | Mensagem                                                          | Quando                                                                                         |
+| ---- | ----------------------------- | ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| 400  | `entrada_invalida`            | Confira os dados enviados.                                        | schema do pedido recusou (inclui comentário vazio na reprovação)                               |
+| 401  | `nao_autenticado`             | Acesso não autorizado.                                            | token ausente ou errado; `X-Ator` ausente ou não `operador:`                                   |
+| 403  | `sem_permissao`               | Você não tem o papel exigido para esta ação.                      | R-05, R-09, reabrir ou cancelar sem ser solicitante nem responsável                            |
+| 404  | `solicitacao_inexistente`     | Solicitação não encontrada.                                       | id não existe ou é de tipo fora do token (R-19)                                                |
+| 404  | `tipo_inexistente`            | Tipo de mudança não encontrado.                                   | fluxo de tipo desconhecido ou inativo                                                          |
+| 404  | `alvo_inexistente`            | O item a alterar não foi encontrado.                              | parceiro, domínio ou papel do pedido não existe                                                |
+| 409  | `solicitacao_aberta_no_alvo`  | Já existe a solicitação {numero} aberta para este item.           | R-03                                                                                           |
+| 409  | `alvo_alterado`               | Este item mudou desde que você abriu a tela. Recarregue e refaça. | `versaoBaseAlvo` diferente na abertura ou reabertura                                           |
+| 409  | `situacao_invalida`           | Esta solicitação não aceita esta ação na situação atual.          | decidir fora de `pendente`; reabrir fora de `reprovada`/`desatualizada`; mexer em final (R-16) |
+| 409  | `rodada_desatualizada`        | A solicitação foi reaberta. Recarregue para ver a versão atual.   | R-13                                                                                           |
+| 409  | `caixa_ja_decidida`           | Esta aprovação já foi registrada.                                 | UQ de 3.8 por papel                                                                            |
+| 409  | `conflito_versao`             | Os dados mudaram. Recarregue e tente de novo.                     | `versaoAtual` errada (SDD-00)                                                                  |
+| 422  | `aprovar_propria`             | Quem abriu a solicitação não pode aprová-la.                      | R-08                                                                                           |
+| 422  | `uma_caixa_por_pessoa`        | Você já aprovou esta solicitação por outro papel.                 | R-08                                                                                           |
+| 422  | `papel_nao_exigido`           | Este papel não aprova esta solicitação.                           | `papel` do pedido não é caixinha da rodada                                                     |
+| 422  | `papel_sem_membro`            | Não há quem aprove pelo papel {papel}. Ajuste os membros antes.   | R-06, R-02                                                                                     |
+| 422  | `papel_em_uso`                | Este papel está num fluxo em vigor.                               | R-02                                                                                           |
+| 422  | `conteudo_invalido`           | A mudança proposta tem dados inválidos.                           | `dados` não passa no schema do tipo; `detalhes` com os campos                                  |
+| 422  | `segunda_aprovacao_desligada` | Este parceiro não exige segunda aprovação. Ative a conta direto.  | R-22 (Ajuste 06)                                                                               |
+| 422  | `ativacao_pendente` (SDD-03)  | A conta ainda não pode movimentar: faltam validações.             | R-23, na abertura ou reabertura de `conta.ativar`                                              |
+| 503  | `tente_novamente`             | Serviço ocupado. Tente de novo em instantes.                      | 6.1                                                                                            |
 
 `desatualizada` **não é erro**: a decisão foi gravada e a resposta é `200` com `situacao: 'desatualizada'` e `motivoSituacao` (R-14). O BFF da retaguarda traduz os `422` e `409` para a mesma mensagem, sem mudar o texto.
 
@@ -736,7 +783,7 @@ Formato **Dado / Quando / Então**. "[PG]" = exige Postgres; os outros rodam tam
 ### Dia a dia (diretor comercial)
 
 - **T-05.** **Dado** `aurora` ativo, **quando** G abre `parceiro.configuracao.alterar` com `versaoBaseAlvo` igual à atual, **então** uma caixinha (DC) `falta`; **quando** DC aprova, **então** nova versão de `parceiro_configuracao` com motivo "Solicitação {numero}".
-- **T-06.** **Dado** `cms.marca.alterar` aberta pelo CMS, **quando** DC aprova pelo CMS, **então** a marca do cadastro único muda e a solicitação fica `aprovada`.
+- **T-06.** **Dado** `cms.marca.alterar` aberta pelo CMS com `{ versaoCms: 7, resumo }`, **quando** DC aprova pelo CMS, **então** o ponteiro de publicação da marca do parceiro passa a apontar a versão 7 e a solicitação fica `aprovada`.
 
 ### Reprovação e reabertura da mesma solicitação
 
@@ -801,6 +848,19 @@ Formato **Dado / Quando / Então**. "[PG]" = exige Postgres; os outros rodam tam
 - **T-47.** [PG] **Dado** o papel `core_app`, **quando** tenta `UPDATE` em `solicitacao_decisao` ou `DELETE` em qualquer tabela deste SDD, **então** o banco recusa.
 - **T-48.** **Dado** uma tentativa de pular o workflow chamando `PATCH /core/v1/admin/parceiros/aurora` com o token da retaguarda, **quando** chega, **então** `404 nao_encontrado` e nada muda (RN-24).
 
+### Ativação da conta PJ com segunda aprovação (Ajuste 06, cartão P106-PO-AJUSTE-06-SEGUNDA-APROVACAO)
+
+Nos exemplos: A1 e A2 = dois membros de `operador_ativacao`; conta C `em_abertura` do parceiro `aurora`, com empresa validada e Master com poderes confirmados.
+
+- **T-49.** **Dado** a opção desligada (padrão), **quando** A1 abre `conta.ativar` para C, **então** `422 segunda_aprovacao_desligada` e nada é gravado; **quando** A1 pede a ativação direta (SDD-03), **então** C fica `ativa` (modo `um_operador`).
+- **T-50.** **Dado** a opção ligada, **quando** A1 abre `conta.ativar` para C, **então** `201`, uma caixinha (`operador_ativacao`) em `falta`, `politicaAplicada = { modo: 'dois_operadores', configuracaoVersao }` e C continua `em_abertura`.
+- **T-51.** **Dado** T-50, **quando** A1 aprova a própria solicitação, **então** `422 aprovar_propria` e C continua `em_abertura`; **quando** A1 pede a ativação direta, **então** `409 solicitacao_aberta_no_alvo` (R-24, R-25).
+- **T-52.** **Dado** T-50, **quando** A2 aprova, **então** `aprovada`, C `ativa`, e a trilha `conta.situacao.alterar` tem ator A2, `solicitacao_id`, solicitante A1, a referência e a política aplicada (R-26).
+- **T-53.** **Dado** T-50 e depois uma `parceiro.configuracao.alterar` aprovada que **desliga** a opção, **quando** a solicitação é lida, **então** continua `pendente`, com a mesma caixinha e a mesma `politicaAplicada`; C continua `em_abertura`; a ativação direta dá `409 solicitacao_aberta_no_alvo` (R-24).
+- **T-54.** **Dado** a opção ligada e a empresa de C com validação pendente, **quando** A1 abre `conta.ativar`, **então** `422 ativacao_pendente` e nada é gravado (R-23).
+- **T-55.** **Dado** T-50 e a proposta de C editada depois da abertura, **quando** A2 aprova, **então** `desatualizada` com o motivo, a decisão fica gravada e C continua `em_abertura` (R-23).
+- **T-56.** **Dado** a opção ligada e A1 como único membro de `operador_ativacao`, **quando** A1 abre `conta.ativar`, **então** `422 papel_sem_membro` e nada é gravado (R-25).
+
 ---
 
 ## 10. Migração do que o core simulado já faz
@@ -833,8 +893,8 @@ Cada etapa é um cartão, entra na `develop` com `npm run check` verde e **não 
 
 ### 10.3 O que cada um muda
 
-- **Backend (core):** W1 a W4.
-- **BFF da retaguarda:** repassar as rotas da 4.2, gerar `Idempotency-Key` por clique, consultar a contagem para o sino.
+- **Backend (core):** W1 a W4. O tipo `conta.ativar` (Ajuste 06, 3.11) entra no catálogo em W1 com aplicador falso e ganha o aplicador real junto com a transição de situação do SDD-03 (T-49 a T-56); depende do campo da opção na configuração do parceiro (SDD-00, seção 8).
+- **BFF da retaguarda:** repassar as rotas da 4.2, repassar a `Idempotency-Key` que a tela gera por clique (SDD-00 6.2), consultar a contagem para o sino.
 - **CMS:** em W4, trocar a gravação direta por abertura de solicitação; mostrar caixinhas e situação.
 - **Front-web (retaguarda):** telas de W5. **IB e app:** nada.
 
@@ -846,13 +906,16 @@ Nenhuma bloqueia W0 a W2. Cada uma traz a recomendação; até o Tide responder,
 
 - **D-01 [aberto] Onde se configura o workflow** (E15, A1). **Recomendação:** em Parametrizações da retaguarda, numa aba "Aprovações" com papéis, membros e fluxos por tipo; toda mudança ali vira solicitação `aprovacao.*` (R-01). O core não depende da resposta.
 - **D-02 [aberto] Quais mudanças do dia a dia vão ao workflow** (E15, A4). O Tide disse "qualquer troca". **Recomendação:** todas as do catálogo 3.3, sem isenção. Se o Tide isentar alguma, a isenção vira um tipo sem fluxo, decisão explícita, e não uma regra escondida no código; hoje o core exige ao menos uma caixinha (R-02).
-- **D-03 [aberto] Como o CMS chama o core.** O SDD-00 prevê só dois chamadores; o CMS é sistema à parte, com acesso próprio (D4), e precisa abrir e aprovar solicitações. **Recomendação:** um terceiro token, `CORE_TOKEN_CMS`, limitado às rotas deste SDD para tipos `cms.*` e às leituras de marca e conteúdo (R-19). A alternativa, passar pelo BFF da retaguarda, mistura os dois acessos que o Tide quis separados.
+- **D-03 [aberto] Como o CMS chama o core.** (Levada ao SDD-00 como D-13 em 19/12; o SDD-00 já tem o terceiro token em 2.1 e 6.5.) O SDD-00 prevê só dois chamadores; o CMS é sistema à parte, com acesso próprio (D4), e precisa abrir e aprovar solicitações. **Recomendação:** um terceiro token, `CORE_TOKEN_CMS`, limitado às rotas deste SDD para tipos `cms.*` e às leituras de marca e conteúdo (R-19). A alternativa, passar pelo BFF da retaguarda, mistura os dois acessos que o Tide quis separados.
 - **D-04 [aberto] Aviso urgente e suspensão urgente** (E15, A2). Pela D2 tudo passa pelo diretor comercial. A RN-26 deixava o aviso urgente sem revisão, e suspender um parceiro (Q14.11) pode ser urgente (fraude, incidente). **Recomendação:** sem atalho na v1: o diretor comercial aprova pelo celular, e a solicitação mostra "urgente" no topo da caixa dele. Se o Tide quiser atalho, criar um tipo `*.urgente` com fluxo próprio (por exemplo, qualquer diretor) e revisão depois, nunca uma rota que pule o core.
 - **D-05 [aberto] Quem aprova mudança de papéis, membros e fluxos.** Ninguém disse; é o ponto mais sensível (quem se põe no papel de CEO aprova parceiro sozinho). **Recomendação:** abrem o diretor operacional ou o CEO/COO; aprovam **os dois** papéis (com R-08, duas pessoas diferentes); a reprovação volta ao CEO/COO. Os primeiros membros entram por script de implantação com a lista do Tide.
 - **D-06 [aberto] "CEO ou COO" é um papel ou dois?** O Tide disse "o CEO (ou COO)". **Recomendação:** um papel `ceo_coo` com os dois como membros; qualquer um deles marca a caixinha. E a "tripla validação" exige três **pessoas** diferentes (R-08): confirmar com o Tide que uma pessoa com dois cargos não marca duas caixinhas.
 - **D-07 [aberto] A primeira configuração do CMS** (Novo parceiro do CMS, D1) é "entrada do parceiro novo" (três aprovadores) ou dia a dia (diretor comercial)? **Recomendação:** três aprovadores, porque é a primeira vez que o banco do parceiro vai ao ar com a marca dele; fica como tipo próprio (`cms.primeira_configuracao`), então mudar é só configurar o fluxo.
 - **D-08 [aberto] Solicitações Gerais** (handoff 4.9: pedidos de clientes, como aumento de limite) usam este motor? **Recomendação:** não na v1. O motor é genérico e aceita depois um tipo `cliente.*` com papel de atendimento, mas esses pedidos têm prazo, resposta ao cliente e dado de cliente (exigem `X-Motivo`), o que pede um SDD próprio.
-- **D-09 [aberto] Abertura de conta, ajuste e estorno pelo workflow** (handoff 4.2 passo 7; D-09 do SDD-00; mudanças em lote da Gestão de contas, handoff 4.4). **Recomendação:** abertura de conta sem workflow na v1 (o Onboarding já é operado pela Sinergia com motivo); ajuste e estorno acima de um valor configurável entram como tipos `financeiro.*` num cartão próprio, porque mexem em saldo e precisam das travas de conta do SDD-00.
+- **D-09 [aberto] Abertura de conta, ajuste e estorno pelo workflow** (handoff 4.2 passo 7; D-09 do SDD-00; mudanças em lote da Gestão de contas, handoff 4.4). **Recomendação:** abertura de conta sem workflow na v1 (o Onboarding já é operado pela Sinergia com motivo); ajuste e estorno acima de um valor configurável entram como tipos `financeiro.*` num cartão próprio, porque mexem em saldo e precisam das travas de conta do SDD-00. **Atualização (Ajuste 06, Tide 19/12/2026, cartão P106-PO-AJUSTE-06-SEGUNDA-APROVACAO):** a **ativação** da conta PJ passa pelo workflow quando o parceiro tem a segunda aprovação ligada (3.11, tipo `conta.ativar`); desligada (padrão), continua sem workflow. Ajuste e estorno seguem como acima.
 - **D-10 [aberto] Prazo e lembrete.** Nenhuma fonte diz se uma solicitação expira ou se o aprovador recebe lembrete. **Recomendação:** sem prazo nem expiração na v1; a caixa mostra "aberta há N dias" e a contagem alimenta o sino. Lembrete por e-mail fica para quando houver serviço de aviso.
 - **D-11 [aberto] O solicitante pode ser outro papel além do gerente comercial?** A D2 diz "quem faz é o gerente comercial". **Recomendação:** semente só com `gerente_comercial`; como é configurável (resposta f), o Tide inclui o diretor comercial se quiser, e a R-08 continua impedindo que ele aprove o que abriu.
 - **D-12 [aberto] Cancelar.** Nenhuma fonte fala em desistir de uma solicitação. **Recomendação:** permitir ao solicitante e ao responsável pela reprovação (diretor comercial), com motivo; sem isso, uma reprovada sem conserto prende o alvo para sempre (R-03).
+- **D-13 [aberto, dúvida para o Tide] Quem é o "operador autorizado" na segunda aprovação** (Ajuste 06, cartão P106-PO-AJUSTE-06-SEGUNDA-APROVACAO; H19.3). A decisão diz "segundo operador autorizado e distinto do primeiro", sem dizer qual autorização. **Recomendação:** um papel próprio `operador_ativacao`, que abre e aprova `conta.ativar`, com pelo menos duas pessoas quando algum parceiro liga a opção; na retaguarda, a mesma caixa de liberação proposta na DR-20 do SDD-B3. Assim quem só cadastra não ativa conta, e os diretores não viram fila de onboarding. Os membros entram como os demais papéis (`aprovacao.papel.alterar`, D-05).
+- **D-14 [aberto, dúvida para o Tide] O que fazer com solicitações abertas quando a opção é desligada** (Ajuste 06). A decisão manda não liberar automaticamente. **Recomendação:** elas seguem até o fim com a política gravada (R-24); se a Sinergia quiser usar o modo de um operador para aquela conta, um dos operadores cancela a solicitação com motivo, e só depois a ativação direta é aceita. O cancelamento fica na trilha, então a troca de modo é sempre um ato de alguém, nunca efeito da configuração.
+- **D-15 [aberto, dúvida para o Tide] O segundo operador pode ser quem validou a empresa ou confirmou o Master?** (Ajuste 06.) A decisão exige só que seja diferente do primeiro (quem abriu a solicitação). **Recomendação:** na v1, exigir apenas isso (R-25); a tela mostra ao segundo operador quem validou e quem confirmou. Se o Tide quiser separar também essas etapas, o core passa a recusar a aprovação de quem marcou a validação ou a confirmação daquela conta, com um código próprio.

@@ -54,10 +54,14 @@ export function CabecalhoInicio({
   const trocar = (
     <>
       <View style={s.flex}>
-        <Text style={[s.texto, s.inverso]}>{razaoSocial}</Text>
+        <Text style={[s.texto, s.cabecalhoTexto]}>{razaoSocial}</Text>
         <Text style={e.dados}>{dadosDaConta(conta)}</Text>
       </View>
-      <Text accessibilityElementsHidden importantForAccessibility="no" style={[s.icone, s.inverso]}>
+      <Text
+        accessibilityElementsHidden
+        importantForAccessibility="no"
+        style={[s.icone, s.cabecalhoDestaque]}
+      >
         ⇄
       </Text>
     </>
@@ -69,17 +73,17 @@ export function CabecalhoInicio({
       onPress={aoAlternar}
       style={s.toque}
     >
-      <View style={s.olho}>
-        <View style={s.pupila} />
+      <View style={[s.olho, s.cabecalhoOlho]}>
+        <View style={[s.pupila, s.cabecalhoTraco]} />
       </View>
-      {oculto && <View style={s.risco} />}
+      {oculto && <View style={[s.risco, s.cabecalhoTraco]} />}
     </Pressable>
   )
   return (
-    <View style={[s.cabecalho, compacto && e.cabecalhoCompacto]}>
+    <View style={[s.cabecalho, s.cabecalhoConta, compacto && e.cabecalhoCompacto]}>
       <View style={[e.coluna, compacto && e.colunaCompacta]}>
         <View style={e.topo}>
-          <Text style={[s.titulo, s.inverso]}>{marca.name}</Text>
+          <Text style={[s.titulo, s.cabecalhoTexto]}>{marca.name}</Text>
           <View style={e.acoesTopo}>
             <Sino avisos={avisos} />
             <View
@@ -106,14 +110,14 @@ export function CabecalhoInicio({
         )}
         {compacto ? (
           <View style={e.linhaSaldo}>
-            <Text style={[s.detalhe, s.inverso]}>Saldo disponível</Text>
+            <Text style={[s.detalhe, s.cabecalhoDetalhe]}>Saldo disponível</Text>
             <Text style={e.saldoCompacto}>{valorMonetario(saldo, oculto)}</Text>
             {olho}
           </View>
         ) : (
           <View style={s.faixa}>
             <View>
-              <Text style={[s.detalhe, s.inverso]}>Saldo disponível</Text>
+              <Text style={[s.detalhe, s.cabecalhoDetalhe]}>Saldo disponível</Text>
               <View style={e.linhaSaldo}>
                 <Text style={e.saldoGrande}>{valorMonetario(saldo, oculto)}</Text>
                 {olho}
@@ -126,7 +130,7 @@ export function CabecalhoInicio({
                 style={[s.toque, e.verExtrato]}
                 onPress={aoVerExtrato}
               >
-                <Text style={[s.detalhe, s.inverso]}>Ver extrato ›</Text>
+                <Text style={[s.detalhe, s.cabecalhoDetalhe]}>Ver extrato ›</Text>
               </Pressable>
             )}
           </View>

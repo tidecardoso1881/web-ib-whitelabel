@@ -312,6 +312,35 @@ function gerarLancamentos(cadastro: Cadastro, agora: ReturnType<typeof agoraLoca
         status: 'efetivado',
       })
   }
+  // Pix recebidos e enviados espalhados pelos 60 dias, com picos e dias parados, para as duas linhas
+  // do fluxo de caixa terem forma (e não ficarem retas na base). Vem depois do sorteio acima para
+  // não mudar os lançamentos que já existiam.
+  const pix = modelos.filter((m) => m.canal === 'Pix')
+  for (let atras = 0; atras < diasDeHistorico; atras++) {
+    const data = deslocar(agora.data, -atras)
+    // Ondas defasadas: as entradas e as saídas sobem e descem em ritmos diferentes.
+    const onda = (periodo: number, fase: number) =>
+      0.5 + 0.5 * Math.sin((2 * Math.PI * (atras + fase)) / periodo)
+    for (const modelo of pix) {
+      const chance = modelo.entrada ? 0.25 + 0.65 * onda(17, 3) : 0.25 + 0.65 * onda(11, 8)
+      if (sortear() > chance) continue
+      const [menor, maior] = modelo.faixa
+      const valor = Math.max(
+        0.01,
+        reais((menor + (maior - menor) * sortear() ** 2 * (0.4 + onda(23, 5))) * cadastro.fator),
+      )
+      // Hoje só até a hora anterior à atual, para nenhum Pix cair no futuro (os minutos são sorteados).
+      if (atras === 0 && horaAtual === 0) continue
+      const hora = Math.min(8 + Math.floor(sortear() * 11), atras === 0 ? horaAtual - 1 : 23)
+      incluir(data, hora, {
+        canal: 'Pix',
+        tipo: modelo.tipo,
+        contraparte: escolher(modelo.contrapartes),
+        valor: modelo.entrada ? valor : -valor,
+        status: 'efetivado',
+      })
+    }
+  }
   const outra = cadastros.find((c) => c.id !== cadastro.id) ?? cadastro
   incluir(deslocar(agora.data, -9), 10, {
     canal: 'TEF',
