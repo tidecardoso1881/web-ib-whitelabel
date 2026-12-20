@@ -1,8 +1,13 @@
-import { mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import pg from 'pg'
 import { afterAll, afterEach, beforeAll, describe, expect, test } from 'vitest'
+import {
+  estadoDaJornada,
+  dadosDaJornada,
+  suiteJornadaTransferencia,
+} from './jornada-transferencia.ts'
 import { ErroCore } from './erro.ts'
 import { aplicarMigracoes, lerMigracoes, PASTA_MIGRACOES, resumoDoSql } from './migracoes.ts'
 import { repositorioLocal } from './repositorio-arquivo.ts'
@@ -35,6 +40,40 @@ describe('repositório em arquivo', () => {
     return repo
   }
   suiteRepositorio(fabrica)
+
+  describe('jornada PJ · transferência interna', () => {
+    let pasta: string
+    suiteJornadaTransferencia({
+      iniciar: async () => {
+        pasta = await mkdtemp(join(tmpdir(), 'core-jornada-'))
+        pastas.push(pasta)
+        await writeFile(
+          join(pasta, 'core.json'),
+          JSON.stringify(estadoDaJornada(new Date('2026-12-20T15:00:00Z'))),
+        )
+        return repositorioLocal(pasta)
+      },
+      reabrir: () => repositorioLocal(pasta),
+    })
+  })
+})
+
+// J-12: o teste [PG] só lê CORE_TESTE_DATABASE_URL e, no CI, a falta dela reprova.
+test.runIf(!url && process.env.CI)(
+  'J-12 [PG] a jornada precisa de CORE_TESTE_DATABASE_URL no CI (pular não é aprovação)',
+  () => {
+    throw new Error('CORE_TESTE_DATABASE_URL ausente no CI: a jornada [PG] não rodou.')
+  },
+)
+
+test('J-12 os testes da jornada não leem a URL do banco do ambiente, só a de teste', async () => {
+  const proibida = new RegExp('CORE_' + 'DATABASE_URL')
+  for (const nome of ['repositorio.test.ts', 'jornada-transferencia.ts']) {
+    const texto = await readFile(join(import.meta.dirname, nome), 'utf8')
+    expect(texto, nome).not.toMatch(proibida)
+  }
+  const texto = await readFile(join(import.meta.dirname, 'repositorio.test.ts'), 'utf8')
+  expect(texto).toContain('process.env.CORE_TESTE_DATABASE_URL')
 })
 
 test.runIf(!url && process.env.CI)(
@@ -85,6 +124,61 @@ describe.skipIf(!url)('[PG] repositório em Postgres', () => {
     return repo
   }
   suiteRepositorio(fabrica)
+
+  describe('jornada PJ · transferência interna', () => {
+    const instante = new Date('2026-12-20T15:00:00Z')
+    suiteJornadaTransferencia({
+      iniciar: async () => {
+        const repo = await fabrica({ agora: instante })
+        const dados = dadosDaJornada(instante)
+        for (const parceiro of dados.parceiros)
+          await dono.query('INSERT INTO core.parceiro (id, nome, situacao) VALUES ($1, $2, $3)', [
+            parceiro.id,
+            parceiro.nome,
+            parceiro.situacao,
+          ])
+        for (const configuracao of dados.configuracoes)
+          await dono.query(
+            `INSERT INTO core.parceiro_configuracao (parceiro_id, versao, dados, criado_por, motivo)
+             VALUES ($1, $2, $3::jsonb, $4, 'Jornada')`,
+            [
+              configuracao.parceiro,
+              configuracao.versao,
+              JSON.stringify(configuracao.dados),
+              configuracao.criadoPor,
+            ],
+          )
+        const contas = [
+          ...dados.contas.map((conta) => [conta, 'cliente'] as const),
+          ...dados.internas.map((conta) => [conta, 'interna'] as const),
+        ]
+        for (const [conta, natureza] of contas)
+          await dono.query(
+            `INSERT INTO core.conta (id, parceiro_id, natureza, agencia, numero, titular, situacao,
+               saldo_centavos, versao) VALUES ($1, $2, $3, $4, $5, $6, $7, 0, 0)`,
+            [
+              conta.id,
+              conta.parceiro,
+              natureza,
+              conta.agencia,
+              conta.numero,
+              conta.titular,
+              conta.situacao,
+            ],
+          )
+        return repo
+      },
+      // Reiniciar o Core: repositório novo, mesmo banco, sem restaurar a semente.
+      reabrir: () => repositorioPostgres(app, { agora: () => instante }),
+      pernasNoArmazenamento: async (operacao) =>
+        (
+          await dono.query<{ conta: string; valor: string }>(
+            'SELECT conta_id AS conta, valor_centavos::text AS valor FROM core.lancamento WHERE operacao_id = $1',
+            [operacao],
+          )
+        ).rows.map((linha) => ({ conta: linha.conta, valor: Number(linha.valor) })),
+    })
+  })
 
   const agora = new Date('2026-12-20T15:00:00Z')
   const ctx = (chave: string): Contexto => ({
