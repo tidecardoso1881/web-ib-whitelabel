@@ -296,6 +296,7 @@ _Ajuste 15 do Tide, decisão de 19/12/2026. Cartão de execução: P115-PO-AJUST
 - **h. Dado** o histórico, **quando** abro os Logs, **então** vejo a cópia, todas as tentativas e quem pediu cada reenvio, sem endereço completo do destino. (RN-19.56, RN-19.59)
 - **i. Dado** um operador sem permissão de operação financeira, **quando** abre a conta encerrada, **então** não vê o comprovante nem o botão de reenviar. (RN-19.4)
 - **j. Dado** a tela do comprovante, **quando** navego só pelo teclado ou leitor de tela, **então** cada tentativa é lida com número, canal e situação, e a situação (em andamento, entregue, falhou) não depende só de cor.
+
 #### H19.5b Bloquear a conta por suspeita de fraude: só as saídas param
 
 _(Ajuste 12, decisão do Tide de 19/12/2026; cartão de execução P112-PO-AJUSTE-12-BLOQUEIO-FRAUDE; só documentação, nenhum bloqueio real é feito.)_
