@@ -17,16 +17,16 @@ PIX - Painel, Transferir - PIX (chave e dados bancários), Popup - confirmação
 
 O épico foi reorganizado nas **6 features** que o Tide definiu, uma por agente, construídas em paralelo depois da base (tela inicial). Os códigos das histórias antigas foram mantidos para não confundir os testes: H6.3 e H6.4 entraram em H6.2 (e **não são reaproveitados**), e Ler QR Code ganhou o código novo H6.10.
 
-| #    | Feature            | História | Agente | Situação       |
-| ---- | ------------------ | -------- | ------ | -------------- |
-| F6.1 | Tela inicial Pix   | H6.1     | 1      | Finalizado     |
-| F6.2 | Pagar com Pix      | H6.2     | 2      | Finalizado     |
-| F6.3 | Ler QR Code        | H6.10    | 3      | Finalizado     |
-| F6.4 | Cobrar com QR Code | H6.5     | 4      | Finalizado     |
-| F6.5 | Minhas chaves      | H6.6     | 5      | Finalizado     |
-| F6.6 | Pix agendado       | H6.9     | 6      | Finalizado     |
-| —    | Extrato Pix        | H6.7     | —      | Rodada 2 (P02) |
-| —    | Devolver Pix       | H6.8     | —      | Rodada 2 (P02) |
+| #    | Feature              | História | Agente                                         | Situação       |
+| ---- | -------------------- | -------- | ---------------------------------------------- | -------------- |
+| F6.1 | Tela inicial Pix     | H6.1     | 1                                              | Finalizado     |
+| F6.2 | Pagar com Pix        | H6.2     | 2                                              | Finalizado     |
+| F6.3 | Ler QR Code          | H6.10    | 3                                              | Finalizado     |
+| F6.4 | Cobrar com QR Code   | H6.5     | 4                                              | Finalizado     |
+| F6.5 | Minhas chaves        | H6.6     | 5                                              | Finalizado     |
+| F6.6 | Pix agendado         | H6.9     | 6                                              | Finalizado     |
+| —    | Extrato Pix          | H6.7     | —                                              | Rodada 2 (P02) |
+| —    | Devolver Pix         | H6.8     | —                                              | Rodada 2 (P02) |
 | #    | Feature              | História | Situação (19/12/2026)                          |
 | ---- | -------------------- | -------- | ---------------------------------------------- |
 | F6.1 | Tela inicial Pix     | H6.1     | em dev                                         |
