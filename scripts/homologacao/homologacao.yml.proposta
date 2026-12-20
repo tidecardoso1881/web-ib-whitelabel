@@ -1,0 +1,108 @@
+# PROPOSTA de fluxo (cartão P145). Agentes não editam .github/: o orquestrador move este arquivo para
+# .github/workflows/homologacao.yml em PR separado, com o ok do Tide. Nenhum segredo aqui: só nomes.
+#
+# Antes de ligar: criar o "Environment" `homologacao` no GitHub com o Tide como revisor obrigatório.
+# É esse clique do Tide que vale como "ok para aplicar migrações" (HML_OK_MIGRACAO).
+name: Homologação
+
+on:
+  push:
+    branches: [develop]
+  workflow_dispatch:
+
+concurrency:
+  group: homologacao
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  testes:
+    name: Testes
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: teste
+          POSTGRES_PASSWORD: teste
+          POSTGRES_DB: core_teste
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U teste -d core_teste"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # Inclui o teste de RLS: falha se qualquer tabela de public/core estiver sem RLS ligada.
+      - run: npm run check
+        env:
+          BRAND_TERMS: ${{ secrets.BRAND_TERMS }}
+          CORE_TESTE_DATABASE_URL: postgres://teste:teste@localhost:5432/core_teste
+      - run: npm run build
+
+  publicar:
+    name: Migrar, publicar e testar
+    needs: testes
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # Ambiente protegido: a aprovação do Tide acontece aqui, antes de qualquer migração.
+    environment: homologacao
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+
+      - name: Aplicar migrações versionadas (só com o ok do Tide)
+        run: node scripts/homologacao/executar.ts migrar
+        env:
+          HML_CONFIRMA: sinergia-ib-hml
+          HML_OK_MIGRACAO: sim # vale porque o ambiente exige a aprovação do Tide
+          HML_DATABASE_URL_MIGRACAO: ${{ secrets.HML_DATABASE_URL_MIGRACAO }}
+
+      - name: Publicar o Core
+        run: |
+          curl --fail-with-body -sS -X POST \
+            -H "Authorization: Bearer $RENDER_API_KEY" -H "Content-Type: application/json" \
+            -d "{\"clearCache\":\"do_not_clear\",\"commitId\":\"$GITHUB_SHA\"}" \
+            "https://api.render.com/v1/services/$RENDER_SERVICE_ID_CORE/deploys" >/dev/null
+        env:
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+          RENDER_SERVICE_ID_CORE: ${{ secrets.RENDER_SERVICE_ID_CORE }}
+
+      - name: Publicar o BFF
+        run: |
+          curl --fail-with-body -sS -X POST \
+            -H "Authorization: Bearer $RENDER_API_KEY" -H "Content-Type: application/json" \
+            -d "{\"clearCache\":\"do_not_clear\",\"commitId\":\"$GITHUB_SHA\"}" \
+            "https://api.render.com/v1/services/$RENDER_SERVICE_ID_BFF/deploys" >/dev/null
+        env:
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+          RENDER_SERVICE_ID_BFF: ${{ secrets.RENDER_SERVICE_ID_BFF }}
+
+      # O smoke repete tentativas (até ~2 min) para esperar a publicação e acordar o serviço.
+      - name: Smoke test do Core
+        run: node scripts/homologacao/smoke.mjs
+        env:
+          HML_CORE_URL: ${{ secrets.HML_CORE_URL }}
+          HML_CORE_TOKEN_BFF: ${{ secrets.HML_CORE_TOKEN_BFF }}
+
+      - name: Registrar versões (SHA de cada serviço)
+        run: node scripts/homologacao/versoes.mjs versoes-homologacao.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: versoes-homologacao
+          path: versoes-homologacao.json
+          retention-days: 90

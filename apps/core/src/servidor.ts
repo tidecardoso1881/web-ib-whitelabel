@@ -450,7 +450,22 @@ export function criarServidor(
 
 export function iniciarCore(porta = 5173) {
   const portaCore = Number(process.env.CORE_PORT ?? porta + 9)
-  return criarServidor(repositorioDoAmbiente()).listen(portaCore, '127.0.0.1')
+  const host = enderecoDeEscuta(process.env)
+  return criarServidor(repositorioDoAmbiente()).listen(portaCore, host)
+}
+
+/**
+ * Padrão: só a própria máquina (127.0.0.1). A hospedagem define `CORE_HOST=0.0.0.0`, e então o Core
+ * só sobe com `CORE_AUTENTICACAO=exigir` e os dois tokens: aberto na internet sem token, nunca.
+ */
+export function enderecoDeEscuta(env: NodeJS.ProcessEnv): string {
+  const host = env.CORE_HOST?.trim() || '127.0.0.1'
+  if (host === '127.0.0.1' || host === 'localhost') return host
+  if (env.CORE_AUTENTICACAO !== 'exigir')
+    throw new Error('CORE_HOST fora da máquina local exige CORE_AUTENTICACAO=exigir.')
+  if (!lista(env.CORE_TOKEN_BFF).length || !lista(env.CORE_TOKEN_RETAGUARDA).length)
+    throw new Error('CORE_HOST fora da máquina local exige CORE_TOKEN_BFF e CORE_TOKEN_RETAGUARDA.')
+  return host
 }
 
 if (import.meta.main) iniciarCore(Number(process.env.PORT ?? 5173))
