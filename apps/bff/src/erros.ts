@@ -36,6 +36,18 @@ export function traduzirErro(codigo: unknown) {
       return new ErroBff(422, 'limite', 'Saldo acima do limite.')
     case 'entrada_invalida':
       return invalida()
+    case 'sem_permissao':
+    case 'produto_indisponivel':
+      return new ErroBff(403, 'sem_permissao', 'Você não tem permissão para esta operação.')
+    case 'operacao_inexistente':
+      return new ErroBff(404, 'nao-encontrado', 'Operação não encontrada.')
+    case 'parceiro_indisponivel':
+      return new ErroBff(404, 'parceiro_indisponivel', 'Serviço indisponível.')
+    case 'valor_acima_do_limite':
+    case 'conta_indisponivel':
+      return new ErroBff(422, 'limite', 'Valor acima do permitido ou conta indisponível.')
+    case 'tente_novamente':
+      return new ErroBff(503, 'tente_novamente', 'Serviço ocupado. Tente de novo em instantes.')
     default:
       return indisponivel()
   }
