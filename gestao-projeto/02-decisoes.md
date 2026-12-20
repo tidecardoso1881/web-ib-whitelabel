@@ -2,6 +2,19 @@
 
 Mais recentes no topo. "Tide" = decidido pelo Tide; "proposta aceita" = recomendação aprovada pelo Tide; "PM" = decisão de produto do PM dentro do que o Tide já definiu, que o Tide pode reverter; "pergunta aberta" = aguarda resposta do Tide.
 
+## 20/12/2026
+
+### Destino do dinheiro de um escrow vencido ou contestado (Tide, 20/12, pedido 10, D3-24)
+
+O Tide respondeu "Aceito a recomendação" e a recomendação do orquestrador passa a valer.
+
+- **Na v1 só existem duas saídas.**
+  - **A. Devolver ao depositante:** o prazo venceu sem a condição e ninguém contestou. Evidência: pedido do depositante, prova de que a condição não foi cumprida no prazo, nota da análise manual e aprovação de duas pessoas da Sinergia.
+  - **B. Liberar ao beneficiário:** só com a condição comprovada. Evidência: prova do cumprimento, aceite do depositante ou decisão formal, nota da análise e aprovação de duas pessoas da Sinergia.
+- **Ficam fora da v1:** **C. dividir** (exige acordo escrito das duas partes com os valores exatos) e **D. cumprir ordem externa** (exige documento oficial com número do processo e parecer do jurídico). **Qualquer contestação permanece retida** até haver C ou D.
+- **Toda saída é operação manual da Sinergia com dupla aprovação.** Não há saída automática de dinheiro. Quem propõe (papel "operação financeira") nunca é quem aprova. Motivo, responsável e evidência vão para a trilha.
+- **Consequência:** o SDD-03 (seção 3.9 e D3-24) e os épicos E19 e E17 precisam ser alinhados a esta decisão. Não foram alterados neste registro.
+
 ## 18/12/2026
 
 ### Pix no app: ordem das features (PM)
