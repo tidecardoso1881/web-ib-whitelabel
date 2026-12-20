@@ -39,7 +39,10 @@ export async function tabelasSemRls(consulta: Pick<pg.Pool, 'query'>): Promise<s
   return rows.map((linha) => linha.tabela)
 }
 
-/** Cria os logins: `core_app` (o Core) e o papel do QA, só leitura. Roda como dono, depois das migrações. */
+/**
+ * Liga o login do `core_app` (o Core) e do papel do QA, só leitura. Roda como dono, depois das migrações:
+ * o papel, os privilégios e as políticas do QA nascem na migração 0003 (versionada), não aqui.
+ */
 export async function prepararUsuarios(
   dono: Pick<pg.Pool, 'query'>,
   senhas: { coreApp: string; qa: string },
@@ -49,25 +52,7 @@ export async function prepararUsuarios(
     throw new Error('As senhas precisam ter ao menos 16 caracteres.')
   const qa = pg.escapeIdentifier(papelQa)
   await dono.query('ALTER ROLE core_app LOGIN PASSWORD ' + pg.escapeLiteral(senhas.coreApp))
-  const existe = await dono.query('SELECT 1 FROM pg_roles WHERE rolname = $1', [papelQa])
-  if (!existe.rowCount)
-    await dono.query(`CREATE ROLE ${qa} LOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE`)
-  await dono.query(`ALTER ROLE ${qa} PASSWORD ${pg.escapeLiteral(senhas.qa)}`)
-  // Somente leitura por padrão e por privilégio: sem INSERT, UPDATE nem DELETE em lugar nenhum.
-  await dono.query(`ALTER ROLE ${qa} SET default_transaction_read_only = on`)
-  await dono.query(`REVOKE ALL ON SCHEMA public FROM ${qa}`)
-  await dono.query(`GRANT USAGE ON SCHEMA core TO ${qa}`)
-  await dono.query(`REVOKE ALL ON ALL TABLES IN SCHEMA core FROM ${qa}`)
-  await dono.query(`GRANT SELECT ON ALL TABLES IN SCHEMA core TO ${qa}`)
-  // Com RLS ligada, quem não tem política não vê linha: uma política de leitura por tabela.
-  const { rows } = await dono.query<{ tabela: string }>(
-    `SELECT tablename AS tabela FROM pg_tables WHERE schemaname = 'core'`,
-  )
-  for (const { tabela } of rows) {
-    const t = 'core.' + pg.escapeIdentifier(tabela)
-    await dono.query(`DROP POLICY IF EXISTS qa_leitura ON ${t}`)
-    await dono.query(`CREATE POLICY qa_leitura ON ${t} FOR SELECT TO ${qa} USING (true)`)
-  }
+  await dono.query(`ALTER ROLE ${qa} LOGIN PASSWORD ${pg.escapeLiteral(senhas.qa)}`)
 }
 
 /** Volta o banco à massa fictícia inicial (a mesma semente da demonstração). Exige migrações aplicadas. */

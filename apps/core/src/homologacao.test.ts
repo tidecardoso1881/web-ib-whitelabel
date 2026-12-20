@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { urlDoBancoDeTeste } from './banco-teste.ts'
 import {
   CONFIRMACAO_HML,
+  PAPEL_QA,
   REFERENCIA_HML,
   exigirOkDeMigracao,
   prepararUsuarios,
@@ -110,7 +111,7 @@ describe.skipIf(!url)('[PG] RLS e papéis da homologação', () => {
   })
 
   test('critério c: o papel do QA lê e não consegue escrever', async () => {
-    const papel = 'hml_qa_teste'
+    const papel = PAPEL_QA
     const senha = 'senha-de-teste-bem-longa'
     await prepararUsuarios(dono, { coreApp: senha, qa: senha }, papel)
     await prepararUsuarios(dono, { coreApp: senha, qa: senha }, papel) // idempotente
@@ -128,9 +129,7 @@ describe.skipIf(!url)('[PG] RLS e papéis da homologação', () => {
       await c.query('RESET ROLE')
     } finally {
       c.release()
-      const q = pg.escapeIdentifier(papel)
-      await dono.query(`DROP OWNED BY ${q}`)
-      await dono.query(`DROP ROLE ${q}`)
+      await dono.query(`ALTER ROLE ${pg.escapeIdentifier(papel)} NOLOGIN`)
       await dono.query(`ALTER ROLE core_app NOLOGIN`)
     }
   })

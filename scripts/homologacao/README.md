@@ -25,7 +25,7 @@ Os scripts ainda exigem `HML_CONFIRMA=sinergia-ib-hml` e recusam qualquer URL qu
 2. Tide gera os tokens e cadastra o mesmo valor no GitHub e no Render:
    `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`
 3. `migrar` (cria o schema `core`, com RLS ligada em toda tabela).
-4. Tide aprova o script de usuários; então `usuarios` cria o login do Core (`core_app`) e o do QA (`hml_qa_leitura`, só leitura). Rode `usuarios` de novo depois de cada migração que crie tabela.
+4. Tide aprova o script de usuários; então `usuarios` liga o login do Core (`core_app`) e do QA (`hml_qa_leitura`, só leitura). O papel do QA e suas políticas nascem na migração 0003; migrações futuras que criem tabela já trazem a política do QA.
 5. Tide cadastra as strings de conexão e `HML_CORE_URL`. Depois `seed`.
 
 ## Render

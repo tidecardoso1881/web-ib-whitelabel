@@ -72,35 +72,28 @@ jobs:
           HML_OK_MIGRACAO: sim # vale porque o ambiente exige a aprovação do Tide
           HML_DATABASE_URL_MIGRACAO: ${{ secrets.HML_DATABASE_URL_MIGRACAO }}
 
-      - name: Publicar o Core
-        run: |
-          curl --fail-with-body -sS -X POST \
-            -H "Authorization: Bearer $RENDER_API_KEY" -H "Content-Type: application/json" \
-            -d "{\"clearCache\":\"do_not_clear\",\"commitId\":\"$GITHUB_SHA\"}" \
-            "https://api.render.com/v1/services/$RENDER_SERVICE_ID_CORE/deploys" >/dev/null
+      # Dispara o deploy e ESPERA ficar `live` (falha se der erro ou passar de 15 min). O SHA gravado em
+      # commit-core.txt é o que o Render informa como publicado.
+      - name: Publicar o Core e esperar ficar no ar
+        run: node scripts/homologacao/publicar-render.mjs commit-core.txt
         env:
           RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
-          RENDER_SERVICE_ID_CORE: ${{ secrets.RENDER_SERVICE_ID_CORE }}
+          RENDER_SERVICE_ID: ${{ secrets.RENDER_SERVICE_ID_CORE }}
+          COMMIT_ID: ${{ github.sha }}
 
-      - name: Publicar o BFF
-        run: |
-          curl --fail-with-body -sS -X POST \
-            -H "Authorization: Bearer $RENDER_API_KEY" -H "Content-Type: application/json" \
-            -d "{\"clearCache\":\"do_not_clear\",\"commitId\":\"$GITHUB_SHA\"}" \
-            "https://api.render.com/v1/services/$RENDER_SERVICE_ID_BFF/deploys" >/dev/null
-        env:
-          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
-          RENDER_SERVICE_ID_BFF: ${{ secrets.RENDER_SERVICE_ID_BFF }}
+      # PENDÊNCIA (BFF): o BFF escuta só em 127.0.0.1 (apps/bff/src/servidor.ts) e não sobe no Render.
+      # Quando sair o cartão do BFF_HOST/PORT, acrescentar aqui o mesmo passo com
+      # RENDER_SERVICE_ID_BFF e gravar commit-bff.txt, e incluir o BFF em versoes.mjs.
 
-      # O smoke repete tentativas (até ~2 min) para esperar a publicação e acordar o serviço.
+      # O smoke repete tentativas (até ~2 min) para acordar o serviço, já com o deploy `live`.
       - name: Smoke test do Core
         run: node scripts/homologacao/smoke.mjs
         env:
           HML_CORE_URL: ${{ secrets.HML_CORE_URL }}
           HML_CORE_TOKEN_BFF: ${{ secrets.HML_CORE_TOKEN_BFF }}
 
-      - name: Registrar versões (SHA de cada serviço)
-        run: node scripts/homologacao/versoes.mjs versoes-homologacao.json
+      - name: Registrar versões (SHA publicado, informado pelo Render)
+        run: CORE_COMMIT="$(cat commit-core.txt)" node scripts/homologacao/versoes.mjs versoes-homologacao.json
       - uses: actions/upload-artifact@v4
         with:
           name: versoes-homologacao

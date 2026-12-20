@@ -38,6 +38,7 @@ async function executar() {
     }
     case 'seed':
     case 'reset':
+      exigirOkDeMigracao(env)
       await restaurarMassaFicticia(url)
       console.log('Massa fictícia inicial gravada.')
       return
