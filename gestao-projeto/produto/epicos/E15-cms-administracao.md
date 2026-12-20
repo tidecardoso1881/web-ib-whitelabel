@@ -497,6 +497,8 @@ Cada história segue o **3C**: **Cartão** (quem, o quê, por quê), **Conversa*
 - **a. Dado** "Novo parceiro > Cadastrar", **quando** preencho razão social, nome fantasia, CNPJ, contato principal (nome, e-mail, telefone) e subdomínio, **então** CNPJ inválido ou repetido e e-mail inválido mostram erro no campo e nada é criado (RN-39).
 - **b. Dado** dados válidos, **quando** salvo, **então** o parceiro é criado no core, recebe o ID, aparece na lista como "Em implantação" e o botão "Configurar marca" abre o CMS nesse parceiro (RN-02).
 - **c. Dado** subdomínio ocupado ou reservado, **quando** salvo, **então** o campo mostra o motivo e sugere alternativas (RN-32).
+- **d.** (Ajuste 16, cartão P116-PO-AJUSTE-16-DICIONARIO-PARCEIRO) **Dado** o formulário "Novo parceiro", **quando** o operador o preenche, **então** os campos, o que é obrigatório em cada etapa e a validação seguem o **dicionário do SDD-09, seção 4.8** (identidade e configuração operacional), que é a fonte única e não é copiado aqui. O formulário **não tem campo de situação**: o parceiro nasce "Em implantação" pelo sistema, e a ficha manual de risco (H14.1, Ajuste 04) é outro passo, depois do cadastro, só na retaguarda da Sinergia.
+- **Dúvida para o Tide (Ajuste 16, contatos):** o critério **a** pede "contato principal" (nome, e-mail e telefone), e o dicionário propõe uma **lista de contatos** com um papel cada (SDD-09, 4.8.1), com um só "responsável pelo contrato". Recomendação: o formulário pede esse contato principal como o responsável pelo contrato e deixa os demais contatos para depois, sem mudar o critério a. Você aceita? Os pontos de CNPJ (formato em revisão, D-14) e de rascunho (D-17) estão nas dúvidas da H14.1 e valem aqui também.
 
 #### H15.5 Manter dados e status · M
 
