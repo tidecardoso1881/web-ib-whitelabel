@@ -33,7 +33,7 @@ Fonte das decisões: o arquivo `handoff-retaguarda-E14-E15.md` (jornadas da reta
 | F19.2  | Dashboard                              | H19.2                                                    |
 | F19.3  | Onboarding de empresa e conta          | H19.3                                                    |
 | F19.4  | Ficha cadastral                        | H19.4                                                    |
-| F19.5  | Gestão de contas                       | H19.5, H19.16                                            |
+| F19.5  | Gestão de contas                       | H19.5, H19.16, H19.17                                    |
 | F19.6  | Operações de conta (existentes)        | H19.6, H19.7                                             |
 | F19.7  | Usuários e acessos                     | H19.8, H19.9                                             |
 | F19.8  | Parametrizações e cadastro do parceiro | H19.10 (e H14.1 a H14.3, H15.4 a H15.6, H15.10 a H15.12) |
@@ -263,6 +263,39 @@ _Ajuste 13 do Tide, decisão de 19/12/2026. Cartão de execução: P113-PO-AJUST
 - **h. Dado** um pedido já aberto, **quando** tento registrar outro, **então** a tela recusa e leva ao pedido aberto; **dado** uma conta já encerrada, **então** a tela não oferece o pedido. (RN-19.52)
 - **i. Dado** um operador sem permissão de operação financeira, **quando** abre a conta, **então** não vê o botão de pedir encerramento. Sem pedido na conta, a tela diz "Esta conta não tem pedido de encerramento." (RN-19.4)
 - **j. Dado** a tela do pedido, **quando** navego só pelo teclado ou leitor de tela, **então** cada pendência é lida com nome, item e valor, e o estado (aberto, concluído, cancelado) não depende só de cor.
+
+#### H19.17 Acompanhar o comprovante do encerramento e reenviar quando a entrega falha
+
+_Ajuste 15 do Tide, decisão de 19/12/2026. Cartão de execução: P115-PO-AJUSTE-15-COMPROVANTE-ENCERRAMENTO (regras no SDD-03, seção 3.11, C-93 a C-100; dúvidas na D3-28)._
+
+**Cartão.** Como operador da Sinergia com permissão de operação financeira, quero ver o comprovante de uma conta PJ que acabou de ser encerrada, saber se ele chegou à empresa titular e reenviar o mesmo comprovante quando a entrega falha, para que a empresa tenha a prova do encerramento sem eu reabrir a conta nem emitir outro documento.
+
+**Conversa.**
+
+- SDD: **SDD-03** (contas), seção 3.11, e SDD do BFF da retaguarda. Parte de F19.5 (Gestão de contas). Segue a H19.16 (pedido de encerramento).
+- **RN-19.53** **Só o encerramento efetivo gera comprovante.** O comprovante nasce junto com o encerramento, quando o sistema confirma que a conta passou a **encerrada** (RN-19.49), com ou sem pedido aberto. **Não geram comprovante:** registrar o pedido, consultar o pedido, concluir com pendência (a conta não muda), cancelar o pedido, nem a desistência de conta ainda em abertura. Conta encerrada antes deste ajuste não ganha comprovante. Fonte: Tide, Ajuste 15; SDD-03, C-93.
+- **RN-19.54** **Protocolo do pedido não é comprovante.** O protocolo do pedido (H19.16) só prova que a empresa pediu para encerrar. O comprovante tem **protocolo próprio**, e nenhuma tela chama o protocolo do pedido de comprovante. A Sinergia confere um protocolo apresentado pela empresa e vê a que conta e a que data ele corresponde; protocolo que não existe dá "Comprovante não encontrado". Fonte: Tide, Ajuste 15; SDD-03, C-94.
+- **RN-19.55** **Conteúdo mínimo.** Instituição responsável, empresa titular (razão social e CNPJ), identificação **protegida** da conta (parte dos dígitos escondida, nunca o número inteiro), data efetiva do encerramento e protocolo verificável. **Não traz** motivo, pendências, operador, saldo nem dado de pessoa. Os dados são copiados na emissão e não mudam depois. Fonte: Tide, Ajuste 15; SDD-03, C-95.
+- **RN-19.56** **Cópia e histórico preservados.** A cópia do comprovante e o histórico de todos os envios (quando, por qual canal, entregue ou falhou, motivo da falha, quem pediu o reenvio) ficam na retaguarda e nada se apaga. Ler pede o motivo de acesso e fica nos Logs (RN-19.3). Fonte: Tide, Ajuste 15; SDD-03, C-95 e C-98.
+- **RN-19.57** **Só a empresa titular recebe.** O envio vai ao **contato autorizado da empresa titular** (pessoa com poder de representar a empresa, conferido na hora de cada envio), em canal seguro. **Nunca** vai ao parceiro nem a usuário vinculado sem autorização para representar a empresa. Sem contato autorizado, o envio não sai e fica como falha "sem contato autorizado". Fonte: Tide, Ajuste 15; SDD-03, C-96.
+- **RN-19.58** **Falha vira pendência de reenvio, com o mesmo comprovante.** O comprovante cujo último envio falhou aparece como **pendência de reenvio**. O reenvio, pedido pelo operador com motivo, usa o **mesmo** comprovante e o mesmo protocolo: não reabre a conta, não emite outro comprovante, não encerra de novo e não mexe em saldo ou extrato. Com um envio em andamento, outro pedido de reenvio é recusado. Reenviar depois de entregue (a empresa perdeu o arquivo) também é permitido, com motivo. Fonte: Tide, Ajuste 15; SDD-03, C-97.
+- **RN-19.59** **Status de entrega rastreável.** A tela mostra o comprovante e todas as tentativas em ordem, com a situação de cada uma (em andamento, entregue, falhou). O destino aparece só como referência à pessoa, sem endereço completo. Fonte: Tide, Ajuste 15; SDD-03, C-98.
+- **RN-19.60** **O cliente não vê o comprovante no IB**, porque a conta encerrada sai do IB; ele chega só pelo envio. Fonte: SDD-03, C-96 (proposta do PM).
+- **Fora do escopo:** emitir documento real, enviar a alguém, definir canal, prazo legal ou emissor, mexer em código (SDD-03, C-100).
+- **[aberto, dúvida para o Tide]** (SDD-03, D3-28; cartão P115-PO-AJUSTE-15-COMPROVANTE-ENCERRAMENTO). O pedido manda **não fixar canal, prazo legal nem identidade do emissor** sem validar o arranjo de produção. Até a resposta, os devs seguem as recomendações e nada real é emitido. (a) **Canal e formato.** Por onde chega (e-mail, área segura, correio) e em que formato. Recomendação: canal em que só o destinatário abre o documento, em PDF montado a partir dos dados guardados; escolher com segurança e jurídico. (b) **Quem é o contato autorizado e quem opera.** Recomendação: quem tem poder de representar a empresa no cadastro (representante legal, ou o Master com esse poder), nunca o parceiro; ler e reenviar fica com "operação financeira". (c) **Quem é a instituição responsável (o emissor).** Sinergia, banco liquidante ou parceiro de marca. Recomendação: a que de fato mantém a conta no arranjo de produção, lida da configuração do parceiro; confirmar com o jurídico antes da primeira conta real. (d) **Formato do protocolo e da identificação protegida, e quem pode conferir.** Recomendação: código único e não sequencial; agência inteira e só os últimos dígitos da conta; na v1 só a Sinergia confere. (e) **Desistência de conta em abertura e contas já encerradas.** Recomendação: sem comprovante na v1; a retaguarda atende por fora se pedirem. (f) **Prazo de entrega, reenvio automático e limite de tentativas.** Recomendação: sem prazo fixado aqui; reenvio só a pedido do operador, sem limite, com a fila de pendências visível; prazo e aviso obrigatórios, levantar com jurídico e conformidade junto com a dúvida (h) da H19.16.
+
+**Confirmação.**
+
+- **a. Dado** um pedido de encerramento ainda aberto, ou a conclusão recusada por pendência, **quando** abro a conta, **então** não existe comprovante e a tela diz "Esta conta ainda não tem comprovante de encerramento." (RN-19.53)
+- **b. Dado** a conta da Atlas Logística, **quando** a conclusão é confirmada e a conta fica encerrada, **então** nasce um único comprovante, ligado ao protocolo do encerramento, e um primeiro envio fica registrado para o contato autorizado, com situação rastreável. (RN-19.53, RN-19.57, RN-19.59)
+- **c. Dado** o comprovante da Atlas, **quando** o leio, **então** vejo instituição responsável, empresa titular, conta com dígitos escondidos, data efetiva e protocolo, e não vejo motivo, pendências, operador nem saldo. (RN-19.55)
+- **d. Dado** um protocolo do pedido (H19.16), **quando** o procuro como comprovante, **então** a tela diz "Comprovante não encontrado". (RN-19.54)
+- **e. Dado** a Nova Rota sem nenhuma pessoa com poder de representar a empresa, **quando** o envio é tentado, **então** ele fica como falha "sem contato autorizado", o comprovante aparece como pendência de reenvio e o parceiro não recebe nada. (RN-19.57, RN-19.58)
+- **f. Dado** uma pendência de reenvio, **quando** peço o reenvio com motivo, **então** sai o mesmo comprovante, com o mesmo protocolo, como nova tentativa; a conta continua encerrada e não há lançamento novo. (RN-19.58)
+- **g. Dado** um envio em andamento, **quando** peço outro reenvio, **então** a tela recusa com "Já há um envio em andamento". (RN-19.58)
+- **h. Dado** o histórico, **quando** abro os Logs, **então** vejo a cópia, todas as tentativas e quem pediu cada reenvio, sem endereço completo do destino. (RN-19.56, RN-19.59)
+- **i. Dado** um operador sem permissão de operação financeira, **quando** abre a conta encerrada, **então** não vê o comprovante nem o botão de reenviar. (RN-19.4)
+- **j. Dado** a tela do comprovante, **quando** navego só pelo teclado ou leitor de tela, **então** cada tentativa é lida com número, canal e situação, e a situação (em andamento, entregue, falhou) não depende só de cor.
 
 #### H19.5b Bloquear a conta por suspeita de fraude: só as saídas param
 
