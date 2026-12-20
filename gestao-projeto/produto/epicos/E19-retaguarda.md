@@ -205,6 +205,7 @@ Fonte das decisões: o arquivo `handoff-retaguarda-E14-E15.md` (jornadas da reta
 - **p.** (Ajuste 17) **Dado** um usuário da empresa no IB, **quando** vê a conta, **então** o CNPJ aparece mascarado; na retaguarda aparece inteiro (SDD-01 3.3.4). (RN-19.42)
 
 **Exemplo fictício de solicitação (Ajuste 17), distinto da resposta.** A **solicitação** traz só o que o operador informa: parceiro Banco Aurora (inventado); empresa Atlas Comércio Ltda., CNPJ de exemplo, endereço de São Paulo, um contato autorizado (Marina Duarte, e-mail e telefone de exemplo); conta de modelo movimento; Master: Marina Duarte, CPF de exemplo. A **resposta** é outra coisa e traz o que o sistema gera: código da empresa e da conta, titular copiado da razão social, agência e número, perfil de tarifa e versão, situação "Em abertura", data de abertura e saldo 0. O exemplo completo, com campos, está no SDD-B3, 4.5.2.
+
 - **k.** (Ajuste 19, cartão P119-PO-AJUSTE-19-DOCUMENTOS-ENTIDADE) **Dado** uma empresa com documento obrigatório pendente, **quando** salvo a proposta, **então** ela salva em rascunho, mas a validação da empresa e os poderes do Master não podem ser marcados, e a conta segue "Em abertura". (RN-19.49, RN-19.40)
 
 ### F19.4 · Ficha cadastral
