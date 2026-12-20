@@ -19,6 +19,22 @@ import {
   efeitoTransferir,
   type Efeito,
 } from './efeitos.ts'
+import {
+  efeitoAbrirConta,
+  efeitoCadastrarEmpresa,
+  efeitoHabilitarParceiro,
+  efeitoVerificarEmpresa,
+  obterEmpresa,
+} from './efeitos-empresa.ts'
+import {
+  empresaSchema,
+  habilitacaoSchema,
+  novaEmpresaSchema,
+  verificacaoEmpresaSchema,
+  type AberturaAceita,
+  type Empresa,
+  type Habilitacao,
+} from './empresa.ts'
 import { ErroCore } from './erro.ts'
 import {
   idInterna,
@@ -29,8 +45,11 @@ import {
 } from './estado.ts'
 import { resumoDoPedido } from './idempotencia.ts'
 import {
+  atualizarEmpresa,
   gravarEstado,
   inserirConfiguracao,
+  inserirEmpresa,
+  inserirHabilitacao,
   inserirLancamento,
   inserirOperacao,
   inserirTrilha,
@@ -64,6 +83,8 @@ export interface OpcoesPostgres {
 }
 
 const TABELAS = [
+  'core.empresa',
+  'core.parceiro_habilitacao',
   'core.boleto_simulado',
   'core.idempotencia',
   'core.lancamento',
@@ -220,8 +241,46 @@ const paraOperacao = (linha: LinhaOperacao): OperacaoArquivo => ({
   pedido: linha.pedido,
 })
 
+interface LinhaEmpresa {
+  id: string
+  parceiro_id: string
+  cnpj: string
+  razao_social: string
+  responsavel: string | null
+  endereco: string | null
+  validacao: string
+  validado_por: string | null
+  validado_em: Date | null
+  validacao_motivo: string | null
+  abertura_aceita_por: string | null
+  abertura_aceita_em: Date | null
+  criado_por: string
+  criado_em: Date
+}
+const COLUNAS_EMPRESA = `id, parceiro_id, cnpj, razao_social, responsavel, endereco, validacao, validado_por,
+  validado_em, validacao_motivo, abertura_aceita_por, abertura_aceita_em, criado_por, criado_em`
+const paraEmpresa = (linha: LinhaEmpresa): Empresa =>
+  empresaSchema.parse({
+    id: linha.id,
+    parceiro: linha.parceiro_id,
+    cnpj: linha.cnpj,
+    razaoSocial: linha.razao_social,
+    responsavel: linha.responsavel,
+    endereco: linha.endereco,
+    validacao: linha.validacao,
+    validadoPor: linha.validado_por,
+    validadoEm: linha.validado_em?.toISOString() ?? null,
+    validacaoMotivo: linha.validacao_motivo,
+    aberturaAceitaPor: linha.abertura_aceita_por,
+    aberturaAceitaEm: linha.abertura_aceita_em?.toISOString() ?? null,
+    criadoPor: linha.criado_por,
+    criadoEm: linha.criado_em.toISOString(),
+  })
+
 /** O que a escrita precisa travar e ler (6.1, passo 2). */
 interface Plano {
+  /** Jornada PJ: trava a linha do parceiro, para duas escritas sobre a mesma empresa não se cruzarem. */
+  jornada?: true
   contas?: string[]
   /** Boleto: trava a conta dele e a interna de cobrança. */
   boleto?: string
@@ -236,6 +295,9 @@ interface Antes {
   contas: Map<string, { saldo: number; versao: number }>
   boletos: Map<string, string>
   configuracoes: number
+  habilitacoes: number
+  /** Empresa por id, como JSON, para gravar só as que mudaram. */
+  empresas: Map<string, string>
 }
 
 export function repositorioPostgres(pool: pg.Pool, opcoes: OpcoesPostgres = {}): RepositorioCore {
@@ -304,6 +366,8 @@ export function repositorioPostgres(pool: pg.Pool, opcoes: OpcoesPostgres = {}):
       )
       for (const linha of achou.rows) ids.add(linha.conta_id)
     }
+    if (plano.jornada)
+      await c.query('SELECT 1 FROM core.parceiro WHERE id = $1 FOR UPDATE', [parceiro])
     // Trava em ordem crescente de id: A→B e B→A ao mesmo tempo travam na mesma ordem (sem impasse).
     const contas = await c.query<LinhaConta>(
       `SELECT ${COLUNAS_CONTA} FROM core.conta
@@ -346,7 +410,34 @@ export function repositorioPostgres(pool: pg.Pool, opcoes: OpcoesPostgres = {}):
           [parceiro, plano.operacao],
         )
       : { rows: [] as LinhaLancamento[] }
+    const habilitacoes = plano.jornada
+      ? await c.query<{
+          parceiro_id: string
+          habilitado_por: string
+          habilitado_em: Date
+          motivo: string
+        }>(
+          `SELECT parceiro_id, habilitado_por, habilitado_em, motivo
+           FROM core.parceiro_habilitacao WHERE parceiro_id = $1`,
+          [parceiro],
+        )
+      : { rows: [] }
+    const empresas = plano.jornada
+      ? await c.query<LinhaEmpresa>(
+          `SELECT ${COLUNAS_EMPRESA} FROM core.empresa WHERE parceiro_id = $1 ORDER BY ordem`,
+          [parceiro],
+        )
+      : { rows: [] as LinhaEmpresa[] }
     return {
+      habilitacoes: habilitacoes.rows.map((linha) =>
+        habilitacaoSchema.parse({
+          parceiro: linha.parceiro_id,
+          habilitadoPor: linha.habilitado_por,
+          habilitadoEm: linha.habilitado_em.toISOString(),
+          motivo: linha.motivo,
+        }),
+      ),
+      empresas: empresas.rows.map(paraEmpresa),
       parceiros: parceiros.rows,
       configuracoes: vigente.rows.map((linha) =>
         configuracaoParceiroVersaoSchema.parse({
@@ -378,6 +469,8 @@ export function repositorioPostgres(pool: pg.Pool, opcoes: OpcoesPostgres = {}):
     ),
     boletos: new Map(estado.boletos.map((boleto) => [boleto.id, boleto.status])),
     configuracoes: estado.configuracoes.length,
+    habilitacoes: estado.habilitacoes.length,
+    empresas: new Map(estado.empresas.map((empresa) => [empresa.id, JSON.stringify(empresa)])),
   })
 
   /** Grava o que o efeito mudou no recorte: operação, lançamentos, saldo e versão, boleto, configuração. */
@@ -416,6 +509,13 @@ export function repositorioPostgres(pool: pg.Pool, opcoes: OpcoesPostgres = {}):
     }
     for (const configuracao of estado.configuracoes.slice(antes.configuracoes))
       await inserirConfiguracao(c, configuracao, motivoConfiguracao)
+    for (const habilitacao of estado.habilitacoes.slice(antes.habilitacoes))
+      await inserirHabilitacao(c, habilitacao)
+    for (const empresa of estado.empresas) {
+      const anterior = antes.empresas.get(empresa.id)
+      if (anterior === undefined) await inserirEmpresa(c, empresa)
+      else if (anterior !== JSON.stringify(empresa)) await atualizarEmpresa(c, empresa)
+    }
   }
 
   async function parceiroExiste(c: Cliente, parceiro: string) {
@@ -694,6 +794,39 @@ export function repositorioPostgres(pool: pg.Pool, opcoes: OpcoesPostgres = {}):
           nova.motivo,
         )
       },
+      habilitar: (motivo, contexto) =>
+        escrever(contexto, { motivo }, 201, { jornada: true }, (estado, instante) =>
+          efeitoHabilitarParceiro({ parceiro, contexto, estado, instante }, motivo),
+        ) as Promise<Resultado<Habilitacao>>,
+      cadastrarEmpresa: (entrada, contexto) => {
+        const nova = novaEmpresaSchema.parse(entrada)
+        return escrever(contexto, nova, 201, { jornada: true }, (estado, instante) =>
+          efeitoCadastrarEmpresa({ parceiro, contexto, estado, instante }, nova),
+        ) as Promise<Resultado<Empresa>>
+      },
+      empresa: (id) =>
+        leitura(async (c) => {
+          const achou = await c.query<LinhaEmpresa>(
+            `SELECT ${COLUNAS_EMPRESA} FROM core.empresa WHERE id = $1 AND parceiro_id = $2`,
+            [id, parceiro],
+          )
+          return obterEmpresa(achou.rows.map(paraEmpresa), parceiro, id)
+        }),
+      verificarEmpresa: (id, entrada, contexto) => {
+        const verificacao = verificacaoEmpresaSchema.parse(entrada)
+        return escrever(
+          contexto,
+          { empresa: id, ...verificacao },
+          201,
+          { jornada: true },
+          (estado, instante) =>
+            efeitoVerificarEmpresa({ parceiro, contexto, estado, instante }, id, verificacao),
+        ) as Promise<Resultado<Empresa>>
+      },
+      pedirAbertura: (id, contexto) =>
+        escrever(contexto, { empresa: id }, 201, { jornada: true }, (estado, instante) =>
+          efeitoAbrirConta({ parceiro, contexto, estado, instante }, id),
+        ) as Promise<Resultado<AberturaAceita>>,
     }
   }
 
