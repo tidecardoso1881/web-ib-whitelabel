@@ -76,6 +76,12 @@ describe('repositório em arquivo', () => {
         return repositorioLocal(pasta)
       },
       reabrir: () => repositorioLocal(pasta),
+      suspender: async (parceiro) => {
+        const arquivo = join(pasta, 'core.json')
+        const estado = estadoSchema.parse(JSON.parse(await readFile(arquivo, 'utf8')))
+        for (const item of estado.parceiros) if (item.id === parceiro) item.situacao = 'suspenso'
+        await writeFile(arquivo, JSON.stringify(estado))
+      },
       armazenado: async () => {
         const estado = estadoSchema.parse(
           JSON.parse(await readFile(join(pasta, 'core.json'), 'utf8')),
@@ -255,6 +261,9 @@ describe.skipIf(!url)('[PG] repositório em Postgres', () => {
         return repo
       },
       reabrir: () => repositorioPostgres(app, { agora: () => instante }),
+      suspender: async (parceiro) => {
+        await dono.query(`UPDATE core.parceiro SET situacao = 'suspenso' WHERE id = $1`, [parceiro])
+      },
       armazenado: async () => ({
         contas: await contar('conta'),
         lancamentos: await contar('lancamento'),

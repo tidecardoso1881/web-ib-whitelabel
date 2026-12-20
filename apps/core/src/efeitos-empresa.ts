@@ -22,7 +22,8 @@ const habilitacaoDe = (estado: Estado, parceiro: string) =>
 /** Só parceiro habilitado cadastra empresa e pede a etapa restrita. */
 function exigirHabilitado(estado: Estado, parceiro: string) {
   const habilitacao = habilitacaoDe(estado, parceiro)
-  if (!habilitacao) throw new ErroCore('parceiro_indisponivel')
+  const situacao = estado.parceiros.find((item) => item.id === parceiro)?.situacao
+  if (!habilitacao || situacao !== 'ativo') throw new ErroCore('parceiro_indisponivel')
   return habilitacao
 }
 

@@ -59,6 +59,8 @@ export interface AmbienteJornadaEmpresa {
   iniciar(): Promise<RepositorioCore>
   /** Outro repositório sobre o MESMO armazenamento: é o reinício do processo do Core. */
   reabrir(): RepositorioCore
+  /** Suspende o parceiro direto no armazenamento (não há rota para isso); vale para quem reabrir. */
+  suspender(parceiro: string): Promise<void>
   /** Contagens lidas direto do armazenamento (arquivo ou tabelas), para provar o que NÃO foi criado. */
   armazenado(): Promise<Armazenado>
 }
@@ -159,6 +161,35 @@ export function suiteJornadaEmpresa(ambiente: AmbienteJornadaEmpresa) {
       ator: OPERADOR_PEDE,
       depois: { erro: 'parceiro_indisponivel' },
     })
+  })
+
+  test('a · parceiro habilitado e depois suspenso: a etapa restrita é recusada e nada é criado', async () => {
+    const { api } = await montar()
+    expect((await api.chamar(habilitar())).status).toBe(201)
+    const empresa = await cadastrada(api)
+    expect((await api.chamar(verificar(empresa.id))).status).toBe(201)
+    await api.fechar()
+    await ambiente.suspender(PARCEIRO_AURORA)
+    const repo = ambiente.reabrir()
+    const reaberta = await abrirServidor(repo)
+    abertos.push(reaberta)
+    const antes = await ambiente.armazenado()
+    const trilhaAntes = (await trilhaDe(repo, PARCEIRO_AURORA)).length
+
+    const recusada = await reaberta.chamar(abertura(empresa.id, 'a-susp-1'))
+    expect(recusada).toMatchObject({ status: 404, corpo: { erro: 'parceiro_indisponivel' } })
+    expect(
+      await reaberta.chamar(cadastrar({ ...completos, cnpj: '33444555000106' }, 'a-susp-2')),
+    ).toMatchObject({ status: 404, corpo: { erro: 'parceiro_indisponivel' } })
+    expect(await reaberta.chamar(verificar(empresa.id, 'validada', 'a-susp-3'))).toMatchObject({
+      status: 404,
+      corpo: { erro: 'parceiro_indisponivel' },
+    })
+
+    // Nada foi criado; só a linha de recusa entra na trilha.
+    expect(await ambiente.armazenado()).toEqual(antes)
+    const novas = (await trilhaDe(repo, PARCEIRO_AURORA)).slice(trilhaAntes)
+    expect(novas.map((linha) => linha.acao)).toEqual(['empresa.abertura.recusar'])
   })
 
   test('a · só a retaguarda habilita: o token do BFF é recusado e nada muda', async () => {
