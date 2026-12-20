@@ -256,7 +256,7 @@ Cada história tem **Cartão** (quem quer o quê e para quê), **Conversa** (o q
 - **f. Dado** a empresa nova, **quando** informo nome, CPF válido e e-mail do Master, **então** ele entra como "Convite enviado" com o tipo de acesso Master. (RN-01, RN-29)
 - **g. Dado** qualquer cadastro ou edição acima, **quando** concluo, **então** o histórico da retaguarda mostra quem fez, quando e o quê. (RN-25)
 - **h.** (Ajuste 01) **Dado** a empresa e a conta recém-cadastradas, **quando** a Sinergia ainda não concluiu a validação da empresa ou não confirmou os poderes do Master, **então** a conta aparece como "Em abertura" e nenhuma movimentação é aceita. (H19.3, RN-19.39 e RN-19.40)
-- **i.** (Ajuste 17) **Dado** o cadastro de uma empresa e de uma conta, **quando** o operador tenta informar saldo, situação ou protocolo, **então** o pedido é recusado e esses valores nascem pelo sistema (saldo 0, "Em abertura"). (H19.3, RN-19.43)
+- **i.** (Ajuste 17) **Dado** o cadastro de uma empresa e de uma conta, **quando** o operador tenta informar saldo, situação ou protocolo, **então** o pedido é recusado e nada é gravado; numa abertura válida, o saldo nasce 0 e a situação "Em abertura". (H19.3, RN-19.43)
 - **j.** (Ajuste 17) **Dado** o Master indicado por um CPF que já existe, **quando** salvo, **então** vejo a referência à pessoa existente e nenhum dado dela é copiado para a conta. (RN-29, H19.3, RN-19.42)
 
 #### H14.3 Isolar os dados de cada parceiro
