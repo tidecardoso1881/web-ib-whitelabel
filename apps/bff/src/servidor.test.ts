@@ -262,7 +262,7 @@ it('não repete o 503 sozinho e mantém a chave na nova tentativa', async () => 
       'idempotency-key': 'k-1',
       'x-canal': 'app',
       'x-ator': 'vinculo:u',
-      'x-parceiro': '1',
+      'x-parceiro': 'demo',
       authorization: 'Bearer segredo',
     })
   }

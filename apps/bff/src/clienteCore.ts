@@ -32,9 +32,13 @@ export interface ClienteCore {
 
 export function clienteHttp(
   base: string,
-  { token, parceiro = '1', prefixo = '/core' }: OpcoesCore = {},
+  opcoes: OpcoesCore = {},
   contexto?: ContextoCore,
 ): ClienteCore {
+  // Variável de ambiente vazia vale como ausente. `demo` é o parceiro da demonstração do core.
+  const token = opcoes.token || undefined
+  const parceiro = opcoes.parceiro || 'demo'
+  const prefixo = opcoes.prefixo || '/core'
   async function chamar(rota: string, entrada?: TransferenciaCore) {
     const cabecalhos: Record<string, string> = { 'X-Parceiro': parceiro }
     if (token) cabecalhos.Authorization = 'Bearer ' + token
