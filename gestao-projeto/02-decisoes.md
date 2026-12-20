@@ -35,6 +35,19 @@ Mais recentes no topo. "Tide" = decidido pelo Tide; "proposta aceita" = recomend
 
 ## 18/12/2026
 
+### Onboarding de parceiro, pacote e e-mail simulado: desenho técnico (proposta do arquiteto, aguarda o Tide)
+
+Detalhes, opções e como reverter: [ADR-002](arquitetura/ADR-002-onboarding-de-parceiro-e-pacote.md).
+
+- **O BFF gera o pacote, não o navegador.** Monta o JSON, calcula o resumo SHA-256, registra o pedido no core e envia o e-mail. → O que roda no navegador pode ser adulterado.
+- **Pacote JSON 1.0.0, até 8 MB, imagens embutidas (nunca por URL), esquema em `packages/contratos`.** Assinatura Ed25519 em produção. → Arquivo completo sozinho; resumo pega erro acidental, registro no core e assinatura pegam fraude.
+- **Formulário e Monte seu banco sem mudança (D5).** O pacote leva só o que já é coletado; subdomínio, canais e produtos ficam no cadastro em Parametrizações. CNPJ opcional no pacote, porque o `lead.ts` atual não tem CNPJ nem CPF (pergunta ao Tide).
+- **A importação nunca confia no arquivo.** Valida tudo de novo, confere o resumo com o registro do pedido no core e junta todos os problemas numa lista. Validar e confirmar são chamadas separadas; repetir a confirmação não duplica. → Atende RN-35 a RN-44.
+- **Importar só pré-preenche (D2, D5).** Confirmar cria o cadastro "Em cadastro" em Retaguarda > Parametrizações; o gerente comercial completa e envia para aprovação (diretor comercial, diretor operacional e CEO/COO, em paralelo, no core). Só com os três votos o parceiro fica ativo e só então aparece no CMS, que recebe o rascunho da marca. Reprovação reabre a mesma solicitação.
+- **Donos (X11, D1, D4):** core com o cadastro único (ID, CNPJ, domínio, canais, produtos, estado, workflow, pedido); CMS, sistema à parte com login próprio e SSO, só com marca e conteúdo por ID, e "Novo parceiro" e "Base de parceiros" lidos do core, sem registro próprio de parceiro; Retaguarda pelo BFF dela; Comercial só coleta e envia. → Duplicidade garantida no banco, não na tela.
+- **E-mail no teste: caixa simulada própria em Node** (recomendada) em vez de Mailpit. → Sem binário externo nem dependência nova, atende a faixa da RN-55 e usa a mesma mensagem que o provedor de produção vai receber.
+- **Perguntas abertas ao Tide:** caixa própria; pedido guardado no core; subdomínio no core; antecipar o BFF da retaguarda e fechar `/core/admin/*` com credencial; o formulário passa a pedir CNPJ e CPF?
+
 ### Parceiro, pacote de configuração e e-mail de teste (Tide, 18/12)
 
 - **O parceiro nasce na Retaguarda.** Como todo cliente vai para o core, o onboarding do parceiro (entrada, manutenção e exclusão) fica na Retaguarda, que gera o ID e cria o parceiro no core. O CMS só referencia esse ID.
@@ -83,6 +96,89 @@ Fonte: `handoff-retaguarda-E14-E15.md` (seções 1.3, 2 e 5); onde divergem, val
 - **A4.** Toda troca do dia a dia vai ao diretor comercial, ou há mudanças de rotina isentas? (levantado pelo PM)
 
 ## 18/12/2026
+
+### E14: proposta do arquiteto (ADR-001, aguarda o Tide)
+
+Proposta técnica completa em [ADR-001 · Multi-tenant e autorização](arquitetura/ADR-001-multitenant-e-autorizacao.md), revisada em 19/12 para seguir as decisões do Tide de 18/12. Em resumo:
+
+- **Dados.** O core guarda parceiro → empresa → conta. A pessoa (CPF) fica separada do **vínculo** pessoa-conta; o vínculo carrega o tipo de perfil, as permissões e a alçada. A senha e o token são **um só por pessoa**, em todos os parceiros (Q14.5). Toda tabela tem a coluna do parceiro e toda consulta passa por um repositório que exige o parceiro; a migração versionada em `apps/core/migracoes/` descreve papéis, privilégios e políticas de linha por parceiro (regra de 19/12).
+- **Parceiro.** No web, o BFF descobre o parceiro pelo endereço e prende a sessão a ele. No app, o ID do parceiro vem no build (um app por parceiro, Q14.12), e a sessão só abre se a pessoa tiver vínculo naquele parceiro.
+- **Autorização.** O BFF decide em toda rota e recusa o que não estiver mapeado; o core confere de novo as escritas. O front recebe as permissões por `GET /api/sessao` e só esconde: **o servidor sempre recusa.** As permissões são copiadas para a sessão no login e valem até o próximo login (Q14.10); "Encerrar todas as sessões" derruba a pessoa no pedido seguinte.
+- **Catálogo** com as seis áreas do protótipo, por área do menu (Q14.3 B), Emissão só com Incluir e Tarifas só com Visualizar (resposta b), mínimo de todos e conta sempre com Master (Q14.8). Vira o contrato `packages/contratos/src/permissoes.ts`, usado por web, app, BFF e core.
+- **Migração** em 8 etapas (M0 a M7), cada uma um cartão, com os 4 perfis de hoje convertidos para Master e Operador.
+- **Achados de segurança no código atual** (entram na migração): quem executa a ação vem do corpo do pedido em Gestão de acessos (`executadoPor`, `usuario`); o CMS grava marcas sem crachá; a retaguarda chama a administração do core direto, sem crachá.
+
+### E14: divergências entre o Figma e o E14 (o arquiteto seguiu o Figma)
+
+A captura do Figma de 18/12 (Gestão de acessos) chegou depois do E14. Onde os dois diferiam, a ADR seguiu o Figma, como pediu o cartão, e o Tide confirmou o Figma nas decisões de 18/12.
+
+- **Perfis.** O E14 falava em perfis nomeados e editáveis (Administrador, Aprovador, Operador, Consulta). O Figma tem dois **tipos**, **Master** (tudo, sem matriz) e **Operador** (só o marcado na matriz), com permissão **por usuário**. **Fechado pelo Tide** (resposta a das 19h40): perfil por usuário, sem perfis da empresa e sem "Reaplicar modelo". A ADR tirou a ideia de "modelos de permissão" opcionais.
+  - Divergência entre fontes: o `handoff-retaguarda-E14-E15.md` (Q14.2 e seção 4.2) ainda fala em perfis padrão do parceiro copiados para a conta, com "Reaplicar modelo", e a revisão de 19/12 pediu à ADR que seguisse isso. A ADR seguiu a resposta a, que o E14 e a matriz registram como posterior e substituta. Se o Tide quiser os perfis padrão de volta, eles entram como uma tabela de modelos copiados para o vínculo, sem mudar o resto.
+- **Níveis.** O Figma tem **Visualizar** (é o somente leitura), **Incluir, alterar e excluir**, **Alterar** (só Limites) e **Aprovar**. Não há "administrar": Gestão de acessos é só do Master. **Fechado pelo Tide** (Q14.3 B): por área do menu.
+- **Emissão de cobrança** tem só "Incluir" e Tarifas só "Visualizar". **Fechado pelo Tide** (resposta b): nenhuma caixa marca outra sozinha, salvo Incluir ou Aprovar marcarem Visualizar nas áreas que o têm. A antiga QA.7 (Emissão ganhar Visualizar) foi retirada.
+- **O Figma mostra o que o E14 não tem:** mais situações de usuário (Em análise, Aguardando biometria, Excluído, Cancelado, Reprovado), novo usuário em 2 passos com documento e horário de acesso geral e por usuário. O modelo da ADR já reserva lugar para o horário; as situações ficam com o po-conta.
+
+### E14: perguntas do arquiteto ao Tide
+
+Revisadas em 19/12 com as decisões do Tide de 18/12 e a regra de banco de 19/12. **Seguem em aberto só a QA.4 e a QA.5.** Para aceitar as duas, responda "ok, recomendações do arquiteto". Para mudar uma, responda com o número e a letra (por exemplo, "QA.5 B"). A M0 (contrato) não depende delas; depende só da Q14.15 do PM (ou da recomendação dele).
+
+Resumo:
+
+- **QA.1 · Isolamento entre parceiros no banco.** **Fechada pela regra do Tide de 19/12:** B, filtro no core e políticas de linha por parceiro descritas na migração versionada desde a primeira.
+- **QA.2 · Granularidade das permissões.** **Fechada pelo Tide (Q14.3 B):** por área do menu. Se Transacional vira oito itens fica para a Q14.13 do PM.
+- **QA.3 · Seguir o Figma (Master e Operador, permissão por usuário)?** **Fechada pelo Tide (resposta a):** sim, perfil por usuário, sem perfis da empresa.
+- **QA.4 · Como a permissão chega ao front.** Em aberto. Recomendação: B, sessão no servidor e `GET /api/sessao`.
+- **QA.5 · Botão de ação sem permissão: some ou fica desabilitado?** Em aberto. Recomendação: A, some.
+- **QA.6 · Funcionalidades que o Figma não lista.** **Substituída** pela Q14.15 do PM e pelo mínimo da Q14.8.
+- **QA.7 · Emissão de cobrança com "Incluir" sem "Visualizar".** **Retirada:** o Tide decidiu Emissão só com Incluir (resposta b).
+- **QA.8 · Core em Node ou C#.** **Fechada pelo Tide em 18/12:** Node com TypeScript.
+
+#### QA.1 Isolamento entre parceiros no banco (fechada pela regra de 19/12)
+
+- **A. Só no código do core.** Toda tabela tem a coluna do parceiro e o core só consulta por um repositório que exige o parceiro.
+- **B. A e políticas de linha por parceiro no Postgres** como segunda trava, com a proibição de editar ou apagar a trilha nos privilégios do papel do core.
+- **C. Um banco ou esquema por parceiro.**
+
+**Fica B.** A regra do Tide de 19/12 pede que toda mudança de banco esteja numa migração versionada em `apps/core/migracoes/`, descrevendo papéis, privilégios e RLS por parceiro, e que aplicar no Supabase seja só com o ok dele. Então as políticas nascem na primeira migração do Postgres, não "depois". Enquanto o core guarda em arquivo, só A protege. C multiplica migração e custo e não combina com o mesmo CPF em vários parceiros.
+
+#### QA.2 Granularidade das permissões (fechada: Q14.3 B)
+
+Por área do menu, como a tela principal do Figma: Transacional (PIX, TED, TEF e pagamentos), Extrato, Limites, Cobrança › Emissão, Cobrança › Gestão e Tarifas. A recomendação anterior (guardar por item) foi retirada. Se a Q14.13 levar Transacional a oito itens, cada item vira uma linha do catálogo, sem mudar o formato do contrato.
+
+#### QA.3 Perfis: seguir o Figma? (fechada: resposta a)
+
+Cada usuário é Master ou Operador; o Operador tem a sua matriz. Não há perfis da empresa, perfis padrão copiados nem modelos de permissão. A conta tem sempre pelo menos um Master, e a troca de Master é só pela Sinergia (Q14.8).
+
+#### QA.4 Como a permissão chega ao front
+
+- **A. Dentro de um token assinado** que o front lê.
+- **B. Sessão guardada no servidor** (cookie protegido no web, token opaco no app) e `GET /api/sessao` com as permissões.
+
+**Recomendação: B.** A permissão nova vale no próximo login (Q14.10), o que um token também faria; o que decide é o botão "Encerrar todas as sessões", que com a sessão no servidor derruba a pessoa no pedido seguinte e com um token só derrubaria quando ele vencesse. O segredo também nunca fica legível pelo navegador. Custo: uma leitura da sessão por pedido e uma chamada a mais ao entrar e ao trocar de conta.
+
+#### QA.5 Botão de ação sem permissão
+
+- **A. Some**, como o item do menu.
+- **B. Fica desabilitado**, com explicação ao passar o mouse.
+
+**Recomendação: A.** Mesma regra do menu, menos texto para escrever e testar. O design pode pedir B em telas onde o botão sumido confunda.
+
+#### QA.6 Funcionalidades que o Figma não lista (substituída)
+
+A proposta anterior liberava Multicontas e Tours a todos e punha Cartões e Crédito na matriz. Fica substituída pelas decisões de 18/12 e pela pergunta do PM:
+
+- **Mínimo de todos (Q14.8, Tide):** sem nenhuma permissão, só Meu perfil, Dados cadastrais, Sair e o contato do Master. Início, Ajuda, Segurança e Notificações para todos seguem como proposta [aberta] na matriz de permissões.
+- **Cartões, Crédito, Multicontas e Documentos:** só Master, pela recomendação do PM na Q14.15, até o Tide responder.
+- **Aprovações** continua não sendo área: aparece para quem tem Aprovar em Transacional ou em Cobrança › Gestão, e para o Master.
+- **Tours** seguem a área de cada tour.
+
+#### QA.7 Emissão de cobrança (retirada)
+
+O Tide decidiu (resposta b): Emissão tem só **Incluir**, que vale sozinho, e nenhuma caixa marca outra, salvo Incluir ou Aprovar marcarem Visualizar nas áreas que têm Visualizar. A ADR segue isso.
+
+#### QA.8 Core em Node ou C# (fechada)
+
+**Decidido pelo Tide em 18/12:** core em Node com TypeScript, e um BFF só para o IB web e o app. O core usa o catálogo e a função de permissão do contrato direto; o catálogo segue como dado puro, com casos de teste em tabela.
 
 ### E14 Acessos e multi-tenant: o que o Tide decidiu (Tide)
 

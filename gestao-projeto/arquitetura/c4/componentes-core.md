@@ -2,6 +2,8 @@
 
 **Situação:** proposta do arquiteto · **Data:** 19/12/2026 · **Cartão:** P76-ARQ-C4-COMPONENTES-CORE · **Nível C4:** 3 (componentes) do contêiner `apps/core`.
 
+> **Atualização de 19/12/2026 (cartão P123-ARQ-AJUSTE-23-CORE-DOIS-SERVICOS):** o Tide decidiu que o core v1 vira **dois serviços** (Cadastro e Onboarding; Core Financeiro). As seções 1 a 7 seguem descrevendo o core como um serviço só, que é o código de hoje; o alvo está na **seção 8** e na [proposta de decisão com o de-para](../decisoes/core-dois-servicos-de-para.md).
+
 Este documento mostra **as peças de dentro do core** e **quem usa quem**: primeiro a fundação da SDD-00 (seção 10.4), depois os módulos de produto das SDD-03 a SDD-08, as portas para sistemas externos e o caminho de uma escrita. Não cria regra nova: onde as fontes divergem, o ponto está marcado como **dúvida** (DC-nn), com recomendação, e reunido na seção 7.
 
 ## Fontes
@@ -350,5 +352,69 @@ Nenhuma bloqueia a F0 nem a F1 do SDD-00. Até o Tide responder, os devs seguem 
 - **DC-03 [aberto] Terceiro chamador do core.** O SDD-00 2.1 diz que só dois chamadores existem (dois tokens); o SDD-08 W4 faz o servidor do CMS chamar o core com `CORE_TOKEN_CMS` (D-03 dele). **Recomendação:** o CMS chamar pelo BFF da retaguarda (o CMS é operado pela Sinergia, que já tem token e motivo), mantendo dois chamadores. Se o Tide preferir o token próprio, o `servidor.ts` ganha o terceiro token com permissão só para as rotas de solicitação, e a 2.1 do SDD-00 é atualizada.
 - **DC-04 [aberto] Ciclo entre `contas` e `pix`.** O SDD-05 usa `registrarUso`, `bloquear` e `liberarBloqueio` do `contas`, e o `contas` (encerramento, C-03) chama `excluirChavesDaConta` e `existeAgendamentoPixVivo` do `pix`. Importação cruzada entre os dois módulos cria um ciclo. **Recomendação:** inverter a dependência como o SDD-04 já faz com executores: o `contas` expõe `registrarGanchoEncerramento({ podeEncerrar(tx, conta), aoEncerrar(tx, conta) })` e o `pix` se registra; assim `contas` não conhece `pix`, e cobrança e pagamentos podem usar o mesmo gancho depois.
 - **DC-05 [aberto] Um `RepositorioCore` só ou um por módulo.** A 10.4 propõe **uma** interface `RepositorioCore`; os SDDs de produto somam dezenas de tabelas e escrevem funções que recebem `tx` (SDD-04 6.3, SDD-05 6.3). Uma interface única viraria um arquivo enorme, mexido por todos os cartões. **Recomendação:** `RepositorioCore` fica com a fundação e com `transacao(fn)`; cada módulo declara a sua parte (`RepositorioContas`, `RepositorioPix`...) com as duas implementações (arquivo e Postgres) dentro da própria pasta, e o `tx` dá acesso às partes. A suíte "a mesma nas duas implementações" passa a ser por módulo.
-- **DC-06 [aberto] Números das migrações repetidos.** `0003` aparece três vezes (`0003_permissoes`, SDD-02; `0003_contas_extrato`, SDD-03; `0003_compliance`, SDD-10), `0002` duas (`0002_identidade`, SDD-01; `0002_comercial`, SDD-B2), o SDD-06 usa `00NN`, o SDD-B3 `000N`, e não há `0004`. O executor próprio de migrações (`migracao_aplicada`) aplica em ordem de nome. **Recomendação:** os SDDs citam a migração **pelo tema**, e o número é dado na hora do cartão de implementação, pela ordem de entrada na `develop`; sugestão de ordem pelas dependências: 0001 fundação, 0002 identidade, 0003 permissões, 0004 compliance, 0005 contas e extrato, 0006 transferências, 0007 Pix, 0008 boleto e DDA, 0009 cobrança, 0010 workflow, depois parceiro, comercial, retaguarda e CMS.
+- **DC-06 [aberto] Números das migrações repetidos.** `0003` aparece três vezes (`0003_permissoes`, SDD-02; `0003_contas_extrato`, SDD-03; `0003_compliance`, SDD-10), `0002` duas (`0002_identidade`, SDD-01; `0002_comercial`, da versão anterior do SDD-B2, que saiu do core em 19/12), o SDD-06 usa `00NN`, o SDD-B3 `000N`, e não há `0004`. O executor próprio de migrações (`migracao_aplicada`) aplica em ordem de nome. **Recomendação:** os SDDs citam a migração **pelo tema**, e o número é dado na hora do cartão de implementação, pela ordem de entrada na `develop`; sugestão de ordem pelas dependências: 0001 fundação, 0002 identidade, 0003 permissões, 0004 compliance, 0005 contas e extrato, 0006 transferências, 0007 Pix, 0008 boleto e DDA, 0009 cobrança, 0010 workflow, depois parceiro, retaguarda e CMS. O Comercial não entra: é independente do core e não tem tabela nele (Tide, 19/12; SDD-B2).
 - **DC-07 [aberto] Onde mora o JSON canônico.** A idempotência (SDD-00 6.2) e a trilha (9.3) usam "a mesma função da ADR-002", mas nenhuma fonte diz em que arquivo ela fica. **Recomendação:** `packages/contratos` (é uma regra de formato compartilhada e testável; o BFF pode precisar dela para conferir o selo), num cartão do arquiteto.
+
+---
+
+## 8. Alvo: dois serviços (ajuste 23 do Tide)
+
+**Cartão:** P123-ARQ-AJUSTE-23-CORE-DOIS-SERVICOS · **Situação:** proposta, aguarda o aceite do Tide · **Detalhe, de-para e dúvidas:** [core-dois-servicos-de-para.md](../decisoes/core-dois-servicos-de-para.md). Nada desta seção muda código, contrato ou SDD; a execução vai pelo pedido 20.
+
+```mermaid
+flowchart LR
+  bffret["BFF da retaguarda<br/>tela única da Sinergia"]
+  bffib["BFF dos clientes"]
+
+  subgraph cad["Serviço Cadastro e Onboarding · novo"]
+    onb["onboarding<br/>pedido de abertura, aprovação,<br/>repetição e conferência"]
+    ident["parceiro, empresa,<br/>representantes, documentos"]
+    pess["pessoa, vínculo, permissões<br/>DS-01, DS-02"]
+    wfc["workflow da Sinergia<br/>DS-05"]
+  end
+
+  subgraph fin["Serviço Core Financeiro · apps/core de hoje"]
+    abrir["contas.abrir<br/>uma conta por pedido"]
+    contas["contas, situação, bloqueios,<br/>saldo e extrato"]
+    razao["razao, idempotencia, trilha"]
+    prod["transferências, Pix, boleto,<br/>cobrança, limites, fila do IB"]
+  end
+
+  pgc[("esquema do Cadastro")]
+  pgf[("esquema do Core Financeiro")]
+
+  bffret -->|"Onboarding, Ficha, Parametrizações"| onb
+  bffret -->|"Gestão de contas, Tarifário"| contas
+  bffib --> contas
+  bffib --> prod
+  onb --> ident
+  onb -->|"contrato versionado:<br/>abrir e consultar conta"| abrir
+  wfc -.->|"aplicadores financeiros, por contrato"| contas
+  abrir --> razao
+  contas --> razao
+  prod --> razao
+  ident ==> pgc
+  pess ==> pgc
+  razao ==> pgf
+
+  classDef duvida stroke-dasharray: 5 5
+  class pess,wfc duvida
+```
+
+**Legenda.** Cada serviço escreve só no seu esquema (seta grossa); entre os dois, só o contrato (seta cheia `onb → abrir`). Os BFFs continuam sendo os únicos chamadores vindos de fora; a retaguarda segue uma tela só e usa os dois. Caixas tracejadas são decisões a validar (DS-01, DS-02, DS-05 do de-para). A consulta de saldo fica em `contas`, no Core Financeiro, e a conferência de saldo e bloqueio com o débito continua dentro de uma transação no `razao` (seção 6 deste documento). **Fonte:** pedido 23 do Tide; SDD-00 6.1; SDD-01 3.1 a 3.8; SDD-03 2.2; SDD-08; SDD-09 R-07; SDD-B3 4.5.2.
+
+### 8.1 Onde fica cada componente das seções 2 e 3
+
+| Componente (seções 2 e 3)                                                      | Serviço alvo                                                                           | De-para    |
+| ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- | ---------- |
+| `servidor`, `dinheiro`, `razao`, `idempotencia`, `trilha`, `repositorio*`      | Core Financeiro (manter); o Cadastro tem os seus `servidor`, `idempotencia` e `trilha` | 5.1        |
+| `configuracao`                                                                 | a validar (DS-03); recomendação: parte financeira no Core Financeiro                   | 5.1, DS-03 |
+| `semente`                                                                      | Core Financeiro (manter); parceiro `demo` vem do Cadastro a partir do corte 3          | 5.1        |
+| `contas`, `transferencias`, `limites`, `fila`, `pix`, `pagamentos`, `cobranca` | Core Financeiro                                                                        | 5.3        |
+| `identidade` · parceiro e empresa                                              | Cadastro e Onboarding (extrair)                                                        | 5.3        |
+| `identidade` · pessoa e sessão; `permissoes`                                   | a validar (DS-01, DS-02); recomendação: Cadastro                                       | 5.3        |
+| `workflow` da Sinergia                                                         | a validar (DS-05); recomendação: Cadastro                                              | 5.3        |
+| `compliance`                                                                   | os dois, cada um com a sua trilha (DS-07)                                              | 5.3        |
+| Onboarding (hoje desenhado no BFF, SDD-B3 RT-21 e RT-22)                       | Cadastro e Onboarding (adicionar)                                                      | 5.3, 7.3   |
+
+As regras de fronteira da seção 2.2 continuam valendo dentro de cada serviço, e ganham uma: **nenhum serviço escreve no esquema do outro**. O primeiro corte de implementação (abrir conta à prova de repetição, só no Core Financeiro) está na seção 8 do de-para.
