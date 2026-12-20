@@ -340,7 +340,7 @@ describe.skipIf(!url)('[PG] repositório em Postgres', () => {
       leituraAntes = await leitura(antes.base)
       expect(leituraAntes.extratoAtlas.status).toBe(200)
       expect(leituraAntes.extratoAtlas.corpo).toEqual(
-        expect.arrayContaining([expect.objectContaining({ valorCentavos: -25000 })]),
+        expect.arrayContaining([expect.objectContaining({ valor: -25000 })]),
       )
     } finally {
       await antes.derrubar()
