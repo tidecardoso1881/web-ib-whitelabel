@@ -33,7 +33,7 @@ Fonte das decisões: o arquivo `handoff-retaguarda-E14-E15.md` (jornadas da reta
 | F19.2  | Dashboard                              | H19.2                                                    |
 | F19.3  | Onboarding de empresa e conta          | H19.3                                                    |
 | F19.4  | Ficha cadastral                        | H19.4                                                    |
-| F19.5  | Gestão de contas                       | H19.5                                                    |
+| F19.5  | Gestão de contas                       | H19.5, H19.16                                            |
 | F19.6  | Operações de conta (existentes)        | H19.6, H19.7                                             |
 | F19.7  | Usuários e acessos                     | H19.8, H19.9                                             |
 | F19.8  | Parametrizações e cadastro do parceiro | H19.10 (e H14.1 a H14.3, H15.4 a H15.6, H15.10 a H15.12) |
@@ -178,6 +178,38 @@ Fonte das decisões: o arquivo `handoff-retaguarda-E14-E15.md` (jornadas da reta
 - **b. Dado** a seleção feita, **quando** troco o tema pelo seletor, **então** a seleção continua. (RN-19.20)
 - **c. Dado** nenhuma conta selecionada, **quando** olho o tema Limite de aprovação, **então** "Editar em lote" está desabilitado. (RN-19.20)
 - **d. Dado** uma mudança de alçada em lote, **quando** confirmo, **então** ela fica pendente de aprovação e só vale depois da última aprovação. (RN-19.21, RN-19.5)
+
+#### H19.16 Registrar o pedido de encerramento de uma conta PJ, mesmo com pendências
+
+_Ajuste 13 do Tide, decisão de 19/12/2026. Cartão de execução: P113-PO-AJUSTE-13-ENCERRAMENTO (regras no SDD-03, seção 3.10, C-79 a C-87)._
+
+**Cartão.** Como operador da Sinergia com permissão de operação financeira, quero registrar que o cliente pediu para encerrar a conta, mesmo que ainda haja saldo, dinheiro retido ou operação sem fim, e ver o que falta resolver, para acompanhar o caso e só encerrar a conta quando nada mais estiver pendente.
+
+**Conversa.**
+
+- SDD: **SDD-03** (contas), seção 3.10, e SDD do BFF da retaguarda. Parte de F19.5 (Gestão de contas).
+- **RN-19.46** **Pedir encerramento não é encerrar.** A Sinergia pode **registrar o pedido** com a conta ainda com pendência; o pedido fica **aberto** e a conta continua na situação em que estava (ativa ou bloqueada). Só passa a **encerrada** quando alguém conclui e, conferido tudo de novo naquela hora, nada está pendente. Fonte: Tide, Ajuste 13 (19/12/2026); SDD-03, C-79 e C-81.
+- **RN-19.47** **O que impede encerrar** (a regra C-03 de sempre, mais duas): saldo diferente de zero (inclui o dinheiro retido de conta escrow); bloqueio; tarifa pendente; agendamento futuro; **operação financeira em andamento sem resultado final** (por exemplo, um Pix esperando resposta ou uma devolução em análise); e **acordo escrow não liquidado**, só em conta escrow. Pendência impede encerrar, **não impede registrar o pedido**. Fonte: Tide, Ajuste 13; SDD-03, C-03 e C-80.
+- **RN-19.48** **O motivo fica visível.** O operador autorizado vê o pedido aberto e, para cada pendência, o que a causa (tarifa, bloqueio, agendamento, operação ou acordo) e os valores, conferidos na hora em que abre a tela. Como todo dado de cliente, pede o motivo de acesso e fica nos Logs (RN-19.3). O cliente não vê o pedido no IB nesta versão. Fonte: Tide, Ajuste 13; SDD-03, C-83.
+- **RN-19.49** **Conferir de novo ao concluir.** Ao concluir, o sistema não usa a lista de quando o pedido foi registrado: confere tudo outra vez. Se algo ainda estiver pendente, a conta não muda e o pedido continua aberto. Fonte: Tide, Ajuste 13; SDD-03, C-82.
+- **RN-19.50** **Nada é zerado sozinho.** O pedido e a conclusão não fazem estorno, transferência, baixa, isenção de tarifa, liberação de bloqueio, cancelamento de agendamento nem liquidação de acordo escrow. Cada pendência sai pelo seu caminho normal, com as regras e a trilha dele. Fonte: Tide, Ajuste 13; SDD-03, C-84.
+- **RN-19.51** **Trilha e histórico preservados.** Registrar, concluir e cancelar ficam nos Logs; o pedido concluído ou cancelado continua legível, com motivo, quem registrou, as pendências do registro e como terminou. Fonte: Tide, Ajuste 13; SDD-03, C-85.
+- **RN-19.52** Uma conta tem no máximo **um pedido aberto**. Conta em abertura (a desistência já encerra) e conta já encerrada não aceitam pedido. Fonte: SDD-03, C-79 (proposta do PM).
+- **Fora do escopo:** prazos e exigências regulatórias do encerramento; mexer em código.
+- **[aberto, dúvida para o Tide]** (SDD-03, D3-26; cartão P113-PO-AJUSTE-13-ENCERRAMENTO). (a) **O pedido aberto muda o que a conta pode fazer (receber, pagar, transferir)?** O pedido manda não decidir aqui. **Recomendação:** não muda; o cliente pode precisar justamente tirar o saldo para conseguir encerrar. Se a Sinergia quiser segurar saídas, usa o bloqueio que já existe, à parte. (b) **Encerrar sem pedido registrado continua possível?** Recomendação: sim, quando nada está pendente. (c) **Cancelar o pedido** (cliente desistiu). Recomendação: o operador cancela com motivo, sem mudar a conta. (d) **Quem registra, conclui e cancela.** Recomendação: papel "operação financeira", sem segunda pessoa para registrar e cancelar; a conclusão segue a regra de aprovação já definida. (e) **Conta escrow com acordo sem dinheiro recebido** é pendência até o acordo ter um fim registrado? Recomendação: sim. (f) **O cliente vê o pedido no IB?** Recomendação: não na v1; a Sinergia avisa pelo atendimento. (g) **Para onde vai o saldo.** Recomendação: o próprio cliente transfere antes da conclusão; se não puder (conta bloqueada por fraude), a Sinergia decide fora do sistema e faz uma saída normal. (h) **Prazos e exigências regulatórias** (prazo para concluir, aviso ao cliente, comunicação ao Banco Central, guarda de documentos). O pedido manda não definir. Recomendação: levantar com o jurídico e a conformidade antes da primeira conta real encerrada por este caminho.
+
+**Confirmação.**
+
+- **a. Dado** a conta da empresa Atlas Logística com saldo de R$ 1.200,00, **quando** o operador registra o pedido com motivo "Cliente encerrou o contrato", **então** o pedido fica aberto, a conta continua ativa e a tela mostra "Saldo: falta zerar". (RN-19.46, RN-19.47)
+- **b. Dado** a conta da Nova Rota com bloqueio, tarifa pendente e um Pix esperando resposta, **quando** registro o pedido, **então** ele é aceito e a tela lista as três pendências, cada uma com o item que a causa e o valor. (RN-19.47, RN-19.48)
+- **c. Dado** uma conta escrow do Ateliê Verde com acordo ainda não liquidado, **quando** registro o pedido, **então** ele é aceito e a pendência "Acordo escrow não liquidado" aparece; numa conta de movimento essa pendência não existe. (RN-19.47)
+- **d. Dado** um pedido aberto, **quando** peço para concluir e ainda há pendência, **então** a conta continua como estava, o pedido continua aberto e vejo o que falta. (RN-19.49)
+- **e. Dado** um pedido registrado com saldo, **quando** o saldo é zerado pelo caminho normal e peço para concluir, **então** o sistema confere de novo e, sem nenhuma pendência, a conta fica encerrada e o pedido, concluído. (RN-19.49)
+- **f. Dado** um pedido aberto, **quando** olho extrato e saldo, **então** não houve estorno, transferência, baixa nem lançamento por causa do pedido. (RN-19.50)
+- **g. Dado** um pedido concluído ou cancelado, **quando** abro os Logs, **então** vejo quem registrou, o motivo, as pendências do registro e como terminou. (RN-19.51)
+- **h. Dado** um pedido já aberto, **quando** tento registrar outro, **então** a tela recusa e leva ao pedido aberto; **dado** uma conta já encerrada, **então** a tela não oferece o pedido. (RN-19.52)
+- **i. Dado** um operador sem permissão de operação financeira, **quando** abre a conta, **então** não vê o botão de pedir encerramento. Sem pedido na conta, a tela diz "Esta conta não tem pedido de encerramento." (RN-19.4)
+- **j. Dado** a tela do pedido, **quando** navego só pelo teclado ou leitor de tela, **então** cada pendência é lida com nome, item e valor, e o estado (aberto, concluído, cancelado) não depende só de cor.
 
 ### F19.6 · Operações de conta (existentes)
 
