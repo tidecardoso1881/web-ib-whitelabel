@@ -19,6 +19,7 @@ import {
   type RepositorioCore,
   type Resultado,
 } from './repositorio.ts'
+import { repositorioDoAmbiente } from './repositorio-ambiente.ts'
 import { PARCEIRO_DEMO } from './estado.ts'
 
 // Servidor do core: roteia e valida pelo registro `rotasCoreV1` (SDD-00, 4.4). Rota fora do
@@ -420,7 +421,7 @@ export function criarServidor(
 
 export function iniciarCore(porta = 5173) {
   const portaCore = Number(process.env.CORE_PORT ?? porta + 9)
-  return criarServidor().listen(portaCore, '127.0.0.1')
+  return criarServidor(repositorioDoAmbiente()).listen(portaCore, '127.0.0.1')
 }
 
 if (import.meta.main) iniciarCore(Number(process.env.PORT ?? 5173))
