@@ -20,6 +20,7 @@ $$;
 ALTER ROLE hml_qa_leitura SET default_transaction_read_only = on;
 
 GRANT USAGE ON SCHEMA core TO hml_qa_leitura;
+REVOKE ALL ON SCHEMA public FROM hml_qa_leitura;
 
 -- Uma política de leitura por tabela existente em `core` (com RLS ligada, sem política não se vê linha).
 DO $$
