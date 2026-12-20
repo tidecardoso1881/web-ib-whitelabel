@@ -99,15 +99,40 @@ Fonte das decisões: o arquivo `handoff-retaguarda-E14-E15.md` (jornadas da reta
 
 #### H19.3 Abrir a empresa, a conta e os usuários iniciais de um parceiro
 
-**Cartão.** Como operador da Sinergia, quero abrir uma empresa, as contas dela e o Master de cada conta dentro de um parceiro ativo, para o cliente do parceiro entrar no banco.
+**Cartão.** Como operador da Sinergia, quero abrir uma empresa, as contas dela e o Master de cada conta dentro de um parceiro ativo, para o cliente do parceiro entrar no banco. Posso **salvar a proposta incompleta**, mas a conta só movimenta dinheiro de verdade depois das validações da empresa e dos poderes de um Master (Ajuste 01, cartão P101-PO-AJUSTE-01-ATIVACAO-CONTA).
 
 **Conversa.**
 
-- SDD: **SDD-01** (empresa, conta, vínculo) e **SDD-00** (conta). Complementa a **H14.2** (E14).
+- SDD: **SDD-01** (empresa, conta, vínculo; R-35 a R-37), **SDD-03** (situação da conta; C-33 a C-35) e **SDD-00** (conta). Complementa a **H14.2** (E14).
+- **Decisão do Tide (19/12/2026), Ajuste 01:** na v1 a Sinergia administra o fluxo no back-office. A proposta pode ficar incompleta, mas o Core **não libera movimentação real** enquanto não houver (1) as validações aplicáveis da empresa titular concluídas e (2) os poderes de **pelo menos um Master confirmados para aquela conta**. Parceiro ativo e habilitado **não substitui** a validação da empresa.
 - Tela em **prévia**: valem as regras. Passos propostos: Parceiro, Empresa, Conta, Usuários e Master, Revisão.
 - **RN-19.14** Só parceiro **ativo** aparece no passo 1. Fonte: handoff, 4.2.
 - **RN-19.15** A conta não avança sem **ao menos um Master**. Se o CPF já existe, nasce só o vínculo novo, mantendo senha e token. Fonte: Tide, Q14.8 e Q14.5.
 - **RN-19.16** Cadastro de cliente PJ exige identificação e qualificação, inclusive de beneficiário final, **antes** de iniciar o relacionamento. Fonte: Circular BCB nº 3.978/2020 (conforme E15, consulta de 18/12/2026): **verificar** o texto consolidado e **se e como se aplica ao parceiro**, que depende do enquadramento regulatório dele.
+- **Segunda aprovação parametrizável (Ajuste 06, cartão P106-PO-AJUSTE-06-SEGUNDA-APROVACAO; decisão do Tide de 19/12/2026).** A ativação da conta PJ tem dois modos, e o de um operador continua sendo o padrão da v1. SDD: **SDD-08** (3.11, R-22 a R-26, D-15), **SDD-03** (C-36 a C-42) e **SDD-B3** (4.5.2).
+  - **RN-19.39** A Sinergia pode exigir **segunda aprovação** para ativar a conta PJ desde a v1. A opção fica na configuração de cada parceiro, é mudada **só na retaguarda da Sinergia**, no contexto do parceiro, por operador autorizado, e **vem desligada**. Não é aprovação de parceiro novo nem de transações do IB. Fonte: decisão do Tide, 19/12/2026.
+  - **RN-19.40** **Desligada:** um operador autorizado conclui a ativação, depois das validações. **Ligada:** o primeiro operador autorizado pede a ativação e um **segundo operador autorizado, diferente do primeiro**, aprova; só então a conta é ativada. Usa o workflow de aprovação já previsto (SDD-08), sem segundo motor.
+  - **RN-19.41** **Nenhum modo dispensa as validações** (empresa validada e Master com poderes confirmados para a conta, Ajuste 01). Até a ativação a conta fica "em abertura", sem movimentar.
+  - **RN-19.42** A solicitação **guarda a política** com que foi aberta (modo e versão da configuração). Mudar a opção depois **não libera** nenhuma solicitação que já aguarda aprovação: ela continua pedindo o segundo operador até ser aprovada, reprovada ou cancelada com motivo.
+  - **RN-19.43** Com a opção ligada, a mesma pessoa não aprova duas vezes e ninguém antecipa a ativação por outro caminho. O sistema recusa a aprovação de quem abriu o pedido e a ativação direta enquanto houver pedido aberto.
+- **[aberto]** Documentos e checagens exigidos (KYC); o que a conta herda do parceiro (perfil de tarifa, limite de aprovação, modelos de conta). A abertura passa pelo workflow de aprovação **só** no modo de segunda aprovação (RN-19.40).
+- **[aberto, dúvida para o Tide] O segundo operador pode ser quem validou a empresa ou confirmou o Master?** A decisão exige só que seja diferente de quem pediu a ativação. **Recomendação:** na v1, exigir apenas isso, e a tela mostra ao segundo operador quem validou e quem confirmou. Se o Tide quiser separar também essas etapas, o sistema passa a recusar a aprovação de quem fez a validação (SDD-08, D-15).
+- **[aberto, dúvida para o Tide] O que fazer com os pedidos já abertos quando a opção é desligada?** Pelo pedido, eles não são liberados sozinhos. **Recomendação:** deixá-los seguir até o fim (aprovar, reprovar ou cancelar com motivo), sem anulação automática, e avisar o operador na tela (SDD-08, R-24).
+- **RN-19.39** _(P107-PO-AJUSTE-07-TARIFARIO-PADRAO; decisão do Tide em 19/12/2026)_ Ao abrir a conta PJ, ela recebe o **tarifário padrão vigente do parceiro** naquele momento, e o sistema **registra a versão aplicada** (ex.: V1). Fonte: Tide.
+- **RN-19.40** Mudar o tarifário padrão do parceiro (publicar V2) **não altera** o tarifário das contas já abertas: elas seguem na versão que receberam. Só as contas abertas **a partir da vigência** da nova versão recebem V2. Fonte: Tide.
+- **RN-19.41** Alterar o tarifário de uma conta existente é sempre **ação explícita**, pelo fluxo já previsto de mudança de tarifa (RN-19.5, RN-19.21), com vigência e histórico: fica registrado quem mudou, de qual versão para qual, quando passa a valer e o motivo. Fonte: Tide.
+- **RN-19.42** Permissões e alçadas do usuário continuam no **vínculo** dele com a conta; **não** são herdadas com o tarifário. Fonte: Tide.
+- **RN-19.43** Esta história não define valores de tarifa nem altera o tarifário de nenhuma conta real. Fonte: Tide.
+- **[aberto]** Documentos e checagens exigidos (KYC); se a abertura passa pelo workflow de aprovação; o que a conta herda do parceiro além do tarifário: **limite de aprovação e modelos de conta** (o item tarifário está fechado pelas RN-19.39 a RN-19.43; os demais seguem em aberto e não foram decididos neste ajuste).
+- **[dúvida para o Tide]** Se o parceiro ainda não tiver tarifário padrão vigente no dia da abertura, a conta deve ficar sem tarifário (e a abertura seguir) ou a abertura deve ser **barrada** até o parceiro publicar um padrão? **Recomendação:** barrar a abertura com aviso claro, para nenhuma conta nascer sem tarifa registrada.
+- **RN-19.39** (ajuste 05, cartão P105-PO-AJUSTE-05-OPERADOR-ATIVACAO; decisão de produto do Tide, 19/12/2026) **Quem registra a ativação na v1.** Na retaguarda da Sinergia, o **mesmo operador**, se estiver autorizado, pode conferir o cadastro e **registrar a ativação** da conta PJ. **Não há segunda aprovação obrigatória** no fluxo padrão da v1. Ao registrar, o sistema guarda **operador, data, decisão e referência às evidências**. Isso **não muda** o workflow de aprovação do parceiro (X9 / SDD-08).
+- **RN-19.40** (mesmo ajuste) **Salvar não é ativar.** Cadastro incompleto pode ficar salvo. Com validação aplicável pendente, ou com os poderes do Master não confirmados, a conta **não libera movimentação** (condições do pedido 01 / H19.3, cartão P101-PO-AJUSTE-01-ATIVACAO-CONTA). Estando tudo conferido, o operador autorizado registra a ativação **sem segunda pessoa**.
+- **RN-19.41** (mesmo ajuste) Esta é uma decisão de **produto da v1**. **Não** deve ser apresentada como dispensa de exigência que possa se aplicar à operação real (regulatória ou do parceiro). Este texto também **não define documentos obrigatórios**.
+- **[aberto]** Documentos e checagens exigidos (KYC); (a RN-19.39 já decidiu que, na v1, a abertura não passa por segunda aprovação, e isso não muda o workflow de aprovação do parceiro); o que a conta herda do parceiro (perfil de tarifa, limite de aprovação, modelos de conta).
+- **Dúvida para o Tide (ajuste 05):** (1) Quais documentos e checagens tornam a conferência "completa"? **Recomendação:** o jurídico e o compliance do parceiro definem a lista, e a Sinergia só a configura. (2) Convém ter, desde já, um perfil de operador "autorizado a ativar" separado do operador comum? **Recomendação:** sim, como permissão própria, para saber quem pode registrar. (3) Quando a operação real ou o parceiro exigir segunda pessoa, a segunda aprovação deve ser opcional por parceiro? **Recomendação:** deixar para depois da v1, ligada ao workflow X9 / SDD-08, sem alterá-lo agora.
+- **RN-19.39** (Ajuste 01) **Proposta incompleta pode ser salva.** A conta nasce **"Em abertura"**: aparece na retaguarda com o que falta, não aparece como conta utilizável no IB e não aceita nenhum lançamento. Cadastro completo **não é** validação: a empresa nasce com a validação "pendente". Fonte: decisão do Tide, 19/12/2026.
+- **RN-19.40** (Ajuste 01) **Condições para movimentar.** A conta só passa a "Ativa" quando as duas condições valem ao mesmo tempo: validação da empresa titular **concluída** e **ao menos um Master com poderes confirmados nesta conta**. Faltando qualquer uma, a retaguarda vê a pendência e a conta continua sem movimentar. Master com poderes confirmados em outra conta, empresa ou parceiro **não vale** aqui (a pessoa é reaproveitada, os poderes não). A validação é da empresa **dentro daquele parceiro**: o mesmo CNPJ em outro parceiro não aproveita. Fonte: decisão do Tide, 19/12/2026.
+- **RN-19.41** (Ajuste 01) **Demonstração não é prova.** Contas e marcações feitas com dados fictícios na demonstração não valem como validação real nem seguem para outro ambiente. Fonte: decisão do Tide, 19/12/2026.
 - **[aberto]** Documentos e checagens exigidos (KYC); se a abertura passa pelo workflow de aprovação; o que a conta herda do parceiro (perfil de tarifa, limite de aprovação, modelos de conta).
 - **Escrow v1: abrir com modelo fixo** (Ajuste 08 do Tide, 19/12/2026; cartão **P108-PO-AJUSTE-08-ESCROW-ABERTURA**; SDD-03, seção 3.7 e C-47 a C-54; SDD-B3, seção do Onboarding). Na v1, além da conta PJ de movimento, a Sinergia abre no back-office único a **conta escrow básica**: o mesmo Onboarding, com o modelo "Escrow" escolhido e um bloco a mais, o **acordo**. Este ajuste trata **só da abertura**.
 - **RN-19.39** O único modelo de acordo é **"Condição única"**: uma operação, um depositante, um beneficiário, um valor, um prazo, **uma** condição e um responsável pela confirmação. Não há editor de regras, nem mais de uma condição, nem modelo criado pela tela. Fonte: Tide, Ajuste 08; SDD-03, C-48.
@@ -118,6 +143,10 @@ Fonte das decisões: o arquivo `handoff-retaguarda-E14-E15.md` (jornadas da reta
 - **RN-19.44** A conta escrow passa por **tudo** o que já vale para a conta PJ: validação da empresa e dos poderes do Master, quem libera (um operador ou segunda aprovação, conforme o parceiro) e tarifário padrão com versão. Registrar o acordo **não abre aprovação nova**. Fonte: Tide, Ajuste 08; SDD-03, C-47 e C-52.
 - **RN-19.45** Esta história **não define a saída de dinheiro** (depósito, confirmação da condição, liberação ao beneficiário, devolução, fim do prazo), que é dos pedidos 09 e 10 do Tide, **nem libera produção**. Fonte: Tide, Ajuste 08; SDD-03, C-53 e C-54.
 - **[aberto, dúvida para o Tide]** (SDD-03, D3-19 a D3-22; cartão P108-PO-AJUSTE-08-ESCROW-ABERTURA). (a) Salvar o acordo incompleto na abertura? **Recomendação:** sim, como na proposta de conta PJ; a falta só impede concluir. (b) Depositante e beneficiário podem ser a mesma pessoa, ou ser o parceiro? **Recomendação:** pessoas diferentes; o parceiro não pode ser nenhum dos dois; a empresa titular pode ser o depositante. Até a resposta, o sistema só confere a RN-19.41. (c) Quem pode ser o responsável pela confirmação? **Recomendação:** uma pessoa com CPF, que pode ser o depositante, o beneficiário ou um terceiro; como ela confirma fica nos pedidos 09 e 10. (d) Uma conta escrow, um acordo? **Recomendação:** sim na v1. (e) O cliente vê o acordo no IB? **Recomendação:** não na v1. (f) Mudar acordo de conta já ativa? **Recomendação:** não na v1; se preciso, solicitação nova com segunda aprovação, decidida com 09 e 10. (g) Enquadramento regulatório do escrow (guarda dinheiro de terceiros). **Recomendação:** confirmar com jurídico e conformidade antes da primeira conta escrow real. (h) Dinheiro do escrow: quem deposita, como a condição é confirmada, para onde vai o valor, o que ocorre no prazo vencido, tarifa. **Recomendação:** decidir nos pedidos 09 e 10, sem mudar acordo aberto.
+- **[dúvida para o Tide] O que precisa ser conferido para a empresa ficar validada** (lista de documentos e de verificações; SDD-01, D-14). O pedido manda não fechar, e o enquadramento regulatório do parceiro (RN-19.16) também não está fechado. **Recomendação:** a lista sai de uma conversa do Tide com o jurídico e a conformidade; a retaguarda guarda só "pendente" ou "concluída", com quem marcou e onde está a prova.
+- **[dúvida para o Tide] Quem marca a empresa como validada, confirma os poderes do Master e libera a conta** (SDD-01, D-15). **Recomendação:** um operador da Sinergia marca e confirma; um segundo libera a conta, pelo workflow de aprovação, para a mesma pessoa não fazer tudo sozinha.
+- **[dúvida para o Tide] Salvar a proposta sem nenhum Master?** (SDD-01, D-16). **Recomendação:** manter o Master obrigatório para gravar a conta (RN-19.15) e tratar validação e poderes como o que fica incompleto.
+- **[dúvida para o Tide] Conta que já movimenta e perde a condição** (por exemplo, troca de Master) (SDD-01, D-17). **Recomendação:** continua movimentando, com aviso na retaguarda; a regra vale para a primeira liberação.
 
 **Confirmação.**
 
@@ -125,6 +154,18 @@ Fonte das decisões: o arquivo `handoff-retaguarda-E14-E15.md` (jornadas da reta
 - **b. Dado** uma empresa nova com CNPJ válido, **quando** avanço sem informar um Master, **então** vejo o erro e não consigo seguir. (RN-19.15)
 - **c. Dado** um Master com CPF que já é usuário de outro parceiro, **quando** concluo, **então** nasce só o vínculo novo e nenhum dado do outro parceiro aparece. (RN-19.15)
 - **d. Dado** a conta concluída, **quando** abro Gestão de contas, **então** ela aparece com o parceiro, e o Master recebe o convite no endereço do parceiro. (H14.2)
+- **e. Dado** a segunda aprovação **desligada** e as validações cumpridas, **quando** um operador autorizado ativa a conta, **então** ela passa a "ativa" sem pedir outra pessoa. (RN-19.40)
+- **f. Dado** a opção desligada e uma validação pendente, **quando** o operador tenta ativar, **então** vê o motivo, a conta continua "em abertura" e nada é gravado. (RN-19.41)
+- **g. Dado** a opção **ligada**, **quando** o primeiro operador pede a ativação, **então** a conta continua "em abertura" e o pedido espera um segundo operador autorizado. (RN-19.40)
+- **h. Dado** a opção ligada, **quando** o mesmo operador tenta aprovar o próprio pedido ou ativar a conta direto, **então** o sistema recusa e a conta não é ativada. (RN-19.43)
+- **i. Dado** a opção ligada e um segundo operador autorizado e diferente, **quando** ele aprova, **então** a conta é ativada e o registro mostra quem pediu, quem aprovou e a política aplicada. (RN-19.40, RN-19.42)
+- **j. Dado** um pedido que aguarda o segundo operador, **quando** a opção é desligada, **então** o pedido continua aguardando e nada é ativado sozinho. (RN-19.42)
+- **k. Dado** um operador sem a permissão de alterar parâmetros do parceiro, **quando** abro a configuração, **então** não consigo ligar nem desligar a opção. (RN-19.39, RN-19.4)
+- **e. Dado** o parceiro com tarifário padrão V1 vigente, **quando** abro a conta A, **então** A fica associada a V1 e a versão V1 aparece registrada na conta. (RN-19.39)
+- **f. Dado** a conta A em V1 e a publicação de V2 pelo parceiro, **quando** consulto A depois da vigência de V2, **então** A continua em V1, sem nenhuma mudança automática. (RN-19.40)
+- **g. Dado** V2 já vigente, **quando** abro a conta B, **então** B recebe V2 e a versão V2 fica registrada. (RN-19.39, RN-19.40)
+- **h. Dado** a conta A em V1, **quando** o operador quer passá-la para V2, **então** só consegue pelo fluxo de mudança de tarifa, com vigência, motivo e histórico mostrando V1 → V2 e quem fez. (RN-19.41)
+- **i. Dado** um usuário com alçada na conta, **quando** o tarifário da conta é associado ou alterado, **então** as permissões e a alçada dele não mudam. (RN-19.42)
 - **e. Dado** o Onboarding com o modelo "Escrow" e o acordo completo (por exemplo, empresa Atlas Logística, depositante Nova Rota Ltda., beneficiário Ateliê Verde Ltda., R$ 50.000,00, condição "entrega do lote 14", responsável Marina Duarte), **quando** envio, **então** a conta nasce "Em abertura" com o acordo na versão 1 do modelo "Condição única". (RN-19.39, RN-19.40, RN-19.43; P108-PO-AJUSTE-08-ESCROW-ABERTURA)
 - **f. Dado** o acordo sem prazo (ou sem beneficiário, valor, condição ou responsável), **quando** o operador tenta liberar a conta, **então** a conta continua "Em abertura" e a tela lista o campo que falta. (RN-19.42)
 - **g. Dado** um prazo de hoje ou de data passada, **quando** tento liberar, **então** a tela recusa e pede uma data depois de hoje. (RN-19.42)
@@ -137,6 +178,18 @@ Fonte das decisões: o arquivo `handoff-retaguarda-E14-E15.md` (jornadas da reta
 - **n. Dado** o operador sem permissão de Onboarding, **quando** tenta abrir uma conta escrow, **então** a opção não aparece. (RN-19.44)
 - **o. Dado** uma conta escrow aberta, **quando** procuro depósito, confirmação ou saída do dinheiro, **então** não existem nesta versão. (RN-19.45)
 - **p. Dado** o bloco do acordo, **quando** navego pelo teclado ou leitor de tela, **então** cada campo tem rótulo e a lista do que falta é lida como erro. (RN-19.42)
+- **e. Dado** um cadastro incompleto, **quando** salvo, **então** ele fica salvo, mas a conta não libera movimentação. (RN-19.40)
+- **f. Dado** uma validação aplicável pendente ou os poderes do Master não confirmados, **quando** tento registrar a ativação, **então** o sistema não deixa e mostra o que falta. (RN-19.40)
+- **g. Dado** tudo conferido e um operador autorizado, **quando** registro a ativação, **então** ela vale sem segunda pessoa e fica guardado o operador, a data, a decisão e a referência às evidências. (RN-19.39)
+- **h. Dado** um operador sem a autorização para ativar, **quando** abro a conta, **então** consigo conferir, mas não vejo a ação de registrar a ativação. (RN-19.39)
+- **i. Dado** a tela de ativação, **quando** a leio, **então** não há texto que diga que isso dispensa exigência da operação real. (RN-19.41)
+- **d. Dado** a conta salva, **quando** abro Gestão de contas, **então** ela aparece com o parceiro e o Master recebe o convite no endereço do parceiro. (H14.2)
+- **e.** (Ajuste 01) **Dado** uma proposta com a validação da empresa pendente e o Master sem poderes confirmados, **quando** salvo, **então** a conta fica "Em abertura", mostra o que falta e não aceita nenhum lançamento. (RN-19.39)
+- **f.** (Ajuste 01) **Dado** uma conta "Em abertura" com a validação da empresa pendente, **quando** peço a ativação, **então** vejo "faltam validações" com a pendência e a conta continua sem movimentar. (RN-19.40)
+- **g.** (Ajuste 01) **Dado** a empresa validada mas nenhum Master com poderes confirmados nesta conta, **quando** peço a ativação, **então** a recusa aponta os poderes do Master. (RN-19.40)
+- **h.** (Ajuste 01) **Dado** o mesmo CNPJ validado em outro parceiro, **quando** cadastro a empresa neste parceiro, **então** a validação nasce pendente e nenhum dado do outro parceiro aparece. (RN-19.40)
+- **i.** (Ajuste 01) **Dado** um parceiro ativo e habilitado, **quando** a empresa ainda não foi validada, **então** a conta não movimenta. (RN-19.40)
+- **j.** (Ajuste 01) **Dado** uma conta da demonstração marcada com dados fictícios, **quando** a marcação é vista, **então** ela aparece como demonstração e não como validação real. (RN-19.41)
 
 ### F19.4 · Ficha cadastral
 
@@ -243,6 +296,42 @@ _Ajuste 15 do Tide, decisão de 19/12/2026. Cartão de execução: P115-PO-AJUST
 - **h. Dado** o histórico, **quando** abro os Logs, **então** vejo a cópia, todas as tentativas e quem pediu cada reenvio, sem endereço completo do destino. (RN-19.56, RN-19.59)
 - **i. Dado** um operador sem permissão de operação financeira, **quando** abre a conta encerrada, **então** não vê o comprovante nem o botão de reenviar. (RN-19.4)
 - **j. Dado** a tela do comprovante, **quando** navego só pelo teclado ou leitor de tela, **então** cada tentativa é lida com número, canal e situação, e a situação (em andamento, entregue, falhou) não depende só de cor.
+#### H19.5b Bloquear a conta por suspeita de fraude: só as saídas param
+
+_(Ajuste 12, decisão do Tide de 19/12/2026; cartão de execução P112-PO-AJUSTE-12-BLOQUEIO-FRAUDE; só documentação, nenhum bloqueio real é feito.)_
+
+**Cartão.** Como operador autorizado da Sinergia, quero bloquear uma conta PJ de movimento sob suspeita de fraude e depois desbloqueá-la, deixando registrado quem fez, quando, por quê e a mudança de situação, para que nada novo saia da conta enquanto a suspeita é analisada, sem barrar o dinheiro que ela receberia normalmente.
+
+**Conversa.**
+
+- SDD: **SDD-03** (estados da conta e bloqueios; regras C-71 a C-78, já escritas pelo cartão P112-PO-AJUSTE-12-BLOQUEIO-FRAUDE). Esta história só traz a regra para o lado do produto e da retaguarda.
+- **RN-19.46** **O que o bloqueio faz.** Na conta PJ de movimento ativa, o bloqueio operacional por suspeita de fraude impede **saídas novas** e **não** impede recebimentos normais, isto é, os créditos que seriam aceitos se a conta não estivesse bloqueada. Crédito que já seria recusado por outro motivo continua recusado. Fonte: Tide, Ajuste 12; SDD-03, C-73 e C-74.
+- **RN-19.47** **Evidência auditável.** O bloqueio e o desbloqueio registram, na retaguarda, **motivo (obrigatório), operador, data e hora e a mudança de situação** (de ativa para bloqueada, e de bloqueada para ativa). A linha do bloqueio nunca é apagada (RN-19.6). Fonte: Tide, Ajuste 12; SDD-03, C-72 e C-75.
+- **RN-19.48** **Não se confunde com outras travas.** O bloqueio por fraude é diferente de (1) ordem judicial, que trava um valor do saldo; (2) retenção do escrow, que segura o dinheiro até a liberação do acordo; e (3) revogação de vínculo do usuário, que tira o acesso da pessoa e não mexe na conta. Uma não substitui a outra. **Desbloquear a conta por fraude não elimina nenhuma delas** nem qualquer outra restrição vigente. Fonte: Tide, Ajuste 12; SDD-03, quadro de mecanismos e C-75.
+- **RN-19.49** **Limites do ajuste.** Não vale para ordens e devoluções obrigatórias (por exemplo, devolução de Pix por fraude ou erro e cumprimento de ordem judicial): este ajuste não diz que elas passam nem que são barradas. Não desfaz nem estorna pagamento já liquidado. Fonte: Tide, Ajuste 12; SDD-03, C-73 e C-76.
+- **RN-19.50** **Saída já em andamento: lacuna, sem cancelamento.** A documentação **não assume** que o bloqueio cancela uma saída que já começou. O que se sabe hoje: a que já debitou segue o fluxo normal; a pedida antes mas que só debitaria depois (agendamento, transferência esperando aprovação) é recusada na hora do débito, porque a conta já estava bloqueada. O que fazer além disso está em aberto (dúvida 5 abaixo). Fonte: SDD-03, C-76.
+- **RN-19.51** O cliente não vê a suspeita: vê só a recusa "Conta indisponível para movimentação.", igual a qualquer conta bloqueada. Motivo e evidências ficam só na retaguarda. Fonte: SDD-03, C-77.
+- **[dúvidas para o Tide]** O pedido não fechou estes pontos; até a resposta, vale a recomendação.
+  1. **Outras causas de bloqueio e conta já bloqueada por outro motivo.** Recomendação: na v1, uma causa por vez; se a conta já estiver bloqueada sem causa, a retaguarda desbloqueia e bloqueia de novo com a causa, e as duas mudanças ficam registradas.
+  2. **Quem bloqueia e quem desbloqueia.** Recomendação: operação financeira bloqueia sozinha (é urgente); o desbloqueio por fraude passa a pedir uma segunda pessoa quando existir o papel de segurança e fraude.
+  3. **Referência às evidências obrigatória?** Recomendação: opcional no bloqueio, obrigatória no desbloqueio.
+  4. **Ordens e devoluções obrigatórias com a conta bloqueada.** Recomendação: decidir com risco e jurídico, caso a caso; até lá nada muda.
+  5. **Saída em andamento.** Recomendação: não cancelar nada automaticamente; segurar também o que já debitou pede um ajuste próprio.
+  6. **O que o cliente vê e se há aviso obrigatório.** Recomendação: só "conta indisponível" e o caminho para falar com o banco, sem citar fraude; confirmar com jurídico e conformidade.
+  7. **Regras da operação real** (quem pode suspeitar, prazo máximo do bloqueio, comunicação a órgãos). Recomendação: tratar antes de qualquer uso em produção; marcar **verificar** na norma aplicável.
+
+**Confirmação.**
+
+- **a. Dado** uma conta PJ de movimento ativa com R$ 1.000,00 e um operador autorizado, **quando** ele bloqueia com motivo, **então** a conta fica bloqueada e a retaguarda registra motivo, operador, data e hora e "ativa → bloqueada". (RN-19.47)
+- **b. Dado** o bloqueio sem motivo, **quando** o operador confirma, **então** o sistema recusa. (RN-19.47)
+- **c. Dado** a conta bloqueada, **quando** chega um Pix ou transferência que seria aceito normalmente, **então** o crédito entra. (RN-19.46)
+- **d. Dado** a conta bloqueada, **quando** o cliente ou a retaguarda pede uma nova saída, **então** o Core recusa com "Conta indisponível para movimentação.", sem débito: saldo e extrato iguais aos de antes. (RN-19.46, RN-19.51)
+- **e. Dado** um crédito que seria recusado por outro motivo, **quando** a conta está bloqueada por fraude, **então** ele continua recusado, e o bloqueio não cria recusa nova de crédito. (RN-19.46)
+- **f. Dado** a conta bloqueada que também tem bloqueio judicial de valor, **quando** o operador a desbloqueia por fraude, **então** a conta volta a ativa, o bloqueio judicial continua e o disponível segue descontado; o desbloqueio registra motivo, operador, data e hora e "bloqueada → ativa". (RN-19.47, RN-19.48)
+- **g. Dado** um pagamento já liquidado antes do bloqueio, **quando** a conta é bloqueada, **então** ele continua liquidado, sem estorno. (RN-19.49)
+- **h. Dado** um agendamento feito antes do bloqueio, **quando** chega a hora do débito com a conta bloqueada, **então** ele é recusado; e a documentação deixa a lacuna de outros casos em andamento como dúvida em aberto, sem prometer cancelamento. (RN-19.50)
+- **i. Dado** um operador sem permissão, **quando** abre a conta, **então** o botão de bloquear não está disponível. (RN-19.4)
+- **j. Dado** o Logs aberto, **quando** consulto a conta, **então** vejo as linhas de bloqueio e de desbloqueio, sem edição e sem exclusão. (RN-19.6, RN-19.47)
 
 ### F19.6 · Operações de conta (existentes)
 
@@ -425,4 +514,5 @@ Retaguarda do parceiro (recorte futuro, Q14.7); CMS (E15); tarifas como regra de
 
 ## Perguntas ao Tide
 
+As abertas estão marcadas **[aberto]** em cada história. As que travam mais de uma tela: KYC e documentos do Onboarding (H19.3), tempo de guarda dos Logs (H19.13) e se o parceiro vê o log de acesso da Sinergia (RN-19.3). Do Ajuste 06 (P106-PO-AJUSTE-06-SEGUNDA-APROVACAO), na H19.3: se o segundo operador pode ser quem validou a empresa ou confirmou o Master, e o destino dos pedidos já abertos quando a opção é desligada.
 As abertas estão marcadas **[aberto]** em cada história. As que travam mais de uma tela: KYC e documentos do Onboarding e as dúvidas do escrow v1 (H19.3, RN-19.45), tempo de guarda dos Logs (H19.13) e se o parceiro vê o log de acesso da Sinergia (RN-19.3).
