@@ -244,6 +244,7 @@ Cada história tem **Cartão** (quem quer o quê e para quê), **Conversa** (o q
 - A lista de Contas da retaguarda (titular, agência, número, saldo) hoje não tem parceiro. Ela passa a ser filtrada por parceiro.
 - O primeiro usuário da empresa é o Master, criado pelo mesmo convite da H14.8.
 - **Ajuste 01 (decisão do Tide, 19/12/2026; cartão P101-PO-AJUSTE-01-ATIVACAO-CONTA):** cadastrar empresa e conta **não libera a conta para movimentar**. A conta nasce "Em abertura", pode ficar incompleta e só passa a "Ativa" com a validação da empresa concluída e os poderes de pelo menos um Master confirmados **para aquela conta**. Parceiro ativo não substitui a validação da empresa, e a validação de um parceiro não vale em outro (RN-02). As regras e as dúvidas para o Tide estão na **H19.3** (RN-19.39 a RN-19.41, E19); a pessoa que já existe é reaproveitada, os poderes não.
+- **Ajuste 17 (cartão P117-PO-AJUSTE-17-DICIONARIO-EMPRESA-CONTA):** o cadastro grava **três registros separados**: empresa titular, conta e Master inicial (só a referência à pessoa e ao vínculo, sem copiar a pessoa). Cada campo, com significado, tipo, fonte, obrigatoriedade por etapa, validação, visibilidade e mudança, está no **SDD-01, 3.3.4** e no **SDD-03, seção 5**; as regras e as dúvidas para o Tide estão na **H19.3** (RN-19.42 a RN-19.44). Saldo, situação e protocolo não são informados no formulário. A lista da tela de contas de hoje (titular, agência, número, saldo) é de demonstração e **não** é a lista para abrir uma conta; por isso o item **e** abaixo (conta com agência e número digitados) fica **a conciliar** na dúvida de contratos da H19.3, sem mudança até a resposta.
 
 **Confirmação.**
 
@@ -255,6 +256,8 @@ Cada história tem **Cartão** (quem quer o quê e para quê), **Conversa** (o q
 - **f. Dado** a empresa nova, **quando** informo nome, CPF válido e e-mail do Master, **então** ele entra como "Convite enviado" com o tipo de acesso Master. (RN-01, RN-29)
 - **g. Dado** qualquer cadastro ou edição acima, **quando** concluo, **então** o histórico da retaguarda mostra quem fez, quando e o quê. (RN-25)
 - **h.** (Ajuste 01) **Dado** a empresa e a conta recém-cadastradas, **quando** a Sinergia ainda não concluiu a validação da empresa ou não confirmou os poderes do Master, **então** a conta aparece como "Em abertura" e nenhuma movimentação é aceita. (H19.3, RN-19.39 e RN-19.40)
+- **i.** (Ajuste 17) **Dado** o cadastro de uma empresa e de uma conta, **quando** o operador tenta informar saldo, situação ou protocolo, **então** o pedido é recusado e esses valores nascem pelo sistema (saldo 0, "Em abertura"). (H19.3, RN-19.43)
+- **j.** (Ajuste 17) **Dado** o Master indicado por um CPF que já existe, **quando** salvo, **então** vejo a referência à pessoa existente e nenhum dado dela é copiado para a conta. (RN-29, H19.3, RN-19.42)
 
 #### H14.3 Isolar os dados de cada parceiro
 
