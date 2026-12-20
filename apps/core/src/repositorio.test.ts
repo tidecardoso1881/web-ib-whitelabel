@@ -1,8 +1,11 @@
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { once } from 'node:events'
+import { existsSync } from 'node:fs'
+import { mkdtemp, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import pg from 'pg'
 import { afterAll, afterEach, beforeAll, describe, expect, test } from 'vitest'
+import { urlDoBancoDeTeste } from './banco-teste.ts'
 import { estadoSchema } from './estado.ts'
 import {
   EMPRESA_DO_COMETA,
@@ -18,6 +21,7 @@ import { ErroCore } from './erro.ts'
 import { aplicarMigracoes, lerMigracoes, PASTA_MIGRACOES, resumoDoSql } from './migracoes.ts'
 import { repositorioLocal } from './repositorio-arquivo.ts'
 import { repositorioPostgres } from './repositorio-postgres.ts'
+import { criarServidor } from './servidor.ts'
 import { suiteRepositorio, type FabricaRepositorio } from './repositorio-suite.ts'
 import type { Contexto } from './repositorio.ts'
 
@@ -120,7 +124,7 @@ test('J-12 os testes da jornada não leem a URL do banco do ambiente, só a de t
 test.runIf(!url && process.env.CI)(
   '[PG] o CI precisa de CORE_TESTE_DATABASE_URL (teste pulado não conta como aprovação)',
   () => {
-    throw new Error('CORE_TESTE_DATABASE_URL ausente no CI: os testes [PG] não rodaram.')
+    urlDoBancoDeTeste() // no CI sem a URL, lança o erro claro e o teste reprova
   },
 )
 
@@ -421,6 +425,144 @@ describe.skipIf(!url)('[PG] repositório em Postgres', () => {
       dono.query("UPDATE core.conta SET saldo_centavos = -1 WHERE id = 'atlas'"),
     ).rejects.toMatchObject({ code: '23514' })
   })
+
+  test('J-11: reiniciar o Core no mesmo Postgres mantém saldo, extrato, razão e chave, sem arquivo', async () => {
+    const dados = join(import.meta.dirname, '../.dados')
+    const fotoDados = async () => {
+      // Outros arquivos de teste criam e apagam `teste-*` aqui; o resto não pode aparecer nem mudar.
+      const nomes = await readdir(dados).catch(() => null)
+      if (nomes === null) return null
+      const itens = nomes.filter((nome) => !nome.startsWith('teste-')).sort()
+      return Promise.all(itens.map(async (nome) => [nome, (await stat(join(dados, nome))).mtimeMs]))
+    }
+    const antesDados = await fotoDados()
+
+    // Sobe um Core completo (pool, repositório e servidor HTTP) e devolve como derrubá-lo.
+    async function subir(restaurar: boolean) {
+      const pool = new pg.Pool({ connectionString: url, max: 4, options: '-c role=core_app' })
+      const repo = repositorioPostgres(pool, {
+        agora: () => agora,
+        ...(restaurar && { administracao: dono }),
+      })
+      if (restaurar) await repo.restaurar(preparo)
+      const servidor = criarServidor(repo, {
+        ambiente: 'demo',
+        autenticacao: 'aviso',
+        log: () => undefined,
+      })
+      servidor.listen(0, '127.0.0.1')
+      await once(servidor, 'listening')
+      const endereco = servidor.address()
+      if (!endereco || typeof endereco === 'string') throw new Error('Porta indisponível.')
+      const base = `http://127.0.0.1:${endereco.port}/core/v1`
+      return {
+        base,
+        derrubar: async () => {
+          servidor.close()
+          await once(servidor, 'close')
+          await pool.end()
+        },
+      }
+    }
+    const chamar = async (
+      base: string,
+      metodo: string,
+      rota: string,
+      chave?: string,
+      corpo?: unknown,
+    ) => {
+      const resposta = await fetch(base + rota, {
+        method: metodo,
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Parceiro': 'demo',
+          'X-Ator': 'operador:ana',
+          ...(chave && { 'Idempotency-Key': chave }),
+        },
+        ...(corpo !== undefined && { body: JSON.stringify(corpo) }),
+      })
+      return {
+        status: resposta.status,
+        repetida: resposta.headers.get('Idempotent-Replayed'),
+        corpo: (await resposta.json()) as unknown,
+      }
+    }
+    const leitura = async (base: string) => ({
+      atlas: await chamar(base, 'GET', '/contas/atlas'),
+      novaRota: await chamar(base, 'GET', '/contas/nova-rota'),
+      extratoAtlas: await chamar(base, 'GET', '/contas/atlas/lancamentos'),
+      extratoNovaRota: await chamar(base, 'GET', '/contas/nova-rota/lancamentos'),
+    })
+    const razao = async () => ({
+      lancamentos: (
+        await dono.query(
+          `SELECT id, operacao_id, conta_id, valor_centavos::text, saldo_apos_centavos::text,
+                  versao_conta, tipo, data_contabil::text
+           FROM core.lancamento WHERE parceiro_id = 'demo' ORDER BY conta_id, versao_conta`,
+        )
+      ).rows,
+      operacoes: (
+        await dono.query("SELECT count(*)::int AS n FROM core.operacao WHERE parceiro_id = 'demo'")
+      ).rows,
+      idempotencia: (await dono.query('SELECT count(*)::int AS n FROM core.idempotencia')).rows,
+      trilha: (await dono.query('SELECT count(*)::int AS n FROM core.trilha')).rows,
+    })
+
+    // Antes do reinício: ajuste e transferência interna (dois lançamentos) pelo HTTP.
+    const antes = await subir(true)
+    let leituraAntes: Awaited<ReturnType<typeof leitura>>
+    try {
+      const ajuste = await chamar(antes.base, 'POST', '/admin/ajustes', 'j11-ajuste', {
+        conta: 'atlas',
+        tipo: 'credito',
+        valorCentavos: 100000,
+        motivo: 'Crédito fictício QA',
+      })
+      expect(ajuste.status).toBe(201)
+      const transferencia = {
+        origem: 'atlas',
+        destino: 'nova-rota',
+        valorCentavos: 25000,
+        descricao: 'Transferência QA',
+      }
+      const primeira = await chamar(antes.base, 'POST', '/transferencias', 'j11-j07', transferencia)
+      expect(primeira.status).toBe(201)
+      expect(primeira.repetida).toBeNull()
+      leituraAntes = await leitura(antes.base)
+      expect(leituraAntes.extratoAtlas.status).toBe(200)
+      expect(leituraAntes.extratoAtlas.corpo).toEqual(
+        expect.arrayContaining([expect.objectContaining({ valor: -25000 })]),
+      )
+    } finally {
+      await antes.derrubar()
+    }
+    const razaoAntes = await razao()
+    expect(razaoAntes.lancamentos.length).toBeGreaterThanOrEqual(3)
+
+    // Reinício: servidor, repositório e pool novos, no MESMO banco, sem restaurar a semente.
+    const depois = await subir(false)
+    try {
+      expect(await leitura(depois.base)).toEqual(leituraAntes)
+      expect(await razao()).toEqual(razaoAntes)
+      // A chave de idempotência também sobreviveu: repetir devolve o original, sem lançamento novo.
+      const repetida = await chamar(depois.base, 'POST', '/transferencias', 'j11-j07', {
+        origem: 'atlas',
+        destino: 'nova-rota',
+        valorCentavos: 25000,
+        descricao: 'Transferência QA',
+      })
+      expect(repetida.status).toBe(201)
+      expect(repetida.repetida).toBe('true')
+      expect(await leitura(depois.base)).toEqual(leituraAntes)
+      expect((await razao()).lancamentos).toEqual(razaoAntes.lancamentos)
+    } finally {
+      await depois.derrubar()
+    }
+
+    // Sem fallback em arquivo: a pasta `.dados` não foi criada nem alterada.
+    expect(await fotoDados()).toEqual(antesDados)
+    expect(existsSync(join(dados, 'core.json'))).toBe(false)
+  }, 30_000)
 
   test('restaurar sem a conexão do dono responde nao_encontrado', async () => {
     const repo = repositorioPostgres(app)
