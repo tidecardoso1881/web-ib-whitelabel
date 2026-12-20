@@ -179,6 +179,43 @@ Fonte das decisões: o arquivo `handoff-retaguarda-E14-E15.md` (jornadas da reta
 - **c. Dado** nenhuma conta selecionada, **quando** olho o tema Limite de aprovação, **então** "Editar em lote" está desabilitado. (RN-19.20)
 - **d. Dado** uma mudança de alçada em lote, **quando** confirmo, **então** ela fica pendente de aprovação e só vale depois da última aprovação. (RN-19.21, RN-19.5)
 
+#### H19.5b Bloquear a conta por suspeita de fraude: só as saídas param
+
+_(Ajuste 12, decisão do Tide de 19/12/2026; cartão de execução P112-PO-AJUSTE-12-BLOQUEIO-FRAUDE; só documentação, nenhum bloqueio real é feito.)_
+
+**Cartão.** Como operador autorizado da Sinergia, quero bloquear uma conta PJ de movimento sob suspeita de fraude e depois desbloqueá-la, deixando registrado quem fez, quando, por quê e a mudança de situação, para que nada novo saia da conta enquanto a suspeita é analisada, sem barrar o dinheiro que ela receberia normalmente.
+
+**Conversa.**
+
+- SDD: **SDD-03** (estados da conta e bloqueios; regras C-71 a C-78, já escritas pelo cartão P112-PO-AJUSTE-12-BLOQUEIO-FRAUDE). Esta história só traz a regra para o lado do produto e da retaguarda.
+- **RN-19.46** **O que o bloqueio faz.** Na conta PJ de movimento ativa, o bloqueio operacional por suspeita de fraude impede **saídas novas** e **não** impede recebimentos normais, isto é, os créditos que seriam aceitos se a conta não estivesse bloqueada. Crédito que já seria recusado por outro motivo continua recusado. Fonte: Tide, Ajuste 12; SDD-03, C-73 e C-74.
+- **RN-19.47** **Evidência auditável.** O bloqueio e o desbloqueio registram, na retaguarda, **motivo (obrigatório), operador, data e hora e a mudança de situação** (de ativa para bloqueada, e de bloqueada para ativa). A linha do bloqueio nunca é apagada (RN-19.6). Fonte: Tide, Ajuste 12; SDD-03, C-72 e C-75.
+- **RN-19.48** **Não se confunde com outras travas.** O bloqueio por fraude é diferente de (1) ordem judicial, que trava um valor do saldo; (2) retenção do escrow, que segura o dinheiro até a liberação do acordo; e (3) revogação de vínculo do usuário, que tira o acesso da pessoa e não mexe na conta. Uma não substitui a outra. **Desbloquear a conta por fraude não elimina nenhuma delas** nem qualquer outra restrição vigente. Fonte: Tide, Ajuste 12; SDD-03, quadro de mecanismos e C-75.
+- **RN-19.49** **Limites do ajuste.** Não vale para ordens e devoluções obrigatórias (por exemplo, devolução de Pix por fraude ou erro e cumprimento de ordem judicial): este ajuste não diz que elas passam nem que são barradas. Não desfaz nem estorna pagamento já liquidado. Fonte: Tide, Ajuste 12; SDD-03, C-73 e C-76.
+- **RN-19.50** **Saída já em andamento: lacuna, sem cancelamento.** A documentação **não assume** que o bloqueio cancela uma saída que já começou. O que se sabe hoje: a que já debitou segue o fluxo normal; a pedida antes mas que só debitaria depois (agendamento, transferência esperando aprovação) é recusada na hora do débito, porque a conta já estava bloqueada. O que fazer além disso está em aberto (dúvida 5 abaixo). Fonte: SDD-03, C-76.
+- **RN-19.51** O cliente não vê a suspeita: vê só a recusa "Conta indisponível para movimentação.", igual a qualquer conta bloqueada. Motivo e evidências ficam só na retaguarda. Fonte: SDD-03, C-77.
+- **[dúvidas para o Tide]** O pedido não fechou estes pontos; até a resposta, vale a recomendação.
+  1. **Outras causas de bloqueio e conta já bloqueada por outro motivo.** Recomendação: na v1, uma causa por vez; se a conta já estiver bloqueada sem causa, a retaguarda desbloqueia e bloqueia de novo com a causa, e as duas mudanças ficam registradas.
+  2. **Quem bloqueia e quem desbloqueia.** Recomendação: operação financeira bloqueia sozinha (é urgente); o desbloqueio por fraude passa a pedir uma segunda pessoa quando existir o papel de segurança e fraude.
+  3. **Referência às evidências obrigatória?** Recomendação: opcional no bloqueio, obrigatória no desbloqueio.
+  4. **Ordens e devoluções obrigatórias com a conta bloqueada.** Recomendação: decidir com risco e jurídico, caso a caso; até lá nada muda.
+  5. **Saída em andamento.** Recomendação: não cancelar nada automaticamente; segurar também o que já debitou pede um ajuste próprio.
+  6. **O que o cliente vê e se há aviso obrigatório.** Recomendação: só "conta indisponível" e o caminho para falar com o banco, sem citar fraude; confirmar com jurídico e conformidade.
+  7. **Regras da operação real** (quem pode suspeitar, prazo máximo do bloqueio, comunicação a órgãos). Recomendação: tratar antes de qualquer uso em produção; marcar **verificar** na norma aplicável.
+
+**Confirmação.**
+
+- **a. Dado** uma conta PJ de movimento ativa com R$ 1.000,00 e um operador autorizado, **quando** ele bloqueia com motivo, **então** a conta fica bloqueada e a retaguarda registra motivo, operador, data e hora e "ativa → bloqueada". (RN-19.47)
+- **b. Dado** o bloqueio sem motivo, **quando** o operador confirma, **então** o sistema recusa. (RN-19.47)
+- **c. Dado** a conta bloqueada, **quando** chega um Pix ou transferência que seria aceito normalmente, **então** o crédito entra. (RN-19.46)
+- **d. Dado** a conta bloqueada, **quando** o cliente ou a retaguarda pede uma nova saída, **então** o Core recusa com "Conta indisponível para movimentação.", sem débito: saldo e extrato iguais aos de antes. (RN-19.46, RN-19.51)
+- **e. Dado** um crédito que seria recusado por outro motivo, **quando** a conta está bloqueada por fraude, **então** ele continua recusado, e o bloqueio não cria recusa nova de crédito. (RN-19.46)
+- **f. Dado** a conta bloqueada que também tem bloqueio judicial de valor, **quando** o operador a desbloqueia por fraude, **então** a conta volta a ativa, o bloqueio judicial continua e o disponível segue descontado; o desbloqueio registra motivo, operador, data e hora e "bloqueada → ativa". (RN-19.47, RN-19.48)
+- **g. Dado** um pagamento já liquidado antes do bloqueio, **quando** a conta é bloqueada, **então** ele continua liquidado, sem estorno. (RN-19.49)
+- **h. Dado** um agendamento feito antes do bloqueio, **quando** chega a hora do débito com a conta bloqueada, **então** ele é recusado; e a documentação deixa a lacuna de outros casos em andamento como dúvida em aberto, sem prometer cancelamento. (RN-19.50)
+- **i. Dado** um operador sem permissão, **quando** abre a conta, **então** o botão de bloquear não está disponível. (RN-19.4)
+- **j. Dado** o Logs aberto, **quando** consulto a conta, **então** vejo as linhas de bloqueio e de desbloqueio, sem edição e sem exclusão. (RN-19.6, RN-19.47)
+
 ### F19.6 · Operações de conta (existentes)
 
 #### H19.6 Ajustar o saldo de uma conta
