@@ -8,22 +8,22 @@ Este documento diz **o que é uma conta no core e como o cliente vê o dinheiro 
 
 Segue a ordem do `LEIA-ME.md` dos anexos: decisões do Tide no handoff e no E14/E15, depois a matriz, depois as ADRs. Onde a ADR-001 diverge do E14, vale o E14 (já anotado no SDD-00).
 
-| Fonte                                                   | O que vale dela aqui                                                                                                                                |
-| ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Tide, 18/12 (`LEIA-ME.md`)                              | Core em Node com TypeScript; um BFF só para IB web e app (o atributo de canal é `X-Canal`, SDD-00 2.1)                                              |
-| E14, RN-31 e resposta b de 18/12                        | Transacional › Extrato: **só Visualizar**; Conta › Tarifas: **só Visualizar**                                                                       |
-| E14, RN-33 e conversa da H14.12                         | Com Visualizar a pessoa "vê saldo, extrato e consultas, mas não executa"                                                                            |
-| E14, RN-40 e Q14.15 [aberto]                            | Multicontas fica fora da matriz: **só Master** até a Q14.15 responder                                                                               |
-| E14, RN-41 e Q14.14 [aberto]                            | Saldo no topo e nos cartões segue a Q14.14; até lá vale a D-08 do SDD-00                                                                            |
-| E14, Q14.5                                              | Identidade única por CPF; a pessoa vê **só as contas do parceiro do domínio**                                                                       |
-| E14, Q14.6 (c, d) e RN-27                               | Sinergia com acesso total, **motivo obrigatório** e trilha em toda leitura de dado de cliente                                                       |
-| E14, Q14.11                                             | Empresa suspensa: bloqueio depois do login; dado continua guardado e visível só na retaguarda                                                       |
-| E14, RN-05 e RN-25                                      | Nada de um parceiro aparece para outro; registros não se editam nem se apagam                                                                       |
-| Handoff, X2, X3, X4, X9                                 | Contas abertas pelo Onboarding da retaguarda; Gestão de contas com coluna Parceiro; **Tarifário dentro de Gestão de contas**; workflow de aprovação |
-| Handoff 4.4, passo 7 [proposta] e passo 6 do Onboarding | Mudança de tarifa passa pelo workflow (X9); a conta nova recebe o perfil de tarifa padrão do parceiro                                               |
-| ADR-001, 4.3 (multicontas)                              | O consolidado lê os vínculos da pessoa no mesmo parceiro e mostra **só as contas em que ela pode visualizar extrato**; o `usuario` sai do contrato  |
-| Matriz de permissões, 5.3, 5.8 e 6                      | Extrato: `lancamentos.listar`, `lancamentos.saldo`, comprovante; Tarifas: `tarifas.obter`, sem ação nem exportar                                    |
-| SDD-00                                                  | Tudo de base: P1 a P8, R-01 a R-23, roteiro 6.1, idempotência 6.2, erros 7, trilha 9, etapas F0 a F6                                                |
+| Fonte                                                   | O que vale dela aqui                                                                                                                                 |
+| ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tide, 18/12 (`LEIA-ME.md`)                              | Core em Node com TypeScript; um BFF só para IB web e app (o atributo de canal é `X-Canal`, SDD-00 2.1)                                               |
+| E14, RN-31 e resposta b de 18/12                        | Transacional › Extrato: **só Visualizar**; Conta › Tarifas: **só Visualizar**                                                                        |
+| E14, RN-33 e conversa da H14.12                         | Com Visualizar a pessoa "vê saldo, extrato e consultas, mas não executa"                                                                             |
+| E14, RN-40 e Q14.15 [aberto]                            | Multicontas fica fora da matriz: **só Master** até a Q14.15 responder                                                                                |
+| E14, RN-41 e Q14.14 [aberto]                            | Saldo no topo e nos cartões segue a Q14.14; até lá vale a D-08 do SDD-00                                                                             |
+| E14, Q14.5                                              | Identidade única por CPF; a pessoa vê **só as contas do parceiro do domínio**                                                                        |
+| E14, Q14.6 (c, d) e RN-27                               | Sinergia com acesso total, **motivo obrigatório** e trilha em toda leitura de dado de cliente                                                        |
+| E14, Q14.11                                             | Empresa suspensa: bloqueio depois do login; dado continua guardado e visível só na retaguarda                                                        |
+| E14, RN-05 e RN-25                                      | Nada de um parceiro aparece para outro; registros não se editam nem se apagam                                                                        |
+| Handoff, X2, X3, X4, X9                                 | Contas abertas pelo Onboarding da retaguarda; Gestão de contas com coluna Parceiro; **Tarifário dentro de Gestão de contas**; workflow de aprovação  |
+| Handoff 4.4, passo 7 [proposta] e passo 6 do Onboarding | Mudança de tarifa passa pelo workflow (X9); a conta nova recebe o perfil de tarifa padrão do parceiro, **na versão vigente na abertura** (Ajuste 07) |
+| ADR-001, 4.3 (multicontas)                              | O consolidado lê os vínculos da pessoa no mesmo parceiro e mostra **só as contas em que ela pode visualizar extrato**; o `usuario` sai do contrato   |
+| Matriz de permissões, 5.3, 5.8 e 6                      | Extrato: `lancamentos.listar`, `lancamentos.saldo`, comprovante; Tarifas: `tarifas.obter`, sem ação nem exportar                                     |
+| SDD-00                                                  | Tudo de base: P1 a P8, R-01 a R-23, roteiro 6.1, idempotência 6.2, erros 7, trilha 9, etapas F0 a F6                                                 |
 
 ---
 
@@ -233,17 +233,18 @@ Só `INSERT`. Serviço que não está na versão **não é cobrado** (C-17).
 
 Histórico de qual perfil vale para a conta. Só `INSERT`.
 
-| Coluna        | Tipo          | Regra                                                                  |
-| ------------- | ------------- | ---------------------------------------------------------------------- |
-| `conta_id`    | `text`        | FK composta (`conta_id`, `parceiro_id`) → `conta(id, parceiro_id)`     |
-| `parceiro_id` | `text`        | `NOT NULL`                                                             |
-| `desde`       | `date`        | `NOT NULL`                                                             |
-| `perfil_id`   | `text`        | `NOT NULL`; FK composta (`perfil_id`, `parceiro_id`) → `perfil_tarifa` |
-| `ator_id`     | `text`        | `NOT NULL`                                                             |
-| `motivo`      | `text`        | `NOT NULL`                                                             |
-| `criado_em`   | `timestamptz` | `NOT NULL DEFAULT now()`                                               |
+| Coluna          | Tipo          | Regra                                                                                                                                |
+| --------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `conta_id`      | `text`        | FK composta (`conta_id`, `parceiro_id`) → `conta(id, parceiro_id)`                                                                   |
+| `parceiro_id`   | `text`        | `NOT NULL`                                                                                                                           |
+| `desde`         | `date`        | `NOT NULL`                                                                                                                           |
+| `perfil_id`     | `text`        | `NOT NULL`; FK composta (`perfil_id`, `parceiro_id`) → `perfil_tarifa`                                                               |
+| `perfil_versao` | `integer`     | `NOT NULL`; FK (`perfil_id`, `perfil_versao`) → `perfil_tarifa_versao(perfil_id, versao)`; versão aplicada à conta (Ajuste 07, C-43) |
+| `ator_id`       | `text`        | `NOT NULL`                                                                                                                           |
+| `motivo`        | `text`        | `NOT NULL`                                                                                                                           |
+| `criado_em`     | `timestamptz` | `NOT NULL DEFAULT now()`                                                                                                             |
 
-PK (`conta_id`, `desde`). O perfil vigente da conta numa data `d` é o de maior `desde <= d`. A troca no mesmo dia é recusada pela PK (`409 conflito_versao`): troca-se uma vez por dia.
+PK (`conta_id`, `desde`). O perfil vigente da conta numa data `d` é o de maior `desde <= d`, **com a versão gravada nessa linha** (Ajuste 07, cartão P107-PO-AJUSTE-07-TARIFARIO-PADRAO): versão nova do perfil não entra sozinha na conta (C-44). A troca no mesmo dia é recusada pela PK (`409 conflito_versao`): troca-se uma vez por dia.
 
 #### `core.tarifa`
 
@@ -452,6 +453,7 @@ export const contaAdminSchema = contaCoreSchema.extend({
   abertaEm: z.iso.date(),
   encerradaEm: z.iso.date().nullable(),
   perfilTarifa: identificadorSchema,
+  perfilTarifaVersao: z.int().positive(), // Ajuste 07 (P107-PO-AJUSTE-07-TARIFARIO-PADRAO), C-43
   tarifasPendentes: z.int().nonnegative(),
 })
 export const aberturaContaCoreSchema = z.strictObject({
@@ -512,6 +514,7 @@ export const perfilTarifaCoreSchema = z.object({
 })
 export const trocaPerfilTarifaCoreSchema = z.strictObject({
   perfil: identificadorSchema,
+  versao: z.int().positive().optional(), // Ajuste 07, C-45: ausente = versão do perfil vigente em `desde`
   desde: z.iso.date(), // C-16
   motivo: textoSchema,
 })
@@ -534,6 +537,7 @@ export const isencaoTarifaCoreSchema = z.strictObject({ motivo: textoSchema })
 // O que o IB lê em Tarifas (o BFF converte para tarifasContaSchema, em reais).
 export const tarifasContaCoreSchema = z.object({
   perfil: identificadorSchema,
+  versao: z.int().positive(), // Ajuste 07, C-43: a versão aplicada à conta, não a mais nova do perfil
   pacote: z.object({
     nome: textoSchema,
     mensalidadeCentavos: centavosSchema.nonnegative(),
@@ -619,14 +623,14 @@ Numeradas como **C-NN** (contas) para não colidir com R-01 a R-23 do SDD-00, qu
 
 **Tarifas**
 
-- **C-15.** Uma versão nova de perfil de tarifa vale a partir de `vigenteDesde`, que tem de ser **depois de hoje** (data contábil do parceiro); senão `422 vigencia_invalida`. Não se muda tarifa com efeito no passado nem no dia corrente. Antecedência mínima para aumento: D3-08.
+- **C-15.** Uma versão nova de perfil de tarifa vale a partir de `vigenteDesde` **para as contas abertas ou trocadas para ela dali em diante**; conta que já existe continua na versão que tem (C-44, Ajuste 07). `vigenteDesde` tem de ser **depois de hoje** (data contábil do parceiro); senão `422 vigencia_invalida`. Não se muda tarifa com efeito no passado nem no dia corrente. Antecedência mínima para aumento: D3-08.
 - **C-16.** A troca de perfil de uma conta vale a partir de `desde`, também depois de hoje. Mudança no meio do mês: os usos a partir de `desde` seguem o perfil novo, e a contagem de gratuidades **continua** na competência (a cota não recomeça; o perfil novo diz só o limite).
-- **C-17.** Quando um módulo efetiva uma operação tarifável, ele chama, **na mesma transação e com a conta travada**, `registrarUso(tx, { conta, servico, origemOperacao })` (ou `origemBoleto` no lugar de `origemOperacao`, para a tarifa de boleto emitido do SDD-07; alinhamento de 19/12). A função: acha o perfil vigente da conta e a versão vigente dele na data contábil; se o serviço não está na versão, não grava nada; senão conta os usos do serviço na competência (`ordem = quantidade + 1`), marca `gratuita` se `ordem <= gratuitas_mes`, e grava a linha em `core.tarifa` com o valor da versão (0 se gratuita).
+- **C-17.** Quando um módulo efetiva uma operação tarifável, ele chama, **na mesma transação e com a conta travada**, `registrarUso(tx, { conta, servico, origemOperacao })` (ou `origemBoleto` no lugar de `origemOperacao`, para a tarifa de boleto emitido do SDD-07; alinhamento de 19/12). A função: acha a linha de `conta_perfil_tarifa` vigente na data contábil e usa o perfil **e a versão gravados nela** (Ajuste 07, C-43); se o serviço não está na versão, não grava nada; senão conta os usos do serviço na competência (`ordem = quantidade + 1`), marca `gratuita` se `ordem <= gratuitas_mes`, e grava a linha em `core.tarifa` com o valor da versão (0 se gratuita).
 - **C-18.** A **cobrança** de tarifa não acontece na transação do cliente: a linha de `core.tarifa` nasce pendente e o **cobrador** (tarefa do core, a cada minuto) cobra. Assim a transferência do cliente não trava a conta interna de tarifas e nunca falha por causa da tarifa. O cobrador, por conta, em ordem de `criada_em` (a mais antiga primeiro): trava a conta e `interna:{parceiro}:tarifas` (em ordem de id, SDD-00 6.1); se `valor <= disponível`, grava a operação `tarifa` (−valor na conta, +valor na interna, `canal = 'Tarifa'`, `tipo = 'Tarifa ' + nome do serviço`, `contraparte` = nome do parceiro, `descricao` = nome do serviço e competência) e a baixa `cobrada`; se não, **para naquela conta** (fila estrita: a mais antiga primeiro) e tenta no próximo ciclo. Ver D3-06 sobre cobrar em parte.
 - **C-19.** Conta `bloqueada` ainda paga tarifa (é débito do banco, não do cliente), sempre dentro do disponível. Conta `encerrada` não gera uso nem mensalidade, e o cobrador ignora tarifa dela (que não deveria existir, C-03).
 - **C-20.** Isentar: tarifa **pendente** ganha baixa `isentada` com motivo. Tarifa **cobrada** ganha uma operação `tarifa_devolucao` (+valor na conta, −valor na interna) e a resposta mostra a situação `isentada`; a baixa `cobrada` original fica (P4), e a situação derivada passa a considerar a devolução (`tarifa_id` na `operacao.pedido` da devolução; uma devolução só por tarifa, com UQ parcial em `operacao` sobre `pedido->>'tarifa'` onde `tipo = 'tarifa_devolucao'`). Isentar tarifa gratuita: `422 tarifa_gratuita`; isentar de novo: `409 tarifa_ja_isentada`. **Isenção automática (alinhamento de 19/12, SDD-05 R5-26):** quando a operação que gerou a tarifa é rejeitada ou devolvida pelo próprio sistema (por exemplo, Pix rejeitado pelo SPI), o módulo dono isenta na mesma transação da rejeição, com ator `sistema` e motivo fixo `"Operação rejeitada: <id>"`; a regra de pendente e cobrada acima vale igual.
 - **C-17a.** `tarifaPrevista(conta, servico)` (alinhamento de 19/12, pedido do SDD-05): função **só de leitura**, sem trava, que devolve `{ valorCentavos, gratuita, ordem }` que o próximo `registrarUso` gravaria agora (mesmo perfil, versão e contagem da C-17, contando as linhas com `origem_operacao_id` e com `origem_boleto_id`). Serve para mostrar a tarifa antes de confirmar; o valor gravado é sempre o da C-17 na efetivação.
-- **C-21.** Mensalidade: no dia `diaCobrancaMensalidade` da configuração do parceiro (padrão 1), a tarefa diária grava, para toda conta `ativa` ou `bloqueada` aberta antes do início da competência, uma linha `servico = 'mensalidade'`, `ordem_no_mes = 1`, com `mensalidade_centavos` da versão vigente no dia; a UQ garante uma por competência mesmo se a tarefa rodar duas vezes. Mensalidade 0 grava linha gratuita. Pró-rata e mês de abertura: D3-06.
+- **C-21.** Mensalidade: no dia `diaCobrancaMensalidade` da configuração do parceiro (padrão 1), a tarefa diária grava, para toda conta `ativa` ou `bloqueada` aberta antes do início da competência, uma linha `servico = 'mensalidade'`, `ordem_no_mes = 1`, com `mensalidade_centavos` da versão da conta no dia (a gravada em `conta_perfil_tarifa`, Ajuste 07); a UQ garante uma por competência mesmo se a tarefa rodar duas vezes. Mensalidade 0 grava linha gratuita. Pró-rata e mês de abertura: D3-06.
 
 **Acesso e Multicontas**
 
@@ -645,7 +649,7 @@ Numeradas como **C-NN** (contas) para não colidir com R-01 a R-23 do SDD-00, qu
 
 **Abertura**
 
-- **C-31.** Abrir: a empresa tem de existir no parceiro (`404 empresa_inexistente`); o perfil de tarifa informado, ou o `perfilPadrao` da configuração, tem de existir no parceiro e ter versão vigente hoje (`404 perfil_tarifa_inexistente`). Na mesma transação: `conta` (`situacao = 'em_abertura'`, conforme a C-33; `aberta_em` = hoje, saldo 0, versão 0), `conta_perfil_tarifa` com `desde` = hoje (exceção a C-16: na abertura vale no próprio dia), idempotência e trilha. Número: D3-11; número repetido na agência: `409 numero_em_uso`.
+- **C-31.** Abrir: a empresa tem de existir no parceiro (`404 empresa_inexistente`); o perfil de tarifa informado, ou o `perfilPadrao` da configuração, tem de existir no parceiro e ter versão vigente hoje (`404 perfil_tarifa_inexistente`). Na mesma transação: `conta` (`situacao = 'em_abertura'`, conforme a C-33; `aberta_em` = hoje, saldo 0, versão 0), `conta_perfil_tarifa` com `desde` = hoje e `perfil_versao` = a versão do perfil vigente hoje (exceção a C-16: na abertura vale no próprio dia; C-43), idempotência e trilha. Número: D3-11; número repetido na agência: `409 numero_em_uso`.
 
 **Condições para movimentar a conta PJ (Ajuste 01, decisão do Tide de 19/12/2026; cartão P101-PO-AJUSTE-01-ATIVACAO-CONTA; histórias H19.3 e H14.2)**
 
@@ -665,6 +669,13 @@ Numeradas como **C-NN** (contas) para não colidir com R-01 a R-23 do SDD-00, qu
 - **C-40.** **Nenhum modo dispensa as validações do Ajuste 01** (C-33): elas são conferidas no pedido direto (modo `um_operador`), na abertura da solicitação e de novo na aplicação (modo `dois_operadores`). Enquanto a solicitação não é aprovada, a conta fica `em_abertura` e não movimenta: o primeiro operador não consegue antecipar a ativação.
 - **C-41.** **Política registrada.** Com a conta travada, o core lê a opção vigente na mesma transação e grava qual política valeu: no modo `um_operador`, na trilha da ativação (`depois.politica = { modo: 'um_operador', configuracaoVersao }`); no modo `dois_operadores`, na própria solicitação (`politica_aplicada`, SDD-08 3.5) e na trilha que o aplicador grava, que traz também o primeiro operador (solicitante) e tem como ator o segundo.
 - **C-42.** **Mudar a opção não libera conta.** Enquanto houver `conta.ativar` aberta (pendente, reprovada ou desatualizada) para a conta, o pedido direto de ativação é recusado com `409 solicitacao_aberta_no_alvo`, **mesmo que a opção tenha sido desligada depois**; a solicitação segue com a política gravada (SDD-08, R-24). Ligar a opção não mexe em conta já ativa: vale para o próximo pedido de ativação. O destino das solicitações abertas quando a opção é desligada é dúvida para o Tide (SDD-08, D-14).
+
+**Tarifário padrão na abertura da conta PJ (Ajuste 07, decisão do Tide de 19/12/2026; cartão P107-PO-AJUSTE-07-TARIFARIO-PADRAO; história H19.3)**
+
+- **C-43.** Ao abrir a conta PJ, o core associa o **tarifário padrão vigente do parceiro** (`tarifas.perfilPadrao` da configuração, 4.3) e **grava a versão aplicada**: perfil e versão em `conta_perfil_tarifa` (3.4) e na trilha `conta.abrir` (8.1). A retaguarda e o IB mostram essa versão (`perfilTarifaVersao` e `versao`, 4.3). Nenhum valor de tarifa é definido aqui: valem os da versão cadastrada pelo parceiro.
+- **C-44.** **Mudar o padrão do parceiro não altera conta que já existe.** Publicar uma versão nova do perfil padrão, ou apontar o padrão para outro perfil, vale só para as contas abertas a partir da vigência da mudança. Exemplo: a conta A, aberta com o padrão na V1, continua na V1 depois que a V2 é publicada e entra em vigor; a conta B, aberta depois da vigência da V2, recebe a V2.
+- **C-45.** **Mudar o tarifário de uma conta existente é sempre um pedido explícito**, pelo fluxo de mudança de tarifa que já existe (C-16, rota `POST /admin/contas/{conta}/perfil-tarifa`, e o workflow X9 das fontes), inclusive para levar a conta à versão nova do mesmo perfil. Vale a partir de `desde` (depois de hoje), grava linha nova em `conta_perfil_tarifa` (só `INSERT`: a linha antiga fica como histórico) e a trilha `conta.perfil_tarifa.alterar` com perfil e versão de antes e de depois, quem pediu e o motivo. Sem `versao` no pedido, vale a versão do perfil vigente em `desde`; com `versao`, ela tem de estar vigente em `desde` (senão `422 vigencia_invalida`).
+- **C-46.** **Permissões e alçadas do usuário continuam no vínculo** (SDD-01 e SDD-02) e **não vêm junto com o tarifário**: abrir a conta no padrão não copia permissão nem alçada do parceiro. Os outros itens herdados do parceiro (modelos de conta e limites) **não são decididos por este ajuste**: seguem em aberto (D-10 do SDD-09 e D3-18).
 
 **Gerais**
 
@@ -731,13 +742,13 @@ Códigos que **já existem** e ganham uso novo: `422 conta_indisponivel` (C-01, 
 
 | `acao`                        | Quando                                                           | `alvo_tipo` / `alvo_id` | `antes` / `depois` (só o que mudou)                                                                                                                             |
 | ----------------------------- | ---------------------------------------------------------------- | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `conta.abrir`                 | C-31                                                             | `conta` / id            | `depois`: empresa, agência, número, modelo, perfil                                                                                                              |
+| `conta.abrir`                 | C-31                                                             | `conta` / id            | `depois`: empresa, agência, número, modelo, perfil e versão do perfil (C-43, Ajuste 07)                                                                         |
 | `conta.situacao.alterar`      | C-02                                                             | `conta` / id            | `situacao`; na ativação, `depois` traz também `referenciaEvidencias` (C-37) e `politica` (C-41; com segunda aprovação, também o solicitante e `solicitacao_id`) |
 | `bloqueio.criar`              | C-26                                                             | `bloqueio` / id         | `depois`: tipo, solicitado, bloqueado, referência; e `bloqueado_centavos` da conta                                                                              |
 | `bloqueio.liberar`            | C-28                                                             | `bloqueio` / id         | restante e `bloqueado_centavos` da conta                                                                                                                        |
 | `tarifa.perfil.criar`         | perfil novo                                                      | `perfil_tarifa` / id    | `depois`: nome e versão 1                                                                                                                                       |
 | `tarifa.perfil.versionar`     | versão nova                                                      | `perfil_tarifa` / id    | itens e mensalidade que mudaram, `vigente_desde`                                                                                                                |
-| `conta.perfil_tarifa.alterar` | C-16                                                             | `conta` / id            | perfil, `desde`                                                                                                                                                 |
+| `conta.perfil_tarifa.alterar` | C-16, C-45                                                       | `conta` / id            | perfil, versão (Ajuste 07), `desde`                                                                                                                             |
 | `tarifa.isentar`              | C-20                                                             | `tarifa` / id           | situação                                                                                                                                                        |
 | `operacao.efetivar`           | cobrança e devolução de tarifa (ator `sistema` na cobrança)      | `operacao` / id         | como no SDD-00                                                                                                                                                  |
 | `acesso_dado_cliente`         | toda leitura da retaguarda (contas, extrato, bloqueios, tarifas) | `conta` / id            | sem `antes`/`depois`; com `motivo`                                                                                                                              |
@@ -819,7 +830,7 @@ Formato Dado / Quando / Então. "[PG]" = exige Postgres; os outros rodam também
 - **TC-42.** [PG] **Dado** dois processos do cobrador ao mesmo tempo, **quando** rodam, **então** só um trabalha (trava consultiva) e nenhuma tarifa é cobrada duas vezes.
 - **TC-43.** **Dado** 10 TEDs da mesma conta ao mesmo tempo com 5 gratuitas no perfil, **quando** todas efetivam, **então** exatamente 5 linhas gratuitas e 5 cobradas, `ordem_no_mes` de 1 a 10 sem repetição.
 - **TC-44.** **Dado** a 31ª TED em 31/12 às 23h50 em São Paulo e a 1ª em 01/01 às 00h10, **quando** registram, **então** competências diferentes, e a de 01/01 tem `ordem_no_mes = 1`.
-- **TC-45.** **Dado** o perfil v1 com TED 850 e uma v2 com TED 900 vigente desde amanhã, **quando** a TED é feita hoje, **então** 850 e `perfil_versao = 1`; amanhã, 900 e `perfil_versao = 2`.
+- **TC-45.** **Dado** uma conta no perfil v1 com TED 850 e uma v2 com TED 900 vigente desde amanhã, **quando** a TED é feita hoje, **então** 850 e `perfil_versao = 1`; amanhã, **ainda 850 e `perfil_versao = 1`**: a conta só vai para a v2 por troca explícita (C-44 e C-45; antes do Ajuste 07 passava sozinha para a v2).
 - **TC-46.** **Dado** uma versão nova com `vigenteDesde` = hoje, **quando** enviada, **então** `422 vigencia_invalida`; com `versaoAtual` antiga, `409 conflito_versao`.
 - **TC-47.** **Dado** um serviço que não está na versão do perfil, **quando** é usado, **então** nenhuma linha em `tarifa`.
 - **TC-48.** **Dado** dia de cobrança 1 e 3 contas (ativa, bloqueada, encerrada), **quando** a tarefa diária roda em 01/01 duas vezes, **então** 2 mensalidades (ativa e bloqueada), uma por conta.
@@ -841,7 +852,7 @@ Formato Dado / Quando / Então. "[PG]" = exige Postgres; os outros rodam também
 
 ### Abertura e contrato
 
-- **TC-61.** **Dado** uma empresa do parceiro e o perfil padrão configurado, **quando** a retaguarda abre a conta sem `perfilTarifa`, **então** `201`, situação `em_abertura` (C-33; antes do Ajuste 01 era `ativa`), saldo 0, perfil = o padrão desde hoje, trilha `conta.abrir`.
+- **TC-61.** **Dado** uma empresa do parceiro e o perfil padrão configurado, **quando** a retaguarda abre a conta sem `perfilTarifa`, **então** `201`, situação `em_abertura` (C-33; antes do Ajuste 01 era `ativa`), saldo 0, perfil = o padrão desde hoje, na versão vigente hoje (C-43), trilha `conta.abrir` com perfil e versão.
 - **TC-62.** **Dado** uma empresa de outro parceiro, **quando** abre a conta, **então** `404 empresa_inexistente`.
 - **TC-63.** **Dado** a mesma chave K na abertura repetida, **quando** chega, **então** a mesma conta volta com `Idempotent-Replayed: true`, sem conta nova.
 - **TC-64.** **Dado** o registro `rotasCoreV1`, **quando** o OpenAPI é gerado, **então** todas as rotas da seção 4 estão nele, e o teste de conformidade (T-52 do SDD-00) passa para cada uma.
@@ -871,6 +882,14 @@ Formato Dado / Quando / Então. "[PG]" = exige Postgres; os outros rodam também
 - **TC-79.** **Dado** a opção ligada e uma `conta.ativar` pendente para a conta, **quando** chega um crédito, **então** `422 conta_indisponivel` (C-40: nada movimenta antes da segunda aprovação).
 - **TC-80.** **Dado** TC-79 e a opção desligada depois, **quando** o primeiro operador pede `ativa` direto, **então** `409 solicitacao_aberta_no_alvo` e a conta continua `em_abertura` (C-42).
 - **TC-81.** **Dado** TC-79, **quando** um segundo operador autorizado, diferente do primeiro, aprova a solicitação, **então** a conta fica `ativa` e a trilha tem esse operador como ator, o primeiro como solicitante, `solicitacao_id`, a referência e `politica = { modo: 'dois_operadores', … }` (C-41; SDD-08 T-52).
+
+### Tarifário padrão na abertura (Ajuste 07, cartão P107-PO-AJUSTE-07-TARIFARIO-PADRAO)
+
+- **TC-82.** **Dado** o perfil padrão do parceiro na V1, **quando** a retaguarda abre a conta A, **então** `conta_perfil_tarifa` de A traz o perfil padrão e `perfil_versao = 1`, e a trilha `conta.abrir` traz os dois (C-43).
+- **TC-83.** **Dado** TC-82 e a V2 do padrão publicada com vigência amanhã, **quando** chega a vigência da V2, **então** A continua na V1: tarifas e mensalidade de A usam a V1 e nenhuma linha nova aparece em `conta_perfil_tarifa` de A (C-44).
+- **TC-84.** **Dado** TC-83, **quando** a retaguarda abre a conta B depois da vigência da V2, **então** B recebe `perfil_versao = 2` (C-44).
+- **TC-85.** **Dado** A na V1, **quando** a retaguarda pede a troca de A para a V2 do mesmo perfil, com `desde` = amanhã e motivo, **então** `200`, uma linha nova em `conta_perfil_tarifa` (a da V1 fica), trilha `conta.perfil_tarifa.alterar` com versão 1 antes e 2 depois, ator e motivo; a partir de amanhã A usa a V2 (C-45).
+- **TC-86.** **Dado** A aberta no padrão, **quando** se leem as permissões e alçadas de um usuário de A, **então** são as do vínculo dele, sem nada copiado do tarifário nem do parceiro (C-46).
 
 ---
 
@@ -935,3 +954,4 @@ Nenhuma bloqueia E0 e E1. Cada uma traz a recomendação; até o Tide responder,
 - **D3-15 [aberto] Multicontas para Operador** (Q14.15). **Recomendação:** seguir a RN-40 (só Master) até a resposta; quando liberar para Operador, o core não muda (C-23 já filtra por `extrato.visualizar` em cada conta), só a conferência do BFF.
 - **D3-16 [aberto, dúvida para o Tide] Conta em abertura pode receber dinheiro?** (Ajuste 01, cartão P101-PO-AJUSTE-01-ATIVACAO-CONTA.) A decisão de 19/12 diz que não há movimentação real antes das validações. **Recomendação:** nem crédito nem débito (C-33), porque receber dinheiro de quem ainda não foi validado já é movimentação; o depósito inicial, se houver, entra depois da liberação. A lista de documentos e o enquadramento regulatório ficam com as dúvidas D-14 e D-15 do SDD-01; quem libera foi decidido no Ajuste 05 (C-36: o operador autorizado, sem segunda aprovação obrigatória na v1) e complementado no Ajuste 06 (C-39: o parceiro pode exigir segunda aprovação; desligada por padrão).
 - **D3-17 [aberto, dúvida para o Tide] Como se escreve a referência às evidências da ativação?** (Ajuste 05, cartão P105-PO-AJUSTE-05-OPERADOR-ATIVACAO; H19.3.) A decisão de 19/12 pede registrar a referência às evidências, sem dizer qual. **Recomendação:** texto livre curto (até 500 caracteres) dizendo onde estão as evidências conferidas (por exemplo, número do protocolo ou pasta do cadastro), sem copiar documento nem dado pessoal para a trilha. Isso **não define** quais documentos são obrigatórios: essa lista segue aberta (DR-20 do SDD-B3, D-14 do SDD-01).
+- **D3-18 [aberto, dúvida para o Tide] O que fica de fora do tarifário padrão** (Ajuste 07, cartão P107-PO-AJUSTE-07-TARIFARIO-PADRAO; H19.3). A decisão de 19/12 fechou só o tarifário (C-43 a C-46). Ficam abertos: (a) **modelos de conta e limites** que a conta herdaria do parceiro. **Recomendação:** decidir num ajuste próprio, com a mesma ideia (a conta guarda o que valia na abertura); até lá, seguem a D-10 do SDD-09. (b) **Conta aberta com um perfil escolhido, diferente do padrão.** **Recomendação:** mesma regra (guarda a versão da abertura e só muda por troca explícita), para a tarifa de um cliente nunca mudar sem pedido; até a resposta, as C-15, C-17 e C-43 a C-45 seguem a recomendação. (c) **Levar muitas contas para a versão nova de uma vez.** **Recomendação:** na v1, uma troca por conta (C-45); troca em lote, se o Tide quiser, vira um tipo de solicitação novo, com o aviso ao cliente da D3-08. Nenhum valor de tarifa é definido aqui.
