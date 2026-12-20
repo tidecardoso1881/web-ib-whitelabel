@@ -263,6 +263,7 @@ _Ajuste 13 do Tide, decisão de 19/12/2026. Cartão de execução: P113-PO-AJUST
 - **h. Dado** um pedido já aberto, **quando** tento registrar outro, **então** a tela recusa e leva ao pedido aberto; **dado** uma conta já encerrada, **então** a tela não oferece o pedido. (RN-19.52)
 - **i. Dado** um operador sem permissão de operação financeira, **quando** abre a conta, **então** não vê o botão de pedir encerramento. Sem pedido na conta, a tela diz "Esta conta não tem pedido de encerramento." (RN-19.4)
 - **j. Dado** a tela do pedido, **quando** navego só pelo teclado ou leitor de tela, **então** cada pendência é lida com nome, item e valor, e o estado (aberto, concluído, cancelado) não depende só de cor.
+
 #### H19.5b Bloquear a conta por suspeita de fraude: só as saídas param
 
 _(Ajuste 12, decisão do Tide de 19/12/2026; cartão de execução P112-PO-AJUSTE-12-BLOQUEIO-FRAUDE; só documentação, nenhum bloqueio real é feito.)_
