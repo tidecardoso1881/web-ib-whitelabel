@@ -13,6 +13,13 @@ import type {
   EstornoCore,
   NovaConfiguracaoParceiro,
 } from '@ib/contratos/core-fundacao'
+import type {
+  AberturaAceita,
+  Empresa,
+  Habilitacao,
+  NovaEmpresa,
+  VerificacaoEmpresa,
+} from './empresa.ts'
 import type { LinhaTrilha } from './estado.ts'
 import type { EntradaTrilha } from './trilha.ts'
 
@@ -62,6 +69,17 @@ export interface RepositorioParceiro {
     entrada: NovaConfiguracaoParceiro,
     contexto: Contexto,
   ): Promise<Resultado<ConfiguracaoParceiroVersao>>
+  /** Jornada PJ (P135). Nenhum destes métodos cria conta, número de conta ou lançamento. */
+  habilitar(motivo: string, contexto: Contexto): Promise<Resultado<Habilitacao>>
+  cadastrarEmpresa(entrada: NovaEmpresa, contexto: Contexto): Promise<Resultado<Empresa>>
+  empresa(id: string): Promise<Empresa>
+  verificarEmpresa(
+    id: string,
+    entrada: VerificacaoEmpresa,
+    contexto: Contexto,
+  ): Promise<Resultado<Empresa>>
+  /** Etapa restrita: pedir a abertura de conta. Só aceita com parceiro habilitado e empresa validada. */
+  pedirAbertura(id: string, contexto: Contexto): Promise<Resultado<AberturaAceita>>
 }
 
 export interface RepositorioCore {

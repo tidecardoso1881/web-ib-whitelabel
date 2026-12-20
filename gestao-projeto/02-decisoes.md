@@ -2,6 +2,19 @@
 
 Mais recentes no topo. "Tide" = decidido pelo Tide; "proposta aceita" = recomendação aprovada pelo Tide; "PM" = decisão de produto do PM dentro do que o Tide já definiu, que o Tide pode reverter; "pergunta aberta" = aguarda resposta do Tide.
 
+## 20/12/2026
+
+### Destino do dinheiro de um escrow vencido ou contestado (Tide, 20/12, pedido 10, D3-24)
+
+O Tide respondeu "Aceito a recomendação" e a recomendação do orquestrador passa a valer.
+
+- **Na v1 só existem duas saídas.**
+  - **A. Devolver ao depositante:** o prazo venceu sem a condição e ninguém contestou. Evidência: pedido do depositante, prova de que a condição não foi cumprida no prazo, nota da análise manual e aprovação de duas pessoas da Sinergia.
+  - **B. Liberar ao beneficiário:** só com a condição comprovada. Evidência: prova do cumprimento, aceite do depositante ou decisão formal, nota da análise e aprovação de duas pessoas da Sinergia.
+- **Ficam fora da v1:** **C. dividir** (exige acordo escrito das duas partes com os valores exatos) e **D. cumprir ordem externa** (exige documento oficial com número do processo e parecer do jurídico). **Qualquer contestação permanece retida** até haver C ou D.
+- **Toda saída é operação manual da Sinergia com dupla aprovação.** Não há saída automática de dinheiro. Quem propõe (papel "operação financeira") nunca é quem aprova. Motivo, responsável e evidência vão para a trilha.
+- **Consequência:** o SDD-03 (seção 3.9 e D3-24) e os épicos E19 e E17 precisam ser alinhados a esta decisão. Não foram alterados neste registro.
+
 ## 18/12/2026
 
 ### Pix no app: ordem das features (PM)
@@ -32,6 +45,19 @@ Pergunta aberta, sem regra inventada. A "sugestão do PM" não está decidida: v
 
 **Q7. O gráfico do Fluxo de caixa pode esperar a etapa 3?** O PM o colocou depois de enviar, receber e agendar (ver acima). Concorda? **Se não:** F6.A8 sobe para a etapa 1 e a etapa fica maior (esforço G).
 Mais recentes no topo. "Tide" = decidido pelo Tide; "proposta aceita" = recomendação aprovada pelo Tide; "proposta do PM" = recomendação que ainda espera o ok do Tide.
+
+## 20/12/2026
+
+### Conta PJ nasce pelo Fluxo B: pedido durável primeiro, conta depois da aprovação (Tide, 20/12)
+
+Decisão do Tide, nas palavras dele: "Fluxo B (recomendado)", do [comparativo do momento de criação da conta PJ](produto/comparativo-momento-criacao-conta-pj.md) (P129).
+
+- **Ao salvar, nasce só o pedido de abertura**, com ID próprio e durável. Ainda não existe conta.
+- **A conta nasce no Core Financeiro depois da aprovação**, em situação de **abertura (não movimenta)**. Ela só passa a movimentar depois de três coisas: a validação da empresa, os poderes do Master (R-35) e a liberação pela Sinergia.
+- **Aprovar não libera dinheiro.** A aprovação cria a conta em abertura; a liberação para movimentar é um passo à parte.
+- **O convite do Master só sai com a conta confirmada** no Core Financeiro.
+- **Motivo:** (1) o pedido durável evita conta duplicada, porque um novo salvamento reaproveita o mesmo ID de pedido; (2) não queima número de conta, porque o número só é gerado quando a conta nasce, depois da aprovação; (3) o convite só com conta confirmada evita convidar o Master para uma conta que não existe.
+- **Consequências (ajustes pedidos, em cartões do arquiteto):** o SDD-01, o SDD-03, o SDD-B3 e o ADR core-dois-servicos-de-para precisam ser ajustados ao fluxo B. Até lá, continuam como propostas e não valem como desenho aprovado neste ponto. Este registro não altera SDD nem ADR.
 
 ## 19/12/2026
 

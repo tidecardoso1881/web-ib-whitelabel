@@ -12,6 +12,7 @@ import {
   type RotaCore,
 } from '@ib/contratos/core-fundacao'
 import { textoOpenApiCore } from '@ib/contratos/openapi-core'
+import { rotasJornadaEmpresa } from './empresa.ts'
 import { ErroCore, detalhesDe } from './erro.ts'
 import {
   repositorioLocal,
@@ -60,7 +61,8 @@ function logPadrao(linha: LinhaLog) {
   if (process.env.CORE_LOG !== 'off') process.stdout.write(JSON.stringify(linha) + '\n')
 }
 
-const tabela = rotasCoreV1.map((rota: RotaCore) => ({
+// A jornada PJ (P135) ainda não está em `rotasCoreV1`: o servidor a soma à tabela até o arquiteto a registrar.
+const tabela = [...rotasCoreV1, ...rotasJornadaEmpresa].map((rota: RotaCore) => ({
   rota,
   regex: new RegExp(
     '^' + rota.caminho.replaceAll('.', '\\.').replace(/\{(\w+)\}/g, '(?<$1>[^/]+)') + '$',
@@ -312,6 +314,33 @@ export function criarServidor(
         return ok(await dono.configuracao())
       case 'admin.parceiros.configuracao.criar':
         return escrita(await dono.gravarConfiguracao(entrada as never, contexto))
+      case 'admin.parceiros.habilitar':
+        return escrita(await dono.habilitar((entrada as { motivo: string }).motivo, contexto))
+      case 'admin.empresas.cadastrar':
+        return escrita(await dono.cadastrarEmpresa(entrada as never, contexto))
+      case 'admin.empresas.obter':
+        return ok(await dono.empresa(parametros.empresa))
+      case 'admin.empresas.verificar':
+        return escrita(await dono.verificarEmpresa(parametros.empresa, entrada as never, contexto))
+      case 'admin.empresas.abertura':
+        try {
+          return escrita(await dono.pedirAbertura(parametros.empresa, contexto))
+        } catch (erro) {
+          // A etapa restrita recusada deixa rastro: quem pediu, qual empresa e por qual motivo.
+          if (erro instanceof ErroCore)
+            await repo
+              .registrarTrilha({
+                parceiro,
+                acao: 'empresa.abertura.recusar',
+                ator: contexto.ator,
+                canal,
+                requisicao: info.requisicao,
+                motivo,
+                depois: { empresa: parametros.empresa, erro: erro.erro },
+              })
+              .catch(() => undefined)
+          throw erro
+        }
       case 'admin.semente.restaurar':
         await repo.restaurar(contexto)
         return ok({ restaurada: true })
