@@ -8,22 +8,23 @@ Este documento diz **o que é uma conta no core e como o cliente vê o dinheiro 
 
 Segue a ordem do `LEIA-ME.md` dos anexos: decisões do Tide no handoff e no E14/E15, depois a matriz, depois as ADRs. Onde a ADR-001 diverge do E14, vale o E14 (já anotado no SDD-00).
 
-| Fonte                                                   | O que vale dela aqui                                                                                                                                 |
-| ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Tide, 18/12 (`LEIA-ME.md`)                              | Core em Node com TypeScript; um BFF só para IB web e app (o atributo de canal é `X-Canal`, SDD-00 2.1)                                               |
-| E14, RN-31 e resposta b de 18/12                        | Transacional › Extrato: **só Visualizar**; Conta › Tarifas: **só Visualizar**                                                                        |
-| E14, RN-33 e conversa da H14.12                         | Com Visualizar a pessoa "vê saldo, extrato e consultas, mas não executa"                                                                             |
-| E14, RN-40 e Q14.15 [aberto]                            | Multicontas fica fora da matriz: **só Master** até a Q14.15 responder                                                                                |
-| E14, RN-41 e Q14.14 [aberto]                            | Saldo no topo e nos cartões segue a Q14.14; até lá vale a D-08 do SDD-00                                                                             |
-| E14, Q14.5                                              | Identidade única por CPF; a pessoa vê **só as contas do parceiro do domínio**                                                                        |
-| E14, Q14.6 (c, d) e RN-27                               | Sinergia com acesso total, **motivo obrigatório** e trilha em toda leitura de dado de cliente                                                        |
-| E14, Q14.11                                             | Empresa suspensa: bloqueio depois do login; dado continua guardado e visível só na retaguarda                                                        |
-| E14, RN-05 e RN-25                                      | Nada de um parceiro aparece para outro; registros não se editam nem se apagam                                                                        |
-| Handoff, X2, X3, X4, X9                                 | Contas abertas pelo Onboarding da retaguarda; Gestão de contas com coluna Parceiro; **Tarifário dentro de Gestão de contas**; workflow de aprovação  |
-| Handoff 4.4, passo 7 [proposta] e passo 6 do Onboarding | Mudança de tarifa passa pelo workflow (X9); a conta nova recebe o perfil de tarifa padrão do parceiro, **na versão vigente na abertura** (Ajuste 07) |
-| ADR-001, 4.3 (multicontas)                              | O consolidado lê os vínculos da pessoa no mesmo parceiro e mostra **só as contas em que ela pode visualizar extrato**; o `usuario` sai do contrato   |
-| Matriz de permissões, 5.3, 5.8 e 6                      | Extrato: `lancamentos.listar`, `lancamentos.saldo`, comprovante; Tarifas: `tarifas.obter`, sem ação nem exportar                                     |
-| SDD-00                                                  | Tudo de base: P1 a P8, R-01 a R-23, roteiro 6.1, idempotência 6.2, erros 7, trilha 9, etapas F0 a F6                                                 |
+| Fonte                                                   | O que vale dela aqui                                                                                                                                          |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tide, 18/12 (`LEIA-ME.md`)                              | Core em Node com TypeScript; um BFF só para IB web e app (o atributo de canal é `X-Canal`, SDD-00 2.1)                                                        |
+| E14, RN-31 e resposta b de 18/12                        | Transacional › Extrato: **só Visualizar**; Conta › Tarifas: **só Visualizar**                                                                                 |
+| E14, RN-33 e conversa da H14.12                         | Com Visualizar a pessoa "vê saldo, extrato e consultas, mas não executa"                                                                                      |
+| E14, RN-40 e Q14.15 [aberto]                            | Multicontas fica fora da matriz: **só Master** até a Q14.15 responder                                                                                         |
+| E14, RN-41 e Q14.14 [aberto]                            | Saldo no topo e nos cartões segue a Q14.14; até lá vale a D-08 do SDD-00                                                                                      |
+| E14, Q14.5                                              | Identidade única por CPF; a pessoa vê **só as contas do parceiro do domínio**                                                                                 |
+| E14, Q14.6 (c, d) e RN-27                               | Sinergia com acesso total, **motivo obrigatório** e trilha em toda leitura de dado de cliente                                                                 |
+| E14, Q14.11                                             | Empresa suspensa: bloqueio depois do login; dado continua guardado e visível só na retaguarda                                                                 |
+| E14, RN-05 e RN-25                                      | Nada de um parceiro aparece para outro; registros não se editam nem se apagam                                                                                 |
+| Handoff, X2, X3, X4, X9                                 | Contas abertas pelo Onboarding da retaguarda; Gestão de contas com coluna Parceiro; **Tarifário dentro de Gestão de contas**; workflow de aprovação           |
+| Handoff 4.4, passo 7 [proposta] e passo 6 do Onboarding | Mudança de tarifa passa pelo workflow (X9); a conta nova recebe o perfil de tarifa padrão do parceiro, **na versão vigente na abertura** (Ajuste 07)          |
+| ADR-001, 4.3 (multicontas)                              | O consolidado lê os vínculos da pessoa no mesmo parceiro e mostra **só as contas em que ela pode visualizar extrato**; o `usuario` sai do contrato            |
+| Matriz de permissões, 5.3, 5.8 e 6                      | Extrato: `lancamentos.listar`, `lancamentos.saldo`, comprovante; Tarifas: `tarifas.obter`, sem ação nem exportar                                              |
+| SDD-00                                                  | Tudo de base: P1 a P8, R-01 a R-23, roteiro 6.1, idempotência 6.2, erros 7, trilha 9, etapas F0 a F6                                                          |
+| Tide, Ajuste 08 de 19/12 (E19/H19.3)                    | Escrow v1: só a **abertura**, com um modelo fixo de condição única, administrada pela Sinergia na retaguarda (C-47 a C-54; P108-PO-AJUSTE-08-ESCROW-ABERTURA) |
 
 ---
 
@@ -43,20 +44,23 @@ Que o cliente (IB web e app) e a Sinergia (retaguarda) vejam **o mesmo saldo e o
 6. Tarifário: perfis de tarifa versionados, perfil vigente por conta, catálogo de serviços tarifáveis, contagem de gratuidades, cobrança de tarifa avulsa e de mensalidade, tarifa pendente e isenção.
 7. Multicontas: consolidado das contas da mesma pessoa no mesmo parceiro.
 8. Abertura, bloqueio, desbloqueio e encerramento da conta pela retaguarda (só a parte do core; o Onboarding completo é do SDD-01).
+9. **Escrow v1, só a abertura** (Ajuste 08, cartão P108-PO-AJUSTE-08-ESCROW-ABERTURA; H19.3): conta de modelo `escrow` com um **acordo** de modelo fixo e condição única, guardado em campos estruturados e com versão (3.7, C-47 a C-54).
 
 ### Não entra (e onde fica)
 
-| Assunto                                                                                               | Onde                                                          |
-| ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| Empresa, pessoa, vínculo, sessão, troca de conta (`PUT /api/sessao/conta`), lista de contas da sessão | SDD-01                                                        |
-| Catálogo de permissões, `pode()`, Master e Operador, alçada                                           | SDD-02                                                        |
-| Lançamentos futuros (agendamentos), "agendado" no Multicontas, status `futuro` e `cancelado`          | SDD-04                                                        |
-| Transferência, Pix e boleto (quem **registra o uso** de um serviço tarifável)                         | SDD-04, SDD-05 e SDD de cobrança                              |
-| Limite de cheque especial (R-09 do SDD-00 continua: conta de cliente nunca fica negativa)             | fora desta versão                                             |
-| Transferência judicial do valor bloqueado para conta do juízo                                         | [aberto] D3-05                                                |
-| Exportação em CSV e PDF (montada no BFF ou no front a partir das páginas)                             | front e BFF                                                   |
-| Workflow de aprovação (quem aprova a mudança de tarifário)                                            | SDD da retaguarda (X9); o core grava só o que já foi aprovado |
-| Telas, código, migrações aplicadas, mudança em `packages/contratos`                                   | fora deste cartão                                             |
+| Assunto                                                                                                                | Onde                                                          |
+| ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Empresa, pessoa, vínculo, sessão, troca de conta (`PUT /api/sessao/conta`), lista de contas da sessão                  | SDD-01                                                        |
+| Catálogo de permissões, `pode()`, Master e Operador, alçada                                                            | SDD-02                                                        |
+| Lançamentos futuros (agendamentos), "agendado" no Multicontas, status `futuro` e `cancelado`                           | SDD-04                                                        |
+| Transferência, Pix e boleto (quem **registra o uso** de um serviço tarifável)                                          | SDD-04, SDD-05 e SDD de cobrança                              |
+| Limite de cheque especial (R-09 do SDD-00 continua: conta de cliente nunca fica negativa)                              | fora desta versão                                             |
+| Transferência judicial do valor bloqueado para conta do juízo                                                          | [aberto] D3-05                                                |
+| Exportação em CSV e PDF (montada no BFF ou no front a partir das páginas)                                              | front e BFF                                                   |
+| Workflow de aprovação (quem aprova a mudança de tarifário)                                                             | SDD da retaguarda (X9); o core grava só o que já foi aprovado |
+| Telas, código, migrações aplicadas, mudança em `packages/contratos`                                                    | fora deste cartão                                             |
+| Escrow: entrada do depósito, confirmação da condição, saída do dinheiro para o beneficiário ou de volta ao depositante | pedidos 09 e 10 do Tide (Ajuste 08 não define; D3-20)         |
+| Escrow: editor de regras, mais de uma condição, modelos criados pela tela                                              | fora da v1 (C-48)                                             |
 
 ---
 
@@ -80,15 +84,16 @@ O Master (RN-29) tem todas as caixas. O BFF corta o campo de saldo se a Q14.14 d
 
 Toda leitura de dado de cliente exige `X-Motivo` e grava trilha `acesso_dado_cliente` (Q14.6 d, R-17). O papel de cada operador é do SDD da retaguarda; aqui está o papel recomendado.
 
-| Operação                                     | Rota do core                                                                        | Papel recomendado                                      | Passa por workflow (X9)?               |
-| -------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------ | -------------------------------------- |
-| Listar e ver contas, saldo, extrato, tarifas | `GET /core/v1/admin/contas...`                                                      | Operador Sinergia                                      | não                                    |
-| Abrir conta                                  | `POST /core/v1/admin/contas`                                                        | Operador Sinergia (Onboarding, X2)                     | conforme o SDD-01                      |
-| Bloquear, desbloquear ou encerrar a conta    | `POST /core/v1/admin/contas/{conta}/situacao`                                       | papel "operação financeira" (D-09 do SDD-00)           | encerrar: sim [recomendação, D3-10]    |
-| Bloquear e liberar saldo                     | `POST /core/v1/admin/contas/{conta}/bloqueios` e `/admin/bloqueios/{id}/liberacoes` | papel "operação financeira" (D-09)                     | não (ordem judicial tem prazo) [D3-04] |
-| Criar perfil de tarifa e nova versão         | `POST /core/v1/admin/perfis-tarifa...`                                              | Operador Sinergia em Gestão de contas › Tarifário (X4) | **sim** (handoff 4.4, passo 7)         |
-| Trocar o perfil de tarifa de uma conta       | `POST /core/v1/admin/contas/{conta}/perfil-tarifa`                                  | idem                                                   | **sim** (idem)                         |
-| Isentar tarifa pendente ou cobrada           | `POST /core/v1/admin/tarifas/{id}/isencao`                                          | papel "operação financeira" (D-09)                     | [aberto] D3-09                         |
+| Operação                                              | Rota do core                                                                        | Papel recomendado                                      | Passa por workflow (X9)?                 |
+| ----------------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------ | ---------------------------------------- |
+| Listar e ver contas, saldo, extrato, tarifas          | `GET /core/v1/admin/contas...`                                                      | Operador Sinergia                                      | não                                      |
+| Abrir conta                                           | `POST /core/v1/admin/contas`                                                        | Operador Sinergia (Onboarding, X2)                     | conforme o SDD-01                        |
+| Registrar e corrigir o acordo escrow (só em abertura) | `GET` e `PUT /core/v1/admin/contas/{conta}/acordo-escrow`                           | Operador Sinergia (Onboarding, X2)                     | não; a ativação segue C-36 a C-42 (C-52) |
+| Bloquear, desbloquear ou encerrar a conta             | `POST /core/v1/admin/contas/{conta}/situacao`                                       | papel "operação financeira" (D-09 do SDD-00)           | encerrar: sim [recomendação, D3-10]      |
+| Bloquear e liberar saldo                              | `POST /core/v1/admin/contas/{conta}/bloqueios` e `/admin/bloqueios/{id}/liberacoes` | papel "operação financeira" (D-09)                     | não (ordem judicial tem prazo) [D3-04]   |
+| Criar perfil de tarifa e nova versão                  | `POST /core/v1/admin/perfis-tarifa...`                                              | Operador Sinergia em Gestão de contas › Tarifário (X4) | **sim** (handoff 4.4, passo 7)           |
+| Trocar o perfil de tarifa de uma conta                | `POST /core/v1/admin/contas/{conta}/perfil-tarifa`                                  | idem                                                   | **sim** (idem)                           |
+| Isentar tarifa pendente ou cobrada                    | `POST /core/v1/admin/tarifas/{id}/isencao`                                          | papel "operação financeira" (D-09)                     | [aberto] D3-09                           |
 
 "Passa por workflow" quer dizer (alinhamento de 19/12, regra do SDD-08): o BFF da retaguarda **abre uma solicitação** no core, e quem grava, depois da aprovação, é o **aplicador** do SDD-08, dentro do core, com o ator que aprovou por último e o motivo "Solicitação {numero}". A rota de escrita correspondente **sai do `rotasCoreV1`** e vira o serviço que o aplicador chama (como a configuração do parceiro, SDD-00 seção 8). Os tipos de solicitação que faltam no catálogo do SDD-08 (3.3) para as linhas "sim" acima (`tarifa.perfil.alterar`, `conta.perfil_tarifa.trocar`, `conta.encerrar`) entram lá no cartão de contratos deste SDD (E0); até entrarem, essas três escritas não têm rota (ver SDD-B3 DR-09).
 
@@ -297,10 +302,71 @@ Seguindo as partidas dobradas do SDD-00 (3.3), cada parceiro ganha a conta inter
 | Tabela                                                                                                                                           | `SELECT` | `INSERT` | `UPDATE`                                                                                          | `DELETE` |
 | ------------------------------------------------------------------------------------------------------------------------------------------------ | -------- | -------- | ------------------------------------------------------------------------------------------------- | -------- |
 | `bloqueio`, `bloqueio_liberacao`, `perfil_tarifa`, `perfil_tarifa_versao`, `perfil_tarifa_item`, `conta_perfil_tarifa`, `tarifa`, `tarifa_baixa` | sim      | sim      | **não**                                                                                           | **não**  |
-| `servico_tarifavel`                                                                                                                              | sim      | não      | não                                                                                               | não      |
+| `servico_tarifavel`, `modelo_acordo_escrow` (Ajuste 08)                                                                                          | sim      | não      | não                                                                                               | não      |
+| `acordo_escrow`, `acordo_escrow_versao` (Ajuste 08)                                                                                              | sim      | sim      | só `versao` de `acordo_escrow`                                                                    | **não**  |
 | `conta`                                                                                                                                          | sim      | sim      | só `saldo_centavos`, `versao`, `situacao`, `situacao_desde`, `bloqueado_centavos`, `encerrada_em` | **não**  |
 
 Cada tabela nova recebe a política `core_app_tudo` (P3a do SDD-00) até o SDD-01 trocá-la pela de `parceiro_id`.
+
+### 3.7 Escrow v1: o acordo da abertura (Ajuste 08, decisão do Tide de 19/12/2026; cartão P108-PO-AJUSTE-08-ESCROW-ABERTURA; história H19.3)
+
+**Em palavras simples:** a conta escrow guarda dinheiro de uma operação (por exemplo, uma compra) até que uma condição combinada aconteça. Na v1 só se **abre** a conta escrow, com um único modelo de acordo, fixo: **uma condição**, ligada a **uma operação**, com quem deposita, quem recebe, quanto, até quando e quem confirma. Tudo em campos próprios; a observação livre só explica. A conta escrow é uma conta PJ comum na abertura (mesmas validações e mesmo workflow) com o acordo junto. O que acontece com o dinheiro depois (entrada, confirmação, saída) é dos pedidos 09 e 10.
+
+#### `core.modelo_acordo_escrow` (catálogo da plataforma, igual para todos os parceiros)
+
+Lista fechada, gravada pela migração; não há tela nem rota para criar ou mudar modelo (sem editor de regras, C-48).
+
+| Coluna          | Tipo    | Regra                                                                                                       |
+| --------------- | ------- | ----------------------------------------------------------------------------------------------------------- |
+| `codigo`        | `text`  | PK parte 1; na v1 só `condicao_unica`                                                                       |
+| `versao`        | `int`   | PK parte 2; na v1 só `1`                                                                                    |
+| `campos`        | `jsonb` | lista dos campos obrigatórios desta versão (C-50); serve para a tela mostrar o que falta, não executa regra |
+| `vigente_desde` | `date`  | `NOT NULL`; o acordo novo usa a versão mais nova com `vigente_desde <= hoje`                                |
+
+Modelo ou versão nova entra **só por migração** (cartão próprio, decisão do Tide) e vale para acordos registrados depois; acordo que já existe guarda a versão com que foi registrado (C-49).
+
+#### `core.acordo_escrow`
+
+Um por conta escrow (UQ `conta_id`). Cabeçalho; os dados ficam nas versões.
+
+| Coluna          | Tipo          | Regra                                                                                                            |
+| --------------- | ------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `id`            | `text`        | PK                                                                                                               |
+| `parceiro_id`   | `text`        | `NOT NULL`                                                                                                       |
+| `conta_id`      | `text`        | `NOT NULL`, UQ; FK composta (`conta_id`, `parceiro_id`) → `conta`; a conta tem de ter `modelo = 'escrow'` (C-47) |
+| `modelo`        | `text`        | `NOT NULL`; FK (`modelo`, `modelo_versao`) → `modelo_acordo_escrow`                                              |
+| `modelo_versao` | `int`         | `NOT NULL`; gravada no registro e **nunca muda** (C-49)                                                          |
+| `versao`        | `int`         | `NOT NULL DEFAULT 1`; trava otimista (SDD-00 6.3); sobe a cada correção (C-51)                                   |
+| `criado_em`     | `timestamptz` | `NOT NULL DEFAULT now()`                                                                                         |
+
+UQ (`id`, `parceiro_id`), exigida pela FK composta de `acordo_escrow_versao` (mesmo padrão de `perfil_tarifa`).
+
+#### `core.acordo_escrow_versao`
+
+Só `INSERT`: cada correção feita enquanto a conta está em abertura grava uma linha nova; a anterior fica como histórico (P4). PK (`acordo_id`, `versao`). Os campos podem ficar vazios enquanto a proposta não termina (C-34); a ativação confere todos (C-50).
+
+| Coluna                   | Tipo          | O que é                                                                                               |
+| ------------------------ | ------------- | ----------------------------------------------------------------------------------------------------- |
+| `acordo_id`              | `text`        | FK composta (`acordo_id`, `parceiro_id`) → `acordo_escrow(id, parceiro_id)`                           |
+| `parceiro_id`            | `text`        | `NOT NULL`; isola as linhas por parceiro na RLS (aqui ficam nomes, CPF e CNPJ)                        |
+| `versao`                 | `int`         | `NOT NULL`, `CHECK (versao > 0)`; igual a `acordo_escrow.versao` quando gravada                       |
+| `operacao_referencia`    | `text`        | identificação da operação a que o acordo se liga (por exemplo, número do contrato), até 60 caracteres |
+| `operacao_descricao`     | `text`        | o que é a operação, em uma frase                                                                      |
+| `depositante_nome`       | `text`        | quem deposita                                                                                         |
+| `depositante_documento`  | `text`        | CPF (11 dígitos) ou CNPJ (14), só dígitos, com dígito verificador conferido                           |
+| `beneficiario_nome`      | `text`        | quem recebe, identificado **antes** da abertura                                                       |
+| `beneficiario_documento` | `text`        | CPF ou CNPJ, como acima                                                                               |
+| `valor_centavos`         | `bigint`      | `CHECK (valor_centavos > 0)`; valor combinado do acordo                                               |
+| `prazo`                  | `date`        | data limite para a condição acontecer (data contábil do parceiro)                                     |
+| `condicao_evento`        | `text`        | a condição única: o fato que tem de acontecer (por exemplo, "entrega das chaves"), até 200 caracteres |
+| `responsavel_papel`      | `text`        | `CHECK (responsavel_papel IN ('depositante','beneficiario','terceiro'))`                              |
+| `responsavel_nome`       | `text`        | pessoa autorizada a confirmar que a condição aconteceu                                                |
+| `responsavel_cpf`        | `text`        | CPF dessa pessoa, 11 dígitos                                                                          |
+| `observacao`             | `text`        | nulo; texto livre de até 1000 caracteres que **só explica**: nenhuma regra lê este campo (C-48)       |
+| `ator`, `motivo`         | `text`        | `NOT NULL`; quem gravou esta versão e por quê                                                         |
+| `criado_em`              | `timestamptz` | `NOT NULL DEFAULT now()`                                                                              |
+
+A empresa titular é a da conta (`conta.empresa_id`) e o parceiro é o da conta (`conta.parceiro_id`); o acordo não repete esses dados. Índice: (`parceiro_id`, `conta_id`).
 
 ---
 
@@ -333,7 +399,9 @@ Leitura exige `X-Acesso` ou `X-Motivo` (senão `400 motivo_obrigatorio`; regras 
 | `GET /core/v1/admin/contas`                           | consulta: proposta `filtrosContasAdminSchema`                                                   | `200` proposta `paginaContasAdminSchema`                                        | 400, 401                                                                                                                                                                                       | `GET /core/admin/contas` (sem filtro, devolve tudo) |
 | `GET /core/v1/admin/contas/{conta}`                   | —                                                                                               | `200` proposta `contaAdminSchema`                                               | 401, 404                                                                                                                                                                                       | não existe                                          |
 | `GET /core/v1/admin/contas/{conta}/extrato`           | igual à rota do IB                                                                              | igual à rota do IB                                                              | igual                                                                                                                                                                                          | não existe                                          |
-| `POST /core/v1/admin/contas`                          | proposta `aberturaContaCoreSchema`                                                              | `201` proposta `contaAdminSchema`                                               | 400, 401, 404 `empresa_inexistente`, 404 `perfil_tarifa_inexistente`, 409 `numero_em_uso`, 409 `chave_em_uso`                                                                                  | não existe (só semente)                             |
+| `POST /core/v1/admin/contas`                          | proposta `aberturaContaCoreSchema`                                                              | `201` proposta `contaAdminSchema`                                               | 400, 401, 404 `empresa_inexistente`, 404 `perfil_tarifa_inexistente`, 409 `numero_em_uso`, 409 `chave_em_uso`, 422 `acordo_so_em_escrow` e 422 `titular_igual_parceiro` (C-47; Ajuste 08)      | não existe (só semente)                             |
+| `GET /core/v1/admin/contas/{conta}/acordo-escrow`     | —                                                                                               | `200` proposta `acordoEscrowCoreSchema` (versão atual e o que falta, C-50)      | 401, 404 `conta_inexistente`, 404 `acordo_inexistente`                                                                                                                                         | não existe (Ajuste 08)                              |
+| `PUT /core/v1/admin/contas/{conta}/acordo-escrow`     | proposta `registroAcordoEscrowCoreSchema` (`versaoAtual` ausente só no primeiro registro)       | `200` proposta `acordoEscrowCoreSchema`                                         | 400, 401, 404, 409 `conflito_versao`, 409 `acordo_fechado` (C-51), 422 `acordo_so_em_escrow`, 422 `titular_igual_parceiro`                                                                     | não existe (Ajuste 08)                              |
 | `POST /core/v1/admin/contas/{conta}/situacao`         | proposta `situacaoContaCoreSchema`                                                              | `200` proposta `contaAdminSchema`                                               | 400, 401, 404, 409 `situacao_invalida`, 422 `conta_com_pendencias`, 422 `ativacao_pendente` (C-33), 422 `segunda_aprovacao_exigida` e 409 `solicitacao_aberta_no_alvo` (C-39, C-42; Ajuste 06) | não existe                                          |
 | `GET /core/v1/admin/contas/{conta}/bloqueios`         | consulta opcional `abertos=true`                                                                | `200` proposta `bloqueioCoreSchema[]`                                           | 401, 404                                                                                                                                                                                       | não existe                                          |
 | `POST /core/v1/admin/contas/{conta}/bloqueios`        | proposta `novoBloqueioCoreSchema`                                                               | `201` proposta `bloqueioCoreSchema`                                             | 400, 401, 404, 409 `chave_em_uso`, 422 `conta_indisponivel`                                                                                                                                    | não existe                                          |
@@ -464,6 +532,8 @@ export const aberturaContaCoreSchema = z.strictObject({
   perfilTarifa: identificadorSchema.optional(), // ausente = tarifas.perfilPadrao da configuração do parceiro
   agencia: identificadorSchema.optional(), // ausente = banco.agenciaPadrao
   numero: identificadorSchema.optional(), // ausente = o core gera (D3-11)
+  // Ajuste 08 (P108-PO-AJUSTE-08-ESCROW-ABERTURA), C-47: só com modelo 'escrow'; pode vir incompleto (C-50).
+  acordoEscrow: dadosAcordoEscrowRascunhoSchema.optional(),
 })
 export const situacaoContaCoreSchema = z.strictObject({
   situacao: situacaoContaSchema,
@@ -482,6 +552,49 @@ export const filtrosContasAdminSchema = z.strictObject({
   tamanho: z.int().positive().max(200).optional(),
 })
 export const paginaContasAdminSchema = paginaSchema(contaAdminSchema)
+
+// Escrow v1 (3.7). Ajuste 08 (P108-PO-AJUSTE-08-ESCROW-ABERTURA), C-47 a C-54.
+// Declarado antes de aberturaContaCoreSchema no arquivo real.
+export const modeloAcordoEscrowSchema = z.enum(['condicao_unica']) // lista fechada; sem editor (C-48)
+const documentoSchema = z.string().regex(/^(\d{11}|\d{14})$/) // CPF ou CNPJ, só dígitos; DV conferido no core
+export const dadosAcordoEscrowSchema = z.strictObject({
+  operacao: z.strictObject({
+    referencia: z.string().trim().min(1).max(60),
+    descricao: textoSchema,
+  }),
+  depositante: z.strictObject({ nome: textoSchema, documento: documentoSchema }),
+  beneficiario: z.strictObject({ nome: textoSchema, documento: documentoSchema }),
+  valorCentavos: centavosPositivosSchema,
+  prazo: z.iso.date(),
+  condicao: z.strictObject({ evento: z.string().trim().min(1).max(200) }), // uma só condição
+  responsavel: z.strictObject({
+    papel: z.enum(['depositante', 'beneficiario', 'terceiro']),
+    nome: textoSchema,
+    cpf: z.string().regex(/^\d{11}$/),
+  }),
+  observacao: z.string().trim().max(1000).optional(), // só explica; nenhuma regra lê (C-48)
+})
+// Rascunho: a proposta em abertura pode ser salva sem todos os campos (C-34, C-50).
+// O zod 4 não tem deepPartial: o cartão E0 escreve à mão a versão com cada campo e subcampo opcional.
+export const dadosAcordoEscrowRascunhoSchema = dadosAcordoEscrowSchema.partial()
+export const registroAcordoEscrowCoreSchema = z.strictObject({
+  versaoAtual: z.int().positive().optional(), // trava otimista; ausente só no primeiro registro
+  dados: dadosAcordoEscrowRascunhoSchema,
+  motivo: textoSchema,
+})
+export const acordoEscrowCoreSchema = z.object({
+  id: identificadorSchema,
+  conta: identificadorSchema,
+  empresa: identificadorSchema, // titular: a empresa da conta
+  parceiro: identificadorSchema,
+  modelo: modeloAcordoEscrowSchema,
+  modeloVersao: z.int().positive(), // gravada no registro; não muda (C-49)
+  versao: z.int().positive(),
+  dados: dadosAcordoEscrowRascunhoSchema,
+  faltando: z.array(z.string()), // caminhos dos campos obrigatórios vazios (C-50); [] = completo
+  fechado: z.boolean(), // true depois que a conta sai de em_abertura (C-51)
+  atualizadoEm: z.iso.datetime({ offset: true }),
+})
 
 // Tarifário (3.4).
 export const itemTarifaCoreSchema = z.strictObject({
@@ -677,6 +790,17 @@ Numeradas como **C-NN** (contas) para não colidir com R-01 a R-23 do SDD-00, qu
 - **C-45.** **Mudar o tarifário de uma conta existente é sempre um pedido explícito**, pelo fluxo de mudança de tarifa que já existe (C-16, rota `POST /admin/contas/{conta}/perfil-tarifa`, e o workflow X9 das fontes), inclusive para levar a conta à versão nova do mesmo perfil. Vale a partir de `desde` (depois de hoje), grava linha nova em `conta_perfil_tarifa` (só `INSERT`: a linha antiga fica como histórico) e a trilha `conta.perfil_tarifa.alterar` com perfil e versão de antes e de depois, quem pediu e o motivo. Sem `versao` no pedido, vale a versão do perfil vigente em `desde`; com `versao`, ela tem de estar vigente em `desde` (senão `422 vigencia_invalida`).
 - **C-46.** **Permissões e alçadas do usuário continuam no vínculo** (SDD-01 e SDD-02) e **não vêm junto com o tarifário**: abrir a conta no padrão não copia permissão nem alçada do parceiro. Os outros itens herdados do parceiro (modelos de conta e limites) **não são decididos por este ajuste**: seguem em aberto (D-10 do SDD-09 e D3-18).
 
+**Escrow v1: abertura com modelo fixo (Ajuste 08, decisão do Tide de 19/12/2026; cartão P108-PO-AJUSTE-08-ESCROW-ABERTURA; história H19.3)**
+
+- **C-47.** **Conta escrow é uma conta PJ com acordo.** Na v1, além da conta de movimento, a Sinergia abre na retaguarda (back-office único) a conta de `modelo = 'escrow'`, com **um acordo** (3.7). A empresa titular é a da conta e o parceiro é o da conta, e os dois têm de ser **distintos**: o CNPJ da empresa titular não pode ser o do parceiro (`422 titular_igual_parceiro`). Acordo em conta `movimento` é recusado (`422 acordo_so_em_escrow`). A conta escrow nasce `em_abertura` e passa por **tudo** o que vale para a conta PJ: C-31 (abertura), C-33 e C-34 (validação da empresa e poderes do Master), C-36 a C-42 (quem ativa e segunda aprovação parametrizável) e C-43 a C-46 (tarifário padrão com versão). Nada disso é dispensado nem trocado por outra regra.
+- **C-48.** **Modelo fixo, condição única.** O único modelo é `condicao_unica`: uma operação, um depositante, um beneficiário identificado antes da abertura, um valor, um prazo, **uma** condição e um responsável autorizado a confirmar que ela aconteceu. Os dados ficam em **campos próprios** (3.7). A `observacao` é texto livre que **só explica**: nenhuma regra do core lê esse campo. **Não há editor de regras genérico**, nem mais de uma condição, nem modelo criado pela tela.
+- **C-49.** **Versão registrada.** O acordo grava o modelo e a versão do modelo com que foi registrado (`modelo`, `modelo_versao`) e não muda isso depois. Uma versão nova do modelo, ou um modelo novo, só entra por migração e vale para acordos registrados depois; **acordo já aberto continua na versão dele**.
+- **C-50.** **Campos essenciais ausentes impedem concluir a abertura.** Enquanto a conta está `em_abertura`, a proposta pode ser salva com o acordo incompleto (como a C-34). Para concluir, isto é, passar a `ativa` (pedido direto no modo `um_operador`, abertura da `conta.ativar` e aplicação dela no modo `dois_operadores`), o core confere, com a conta travada e junto com a C-33, que o acordo existe e que **todos** os campos obrigatórios da versão do modelo estão preenchidos: operação (referência e descrição), depositante (nome e documento), beneficiário (nome e documento), valor maior que zero, prazo **depois de hoje**, condição e responsável (papel, nome e CPF). Faltando algum: `422 ativacao_pendente` com `detalhes` contendo `acordo_escrow` e a lista dos campos que faltam, e a situação não muda. A `observacao` não é obrigatória.
+- **C-51.** **Acordo só se corrige em abertura.** Enquanto a conta está `em_abertura`, cada correção pelo `PUT .../acordo-escrow` (que traz o acordo inteiro, não só o que mudou) grava uma **versão nova** do acordo (só `INSERT`, com ator e motivo; a anterior fica), com trava otimista (`409 conflito_versao`). Depois que a conta sai de `em_abertura`, o acordo fica **fechado**: qualquer mudança é `409 acordo_fechado`. Como mudar um acordo já ativo é D3-21.
+- **C-52.** **Sem fluxo novo de aprovação.** Registrar e corrigir o acordo não abre solicitação do SDD-08; a aprovação que existe é a da ativação da conta (C-36 a C-42), que agora também confere o acordo (C-50).
+- **C-53.** **A abertura não movimenta dinheiro.** Este ajuste define só a abertura. Depósito, confirmação da condição, liberação ao beneficiário, devolução ao depositante e o que acontece no fim do prazo **não** são definidos aqui (pedidos 09 e 10; D3-20). Até lá, a conta escrow ativa segue a C-01 como qualquer conta, e nenhuma regra do core usa o valor, o prazo ou o responsável para mover dinheiro.
+- **C-54.** **Não libera produção.** Como a C-38, isto é decisão de produto para a v1 e não dispensa exigência regulatória, contratual ou de conformidade aplicável a escrow (D3-22).
+
 **Gerais**
 
 - **C-32.** Toda leitura do IB e da retaguarda passa pelo repositório escopado (R-17); nenhuma consulta de extrato, tarifa ou bloqueio roda sem `parceiro_id` e `conta_id` no `WHERE`.
@@ -688,18 +812,19 @@ Numeradas como **C-NN** (contas) para não colidir com R-01 a R-23 do SDD-00, qu
 
 Vale o roteiro 6.1 do SDD-00 (transação `READ COMMITTED`, `SELECT ... FOR UPDATE` em ordem crescente de id, `lock_timeout` 2 s, até 3 repetições em impasse, `503 tente_novamente`). O que este SDD acrescenta:
 
-| Operação                   | Contas travadas (em ordem de id)                                         | Escopo da idempotência                                      | Observação                                                                                                                               |
-| -------------------------- | ------------------------------------------------------------------------ | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| Abrir conta                | nenhuma (conta nova); a UQ de número resolve a corrida                   | `admin.contas.abrir`                                        | número repetido entre duas aberturas simultâneas: a segunda leva `409 numero_em_uso`                                                     |
-| Mudar situação             | a conta                                                                  | `admin.contas.situacao`                                     | encerrar confere C-03 com a trava                                                                                                        |
-| Bloquear                   | a conta                                                                  | `admin.bloqueios.criar`                                     | o `min(solicitado, disponível)` é calculado com a trava (C-26)                                                                           |
-| Liberar                    | a conta do bloqueio                                                      | `admin.bloqueios.liberar`                                   | duas liberações simultâneas do mesmo bloqueio: a trava da conta as serializa; a segunda vê o restante novo                               |
-| Nova versão de perfil      | nenhuma conta; trava otimista `versaoAtual` + PK (`perfil_id`, `versao`) | `admin.perfis_tarifa.versao`                                | igual à configuração do parceiro (SDD-00 6.3)                                                                                            |
-| Trocar perfil da conta     | a conta                                                                  | `admin.contas.perfil_tarifa`                                | PK (`conta_id`, `desde`) recusa duas trocas no mesmo dia                                                                                 |
-| Isentar tarifa             | a conta (e `interna:{p}:tarifas` se já foi cobrada)                      | `admin.tarifas.isentar`                                     | PK de `tarifa_baixa` e UQ da devolução recusam a segunda                                                                                 |
-| `registrarUso` (C-17)      | **já travada** pelo módulo chamador                                      | a do chamador                                               | a contagem `ordem_no_mes` é feita com a conta travada; a UQ (`conta_id`, `servico`, `competencia`, `ordem_no_mes`) é a rede de segurança |
-| Cobrador de tarifas (C-18) | a conta e `interna:{p}:tarifas`                                          | não usa HTTP; a PK de `tarifa_baixa` garante cobrar uma vez | uma instância só do cobrador por vez, com `pg_try_advisory_lock` (é trava, não regra; cabe em P1). Lote de até 500 tarifas por ciclo     |
-| Mensalidade (C-21)         | nenhuma (só `INSERT` em `tarifa`)                                        | a UQ de `tarifa`                                            | rodar duas vezes no mesmo dia não duplica                                                                                                |
+| Operação                                   | Contas travadas (em ordem de id)                                         | Escopo da idempotência                                      | Observação                                                                                                                               |
+| ------------------------------------------ | ------------------------------------------------------------------------ | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Abrir conta                                | nenhuma (conta nova); a UQ de número resolve a corrida                   | `admin.contas.abrir`                                        | número repetido entre duas aberturas simultâneas: a segunda leva `409 numero_em_uso`                                                     |
+| Mudar situação                             | a conta                                                                  | `admin.contas.situacao`                                     | encerrar confere C-03 com a trava                                                                                                        |
+| Bloquear                                   | a conta                                                                  | `admin.bloqueios.criar`                                     | o `min(solicitado, disponível)` é calculado com a trava (C-26)                                                                           |
+| Liberar                                    | a conta do bloqueio                                                      | `admin.bloqueios.liberar`                                   | duas liberações simultâneas do mesmo bloqueio: a trava da conta as serializa; a segunda vê o restante novo                               |
+| Nova versão de perfil                      | nenhuma conta; trava otimista `versaoAtual` + PK (`perfil_id`, `versao`) | `admin.perfis_tarifa.versao`                                | igual à configuração do parceiro (SDD-00 6.3)                                                                                            |
+| Trocar perfil da conta                     | a conta                                                                  | `admin.contas.perfil_tarifa`                                | PK (`conta_id`, `desde`) recusa duas trocas no mesmo dia                                                                                 |
+| Isentar tarifa                             | a conta (e `interna:{p}:tarifas` se já foi cobrada)                      | `admin.tarifas.isentar`                                     | PK de `tarifa_baixa` e UQ da devolução recusam a segunda                                                                                 |
+| `registrarUso` (C-17)                      | **já travada** pelo módulo chamador                                      | a do chamador                                               | a contagem `ordem_no_mes` é feita com a conta travada; a UQ (`conta_id`, `servico`, `competencia`, `ordem_no_mes`) é a rede de segurança |
+| Cobrador de tarifas (C-18)                 | a conta e `interna:{p}:tarifas`                                          | não usa HTTP; a PK de `tarifa_baixa` garante cobrar uma vez | uma instância só do cobrador por vez, com `pg_try_advisory_lock` (é trava, não regra; cabe em P1). Lote de até 500 tarifas por ciclo     |
+| Mensalidade (C-21)                         | nenhuma (só `INSERT` em `tarifa`)                                        | a UQ de `tarifa`                                            | rodar duas vezes no mesmo dia não duplica                                                                                                |
+| Registrar ou corrigir acordo escrow (C-51) | a conta                                                                  | `admin.contas.acordo_escrow`                                | trava otimista `versaoAtual` + PK (`acordo_id`, `versao`); a trava da conta serializa com a ativação, que confere o acordo (C-50)        |
 
 **Leituras não travam** (SDD-00 6.1). O extrato e o saldo leem a fotografia confirmada; para a página e os totais saírem da mesma fotografia, a consulta do extrato roda numa transação `REPEATABLE READ, READ ONLY` (contagem, somas, saldos inicial e final e a página).
 
@@ -724,11 +849,15 @@ Formato e códigos do SDD-00 (seção 7) continuam. Códigos novos deste SDD:
 | 409  | `bloqueio_encerrado`        | Este bloqueio já foi liberado.                                          | C-28                                                    | só retaguarda               |
 | 409  | `tarifa_ja_isentada`        | Esta tarifa já foi isentada.                                            | C-20                                                    | só retaguarda               |
 | 422  | `conta_com_pendencias`      | A conta tem pendências e não pode ser encerrada.                        | C-03 (com `detalhes`)                                   | só retaguarda               |
-| 422  | `ativacao_pendente`         | A conta ainda não pode movimentar: faltam validações.                   | C-33 (com `detalhes`; Ajuste 01)                        | só retaguarda               |
+| 422  | `ativacao_pendente`         | A conta ainda não pode movimentar: faltam validações.                   | C-33 (com `detalhes`; Ajuste 01); C-50 (Ajuste 08)      | só retaguarda               |
 | 422  | `segunda_aprovacao_exigida` | Este parceiro exige segunda aprovação. Envie a ativação para aprovação. | C-39 (Ajuste 06)                                        | só retaguarda               |
 | 422  | `valor_acima_do_bloqueado`  | Valor acima do saldo bloqueado.                                         | C-28                                                    | só retaguarda               |
 | 422  | `vigencia_invalida`         | A nova regra precisa começar depois de hoje.                            | C-15, C-16                                              | só retaguarda               |
 | 422  | `tarifa_gratuita`           | Esta tarifa não foi cobrada.                                            | C-20                                                    | só retaguarda               |
+| 404  | `acordo_inexistente`        | Esta conta não tem acordo escrow.                                       | C-47 (Ajuste 08)                                        | só retaguarda               |
+| 409  | `acordo_fechado`            | O acordo não pode mais ser alterado: a conta já saiu da abertura.       | C-51 (Ajuste 08)                                        | só retaguarda               |
+| 422  | `acordo_so_em_escrow`       | Só conta escrow tem acordo.                                             | C-47 (Ajuste 08)                                        | só retaguarda               |
+| 422  | `titular_igual_parceiro`    | A empresa titular não pode ser o próprio parceiro.                      | C-47 (Ajuste 08)                                        | só retaguarda               |
 
 Códigos que **já existem** e ganham uso novo: `422 conta_indisponivel` (C-01, C-27; o BFF dos clientes traduz para `422 limite` com a mensagem "Conta indisponível para movimentação.", fechando o "a confirmar no SDD-03" do SDD-00 7.2); `422 saldo_insuficiente` (C-08, inclusive quando o motivo é o bloqueio, sem dizer isso ao cliente); `409 conflito_versao` (nova versão de perfil, troca de perfil no mesmo dia); `404 conta_inexistente` (C-05, C-22).
 
@@ -750,6 +879,7 @@ Códigos que **já existem** e ganham uso novo: `422 conta_indisponivel` (C-01, 
 | `tarifa.perfil.versionar`     | versão nova                                                      | `perfil_tarifa` / id    | itens e mensalidade que mudaram, `vigente_desde`                                                                                                                |
 | `conta.perfil_tarifa.alterar` | C-16, C-45                                                       | `conta` / id            | perfil, versão (Ajuste 07), `desde`                                                                                                                             |
 | `tarifa.isentar`              | C-20                                                             | `tarifa` / id           | situação                                                                                                                                                        |
+| `acordo_escrow.registrar`     | C-47, C-51 (Ajuste 08)                                           | `acordo_escrow` / id    | `depois`: modelo, versão do modelo, versão do acordo e os campos que mudaram; `antes`: os mesmos campos da versão anterior                                      |
 | `operacao.efetivar`           | cobrança e devolução de tarifa (ator `sistema` na cobrança)      | `operacao` / id         | como no SDD-00                                                                                                                                                  |
 | `acesso_dado_cliente`         | toda leitura da retaguarda (contas, extrato, bloqueios, tarifas) | `conta` / id            | sem `antes`/`depois`; com `motivo`                                                                                                                              |
 
@@ -761,6 +891,7 @@ O `motivo` de toda ação de operador é obrigatório (Q14.6 d). O motivo da tri
 
 - A `referencia` do bloqueio (número de processo) **é** dado sensível do cliente: vai para a trilha só no `depois` de `bloqueio.criar` e nunca para o log técnico. O IB não recebe a lista de bloqueios nesta versão (só o total), ver D3-04.
 - O CNPJ inteiro não sai na rota de consolidado (C-24) nem no log técnico.
+- No acordo escrow (Ajuste 08), nomes, CPF e CNPJ do depositante, do beneficiário e do responsável, a referência da operação e a observação **são** dado sensível: vão para a trilha `acordo_escrow.registrar` e nunca para o log técnico, que grava só o id do acordo e a versão.
 - O `q` do extrato (o que a pessoa buscou) não vai para o log técnico (pode ter nome de terceiro); o log grava só que houve busca (`busca: true`).
 
 ### 8.3 Log técnico (acrescenta ao SDD-00 9.4)
@@ -891,6 +1022,22 @@ Formato Dado / Quando / Então. "[PG]" = exige Postgres; os outros rodam também
 - **TC-85.** **Dado** A na V1, **quando** a retaguarda pede a troca de A para a V2 do mesmo perfil, com `desde` = amanhã e motivo, **então** `200`, uma linha nova em `conta_perfil_tarifa` (a da V1 fica), trilha `conta.perfil_tarifa.alterar` com versão 1 antes e 2 depois, ator e motivo; a partir de amanhã A usa a V2 (C-45).
 - **TC-86.** **Dado** A aberta no padrão, **quando** se leem as permissões e alçadas de um usuário de A, **então** são as do vínculo dele, sem nada copiado do tarifário nem do parceiro (C-46).
 
+### Escrow v1: abertura com modelo fixo (Ajuste 08, cartão P108-PO-AJUSTE-08-ESCROW-ABERTURA)
+
+- **TC-87.** **Dado** uma empresa do parceiro, **quando** a retaguarda abre uma conta `escrow` com o acordo completo, **então** `201`, conta `em_abertura`, acordo com `modelo = 'condicao_unica'`, `modeloVersao = 1`, `versao = 1`, `faltando = []`, trilhas `conta.abrir` e `acordo_escrow.registrar` (C-47 a C-49).
+- **TC-88.** **Dado** a empresa titular com o mesmo CNPJ do parceiro, **quando** abre a conta escrow, **então** `422 titular_igual_parceiro` e nada é gravado (C-47).
+- **TC-89.** **Dado** uma conta `movimento`, **quando** se envia um acordo (na abertura ou pelo `PUT`), **então** `422 acordo_so_em_escrow` (C-47).
+- **TC-90.** **Dado** uma conta escrow `em_abertura` com o acordo sem beneficiário e sem prazo, a empresa validada e o Master confirmado, **quando** o operador pede `ativa`, **então** `422 ativacao_pendente` com `detalhes` contendo `acordo_escrow` e os campos `beneficiario` e `prazo`, e a conta continua `em_abertura` (C-50).
+- **TC-91.** **Dado** o acordo completo e a empresa pendente, **quando** pede `ativa`, **então** `422 ativacao_pendente` com `validacao_empresa` (C-47: a C-33 vale igual).
+- **TC-92.** **Dado** o acordo completo com prazo = hoje, **quando** pede `ativa`, **então** `422 ativacao_pendente` com o campo `prazo` (C-50).
+- **TC-93.** **Dado** tudo completo e o parceiro com a segunda aprovação ligada, **quando** o operador A pede `ativa` direto, **então** `422 segunda_aprovacao_exigida`; **quando** abre a `conta.ativar` e B aprova, **então** a conta fica `ativa`; e se B aprovar depois de alguém apagar o prazo do acordo, **então** a aplicação recusa com `ativacao_pendente` (C-47, C-50).
+- **TC-94.** **Dado** uma conta escrow `em_abertura` com acordo na versão 1, **quando** o operador corrige o valor com `versaoAtual = 1`, **então** `200`, `versao = 2`, a linha da versão 1 continua gravada e a trilha tem antes e depois; com `versaoAtual = 1` de novo, `409 conflito_versao` (C-51).
+- **TC-95.** **Dado** a conta escrow já `ativa`, **quando** se envia `PUT .../acordo-escrow`, **então** `409 acordo_fechado` e nada muda (C-51).
+- **TC-96.** **Dado** um acordo registrado com `modeloVersao = 1` e uma migração de teste que cria a versão 2 do modelo, **quando** se lê o acordo, **então** continua com `modeloVersao = 1`; um acordo novo registrado depois recebe `2` (C-49).
+- **TC-97.** **Dado** duas versões de acordo iguais exceto a `observacao` (uma diz "liberar sem confirmação"), **quando** a ativação confere, **então** o resultado é o mesmo nas duas: a observação não muda regra nenhuma (C-48).
+- **TC-98.** **Dado** o log técnico depois de registrar um acordo, **quando** procurado pelo CPF do responsável ou pelo nome do beneficiário, **então** não aparecem (8.2).
+- **TC-99.** **Dado** uma conta escrow `ativa`, **quando** se procura no core uma rota ou tarefa que mova dinheiro por causa do acordo (liberar, devolver, vencer o prazo), **então** não existe nesta versão (C-53).
+
 ---
 
 ## 10. Migração do que o core simulado já faz (`apps/core`)
@@ -955,3 +1102,7 @@ Nenhuma bloqueia E0 e E1. Cada uma traz a recomendação; até o Tide responder,
 - **D3-16 [aberto, dúvida para o Tide] Conta em abertura pode receber dinheiro?** (Ajuste 01, cartão P101-PO-AJUSTE-01-ATIVACAO-CONTA.) A decisão de 19/12 diz que não há movimentação real antes das validações. **Recomendação:** nem crédito nem débito (C-33), porque receber dinheiro de quem ainda não foi validado já é movimentação; o depósito inicial, se houver, entra depois da liberação. A lista de documentos e o enquadramento regulatório ficam com as dúvidas D-14 e D-15 do SDD-01; quem libera foi decidido no Ajuste 05 (C-36: o operador autorizado, sem segunda aprovação obrigatória na v1) e complementado no Ajuste 06 (C-39: o parceiro pode exigir segunda aprovação; desligada por padrão).
 - **D3-17 [aberto, dúvida para o Tide] Como se escreve a referência às evidências da ativação?** (Ajuste 05, cartão P105-PO-AJUSTE-05-OPERADOR-ATIVACAO; H19.3.) A decisão de 19/12 pede registrar a referência às evidências, sem dizer qual. **Recomendação:** texto livre curto (até 500 caracteres) dizendo onde estão as evidências conferidas (por exemplo, número do protocolo ou pasta do cadastro), sem copiar documento nem dado pessoal para a trilha. Isso **não define** quais documentos são obrigatórios: essa lista segue aberta (DR-20 do SDD-B3, D-14 do SDD-01).
 - **D3-18 [aberto, dúvida para o Tide] O que fica de fora do tarifário padrão** (Ajuste 07, cartão P107-PO-AJUSTE-07-TARIFARIO-PADRAO; H19.3). A decisão de 19/12 fechou só o tarifário (C-43 a C-46). Ficam abertos: (a) **modelos de conta e limites** que a conta herdaria do parceiro. **Recomendação:** decidir num ajuste próprio, com a mesma ideia (a conta guarda o que valia na abertura); até lá, seguem a D-10 do SDD-09. (b) **Conta aberta com um perfil escolhido, diferente do padrão.** **Recomendação:** mesma regra (guarda a versão da abertura e só muda por troca explícita), para a tarifa de um cliente nunca mudar sem pedido; até a resposta, as C-15, C-17 e C-43 a C-45 seguem a recomendação. (c) **Levar muitas contas para a versão nova de uma vez.** **Recomendação:** na v1, uma troca por conta (C-45); troca em lote, se o Tide quiser, vira um tipo de solicitação novo, com o aviso ao cliente da D3-08. Nenhum valor de tarifa é definido aqui.
+- **D3-19 [aberto, dúvida para o Tide] Detalhes do acordo escrow que o pedido não fechou** (Ajuste 08, cartão P108-PO-AJUSTE-08-ESCROW-ABERTURA; H19.3). (a) **O acordo incompleto pode ser salvo?** **Recomendação:** sim, enquanto a conta está em abertura, como a proposta de conta PJ (C-34); a falta só impede concluir (C-50). (b) **Depositante e beneficiário podem ser a mesma pessoa, ou um deles ser a empresa titular ou o parceiro?** **Recomendação:** depositante e beneficiário diferentes entre si; o parceiro não pode ser nenhum dos dois; a empresa titular pode ser o depositante. Até a resposta, o core não confere isso (só a C-47). (c) **Quem pode ser o responsável pela confirmação e como ele prova quem é.** **Recomendação:** uma pessoa identificada por CPF, que pode ser o depositante, o beneficiário ou um terceiro; como ela confirma fica com os pedidos 09 e 10. (d) **Uma conta escrow, um acordo?** **Recomendação:** sim na v1 (UQ em `conta_id`), para o saldo da conta ser o do acordo. (e) **O cliente vê o acordo no IB?** **Recomendação:** não na v1; o IB mostra a conta como qualquer outra e o acordo fica na retaguarda.
+- **D3-20 [aberto, dúvida para o Tide] Dinheiro do escrow** (Ajuste 08; pedidos 09 e 10). O Ajuste 08 não define entrada nem saída. Ficam abertos: quem pode depositar e até quanto; como a condição é confirmada; para onde vai o dinheiro (conta do beneficiário, devolução ao depositante) e o que acontece se o prazo vencer sem confirmação; a tarifa do escrow. **Recomendação:** decidir nos pedidos 09 e 10, usando os campos já gravados (valor, prazo, responsável), sem mudar o acordo aberto (C-49); até lá, nenhuma regra usa esses campos para mover dinheiro (C-53).
+- **D3-21 [aberto, dúvida para o Tide] Mudar um acordo depois de a conta estar ativa.** **Recomendação:** na v1, não muda (C-51); se for preciso, um tipo de solicitação novo no SDD-08 (`acordo_escrow.alterar`) com segunda aprovação e versão nova do acordo, decidido junto com 09 e 10.
+- **D3-22 [aberto, dúvida para o Tide] Enquadramento do escrow.** Escrow guarda dinheiro de terceiros. **Recomendação:** confirmar com o jurídico e a conformidade (como a DR-20 do SDD-B3) antes da primeira conta escrow real; este ajuste não libera produção (C-54).
