@@ -20,10 +20,11 @@ test.describe('H5.1 Lista de movimentações', () => {
   }) => {
     await entrarDireto(page, EXTRATO)
 
-    const resumo = page.getByRole('region', { name: 'Saldo atual e período' })
-    await expect(resumo.getByText('Últimos 30 dias')).toBeVisible()
-    await expect(resumo.getByText(`13/11/2026 a ${HOJE}`)).toBeVisible()
-    await expect(resumo.getByText(/R\$\s*248\.930,15/)).toBeVisible()
+    await expect(page.getByRole('region', { name: 'Saldo atual e período' })).toHaveCount(0)
+    const periodo = page.getByRole('button', { name: /^Últimos 30 dias/ })
+    const cabecalho = page.getByRole('banner')
+    await expect(periodo.getByText(`13/11/2026 a ${HOJE}`)).toBeVisible()
+    await expect(cabecalho.getByText(/R\$\s*248\.930,15/)).toBeVisible()
 
     const tabelas = page.getByRole('table', { name: /^Movimentações de / })
     await expect(tabelas.nth(0)).toHaveAccessibleName(`Movimentações de ${HOJE}`)
@@ -91,22 +92,22 @@ test.describe('H5.1 Lista de movimentações', () => {
       .nth(1)
     await expect(linha).toContainText('Pix enviado')
     await expect(linha.getByRole('cell', { name: /-R\$\s*150,00/ })).toBeVisible()
-    const saldo = page.getByRole('region', { name: 'Saldo atual e período' })
+    const saldo = page.getByRole('banner')
     await expect(saldo.getByText(/R\$\s*248\.780,15/)).toBeVisible()
   })
 
   test('H5.1-d oculta o saldo, os saldos diários e todos os valores da lista', async ({ page }) => {
     await entrarDireto(page, EXTRATO)
-    const resumo = page.getByRole('region', { name: 'Saldo atual e período' })
+    const cabecalho = page.getByRole('banner')
     const lista = page.getByRole('region', { name: 'Movimentações' })
-    await expect(resumo.getByText(/R\$\s*248\.930,15/)).toBeVisible()
+    await expect(cabecalho.getByText(/R\$\s*248\.930,15/)).toBeVisible()
 
     await page.getByRole('button', { name: 'Ocultar valores' }).click()
-    await expect(resumo.getByText('R$ •••')).toBeVisible()
+    await expect(cabecalho.getByText('R$ •••')).toBeVisible()
     await expect(lista.getByText('R$ •••').first()).toBeVisible()
     await expect(lista.getByText(/R\$\s*\d/)).toHaveCount(0)
     await page.getByRole('button', { name: 'Mostrar valores' }).click()
-    await expect(resumo.getByText(/R\$\s*248\.930,15/)).toBeVisible()
+    await expect(cabecalho.getByText(/R\$\s*248\.930,15/)).toBeVisible()
   })
 
   test('H5.1-e carrega mais de 50 lançamentos preservando as primeiras linhas', async ({

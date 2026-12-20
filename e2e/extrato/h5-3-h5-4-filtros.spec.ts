@@ -58,11 +58,10 @@ test.describe('H5.4 Período, canais, valores e busca', () => {
       const painel = await abrirFiltros(page)
       await painel.getByRole('radio', { name: `Últimos ${dias} dias` }).click()
       await painel.getByRole('button', { name: 'Filtrar' }).click()
-      await expect(page.getByRole('region', { name: 'Saldo atual e período' })).toContainText(
-        `Últimos ${dias} dias`,
-      )
+      await expect(page.getByRole('button', { name: `Últimos ${dias} dias` })).toBeVisible()
     }
-    const painel = await abrirFiltros(page)
+    await page.getByRole('button', { name: /^Últimos 90 dias/ }).click()
+    const painel = page.getByRole('dialog', { name: 'Filtros' })
     await painel.getByRole('radio', { name: 'Personalizado' }).click()
     await painel.getByLabel('Início', { exact: true }).fill('01122026')
     await painel.getByLabel('Fim', { exact: true }).fill('30112026')

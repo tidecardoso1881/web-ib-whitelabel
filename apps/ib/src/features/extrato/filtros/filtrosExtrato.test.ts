@@ -11,7 +11,12 @@ const hoje = new Date(2026, 11, 12, 12)
 describe('Filtros do extrato', () => {
   it('usa trinta dias corridos incluindo hoje quando não há período salvo', () => {
     const filtros = lerFiltrosExtrato(new URLSearchParams(), hoje)
-    expect(filtros).toMatchObject({ de: '2026-11-13', ate: '2026-12-12', tipo: 'tudo' })
+    expect(filtros).toMatchObject({
+      periodo: '30',
+      de: '2026-11-13',
+      ate: '2026-12-12',
+      tipo: 'tudo',
+    })
     expect(gravarFiltrosExtrato(filtros, hoje).size).toBe(0)
   })
 

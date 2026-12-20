@@ -1,5 +1,5 @@
 import { parseISO } from 'date-fns'
-import { Download, Search } from 'lucide-react'
+import { CalendarDays, Download, Search } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { Button } from '@ib/ui/actions/Button'
@@ -7,7 +7,6 @@ import { isPortalPreview } from '@/lib/portalPreview'
 import { Tabs } from '@ib/ui/controls/Tabs'
 import { formatDate } from '@ib/ui/data/dates'
 import { ListToolbar } from '@ib/ui/data/ListToolbar'
-import { Money } from '@ib/ui/data/Money'
 import { TextField } from '@ib/ui/fields/TextField'
 import { ConsultaEstado } from '@ib/ui/feedback/ConsultaEstado'
 import { EmptyState } from '@ib/ui/feedback/EmptyState'
@@ -52,11 +51,6 @@ export function ExtratoPage() {
   const de = filtros.de ?? ''
   const ate = filtros.ate ?? ''
 
-  const saldo = useConsulta(
-    conta ? 'lancamentos' : null,
-    () => servicos.lancamentos.saldo({ conta }),
-    [conta],
-  )
   const saldosPorDia = useConsulta(
     conta ? 'lancamentos' : null,
     async () => {
@@ -92,7 +86,6 @@ export function ExtratoPage() {
     consulta.dados ?? (!consolidado && paginacao.chave === chave ? paginacao.anterior : undefined)
 
   const recarregar = () => {
-    saldo.recarregar()
     saldosPorDia.recarregar()
     contagens.recarregar()
     consulta.recarregar()
@@ -176,29 +169,6 @@ export function ExtratoPage() {
       }
     >
       <section
-        aria-label="Saldo atual e período"
-        data-tour="extrato-saldo"
-        className="flex flex-wrap items-center justify-between gap-4 rounded-lg bg-surface p-5 shadow-card"
-      >
-        <div className="flex flex-col gap-1">
-          <span className="text-detail text-content-secondary">Saldo atual</span>
-          <ConsultaEstado {...saldo}>
-            {saldo.dados && (
-              <Money value={saldo.dados.saldo} className="text-title font-bold text-content" />
-            )}
-          </ConsultaEstado>
-        </div>
-        <div className="flex flex-col gap-1 text-detail text-content-secondary">
-          <span className="text-label text-content">{periodo}</span>
-          {de && ate && (
-            <span>
-              {formatDate(parseISO(de))} a {formatDate(parseISO(ate))}
-            </span>
-          )}
-        </div>
-      </section>
-
-      <section
         aria-label="Movimentações"
         className="flex min-w-0 flex-col gap-5 rounded-lg bg-surface p-5 shadow-card"
       >
@@ -229,6 +199,23 @@ export function ExtratoPage() {
               />
               <Button type="submit" variant="ghost" icon={Search}>
                 Buscar
+              </Button>
+              <Button
+                type="button"
+                variant="secondary"
+                icon={CalendarDays}
+                data-tour="extrato-periodo"
+                aria-haspopup="dialog"
+                onClick={() => setFiltroAberto(true)}
+              >
+                <span className="flex flex-col items-start text-detail leading-tight">
+                  <span>{periodo}</span>
+                  {de && ate && (
+                    <span>
+                      {formatDate(parseISO(de))} a {formatDate(parseISO(ate))}
+                    </span>
+                  )}
+                </span>
               </Button>
             </form>
           </ListToolbar>
