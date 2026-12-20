@@ -114,7 +114,7 @@ Quatro etapas. O marco da etapa 1 é enviar um Pix por chave pelo app, do painel
 ### Próximo passo
 
 O Design confirma até segunda 21/12. O PO de Transferências e Pagamentos escreve a etapa 1 até terça 22/12 e a etapa 2 até quarta 23/12. O PM valida antes de o dev receber. O detalhe está em "Próximos passos" do [E06 · Pix no app](produto/epicos/E06-pix.md#pix-no-app).
-| —    | E14 Acessos e multi-tenant  | Em definição          | Épico estrutural aprovado em 18/12; aguarda as perguntas ao Tide e a captura do Figma. Próximo: arquiteto. [Épico](produto/epicos/E14-acessos-e-multitenant.md)                                             |
+| — | E14 Acessos e multi-tenant | Em definição | Épico estrutural aprovado em 18/12; aguarda as perguntas ao Tide e a captura do Figma. Próximo: arquiteto. [Épico](produto/epicos/E14-acessos-e-multitenant.md) |
 
 ### E14 Acessos e multi-tenant: prioridade e etapas
 
