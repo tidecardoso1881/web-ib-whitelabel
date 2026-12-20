@@ -94,11 +94,6 @@ export async function simularRede<T>(fn: () => T, opcoes: OpcoesRede = {}): Prom
   }
 }
 
-export function escolherImplementacao<T extends object>(simulado: T): T {
-  if (modoServicos() === 'simulado') return simulado
-  return new Proxy(simulado, {
-    get: () => async () => {
-      throw new ErroServico('indisponivel', 'A API do banco ainda não está disponível.')
-    },
-  })
+export function escolherImplementacao<T extends object>(simulado: T, api?: Partial<T>): T {
+  return api && modoServicos() === 'api' ? { ...simulado, ...api } : simulado
 }

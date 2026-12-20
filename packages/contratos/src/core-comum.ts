@@ -1,0 +1,66 @@
+import { z } from 'zod'
+import { identificadorSchema } from './comum.ts'
+
+// Base do contrato do core (SDD-00, 4.3 e 7). Fica separada de core-fundacao.ts para que
+// core-contas.ts use o dinheiro em centavos sem criar importação circular.
+// Quem consome importa tudo por '@ib/contratos/core-fundacao'.
+
+/** Dinheiro: inteiro seguro em centavos (R-01). O sinal depende do campo. */
+export const centavosSchema = z.int().min(Number.MIN_SAFE_INTEGER).max(Number.MAX_SAFE_INTEGER)
+export const centavosPositivosSchema = centavosSchema.positive()
+
+/** Chave de idempotência (6.2): cabeçalho `Idempotency-Key` ou, na transferência, campo do corpo. */
+export const chaveIdempotenciaSchema = z
+  .string()
+  .min(1)
+  .max(150)
+  .regex(/^[A-Za-z0-9_.:-]+$/)
+
+/** Catálogo de erros do core (SDD-00, 7.2): status HTTP e mensagem padrão, em português. */
+export const catalogoErrosCore = {
+  entrada_invalida: { status: 400, mensagem: 'Confira os dados enviados.' },
+  idempotencia_ausente: { status: 400, mensagem: 'Falta a chave de idempotência.' },
+  nao_autenticado: { status: 401, mensagem: 'Acesso não autorizado.' },
+  sem_permissao: { status: 403, mensagem: 'Você não tem permissão para esta operação.' },
+  produto_indisponivel: { status: 403, mensagem: 'Este serviço não está disponível.' },
+  nao_encontrado: { status: 404, mensagem: 'Recurso não encontrado.' },
+  conta_inexistente: { status: 404, mensagem: 'Conta não encontrada.' },
+  operacao_inexistente: { status: 404, mensagem: 'Operação não encontrada.' },
+  boleto_inexistente: { status: 404, mensagem: 'Boleto não encontrado.' },
+  parceiro_indisponivel: { status: 404, mensagem: 'Serviço indisponível.' },
+  chave_em_uso: { status: 409, mensagem: 'Chave já usada em outra operação.' },
+  ja_estornada: { status: 409, mensagem: 'Esta operação já foi estornada.' },
+  conflito_versao: { status: 409, mensagem: 'Os dados mudaram. Recarregue e tente de novo.' },
+  boleto_cancelado: { status: 409, mensagem: 'Boleto cancelado.' },
+  saldo_insuficiente: { status: 422, mensagem: 'Saldo insuficiente.' },
+  saldo_invalido: { status: 422, mensagem: 'Saldo acima do limite.' },
+  valor_acima_do_limite: { status: 422, mensagem: 'Valor acima do permitido.' },
+  estorno_invalido: { status: 422, mensagem: 'Esta operação não pode ser estornada.' },
+  conta_indisponivel: { status: 422, mensagem: 'Conta indisponível para movimentação.' },
+  erro_interno: { status: 500, mensagem: 'Falha ao acessar as contas.' },
+  tente_novamente: { status: 503, mensagem: 'Serviço ocupado. Tente de novo em instantes.' },
+} as const satisfies Record<string, { status: number; mensagem: string }>
+
+export type CodigoErroCore = keyof typeof catalogoErrosCore
+export type StatusErroCore = (typeof catalogoErrosCore)[CodigoErroCore]['status']
+
+export const codigoErroCoreSchema = z.enum(
+  Object.keys(catalogoErrosCore) as [CodigoErroCore, ...CodigoErroCore[]],
+)
+export const statusErroCoreSchema = z.union(
+  [...new Set(Object.values(catalogoErrosCore).map(({ status }) => status))].map((status) =>
+    z.literal(status),
+  ) as unknown as [z.ZodLiteral<StatusErroCore>, ...z.ZodLiteral<StatusErroCore>[]],
+)
+
+/** Corpo de toda resposta de erro do core (7.1). `detalhes` só em 400 e nunca ecoa o valor. */
+export const erroCoreSchema = z.object({
+  erro: codigoErroCoreSchema,
+  mensagem: z.string(),
+  requisicao: identificadorSchema,
+  detalhes: z.array(z.object({ campo: z.string(), problema: z.string() })).optional(),
+})
+
+export type Centavos = z.infer<typeof centavosSchema>
+export type ChaveIdempotencia = z.infer<typeof chaveIdempotenciaSchema>
+export type ErroCoreCorpo = z.infer<typeof erroCoreSchema>

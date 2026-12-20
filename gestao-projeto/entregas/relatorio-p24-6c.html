@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR">
+  <meta charset="utf-8">
+  <title>P24-6c · A retaguarda mexe no dinheiro e o IB mostra</title>
+  <main>
+    <h1>P24-6c · A retaguarda mexe no dinheiro e o IB mostra</h1>
+    <p>Teste de ponta a ponta do passo 6: o operador credita a conta e compensa um boleto na
+      retaguarda, e o cliente vê o novo saldo e o lançamento no Extrato do internet banking. O
+      teste usa o servidor real (core, BFF, retaguarda e IB), sem simular nada.</p>
+    <h2>Como conferir com a semente inicial</h2>
+    <ol>
+      <li>Execute <code>npm run dev</code> na raiz. Em <code>/retaguarda</code>, na aba Contas,
+        use "Restaurar dados de exemplo". A Atlas volta a R$ 248.930,15. Entre na Atlas no IB e
+        confira o mesmo saldo no topo da página.</li>
+      <li>Na retaguarda, escolha a Atlas, informe um crédito de R$ 1.234,56 com o motivo e
+        confirme. A tabela passa a mostrar R$ 250.164,71. Recarregue o IB: o saldo sobe
+        exatamente R$ 1.234,56, e o Extrato mostra "Ajuste a crédito" com esse valor.</li>
+      <li>Na aba Boletos, compense o boleto 000101-2 (Mercado Vale Azul, R$ 1.250,35). Na aba
+        Contas, a Atlas passa a R$ 251.415,06. Recarregue o IB: o saldo sobe R$ 1.250,35, e o
+        Extrato mostra "Boleto compensado" no canal Cobrança, acima do ajuste anterior.</li>
+    </ol>
+    <p>Para repetir em bases isoladas, execute <code>npx playwright test e2e/ponta-a-ponta</code>.
+      Cada projeto (computador e tablet, Escuro e Claro) inicia o servidor da raiz com dados
+      próprios, de modo que a demonstração de quem roda o teste não muda. O teste confere os
+      valores em centavos, o tema de cada tela, a ausência de rolagem lateral e a acessibilidade
+      (axe) nas telas da retaguarda e do Extrato.</p>
+    <p>Fora do teste, o botão do avatar do cabeçalho do IB tem um achado antigo de acessibilidade
+      (o nome "Menu de ..." não inclui o texto visível "MD"), conhecido da base e ignorado do
+      mesmo modo nos testes de Cobrança. Qualquer outra violação nas telas do IB falha o teste.</p>
+  </main>
+</html>
