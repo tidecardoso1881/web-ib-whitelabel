@@ -99,11 +99,12 @@ Fonte das decisões: o arquivo `handoff-retaguarda-E14-E15.md` (jornadas da reta
 
 #### H19.3 Abrir a empresa, a conta e os usuários iniciais de um parceiro
 
-**Cartão.** Como operador da Sinergia, quero abrir uma empresa, as contas dela e o Master de cada conta dentro de um parceiro ativo, para o cliente do parceiro entrar no banco.
+**Cartão.** Como operador da Sinergia, quero abrir uma empresa, as contas dela e o Master de cada conta dentro de um parceiro ativo, para o cliente do parceiro entrar no banco. Posso **salvar a proposta incompleta**, mas a conta só movimenta dinheiro de verdade depois das validações da empresa e dos poderes de um Master (Ajuste 01, cartão P101-PO-AJUSTE-01-ATIVACAO-CONTA).
 
 **Conversa.**
 
-- SDD: **SDD-01** (empresa, conta, vínculo) e **SDD-00** (conta). Complementa a **H14.2** (E14).
+- SDD: **SDD-01** (empresa, conta, vínculo; R-35 a R-37), **SDD-03** (situação da conta; C-33 a C-35) e **SDD-00** (conta). Complementa a **H14.2** (E14).
+- **Decisão do Tide (19/12/2026), Ajuste 01:** na v1 a Sinergia administra o fluxo no back-office. A proposta pode ficar incompleta, mas o Core **não libera movimentação real** enquanto não houver (1) as validações aplicáveis da empresa titular concluídas e (2) os poderes de **pelo menos um Master confirmados para aquela conta**. Parceiro ativo e habilitado **não substitui** a validação da empresa.
 - Tela em **prévia**: valem as regras. Passos propostos: Parceiro, Empresa, Conta, Usuários e Master, Revisão.
 - **RN-19.14** Só parceiro **ativo** aparece no passo 1. Fonte: handoff, 4.2.
 - **RN-19.15** A conta não avança sem **ao menos um Master**. Se o CPF já existe, nasce só o vínculo novo, mantendo senha e token. Fonte: Tide, Q14.8 e Q14.5.
@@ -115,6 +116,14 @@ Fonte das decisões: o arquivo `handoff-retaguarda-E14-E15.md` (jornadas da reta
 - **RN-19.43** Esta história não define valores de tarifa nem altera o tarifário de nenhuma conta real. Fonte: Tide.
 - **[aberto]** Documentos e checagens exigidos (KYC); se a abertura passa pelo workflow de aprovação; o que a conta herda do parceiro além do tarifário: **limite de aprovação e modelos de conta** (o item tarifário está fechado pelas RN-19.39 a RN-19.43; os demais seguem em aberto e não foram decididos neste ajuste).
 - **[dúvida para o Tide]** Se o parceiro ainda não tiver tarifário padrão vigente no dia da abertura, a conta deve ficar sem tarifário (e a abertura seguir) ou a abertura deve ser **barrada** até o parceiro publicar um padrão? **Recomendação:** barrar a abertura com aviso claro, para nenhuma conta nascer sem tarifa registrada.
+- **RN-19.39** (Ajuste 01) **Proposta incompleta pode ser salva.** A conta nasce **"Em abertura"**: aparece na retaguarda com o que falta, não aparece como conta utilizável no IB e não aceita nenhum lançamento. Cadastro completo **não é** validação: a empresa nasce com a validação "pendente". Fonte: decisão do Tide, 19/12/2026.
+- **RN-19.40** (Ajuste 01) **Condições para movimentar.** A conta só passa a "Ativa" quando as duas condições valem ao mesmo tempo: validação da empresa titular **concluída** e **ao menos um Master com poderes confirmados nesta conta**. Faltando qualquer uma, a retaguarda vê a pendência e a conta continua sem movimentar. Master com poderes confirmados em outra conta, empresa ou parceiro **não vale** aqui (a pessoa é reaproveitada, os poderes não). A validação é da empresa **dentro daquele parceiro**: o mesmo CNPJ em outro parceiro não aproveita. Fonte: decisão do Tide, 19/12/2026.
+- **RN-19.41** (Ajuste 01) **Demonstração não é prova.** Contas e marcações feitas com dados fictícios na demonstração não valem como validação real nem seguem para outro ambiente. Fonte: decisão do Tide, 19/12/2026.
+- **[aberto]** Documentos e checagens exigidos (KYC); se a abertura passa pelo workflow de aprovação; o que a conta herda do parceiro (perfil de tarifa, limite de aprovação, modelos de conta).
+- **[dúvida para o Tide] O que precisa ser conferido para a empresa ficar validada** (lista de documentos e de verificações; SDD-01, D-14). O pedido manda não fechar, e o enquadramento regulatório do parceiro (RN-19.16) também não está fechado. **Recomendação:** a lista sai de uma conversa do Tide com o jurídico e a conformidade; a retaguarda guarda só "pendente" ou "concluída", com quem marcou e onde está a prova.
+- **[dúvida para o Tide] Quem marca a empresa como validada, confirma os poderes do Master e libera a conta** (SDD-01, D-15). **Recomendação:** um operador da Sinergia marca e confirma; um segundo libera a conta, pelo workflow de aprovação, para a mesma pessoa não fazer tudo sozinha.
+- **[dúvida para o Tide] Salvar a proposta sem nenhum Master?** (SDD-01, D-16). **Recomendação:** manter o Master obrigatório para gravar a conta (RN-19.15) e tratar validação e poderes como o que fica incompleto.
+- **[dúvida para o Tide] Conta que já movimenta e perde a condição** (por exemplo, troca de Master) (SDD-01, D-17). **Recomendação:** continua movimentando, com aviso na retaguarda; a regra vale para a primeira liberação.
 
 **Confirmação.**
 
@@ -127,6 +136,13 @@ Fonte das decisões: o arquivo `handoff-retaguarda-E14-E15.md` (jornadas da reta
 - **g. Dado** V2 já vigente, **quando** abro a conta B, **então** B recebe V2 e a versão V2 fica registrada. (RN-19.39, RN-19.40)
 - **h. Dado** a conta A em V1, **quando** o operador quer passá-la para V2, **então** só consegue pelo fluxo de mudança de tarifa, com vigência, motivo e histórico mostrando V1 → V2 e quem fez. (RN-19.41)
 - **i. Dado** um usuário com alçada na conta, **quando** o tarifário da conta é associado ou alterado, **então** as permissões e a alçada dele não mudam. (RN-19.42)
+- **d. Dado** a conta salva, **quando** abro Gestão de contas, **então** ela aparece com o parceiro e o Master recebe o convite no endereço do parceiro. (H14.2)
+- **e.** (Ajuste 01) **Dado** uma proposta com a validação da empresa pendente e o Master sem poderes confirmados, **quando** salvo, **então** a conta fica "Em abertura", mostra o que falta e não aceita nenhum lançamento. (RN-19.39)
+- **f.** (Ajuste 01) **Dado** uma conta "Em abertura" com a validação da empresa pendente, **quando** peço a ativação, **então** vejo "faltam validações" com a pendência e a conta continua sem movimentar. (RN-19.40)
+- **g.** (Ajuste 01) **Dado** a empresa validada mas nenhum Master com poderes confirmados nesta conta, **quando** peço a ativação, **então** a recusa aponta os poderes do Master. (RN-19.40)
+- **h.** (Ajuste 01) **Dado** o mesmo CNPJ validado em outro parceiro, **quando** cadastro a empresa neste parceiro, **então** a validação nasce pendente e nenhum dado do outro parceiro aparece. (RN-19.40)
+- **i.** (Ajuste 01) **Dado** um parceiro ativo e habilitado, **quando** a empresa ainda não foi validada, **então** a conta não movimenta. (RN-19.40)
+- **j.** (Ajuste 01) **Dado** uma conta da demonstração marcada com dados fictícios, **quando** a marcação é vista, **então** ela aparece como demonstração e não como validação real. (RN-19.41)
 
 ### F19.4 · Ficha cadastral
 
