@@ -12,7 +12,9 @@ import {
   estadoDaJornadaEmpresa,
   suiteJornadaEmpresa,
 } from './jornada-empresa.ts'
+import { suiteJornadaConta } from './jornada-conta.ts'
 import {
+  abrirServidor,
   estadoDaJornada,
   dadosDaJornada,
   suiteJornadaTransferencia,
@@ -101,6 +103,35 @@ describe('repositório em arquivo', () => {
       },
     })
   })
+
+  describe('jornada PJ · conta única e Master', () => {
+    let pasta: string
+    suiteJornadaConta({
+      iniciar: async () => {
+        pasta = await mkdtemp(join(tmpdir(), 'core-jornada-conta-'))
+        pastas.push(pasta)
+        await writeFile(
+          join(pasta, 'core.json'),
+          JSON.stringify(estadoDaJornada(new Date('2026-12-20T15:00:00Z'))),
+        )
+        return repositorioLocal(pasta)
+      },
+      reabrir: () => repositorioLocal(pasta),
+      armazenado: async () => {
+        const estado = estadoSchema.parse(
+          JSON.parse(await readFile(join(pasta, 'core.json'), 'utf8')),
+        )
+        return {
+          contas: estado.contas.length + estado.internas.length,
+          lancamentos: estado.lancamentos.length,
+          operacoes: estado.operacoes.length,
+          pedidos: estado.pedidosAbertura.length,
+          vinculos: estado.vinculosMaster.length,
+          idempotencia: estado.idempotencia.length,
+        }
+      },
+    })
+  })
 })
 
 // J-12: o teste [PG] só lê CORE_TESTE_DATABASE_URL e, no CI, a falta dela reprova.
@@ -113,7 +144,12 @@ test.runIf(!url && process.env.CI)(
 
 test('J-12 os testes da jornada não leem a URL do banco do ambiente, só a de teste', async () => {
   const proibida = new RegExp('CORE_' + 'DATABASE_URL')
-  for (const nome of ['repositorio.test.ts', 'jornada-transferencia.ts', 'jornada-empresa.ts']) {
+  for (const nome of [
+    'repositorio.test.ts',
+    'jornada-transferencia.ts',
+    'jornada-empresa.ts',
+    'jornada-conta.ts',
+  ]) {
     const texto = await readFile(join(import.meta.dirname, nome), 'utf8')
     expect(texto, nome).not.toMatch(proibida)
   }
@@ -142,8 +178,13 @@ describe.skipIf(!url)('[PG] repositório em Postgres', () => {
     await dono.end()
   })
 
-  test('migrações 0001, 0002 e 0003: rodam uma vez e a segunda execução não faz nada', async () => {
-    const esperadas = ['0001_fundacao', '0002_jornada_empresa', '0003_papel_qa_leitura']
+  test('migrações 0001 a 0004: rodam uma vez e a segunda execução não faz nada', async () => {
+    const esperadas = [
+      '0001_fundacao',
+      '0002_jornada_empresa',
+      '0003_papel_qa_leitura',
+      '0004_pedido_abertura_master',
+    ]
     await dono.query('DROP SCHEMA IF EXISTS core CASCADE')
     expect(await aplicarMigracoes(dono)).toEqual(esperadas)
     expect(await aplicarMigracoes(dono)).toEqual([])
@@ -280,6 +321,108 @@ describe.skipIf(!url)('[PG] repositório em Postgres', () => {
     })
   })
 
+  describe('jornada PJ · conta única e Master', () => {
+    const contar = async (tabela: string) =>
+      Number(
+        (await dono.query<{ n: string }>(`SELECT count(*)::text AS n FROM core.${tabela}`)).rows[0]!
+          .n,
+      )
+    suiteJornadaConta({
+      iniciar: semearJornada,
+      reabrir: () => repositorioPostgres(app, { agora: () => instante }),
+      armazenado: async () => ({
+        contas: await contar('conta'),
+        lancamentos: await contar('lancamento'),
+        operacoes: await contar('operacao'),
+        pedidos: await contar('pedido_abertura'),
+        vinculos: await contar('vinculo_master'),
+        idempotencia: await contar('idempotencia'),
+      }),
+    })
+
+    test('o banco guarda uma conta por pedido, com Master e poderes, e o core_app não apaga nem troca a conta', async () => {
+      const repo = await semearJornada()
+      const api = await abrirServidor(repo)
+      try {
+        const chamar = (rota: string, corpo: unknown, k: string, ator = 'operador:qa-pg') =>
+          api.chamar({ rota, corpo, chave: k, papel: 'retaguarda', ator })
+        await chamar('/admin/parceiros/aurora-teste/habilitacao', { motivo: 'Teste' }, 'pg-1')
+        const empresa = (
+          await chamar(
+            '/admin/empresas',
+            {
+              cnpj: '11222333000181',
+              razaoSocial: 'Padaria Fictícia Ltda',
+              responsavel: 'Maria',
+              endereco: 'Rua 1',
+            },
+            'pg-2',
+          )
+        ).corpo as { id: string }
+        await chamar(
+          `/admin/empresas/${empresa.id}/verificacao`,
+          { resultado: 'validada', motivo: 'Teste' },
+          'pg-3',
+        )
+        const aceita = (await chamar(`/admin/empresas/${empresa.id}/abertura-conta`, {}, 'pg-4'))
+          .corpo as { pedido: string }
+        const aprovada = (
+          await chamar(
+            `/admin/pedidos-abertura/${aceita.pedido}/aprovacao`,
+            { motivo: 'Teste' },
+            'pg-5',
+          )
+        ).corpo as { conta: { id: string } }
+        await chamar(
+          `/admin/contas/${aprovada.conta.id}/master`,
+          { pessoa: 'vinculo:master-pg', nome: 'Maria' },
+          'pg-6',
+        )
+        const linha = await dono.query<{
+          situacao: string
+          natureza: string
+          saldo: string
+          poderes: string[]
+        }>(
+          `SELECT c.situacao, c.natureza, c.saldo_centavos::text AS saldo, v.poderes
+           FROM core.pedido_abertura p
+           JOIN core.conta c ON c.id = p.conta_id AND c.parceiro_id = p.parceiro_id
+           JOIN core.vinculo_master v ON v.conta_id = c.id
+           WHERE p.id = $1`,
+          [aceita.pedido],
+        )
+        expect(linha.rows).toEqual([
+          {
+            situacao: 'em_abertura',
+            natureza: 'cliente',
+            saldo: '0',
+            poderes: ['consultar', 'movimentar', 'aprovar', 'gerir_acessos'],
+          },
+        ])
+        // Uma segunda conta para o mesmo pedido, ou um segundo pedido da mesma empresa, o banco barra.
+        await expect(
+          dono.query(
+            `INSERT INTO core.pedido_abertura (id, parceiro_id, empresa_id, situacao, solicitado_por, solicitado_em)
+             VALUES ('pedido-duplicado', 'aurora-teste', $1, 'solicitado', 'operador:x', now())`,
+            [empresa.id],
+          ),
+        ).rejects.toMatchObject({ code: '23505' })
+        // O papel do core não troca o número nem o titular da conta (só saldo, versão e situação).
+        await expect(
+          app.query(`UPDATE core.conta SET numero = numero WHERE id = $1`, [aprovada.conta.id]),
+        ).rejects.toMatchObject({ code: '42501' })
+        await expect(
+          app.query(`UPDATE core.pedido_abertura SET empresa_id = empresa_id`),
+        ).rejects.toMatchObject({ code: '42501' })
+        await expect(
+          app.query(`UPDATE core.vinculo_master SET poderes = poderes`),
+        ).rejects.toMatchObject({ code: '42501' })
+      } finally {
+        await api.fechar()
+      }
+    })
+  })
+
   const agora = new Date('2026-12-20T15:00:00Z')
   const ctx = (chave: string): Contexto => ({
     ator: 'operador:ana',
@@ -300,6 +443,8 @@ describe.skipIf(!url)('[PG] repositório em Postgres', () => {
     'boleto_simulado',
     'parceiro_habilitacao',
     'empresa',
+    'pedido_abertura',
+    'vinculo_master',
   ]
 
   test('R-07 e R-08: saldo e versão batem com os lançamentos, e tudo soma zero', async () => {

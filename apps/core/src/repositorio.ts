@@ -15,9 +15,13 @@ import type {
 } from '@ib/contratos/core-fundacao'
 import type {
   AberturaAceita,
+  AprovacaoAbertura,
   Empresa,
   Habilitacao,
+  LiberacaoConta,
   NovaEmpresa,
+  NovoMaster,
+  PedidoConta,
   VerificacaoEmpresa,
 } from './empresa.ts'
 import type { LinhaTrilha } from './estado.ts'
@@ -80,6 +84,23 @@ export interface RepositorioParceiro {
   ): Promise<Resultado<Empresa>>
   /** Etapa restrita: pedir a abertura de conta. Só aceita com parceiro habilitado e empresa validada. */
   pedirAbertura(id: string, contexto: Contexto): Promise<Resultado<AberturaAceita>>
+  /** Abertura da conta PJ (P136, fluxo B). A conta só nasce na aprovação e só movimenta depois de liberada. */
+  pedido(id: string): Promise<PedidoConta>
+  aprovarAbertura(
+    id: string,
+    entrada: AprovacaoAbertura,
+    contexto: Contexto,
+  ): Promise<Resultado<PedidoConta>>
+  vincularMaster(
+    conta: string,
+    entrada: NovoMaster,
+    contexto: Contexto,
+  ): Promise<Resultado<PedidoConta>>
+  liberarConta(
+    conta: string,
+    entrada: LiberacaoConta,
+    contexto: Contexto,
+  ): Promise<Resultado<PedidoConta>>
 }
 
 export interface RepositorioCore {
