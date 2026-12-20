@@ -63,7 +63,8 @@ describe.skipIf(!url)('[PG] importador do core.json (F3)', () => {
   const saldos = async () =>
     (
       await dono.query<{ id: string; saldo: string; versao: string }>(
-        'SELECT id, saldo_centavos::text AS saldo, versao::text AS versao FROM core.conta ORDER BY id',
+        'SELECT id, saldo_centavos::text AS saldo, versao::text AS versao FROM core.conta WHERE parceiro_id = $1 ORDER BY id',
+        ['demo'],
       )
     ).rows.map((linha) => [linha.id, Number(linha.saldo), Number(linha.versao)])
 

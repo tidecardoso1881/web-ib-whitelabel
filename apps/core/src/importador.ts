@@ -243,7 +243,7 @@ export async function importarEstado(
             id: idAcerto(conta.id) + ':lancamento',
             conta: conta.id,
             data: agora.toISOString().slice(0, 10),
-            canal: 'Tarifa',
+            canal: 'Crédito',
             tipo: 'Acerto de migração',
             contraparte: 'Sinergia',
             descricao: 'Acerto de saldo na migração',
