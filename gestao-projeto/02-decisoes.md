@@ -46,6 +46,19 @@ Pergunta aberta, sem regra inventada. A "sugestão do PM" não está decidida: v
 **Q7. O gráfico do Fluxo de caixa pode esperar a etapa 3?** O PM o colocou depois de enviar, receber e agendar (ver acima). Concorda? **Se não:** F6.A8 sobe para a etapa 1 e a etapa fica maior (esforço G).
 Mais recentes no topo. "Tide" = decidido pelo Tide; "proposta aceita" = recomendação aprovada pelo Tide; "proposta do PM" = recomendação que ainda espera o ok do Tide.
 
+## 20/12/2026
+
+### Conta PJ nasce pelo Fluxo B: pedido durável primeiro, conta depois da aprovação (Tide, 20/12)
+
+Decisão do Tide, nas palavras dele: "Fluxo B (recomendado)", do [comparativo do momento de criação da conta PJ](produto/comparativo-momento-criacao-conta-pj.md) (P129).
+
+- **Ao salvar, nasce só o pedido de abertura**, com ID próprio e durável. Ainda não existe conta.
+- **A conta nasce no Core Financeiro depois da aprovação**, em situação de **abertura (não movimenta)**. Ela só passa a movimentar depois de três coisas: a validação da empresa, os poderes do Master (R-35) e a liberação pela Sinergia.
+- **Aprovar não libera dinheiro.** A aprovação cria a conta em abertura; a liberação para movimentar é um passo à parte.
+- **O convite do Master só sai com a conta confirmada** no Core Financeiro.
+- **Motivo:** (1) o pedido durável evita conta duplicada, porque um novo salvamento reaproveita o mesmo ID de pedido; (2) não queima número de conta, porque o número só é gerado quando a conta nasce, depois da aprovação; (3) o convite só com conta confirmada evita convidar o Master para uma conta que não existe.
+- **Consequências (ajustes pedidos, em cartões do arquiteto):** o SDD-01, o SDD-03, o SDD-B3 e o ADR core-dois-servicos-de-para precisam ser ajustados ao fluxo B. Até lá, continuam como propostas e não valem como desenho aprovado neste ponto. Este registro não altera SDD nem ADR.
+
 ## 19/12/2026
 
 ### Respostas do Tide pelo painel (19/12)
