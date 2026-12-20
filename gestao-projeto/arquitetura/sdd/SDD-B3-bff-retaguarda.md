@@ -457,6 +457,67 @@ Regras desta parte:
 
 Não entram na v1: a **lista** de documentos e de verificações (o core guarda só o resultado; DR-20), usuários além do Master (handoff 4.2 [aberto]; ver DR-05).
 
+**Campos do Onboarding e exemplo fictício (Ajuste 17, cartão P117-PO-AJUSTE-17-DICIONARIO-EMPRESA-CONTA; E14/H14.2, E19/H19.3).** Os campos da tela seguem os dicionários da **empresa titular** e do **Master inicial** (SDD-01, 3.3.4) e da **conta PJ** (SDD-03, 5, "Dicionário de campos da conta PJ"); para conta `escrow`, o dicionário do acordo do Ajuste 08. São três registros separados: a empresa, a conta que aponta para ela e o Master, que é um acesso de uma pessoa à conta, sem repetir os dados da pessoa. **Saldo, situação e protocolo não são campos do formulário**: o core gera. O exemplo abaixo usa só dados inventados, com o pedido e a resposta separados; os dois só ilustram e **não mudam** o `onboardingSchema` (4.6), que depende da conciliação dos contratos de abertura (SDD-01, D-A17.1).
+
+Pedido (o que o operador envia), empresa nova:
+
+```json
+{
+  "parceiro": "aurora",
+  "empresa": {
+    "nova": {
+      "cnpj": "<CNPJ fictício, 14 posições>",
+      "razaoSocial": "Padaria Exemplo Ltda",
+      "nomeFantasia": "Pão Exemplo"
+    }
+  },
+  "conta": { "modelo": "movimento", "categoria": "Conta PJ Empresarial" },
+  "master": {
+    "cpf": "<CPF fictício>",
+    "nome": "Maria Exemplo",
+    "email": "maria@exemplo.invalid",
+    "celular": "(11) 90000-0000"
+  },
+  "motivo": "Abertura pedida pelo parceiro",
+  "categoria": "onboarding"
+}
+```
+
+Resposta (o que o core devolve; nada disso veio do formulário além do que já estava no pedido):
+
+```json
+{
+  "empresa": {
+    "id": "emp-exemplo-1",
+    "cnpjMascarado": "<CNPJ mascarado>",
+    "razaoSocial": "Padaria Exemplo Ltda",
+    "situacao": "ativa",
+    "verificacao": "pendente"
+  },
+  "conta": {
+    "id": "cta-exemplo-1",
+    "titular": "Padaria Exemplo Ltda",
+    "agencia": "0001",
+    "numero": "<gerado pelo core>",
+    "modelo": "movimento",
+    "situacao": "em_abertura",
+    "abertaEm": "2026-12-20",
+    "perfilTarifa": "padrao-aurora",
+    "saldoCentavos": 0
+  },
+  "master": {
+    "id": "vin-exemplo-1",
+    "nome": "Maria Exemplo",
+    "cpfMascarado": "***.000.000-**",
+    "tipoAcesso": "master",
+    "situacao": "convite",
+    "poderesConfirmados": false
+  }
+}
+```
+
+Diferenças que importam: o pedido não traz `titular`, `numero`, `situacao`, saldo nem protocolo; a resposta traz o titular copiado da razão social, o número gerado, a conta `em_abertura` com saldo 0, a empresa com validação `pendente` e o Master em `convite`, sem poderes confirmados. Os nomes exatos dos campos da resposta saem do cartão de contratos.
+
 #### 4.5.3 Ficha cadastral
 
 | Rota do BFF                             | Exige             | Core                                                                         |
