@@ -114,6 +114,7 @@ Fonte das decisões: o arquivo `handoff-retaguarda-E14-E15.md` (jornadas da reta
 - **RN-19.41** (Ajuste 01) **Demonstração não é prova.** Contas e marcações feitas com dados fictícios na demonstração não valem como validação real nem seguem para outro ambiente. Fonte: decisão do Tide, 19/12/2026.
 - **[aberto]** Documentos e checagens exigidos (KYC); se a abertura passa pelo workflow de aprovação; o que a conta herda do parceiro (perfil de tarifa, limite de aprovação, modelos de conta).
 - **[dúvida para o Tide] O que precisa ser conferido para a empresa ficar validada** (lista de documentos e de verificações; SDD-01, D-14). O pedido manda não fechar, e o enquadramento regulatório do parceiro (RN-19.16) também não está fechado. **Recomendação:** a lista sai de uma conversa do Tide com o jurídico e a conformidade; a retaguarda guarda só "pendente" ou "concluída", com quem marcou e onde está a prova.
+- **Documentos na abertura (Ajuste 19, cartão P119-PO-AJUSTE-19-DOCUMENTOS-ENTIDADE).** A validação da empresa e a confirmação dos poderes do Master usam a aba Documentos da H19.4 (RN-19.42 a RN-19.49): documentos da empresa separados dos do representante, prova de poderes distinta da identidade, nada presumido só porque a pessoa é Master. Pendência obrigatória impede a ativação, não o rascunho.
 - **[dúvida para o Tide] Quem marca a empresa como validada, confirma os poderes do Master e libera a conta** (SDD-01, D-15). **Recomendação:** um operador da Sinergia marca e confirma; um segundo libera a conta, pelo workflow de aprovação, para a mesma pessoa não fazer tudo sozinha.
 - **[dúvida para o Tide] Salvar a proposta sem nenhum Master?** (SDD-01, D-16). **Recomendação:** manter o Master obrigatório para gravar a conta (RN-19.15) e tratar validação e poderes como o que fica incompleto.
 - **[dúvida para o Tide] Conta que já movimenta e perde a condição** (por exemplo, troca de Master) (SDD-01, D-17). **Recomendação:** continua movimentando, com aviso na retaguarda; a regra vale para a primeira liberação.
@@ -130,6 +131,7 @@ Fonte das decisões: o arquivo `handoff-retaguarda-E14-E15.md` (jornadas da reta
 - **h.** (Ajuste 01) **Dado** o mesmo CNPJ validado em outro parceiro, **quando** cadastro a empresa neste parceiro, **então** a validação nasce pendente e nenhum dado do outro parceiro aparece. (RN-19.40)
 - **i.** (Ajuste 01) **Dado** um parceiro ativo e habilitado, **quando** a empresa ainda não foi validada, **então** a conta não movimenta. (RN-19.40)
 - **j.** (Ajuste 01) **Dado** uma conta da demonstração marcada com dados fictícios, **quando** a marcação é vista, **então** ela aparece como demonstração e não como validação real. (RN-19.41)
+- **k.** (Ajuste 19, cartão P119-PO-AJUSTE-19-DOCUMENTOS-ENTIDADE) **Dado** uma empresa com documento obrigatório pendente, **quando** salvo a proposta, **então** ela salva em rascunho, mas a validação da empresa e os poderes do Master não podem ser marcados, e a conta segue "Em abertura". (RN-19.49, RN-19.40)
 
 ### F19.4 · Ficha cadastral
 
@@ -143,12 +145,33 @@ Fonte das decisões: o arquivo `handoff-retaguarda-E14-E15.md` (jornadas da reta
 - **RN-19.3** vale aqui: abrir a ficha de um cliente pede motivo e fica no log.
 - **RN-19.17** Toda edição pede **motivo** e grava antes e depois nos Logs. Fonte: handoff, 4.3.
 - **[aberto]** Campos e abas; quais mudanças exigem aprovação (por exemplo, representante legal); se a ficha é por CNPJ ou por conta.
+- **Aba Documentos (Ajuste 19, cartão P119-PO-AJUSTE-19-DOCUMENTOS-ENTIDADE; complementa os Ajustes 16 a 18).** Desenho no SDD-B3, 4.5.3. Vale para a ficha do **parceiro** (H14.1) e da **empresa titular** (H19.3). Só documentação: não anexa dado real e não muda código.
+  - **RN-19.42** **Dois grupos separados.** Documentos da **entidade** (ato constitutivo, alterações e atos de designação, conforme o caso) ficam ligados à entidade. Documentos de **cada representante** ficam ligados à pessoa **e** à entidade que ela representa.
+  - **RN-19.43** **Identidade não prova poderes.** Cada representante tem **prova de identidade** e **prova de poderes** (ato societário, nomeação ou procuração, conforme o caso). Uma não substitui a outra.
+  - **RN-19.44** **Vínculo certo.** A prova de poderes aponta para a entidade e o vínculo de representação, com **vigência e limites** quando houver (por exemplo, só em conjunto, só até um valor). Vale só para aquela entidade: a procuração da empresa A não vale para a B, mesmo com o mesmo CPF.
+  - **RN-19.45** **Master não é, por si, representante.** A ficha não presume que todo Master representa a empresa: só conta como representante quem tem prova de poderes conferida para aquela entidade. Sem ela, a confirmação dos poderes do Master (RN-19.40) não é marcada.
+  - **RN-19.46** **Sem checklist universal.** Os documentos exigidos dependem do arranjo (tipo de empresa, forma de representação, parceiro ou empresa titular) e da instituição responsável pela conta. A ficha confere contra a lista do arranjo.
+  - **RN-19.47** **O que se registra de cada documento:** tipo, referência segura, versão (documento novo vira versão nova; a anterior fica guardada), vigência quando houver, situação de conferência (proposta: pendente, conferido, recusado com motivo ou vencido), responsável e data.
+  - **RN-19.48** **Acesso e rastro.** Ver e conferir documento depende do papel do operador. Toda abertura pede motivo e fica nos Logs (quem, quando, qual documento). **Nunca aparecem** arquivo, número completo ou link aberto em logs, exemplos de resposta ou documentação; os exemplos usam dados fictícios e números mascarados.
+  - **RN-19.49** **Pendência impede ativar, não salvar.** Com documento obrigatório faltando, recusado ou vencido, a ficha salva como rascunho, mas não se marca a validação da empresa nem a confirmação dos poderes. A conta segue "Em abertura" (RN-19.40) e o parceiro não é ativado (H14.1). A tela mostra o que falta.
+- **[dúvida para o Tide] Documentos exigidos por arranjo** (SDD-B3, DR-21). O pedido manda não fazer lista única. **Recomendação:** o Tide fecha a lista com o jurídico e a conformidade, uma por arranjo, guardada como parametrização versionada; a ficha mostra qual versão foi usada na conferência.
+- **[dúvida para o Tide] Quem vê e quem confere documento.** **Recomendação:** ver com "Visualizar" da ficha e motivo; conferir com uma permissão própria, dada a poucos operadores.
+- **[dúvida para o Tide] Por quanto tempo guardar** os arquivos depois de substituídos ou da conta encerrada. **Recomendação:** seguir o prazo que o jurídico indicar para guarda de cadastro, sem apagar antes disso.
 
 **Confirmação.**
 
 - **a. Dado** uma ficha, **quando** a abro, **então** preciso informar o motivo antes de ver os dados, e o acesso aparece nos Logs. (RN-19.3)
 - **b. Dado** a edição de um telefone, **quando** salvo sem motivo, **então** o botão não deixa. (RN-19.17)
 - **c. Dado** a edição salva, **quando** abro os Logs, **então** vejo quem, quando, o antes e o depois. (RN-19.17)
+- **d.** (Ajuste 19) **Dado** a aba Documentos da empresa Atlas, **quando** a abro, **então** vejo dois grupos separados: documentos da empresa e, por representante (por exemplo, Marina Duarte), identidade e poderes em linhas distintas. (RN-19.42, RN-19.43)
+- **e.** (Ajuste 19) **Dado** um representante com identidade conferida e sem prova de poderes, **quando** peço a confirmação dos poderes, **então** ela é recusada apontando a prova de poderes que falta. (RN-19.43, RN-19.45)
+- **f.** (Ajuste 19) **Dado** uma procuração conferida para a empresa Atlas, **quando** olho a empresa Nova Rota com a mesma pessoa, **então** a procuração não aparece como prova dela. (RN-19.44)
+- **g.** (Ajuste 19) **Dado** um Master sem prova de poderes para a empresa, **quando** vejo a ficha, **então** ele aparece como usuário, não como representante. (RN-19.45)
+- **h.** (Ajuste 19) **Dado** dois arranjos diferentes, **quando** abro a ficha de cada um, **então** a lista conferida é a do arranjo, com a versão da lista usada. (RN-19.46)
+- **i.** (Ajuste 19) **Dado** um documento conferido, **quando** vejo o registro, **então** aparecem tipo, referência segura, versão, vigência (se houver), situação, responsável e data. Ao subir um novo, a versão anterior continua guardada. (RN-19.47)
+- **j.** (Ajuste 19) **Dado** um operador sem a permissão, **quando** tenta abrir ou conferir um documento, **então** o servidor recusa e o botão não aparece. Com a permissão, **quando** abre sem motivo, **então** o botão não deixa; com motivo, o acesso fica nos Logs sem mostrar arquivo nem link aberto. (RN-19.48)
+- **k.** (Ajuste 19) **Dado** uma procuração vencida e obrigatória, **quando** salvo a ficha, **então** ela salva como rascunho, mas a validação da empresa e a confirmação dos poderes não podem ser marcadas, e a tela mostra a pendência. (RN-19.49)
+- **l.** (Ajuste 19) **Dado** uma ficha sem nenhum documento, **quando** abro a aba, **então** vejo o estado vazio "Nenhum documento registrado" e a lista do que o arranjo exige. A lista de documentos é navegável por teclado e a situação aparece em texto, não só em cor. (RN-19.46)
 
 ### F19.5 · Gestão de contas
 
