@@ -3,28 +3,21 @@ import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import {
   ajusteCoreSchema,
-  comprovanteCoreSchema,
   contaCoreSchema,
-  lancamentoCoreSchema,
   transferenciaCoreSchema,
 } from '@ib/contratos/core-contas'
-import { boletoCoreSchema } from '@ib/contratos/core-boletos'
+import { estornoCoreSchema, novaConfiguracaoParceiroSchema } from '@ib/contratos/core-fundacao'
 import {
-  configuracaoParceiroVersaoSchema,
-  estornoCoreSchema,
-  novaConfiguracaoParceiroSchema,
-} from '@ib/contratos/core-fundacao'
+  efeitoAjustar,
+  efeitoCompensar,
+  efeitoConfiguracao,
+  efeitoEstornar,
+  efeitoTransferir,
+  type Efeito,
+} from './efeitos.ts'
 import { ErroCore } from './erro.ts'
-import {
-  buscarConta,
-  buscarInterna,
-  completar,
-  configuracaoVigente,
-  estadoSchema,
-  type Estado,
-} from './estado.ts'
-import { buscarRegistro, jsonCanonico, resumoDoPedido } from './idempotencia.ts'
-import { efetivar, estornar, operacaoCompleta } from './razao.ts'
+import { buscarConta, completar, configuracaoVigente, estadoSchema, type Estado } from './estado.ts'
+import { buscarRegistro, resumoDoPedido } from './idempotencia.ts'
 import type {
   Contexto,
   RepositorioCore,
@@ -39,15 +32,6 @@ export interface OpcoesArquivo {
   /** Relógio. Os testes fixam o instante (T-18). */
   agora?: () => Date
   ganchos?: GanchosTrilha
-}
-
-interface Efeito<T> {
-  corpo: T
-  operacao?: string
-  /** Sem `acao`, nada vai para a trilha (ex.: compensar boleto já compensado). */
-  acao?: string
-  antes?: unknown
-  depois?: unknown
 }
 
 export function repositorioLocal(
@@ -212,162 +196,25 @@ export function repositorioLocal(
       transferir: (entrada, contexto) => {
         const transferencia = transferenciaCoreSchema.parse(entrada)
         const { idempotencia: _chave, ...corpo } = transferencia
-        return escrever(contexto, corpo, 201, (estado, instante) => {
-          const configuracao = configuracaoVigente(estado, parceiro)
-          if (!configuracao) throw new ErroCore('parceiro_indisponivel')
-          if (!configuracao.dados.produtos.includes('transferencias'))
-            throw new ErroCore('produto_indisponivel') // R-19
-          if (transferencia.valorCentavos > configuracao.dados.limites.valorMaximoOperacaoCentavos)
-            throw new ErroCore('valor_acima_do_limite') // R-20
-          const origem = buscarConta(estado, parceiro, transferencia.origem)
-          const destino = buscarConta(estado, parceiro, transferencia.destino)
-          const id = randomUUID()
-          const operacao = efetivar(estado, {
-            parceiro,
-            id,
-            tipo: 'transferencia',
-            modulo: 'transferencias',
-            origem: { modulo: 'transferencias', id },
-            ator: contexto.ator,
-            canal: contexto.canal,
-            requisicao: contexto.requisicao,
-            pedido: corpo,
-            agora: instante,
-            partidas: [
-              {
-                conta: origem,
-                valor: -transferencia.valorCentavos,
-                canal: 'TEF',
-                tipo: 'TEF enviada',
-                contraparte: destino.titular,
-                descricao: transferencia.descricao,
-              },
-              {
-                conta: destino,
-                valor: transferencia.valorCentavos,
-                canal: 'TEF',
-                tipo: 'TEF recebida',
-                contraparte: origem.titular,
-                descricao: transferencia.descricao,
-              },
-            ],
-          })
-          return {
-            corpo: comprovanteCoreSchema.parse({
-              id,
-              transferencia: { ...corpo, ...(contexto.chave && { idempotencia: contexto.chave }) },
-              operacao,
-            }),
-            operacao: id,
-            acao: 'operacao.efetivar',
-            depois: resumoDaOperacao(operacao),
-          }
-        })
+        return escrever(contexto, corpo, 201, (estado, instante) =>
+          efeitoTransferir({ parceiro, contexto, estado, instante }, transferencia, corpo),
+        )
       },
       ajustar: (entrada, contexto) => {
         const ajuste = ajusteCoreSchema.parse(entrada)
-        return escrever(contexto, ajuste, 201, (estado, instante) => {
-          const conta = buscarConta(estado, parceiro, ajuste.conta)
-          const credito = ajuste.tipo === 'credito'
-          const valor = credito ? ajuste.valorCentavos : -ajuste.valorCentavos
-          const operacao = efetivar(estado, {
-            parceiro,
-            tipo: 'ajuste',
-            modulo: 'retaguarda',
-            ator: contexto.ator,
-            canal: contexto.canal,
-            requisicao: contexto.requisicao,
-            pedido: ajuste,
-            agora: instante,
-            partidas: [
-              {
-                conta,
-                valor,
-                canal: 'Crédito',
-                tipo: credito ? 'Ajuste a crédito' : 'Ajuste a débito',
-                contraparte: 'Administração',
-                descricao: ajuste.motivo,
-              },
-              {
-                conta: buscarInterna(estado, parceiro, 'ajustes'),
-                valor: -valor,
-                canal: 'Crédito',
-                tipo: 'Ajuste · contrapartida',
-                contraparte: conta.titular,
-                descricao: ajuste.motivo,
-              },
-            ],
-          })
-          return {
-            corpo: lancamentoCoreSchema.parse(operacao.lancamentos[0]),
-            operacao: operacao.id,
-            acao: 'operacao.efetivar',
-            depois: resumoDaOperacao(operacao),
-          }
-        })
+        return escrever(contexto, ajuste, 201, (estado, instante) =>
+          efeitoAjustar({ parceiro, contexto, estado, instante }, ajuste),
+        )
       },
       compensar: (id, contexto) =>
-        escrever(contexto, { boleto: id }, 200, (estado, instante) => {
-          const boleto = estado.boletos.find((item) => item.id === id)
-          const conta = estado.contas.find(
-            (item) => item.id === boleto?.conta && item.parceiro === parceiro,
-          )
-          if (!boleto || !conta) throw new ErroCore('boleto_inexistente')
-          if (boleto.status === 'cancelado') throw new ErroCore('boleto_cancelado')
-          if (boleto.status === 'compensado') return { corpo: boletoCoreSchema.parse(boleto) }
-          const operacao = efetivar(estado, {
-            parceiro,
-            tipo: 'compensacao_boleto',
-            modulo: 'cobranca',
-            origem: { modulo: 'cobranca', id },
-            ator: contexto.ator,
-            canal: contexto.canal,
-            requisicao: contexto.requisicao,
-            pedido: { boleto: id },
-            agora: instante,
-            partidas: [
-              {
-                conta,
-                valor: boleto.valorCentavos,
-                canal: 'Cobrança',
-                tipo: 'Boleto compensado',
-                contraparte: boleto.pagador,
-                descricao: 'Boleto ' + boleto.nossoNumero,
-              },
-              {
-                conta: buscarInterna(estado, parceiro, 'cobranca'),
-                valor: -boleto.valorCentavos,
-                canal: 'Cobrança',
-                tipo: 'Boleto compensado · contrapartida',
-                contraparte: boleto.pagador,
-                descricao: 'Boleto ' + boleto.nossoNumero,
-              },
-            ],
-          })
-          boleto.status = 'compensado'
-          return {
-            corpo: boletoCoreSchema.parse(boleto),
-            operacao: operacao.id,
-            acao: 'operacao.efetivar',
-            depois: resumoDaOperacao(operacao),
-          }
-        }),
+        escrever(contexto, { boleto: id }, 200, (estado, instante) =>
+          efeitoCompensar({ parceiro, contexto, estado, instante }, id),
+        ),
       estornar: (entrada, contexto) => {
         const estorno = estornoCoreSchema.parse(entrada)
-        return escrever(contexto, estorno, 201, (estado, instante) => {
-          const operacao = estornar(estado, parceiro, estorno.operacao, estorno.motivo, {
-            ator: contexto.ator,
-            canal: contexto.canal,
-            requisicao: contexto.requisicao,
-            agora: instante,
-          })
-          return {
-            corpo: operacao,
-            operacao: operacao.id,
-            acao: 'operacao.estornar',
-            depois: { estornoDe: estorno.operacao, ...resumoDaOperacao(operacao) },
-          }
-        })
+        return escrever(contexto, estorno, 201, (estado, instante) =>
+          efeitoEstornar({ parceiro, contexto, estado, instante }, estorno),
+        )
       },
       configuracao: () =>
         leitura((estado) => {
@@ -377,33 +224,9 @@ export function repositorioLocal(
         }),
       gravarConfiguracao: (entrada, contexto) => {
         const nova = novaConfiguracaoParceiroSchema.parse(entrada)
-        return escrever(contexto, nova, 201, (estado, instante) => {
-          const vigente = configuracaoVigente(estado, parceiro)
-          if ((vigente?.versao ?? 0) !== nova.versaoAtual) throw new ErroCore('conflito_versao')
-          const versao = configuracaoParceiroVersaoSchema.parse({
-            parceiro,
-            versao: nova.versaoAtual + 1,
-            dados: nova.dados,
-            criadoEm: instante.toISOString(),
-            criadoPor: contexto.ator,
-          })
-          estado.configuracoes.push(versao)
-          // Só os campos que mudaram (ADR-001, 1.4).
-          const antes: Record<string, unknown> = {}
-          const depois: Record<string, unknown> = {}
-          for (const [campo, valor] of Object.entries(versao.dados)) {
-            const anterior = vigente?.dados[campo as keyof typeof vigente.dados]
-            if (jsonCanonico(anterior) === jsonCanonico(valor)) continue
-            antes[campo] = anterior ?? null
-            depois[campo] = valor
-          }
-          return {
-            corpo: versao,
-            acao: 'parceiro.configuracao.alterar',
-            antes: { versao: vigente?.versao ?? 0, ...antes },
-            depois: { versao: versao.versao, ...depois },
-          }
-        })
+        return escrever(contexto, nova, 201, (estado, instante) =>
+          efeitoConfiguracao({ parceiro, contexto, estado, instante }, nova),
+        )
       },
     }
   }
@@ -436,13 +259,5 @@ export function repositorioLocal(
         await salvar(estado)
       }),
     trilha: () => serializar(async () => (await ler()).trilha),
-  }
-}
-
-/** Resumo da operação para a trilha: só ids e valores (R-15). */
-function resumoDaOperacao(operacao: ReturnType<typeof operacaoCompleta>) {
-  return {
-    tipo: operacao.tipo,
-    lancamentos: operacao.lancamentos.map((item) => ({ conta: item.conta, valor: item.valor })),
   }
 }
