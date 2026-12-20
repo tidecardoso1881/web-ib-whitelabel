@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import type pg from 'pg'
 import type { LancamentoCore } from '@ib/contratos/core-contas'
 import type { ConfiguracaoParceiroVersao } from '@ib/contratos/core-fundacao'
+import type { Empresa, Habilitacao } from './empresa.ts'
 import type { ContaArquivo, Estado, OperacaoArquivo } from './estado.ts'
 import type { EntradaTrilha } from './trilha.ts'
 
@@ -91,6 +92,55 @@ export async function inserirConfiguracao(
       configuracao.criadoEm,
       configuracao.criadoPor,
       motivo,
+    ],
+  )
+}
+
+export async function inserirHabilitacao(c: Cliente, habilitacao: Habilitacao) {
+  await c.query(
+    `INSERT INTO core.parceiro_habilitacao (parceiro_id, habilitado_por, habilitado_em, motivo)
+     VALUES ($1, $2, $3::timestamptz, $4)`,
+    [habilitacao.parceiro, habilitacao.habilitadoPor, habilitacao.habilitadoEm, habilitacao.motivo],
+  )
+}
+
+export async function inserirEmpresa(c: Cliente, empresa: Empresa) {
+  await c.query(
+    `INSERT INTO core.empresa (id, parceiro_id, cnpj, razao_social, responsavel, endereco, validacao,
+       criado_por, criado_em)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9::timestamptz)`,
+    [
+      empresa.id,
+      empresa.parceiro,
+      empresa.cnpj,
+      empresa.razaoSocial,
+      empresa.responsavel,
+      empresa.endereco,
+      empresa.validacao,
+      empresa.criadoPor,
+      empresa.criadoEm,
+    ],
+  )
+}
+
+/** Só as colunas que a empresa pode mudar depois de criada (o `core_app` não tem UPDATE nas outras). */
+export async function atualizarEmpresa(c: Cliente, empresa: Empresa) {
+  await c.query(
+    `UPDATE core.empresa SET responsavel = $3, endereco = $4, validacao = $5, validado_por = $6,
+       validado_em = $7::timestamptz, validacao_motivo = $8, abertura_aceita_por = $9,
+       abertura_aceita_em = $10::timestamptz
+     WHERE id = $1 AND parceiro_id = $2`,
+    [
+      empresa.id,
+      empresa.parceiro,
+      empresa.responsavel,
+      empresa.endereco,
+      empresa.validacao,
+      empresa.validadoPor,
+      empresa.validadoEm,
+      empresa.validacaoMotivo,
+      empresa.aberturaAceitaPor,
+      empresa.aberturaAceitaEm,
     ],
   )
 }

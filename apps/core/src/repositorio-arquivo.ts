@@ -15,6 +15,20 @@ import {
   efeitoTransferir,
   type Efeito,
 } from './efeitos.ts'
+import {
+  efeitoAbrirConta,
+  efeitoCadastrarEmpresa,
+  efeitoHabilitarParceiro,
+  efeitoVerificarEmpresa,
+  obterEmpresa,
+} from './efeitos-empresa.ts'
+import {
+  novaEmpresaSchema,
+  verificacaoEmpresaSchema,
+  type AberturaAceita,
+  type Empresa,
+  type Habilitacao,
+} from './empresa.ts'
 import { ErroCore } from './erro.ts'
 import { buscarConta, completar, configuracaoVigente, estadoSchema, type Estado } from './estado.ts'
 import { buscarRegistro, resumoDoPedido } from './idempotencia.ts'
@@ -228,6 +242,27 @@ export function repositorioLocal(
           efeitoConfiguracao({ parceiro, contexto, estado, instante }, nova),
         )
       },
+      habilitar: (motivo, contexto) =>
+        escrever(contexto, { motivo }, 201, (estado, instante) =>
+          efeitoHabilitarParceiro({ parceiro, contexto, estado, instante }, motivo),
+        ) as Promise<Resultado<Habilitacao>>,
+      cadastrarEmpresa: (entrada, contexto) => {
+        const nova = novaEmpresaSchema.parse(entrada)
+        return escrever(contexto, nova, 201, (estado, instante) =>
+          efeitoCadastrarEmpresa({ parceiro, contexto, estado, instante }, nova),
+        ) as Promise<Resultado<Empresa>>
+      },
+      empresa: (id) => leitura((estado) => obterEmpresa(estado.empresas, parceiro, id)),
+      verificarEmpresa: (id, entrada, contexto) => {
+        const verificacao = verificacaoEmpresaSchema.parse(entrada)
+        return escrever(contexto, { empresa: id, ...verificacao }, 201, (estado, instante) =>
+          efeitoVerificarEmpresa({ parceiro, contexto, estado, instante }, id, verificacao),
+        ) as Promise<Resultado<Empresa>>
+      },
+      pedirAbertura: (id, contexto) =>
+        escrever(contexto, { empresa: id }, 201, (estado, instante) =>
+          efeitoAbrirConta({ parceiro, contexto, estado, instante }, id),
+        ) as Promise<Resultado<AberturaAceita>>,
     }
   }
 

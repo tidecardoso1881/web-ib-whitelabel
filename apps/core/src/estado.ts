@@ -13,6 +13,7 @@ import {
   type ConfiguracaoParceiro,
 } from '@ib/contratos/core-fundacao'
 import { ErroCore } from './erro.ts'
+import { empresaSchema, habilitacaoSchema } from './empresa.ts'
 import { registroIdempotenciaSchema } from './idempotencia.ts'
 
 // Forma do arquivo `core.json` (implementação em arquivo do repositório).
@@ -88,6 +89,8 @@ export const estadoSchema = z.object({
   operacoes: operacaoArquivoSchema.array().default([]),
   lancamentos: lancamentoCoreSchema.array(),
   idempotencia: registroIdempotenciaSchema.array().default([]),
+  habilitacoes: habilitacaoSchema.array().default([]),
+  empresas: empresaSchema.array().default([]),
   trilha: trilhaSchema.array().default([]),
 })
 export type Estado = z.infer<typeof estadoSchema>

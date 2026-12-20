@@ -3,6 +3,12 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import pg from 'pg'
 import { afterAll, afterEach, beforeAll, describe, expect, test } from 'vitest'
+import { estadoSchema } from './estado.ts'
+import {
+  EMPRESA_DO_COMETA,
+  estadoDaJornadaEmpresa,
+  suiteJornadaEmpresa,
+} from './jornada-empresa.ts'
 import {
   estadoDaJornada,
   dadosDaJornada,
@@ -56,6 +62,35 @@ describe('repositório em arquivo', () => {
       reabrir: () => repositorioLocal(pasta),
     })
   })
+
+  describe('jornada PJ · parceiro e empresa', () => {
+    let pasta: string
+    suiteJornadaEmpresa({
+      iniciar: async () => {
+        pasta = await mkdtemp(join(tmpdir(), 'core-jornada-empresa-'))
+        pastas.push(pasta)
+        await writeFile(
+          join(pasta, 'core.json'),
+          JSON.stringify(estadoDaJornadaEmpresa(new Date('2026-12-20T15:00:00Z'))),
+        )
+        return repositorioLocal(pasta)
+      },
+      reabrir: () => repositorioLocal(pasta),
+      armazenado: async () => {
+        const estado = estadoSchema.parse(
+          JSON.parse(await readFile(join(pasta, 'core.json'), 'utf8')),
+        )
+        return {
+          contas: estado.contas.length + estado.internas.length,
+          lancamentos: estado.lancamentos.length,
+          operacoes: estado.operacoes.length,
+          empresas: estado.empresas.length,
+          habilitacoes: estado.habilitacoes.length,
+          idempotencia: estado.idempotencia.length,
+        }
+      },
+    })
+  })
 })
 
 // J-12: o teste [PG] só lê CORE_TESTE_DATABASE_URL e, no CI, a falta dela reprova.
@@ -68,7 +103,7 @@ test.runIf(!url && process.env.CI)(
 
 test('J-12 os testes da jornada não leem a URL do banco do ambiente, só a de teste', async () => {
   const proibida = new RegExp('CORE_' + 'DATABASE_URL')
-  for (const nome of ['repositorio.test.ts', 'jornada-transferencia.ts']) {
+  for (const nome of ['repositorio.test.ts', 'jornada-transferencia.ts', 'jornada-empresa.ts']) {
     const texto = await readFile(join(import.meta.dirname, nome), 'utf8')
     expect(texto, nome).not.toMatch(proibida)
   }
@@ -97,14 +132,18 @@ describe.skipIf(!url)('[PG] repositório em Postgres', () => {
     await dono.end()
   })
 
-  test('migração 0001: roda uma vez e a segunda execução não faz nada', async () => {
+  test('migrações 0001 e 0002: rodam uma vez e a segunda execução não faz nada', async () => {
     await dono.query('DROP SCHEMA IF EXISTS core CASCADE')
-    expect(await aplicarMigracoes(dono)).toEqual(['0001_fundacao'])
+    expect(await aplicarMigracoes(dono)).toEqual(['0001_fundacao', '0002_jornada_empresa'])
     expect(await aplicarMigracoes(dono)).toEqual([])
-    const [migracao] = await lerMigracoes()
-    expect(migracao?.nome).toBe('0001_fundacao')
-    const aplicadas = await dono.query('SELECT nome, resumo FROM core.migracao_aplicada')
-    expect(aplicadas.rows).toEqual([{ nome: '0001_fundacao', resumo: migracao?.resumo }])
+    const migracoes = await lerMigracoes()
+    expect(migracoes.map((item) => item.nome)).toEqual(['0001_fundacao', '0002_jornada_empresa'])
+    const aplicadas = await dono.query(
+      'SELECT nome, resumo FROM core.migracao_aplicada ORDER BY nome',
+    )
+    expect(aplicadas.rows).toEqual(
+      migracoes.map((item) => ({ nome: item.nome, resumo: item.resumo })),
+    )
     // O papel do core precisa poder usar o esquema (o teste seguinte já age como ele).
     await dono.query('GRANT core_app TO CURRENT_USER').catch(() => undefined)
   })
@@ -125,49 +164,52 @@ describe.skipIf(!url)('[PG] repositório em Postgres', () => {
   }
   suiteRepositorio(fabrica)
 
+  const instante = new Date('2026-12-20T15:00:00Z')
+  /** Restaura a semente e grava, como fixture, os parceiros e contas da jornada (só massa fictícia). */
+  async function semearJornada() {
+    const repo = await fabrica({ agora: instante })
+    const dados = dadosDaJornada(instante)
+    for (const parceiro of dados.parceiros)
+      await dono.query('INSERT INTO core.parceiro (id, nome, situacao) VALUES ($1, $2, $3)', [
+        parceiro.id,
+        parceiro.nome,
+        parceiro.situacao,
+      ])
+    for (const configuracao of dados.configuracoes)
+      await dono.query(
+        `INSERT INTO core.parceiro_configuracao (parceiro_id, versao, dados, criado_por, motivo)
+         VALUES ($1, $2, $3::jsonb, $4, 'Jornada')`,
+        [
+          configuracao.parceiro,
+          configuracao.versao,
+          JSON.stringify(configuracao.dados),
+          configuracao.criadoPor,
+        ],
+      )
+    const contas = [
+      ...dados.contas.map((conta) => [conta, 'cliente'] as const),
+      ...dados.internas.map((conta) => [conta, 'interna'] as const),
+    ]
+    for (const [conta, natureza] of contas)
+      await dono.query(
+        `INSERT INTO core.conta (id, parceiro_id, natureza, agencia, numero, titular, situacao,
+           saldo_centavos, versao) VALUES ($1, $2, $3, $4, $5, $6, $7, 0, 0)`,
+        [
+          conta.id,
+          conta.parceiro,
+          natureza,
+          conta.agencia,
+          conta.numero,
+          conta.titular,
+          conta.situacao,
+        ],
+      )
+    return repo
+  }
+
   describe('jornada PJ · transferência interna', () => {
-    const instante = new Date('2026-12-20T15:00:00Z')
     suiteJornadaTransferencia({
-      iniciar: async () => {
-        const repo = await fabrica({ agora: instante })
-        const dados = dadosDaJornada(instante)
-        for (const parceiro of dados.parceiros)
-          await dono.query('INSERT INTO core.parceiro (id, nome, situacao) VALUES ($1, $2, $3)', [
-            parceiro.id,
-            parceiro.nome,
-            parceiro.situacao,
-          ])
-        for (const configuracao of dados.configuracoes)
-          await dono.query(
-            `INSERT INTO core.parceiro_configuracao (parceiro_id, versao, dados, criado_por, motivo)
-             VALUES ($1, $2, $3::jsonb, $4, 'Jornada')`,
-            [
-              configuracao.parceiro,
-              configuracao.versao,
-              JSON.stringify(configuracao.dados),
-              configuracao.criadoPor,
-            ],
-          )
-        const contas = [
-          ...dados.contas.map((conta) => [conta, 'cliente'] as const),
-          ...dados.internas.map((conta) => [conta, 'interna'] as const),
-        ]
-        for (const [conta, natureza] of contas)
-          await dono.query(
-            `INSERT INTO core.conta (id, parceiro_id, natureza, agencia, numero, titular, situacao,
-               saldo_centavos, versao) VALUES ($1, $2, $3, $4, $5, $6, $7, 0, 0)`,
-            [
-              conta.id,
-              conta.parceiro,
-              natureza,
-              conta.agencia,
-              conta.numero,
-              conta.titular,
-              conta.situacao,
-            ],
-          )
-        return repo
-      },
+      iniciar: semearJornada,
       // Reiniciar o Core: repositório novo, mesmo banco, sem restaurar a semente.
       reabrir: () => repositorioPostgres(app, { agora: () => instante }),
       pernasNoArmazenamento: async (operacao) =>
@@ -177,6 +219,50 @@ describe.skipIf(!url)('[PG] repositório em Postgres', () => {
             [operacao],
           )
         ).rows.map((linha) => ({ conta: linha.conta, valor: Number(linha.valor) })),
+    })
+  })
+
+  describe('jornada PJ · parceiro e empresa', () => {
+    const contar = async (tabela: string) =>
+      Number(
+        (await dono.query<{ n: string }>(`SELECT count(*)::text AS n FROM core.${tabela}`)).rows[0]!
+          .n,
+      )
+    suiteJornadaEmpresa({
+      iniciar: async () => {
+        const repo = await semearJornada()
+        // A empresa do Cometa é massa pronta: validada e completa, num parceiro que NÃO foi habilitado.
+        const e = EMPRESA_DO_COMETA
+        await dono.query(
+          `INSERT INTO core.empresa (id, parceiro_id, cnpj, razao_social, responsavel, endereco,
+             validacao, validado_por, validado_em, validacao_motivo, criado_por, criado_em)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9::timestamptz, $10, $11, $12::timestamptz)`,
+          [
+            e.id,
+            e.parceiro,
+            e.cnpj,
+            e.razaoSocial,
+            e.responsavel,
+            e.endereco,
+            e.validacao,
+            e.validadoPor,
+            e.validadoEm,
+            e.validacaoMotivo,
+            e.criadoPor,
+            e.criadoEm,
+          ],
+        )
+        return repo
+      },
+      reabrir: () => repositorioPostgres(app, { agora: () => instante }),
+      armazenado: async () => ({
+        contas: await contar('conta'),
+        lancamentos: await contar('lancamento'),
+        operacoes: await contar('operacao'),
+        empresas: await contar('empresa'),
+        habilitacoes: await contar('parceiro_habilitacao'),
+        idempotencia: await contar('idempotencia'),
+      }),
     })
   })
 
@@ -198,6 +284,8 @@ describe.skipIf(!url)('[PG] repositório em Postgres', () => {
     'trilha_selo',
     'migracao_aplicada',
     'boleto_simulado',
+    'parceiro_habilitacao',
+    'empresa',
   ]
 
   test('R-07 e R-08: saldo e versão batem com os lançamentos, e tudo soma zero', async () => {

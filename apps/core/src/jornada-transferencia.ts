@@ -101,21 +101,23 @@ export interface AmbienteJornada {
 const ARQUIVO_PADRAO = join(import.meta.dirname, '../.dados/core.json')
 const modificado = async () => (await stat(ARQUIVO_PADRAO).catch(() => null))?.mtimeMs ?? null
 
-interface Resposta {
+export interface Resposta {
   status: number
   corpo: Record<string, unknown>
   repetida: boolean
 }
-interface Pedido {
+export interface Pedido {
   metodo?: 'GET' | 'POST'
   rota: string
   papel?: 'bff' | 'retaguarda'
+  /** Ator do cabeçalho `X-Ator`; sem ele, o ator padrão do papel. */
+  ator?: string
   parceiro?: string
   chave?: string
   corpo?: unknown
 }
 
-async function abrirServidor(repo: RepositorioCore) {
+export async function abrirServidor(repo: RepositorioCore) {
   const servidor = criarServidor(repo, {
     autenticacao: 'exigir',
     tokens: { bff: [TOKEN_BFF], retaguarda: [TOKEN_RETAGUARDA] },
@@ -131,7 +133,7 @@ async function abrirServidor(repo: RepositorioCore) {
     const headers: Record<string, string> = {
       Authorization: 'Bearer ' + (papel === 'bff' ? TOKEN_BFF : TOKEN_RETAGUARDA),
       'X-Parceiro': pedido.parceiro ?? PARCEIRO_AURORA,
-      'X-Ator': papel === 'bff' ? ATOR_CLIENTE : ATOR_RETAGUARDA,
+      'X-Ator': pedido.ator ?? (papel === 'bff' ? ATOR_CLIENTE : ATOR_RETAGUARDA),
       ...(papel === 'retaguarda' && { 'X-Motivo': 'Conferência da jornada' }),
       ...(pedido.chave && { 'Idempotency-Key': pedido.chave }),
       ...(pedido.corpo !== undefined && { 'Content-Type': 'application/json' }),
@@ -153,7 +155,7 @@ async function abrirServidor(repo: RepositorioCore) {
   }
   return { chamar, fechar }
 }
-type Api = Awaited<ReturnType<typeof abrirServidor>>
+export type Api = Awaited<ReturnType<typeof abrirServidor>>
 
 export function suiteJornadaTransferencia(ambiente: AmbienteJornada) {
   const abertos: Api[] = []
