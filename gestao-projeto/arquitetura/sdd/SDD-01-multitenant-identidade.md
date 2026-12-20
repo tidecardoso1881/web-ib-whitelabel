@@ -117,19 +117,19 @@ erDiagram
 
 ### 3.1 `core.parceiro` (amplia o SDD-00)
 
-| Coluna          | Tipo          | Regra                                                                         |
-| --------------- | ------------- | ----------------------------------------------------------------------------- |
-| `id`            | `text`        | PK; legível e estável (`aurora`, `boreal`, `demo`), regex `^[a-z0-9-]{2,40}$` |
-| `nome`          | `text`        | `NOT NULL` (nome de exibição; o SDD-00 já tem esta coluna)                    |
-| `razao_social`  | `text`        | `NOT NULL`                                                                    |
-| `cnpj`          | `text`        | `NOT NULL`, 14 dígitos sem máscara, `CHECK (cnpj ~ '^[0-9]{14}$')`; UQ        |
-| `situacao`      | `text`        | `NOT NULL`, `ativo` ou `suspenso` (SDD-00)                                    |
-| `marca_id`      | `text`        | nulo; id da marca no CMS (`marcaIdSchema`)                                    |
-| `contato`       | `jsonb`       | `NOT NULL DEFAULT '{}'`; e-mail, telefone e responsável, validados pelo core  |
-| `versao`        | `integer`     | `NOT NULL DEFAULT 1`; trava otimista das edições                              |
-| `criado_em`     | `timestamptz` | `NOT NULL DEFAULT now()`                                                      |
-| `atualizado_em` | `timestamptz` | `NOT NULL DEFAULT now()`                                                      |
-| `suspenso_em`   | `timestamptz` | nulo; preenchido ao suspender, limpo ao reativar                              |
+| Coluna          | Tipo          | Regra                                                                                                                |
+| --------------- | ------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `id`            | `text`        | PK; legível e estável (`aurora`, `boreal`, `demo`), regex `^[a-z0-9-]{2,40}$`                                        |
+| `nome`          | `text`        | `NOT NULL` (nome de exibição; o SDD-00 já tem esta coluna)                                                           |
+| `razao_social`  | `text`        | `NOT NULL`                                                                                                           |
+| `cnpj`          | `text`        | `NOT NULL`, 14 posições sem máscara, `CHECK (cnpj ~ '^[0-9A-Z]{12}[0-9]{2}$')`; UQ (numérico ou alfanumérico, 3.3.2) |
+| `situacao`      | `text`        | `NOT NULL`, `ativo` ou `suspenso` (SDD-00)                                                                           |
+| `marca_id`      | `text`        | nulo; id da marca no CMS (`marcaIdSchema`)                                                                           |
+| `contato`       | `jsonb`       | `NOT NULL DEFAULT '{}'`; e-mail, telefone e responsável, validados pelo core                                         |
+| `versao`        | `integer`     | `NOT NULL DEFAULT 1`; trava otimista das edições                                                                     |
+| `criado_em`     | `timestamptz` | `NOT NULL DEFAULT now()`                                                                                             |
+| `atualizado_em` | `timestamptz` | `NOT NULL DEFAULT now()`                                                                                             |
+| `suspenso_em`   | `timestamptz` | nulo; preenchido ao suspender, limpo ao reativar                                                                     |
 
 `UPDATE` permitido em `nome`, `razao_social`, `marca_id`, `contato`, `situacao`, `suspenso_em`, `versao`, `atualizado_em` (amplia a tabela 3.4 do SDD-00). `cnpj` e `id` não mudam. Canais e produtos ficam em `parceiro_configuracao` (SDD-00, seção 8). Encerrar parceiro está fora do E14.
 
@@ -149,17 +149,17 @@ erDiagram
 
 ### 3.3 `core.empresa`
 
-| Coluna          | Tipo          | Regra                                                  |
-| --------------- | ------------- | ------------------------------------------------------ |
-| `id`            | `text`        | PK                                                     |
-| `parceiro_id`   | `text`        | `NOT NULL`, FK → `parceiro(id)`                        |
-| `cnpj`          | `text`        | `NOT NULL`, 14 dígitos                                 |
-| `razao_social`  | `text`        | `NOT NULL`                                             |
-| `nome_fantasia` | `text`        | nulo                                                   |
-| `situacao`      | `text`        | `NOT NULL`, `CHECK (situacao IN ('ativa','suspensa'))` |
-| `versao`        | `integer`     | `NOT NULL DEFAULT 1`                                   |
-| `criado_em`     | `timestamptz` | `NOT NULL DEFAULT now()`                               |
-| `atualizado_em` | `timestamptz` | `NOT NULL DEFAULT now()`                               |
+| Coluna          | Tipo          | Regra                                                     |
+| --------------- | ------------- | --------------------------------------------------------- |
+| `id`            | `text`        | PK                                                        |
+| `parceiro_id`   | `text`        | `NOT NULL`, FK → `parceiro(id)`                           |
+| `cnpj`          | `text`        | `NOT NULL`, 14 posições, numérico ou alfanumérico (3.3.2) |
+| `razao_social`  | `text`        | `NOT NULL`                                                |
+| `nome_fantasia` | `text`        | nulo                                                      |
+| `situacao`      | `text`        | `NOT NULL`, `CHECK (situacao IN ('ativa','suspensa'))`    |
+| `versao`        | `integer`     | `NOT NULL DEFAULT 1`                                      |
+| `criado_em`     | `timestamptz` | `NOT NULL DEFAULT now()`                                  |
+| `atualizado_em` | `timestamptz` | `NOT NULL DEFAULT now()`                                  |
 
 UQ (`parceiro_id`, `cnpj`): o mesmo CNPJ em dois parceiros são duas empresas (RN-02, S1). UQ (`id`, `parceiro_id`) para FK composta.
 
@@ -173,6 +173,55 @@ UQ (`parceiro_id`, `cnpj`): o mesmo CNPJ em dois parceiros são duas empresas (R
 | `verificacao_referencia`    | `text`        | nulo; onde está a prova da validação (número do processo interno, pasta de documentos). Nunca o documento em si (R-09) |
 
 A empresa nasce `pendente`, mesmo quando todos os campos do cadastro estão preenchidos: **cadastro completo não é validação**. O que precisa ser conferido para passar a `concluida` (lista de documentos) e quem pode marcar são **dúvidas para o Tide** (D-14 e D-15); o core guarda só o resultado, com quem marcou e a referência. A validação é da **empresa daquele parceiro**: o mesmo CNPJ em outro parceiro é outra empresa (RN-02) e não aproveita a validação, e o parceiro estar ativo e habilitado **não substitui** a validação da empresa titular (R-35).
+
+#### 3.3.1 Lista base da empresa titular (Ajuste 18, cartão P118-PO-AJUSTE-18-CAMPOS-BASE)
+
+**Para que serve.** Diz o que se exige da **empresa titular** e de quem age por ela, em que momento, e se é regra da Sinergia ou obrigação de norma. Complementa o dicionário do parceiro (SDD-09, 4.8.7) e a lista da conta (SDD-03, C-36). **Não cria cadastro paralelo:** o que já existe aponta para a coluna; o que é "novo" é proposta até o Tide responder (D-19, D-20). Nenhum dado real é coletado para montar este quadro.
+
+**Quem é quem.** O **titular é a empresa**. O **Master é um vínculo** de uma pessoa com a conta (3.7): ele administra os acessos no IB, mas **não se presume representante legal** da empresa. Para ser tratado como quem pode agir pela empresa naquela conta, os poderes dele precisam ser confirmados (3.7, R-35) com base nos representantes e na prova dos poderes da empresa.
+
+**Classes:** **Rascunho** = necessário para salvar a proposta (empresa gravada, conta em abertura, R-36); **Ativação** = necessário para a conta movimentar (R-35; SDD-03, C-33); **Condicional** = só quando a norma aplicável ou o perfil da empresa pedir; **Gerado** = o core grava ou decide pela regra, ninguém declara livremente. **Natureza:** "produto" = regra da Sinergia; "norma a conferir" = pode ser obrigação legal, mas a norma ainda não foi confirmada (3.3.3).
+
+| Item do pedido                                      | Onde fica                                                                                 | Classe      | Natureza         | Observação                                                                                                                  |
+| --------------------------------------------------- | ----------------------------------------------------------------------------------------- | ----------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| CNPJ                                                | `empresa.cnpj`                                                                            | Rascunho    | norma a conferir | numérico ou alfanumérico (3.3.2); o mesmo CNPJ em outro parceiro é outra empresa (RN-02)                                    |
+| Razão social                                        | `empresa.razao_social`                                                                    | Rascunho    | norma a conferir | a conta copia para `titular` na abertura (3.4; SDD-03, C-36)                                                                |
+| Endereço                                            | **novo**: proposta `empresa.endereco`                                                     | Ativação    | norma a conferir | endereço da sede; só retaguarda (D-19)                                                                                      |
+| Atividade                                           | **novo**: proposta `empresa.atividade` (atividade principal, código da Receita)           | Ativação    | norma a conferir | de preferência copiada de consulta à Receita, com a data da consulta, e não digitada livremente (D-19)                      |
+| Contato autorizado                                  | **novo**: proposta `empresa.contato` (nome, e-mail, telefone)                             | Rascunho    | produto          | com quem a Sinergia fala sobre a empresa; pode ser o Master, mas não precisa ser; **não prova poderes**                     |
+| Representantes, identificação e prova dos poderes   | **novo**: proposta lista `empresa.representantes` (nome, CPF, papel, referência da prova) | Ativação    | norma a conferir | quem responde pela empresa; CPF com o mesmo cuidado da R-09; a prova é guardada como **referência**, não o documento (D-19) |
+| Controle e beneficiário final                       | **novo**: proposta `empresa.beneficiariosFinais` (referência da conferência)              | Condicional | norma a conferir | quando a norma aplicável exigir, por exemplo quando o controle não é evidente pelo quadro de sócios (D-20)                  |
+| Dados econômicos (faturamento, patrimônio)          | **novo**: proposta `empresa.dadosEconomicos` (faixa e data de referência)                 | Condicional | norma a conferir | só se a norma ou a avaliação de risco pedir; faixa, não valor exato (D-20)                                                  |
+| Referências às validações                           | `empresa.verificacao_referencia` (3.3) e `vinculo.poderes_referencia` (3.7)               | Ativação    | produto          | onde está a prova; nunca o documento (R-09)                                                                                 |
+| Indicação do Master                                 | vínculo `master` criado na abertura (3.7, R-24)                                           | Rascunho    | produto          | é vínculo, não representante (acima); proposta sem Master é a D-16                                                          |
+| Poderes do Master confirmados                       | `vinculo.poderes_confirmados_*` (3.7)                                                     | Ativação    | produto          | confirmados **por conta** (R-35)                                                                                            |
+| Contexto do parceiro                                | `empresa.parceiro_id`                                                                     | Gerado      | —                | vem do parceiro em que a empresa é cadastrada; o operador não escolhe livremente outro                                      |
+| Situação, validação concluída, quem marcou e quando | `empresa.situacao`, `empresa.verificacao*`                                                | Gerado      | —                | muda só por ação registrada da retaguarda, com ator e trilha (R-37), nunca por campo livre                                  |
+
+Os itens da conta (finalidade, modelo, tarifário, situação, identificadores) estão no SDD-03, C-36.
+
+**Cuidados com o dado.** Coletar só o que está no quadro. Contrato social, procuração e documento de identidade **não entram** no core, na trilha, no log técnico nem em exemplo: o core guarda a referência de onde a prova está. CPF de representante segue a R-09. Exemplos e sementes usam só dado inventado (10.2).
+
+#### 3.3.2 Formato do CNPJ (Ajuste 18, cartão P118-PO-AJUSTE-18-CAMPOS-BASE)
+
+O desenho aceita os dois formatos que a Receita Federal emite: o antigo, só com números, e o novo, com **letras maiúsculas ou números nas 12 primeiras posições** e **2 dígitos verificadores numéricos** no fim (a Receita informou a geração do primeiro CNPJ com letras em julho de 2026). Vale para parceiro (3.1) e empresa (3.3): guardado sem máscara, em maiúsculas, 14 posições; os dois formatos convivem e o antigo não é convertido. A máscara da lista (`cnpjMascarado`) esconde as mesmas posições nos dois formatos. A conta exata do dígito verificador com letras será conferida na norma da Receita antes de implementar (SDD-09, D-14).
+
+#### 3.3.3 Regra de produto ou obrigação de norma (Ajuste 18, cartão P118-PO-AJUSTE-18-CAMPOS-BASE)
+
+Antes de chamar qualquer item de "obrigatório por regulação", é preciso responder, nesta ordem:
+
+1. **Quem provê a conta:** qual instituição autorizada pelo Banco Central é a dona da conta da empresa (o banco que liquida, uma instituição de pagamento ou outro arranjo). Hoje não está definido (enquadramento regulatório em aberto, RN-19.16).
+2. **Que tipo de conta é:** conta de depósitos, conta de pagamento ou outro arranjo (por exemplo, conta de garantia, que o core chama de `escrow`).
+3. **Qual norma se aplica**, com o trecho que serve de **evidência**, a **data** da conferência e **quem** conferiu. Até lá, o item fica como "norma a conferir" e a exigência vale como regra de produto.
+
+| Se a conta for…                                         | Norma a conferir (fonte oficial indicada pelo Tide)                                  | Situação                         |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------ | -------------------------------- |
+| conta de depósitos                                      | Resolução CMN 4.753/2019 (abertura, manutenção e encerramento de conta de depósitos) | **pendente de validação** (D-18) |
+| conta de pagamento                                      | Resolução BCB 96/2021 (abertura, manutenção e encerramento de conta de pagamento)    | **pendente de validação** (D-18) |
+| outro arranjo                                           | a definir com o jurídico                                                             | **pendente de validação** (D-18) |
+| em qualquer caso, beneficiário final e dados econômicos | regras de prevenção à lavagem de dinheiro de quem provê a conta (a identificar)      | **pendente de validação** (D-20) |
+
+Este SDD **não afirma** o que cada norma exige: a tabela só diz onde procurar. O jurídico e quem cuida da conformidade preenchem a evidência; o modelo de dados não muda quando a resposta chegar, só a classe de cada item.
 
 ### 3.4 `core.conta` (colunas novas)
 
@@ -382,10 +431,11 @@ Arquivo novo proposto: `packages/contratos/src/core-identidade.ts`. Formato apro
 
 ```ts
 export const parceiroIdSchema = z.string().regex(/^[a-z0-9-]{2,40}$/)
+// Ajuste 18 (P118-PO-AJUSTE-18-CAMPOS-BASE): aceita o CNPJ só com números e o com letras e números (3.3.2).
 export const cnpjSchema = z
   .string()
-  .transform(onlyDigits)
-  .pipe(z.string().regex(/^\d{14}$/)) // + dígito verificador
+  .transform((v) => v.replace(/[.\/-]/g, '').toUpperCase()) // tira a máscara; letras em maiúsculas
+  .pipe(z.string().regex(/^[0-9A-Z]{12}\d{2}$/)) // + dígito verificador (conta da Receita, a conferir: SDD-09 D-14)
 export const cpfSchema = z.string().refine(isValidCpf, 'CPF inválido').transform(onlyDigits)
 export const senhaEletronicaSchema = z.string().regex(/^\d{8}$/) // igual a trocarSenhaSchema.nova
 export const codigoTokenSchema = z.string().regex(/^\d{6}$/)
@@ -893,3 +943,9 @@ Nenhuma bloqueia I0 e I1. Até o Tide responder, os devs seguem a recomendação
 - **D-15 [aberto, dúvida para o Tide] Quem pode marcar a empresa como validada, confirmar os poderes do Master e liberar a conta** (Ajuste 01). **Recomendação:** marcar e confirmar por um operador da Sinergia; liberar a conta para movimentar com um segundo operador, pelo workflow de aprovação (X9), para que a mesma pessoa não faça tudo sozinha. Quem são essas pessoas liga-se à D-10.
 - **D-16 [aberto, dúvida para o Tide] A proposta pode ser salva sem nenhum Master?** A decisão de 19/12 permite salvar a proposta incompleta; a RN-19.15 e a R-24 exigem o Master já na abertura. **Recomendação:** manter o Master obrigatório para gravar a conta (ele é o contato da empresa) e tratar como "incompleto" o resto (validação e poderes). Se o Tide quiser salvar sem Master, entra um rascunho de proposta antes da conta, sem mudar a R-24.
 - **D-17 [aberto, dúvida para o Tide] Conta já movimentando que perde a condição** (por exemplo, troca de Master pela R-25, com o novo ainda sem poderes confirmados). **Recomendação:** a conta continua movimentando e a retaguarda vê o aviso "Master sem poderes confirmados"; bloquear é decisão da Sinergia, pelo caminho normal (SDD-03, C-02). A regra da R-35 vale para a **primeira** liberação.
+
+Dúvidas da lista base da empresa titular (3.3.1 a 3.3.3; Ajuste 18, cartão P118-PO-AJUSTE-18-CAMPOS-BASE). São **dúvidas para o Tide**; até a resposta, nada muda nos esquemas e nenhum item é declarado obrigatório por norma.
+
+- **D-18 [aberto, dúvida para o Tide] Quem provê a conta da empresa e que tipo de conta ela é.** Sem isso não dá para dizer qual norma se aplica (3.3.3). **Recomendação:** o Tide indica a instituição que será dona das contas (banco que liquida, instituição de pagamento ou outro arranjo) e o tipo de conta; com isso, o jurídico confere a Resolução CMN 4.753 ou a Resolução BCB 96 (ou a norma do arranjo) e devolve, item por item de 3.3.1, "obrigatório por norma" com o trecho e a data, ou "regra de produto". Até lá, tudo vale como regra de produto e a conta não sai da demonstração com dado real.
+- **D-19 [aberto, dúvida para o Tide] Itens novos da empresa: endereço, atividade, contato e representantes.** Nenhum existe hoje na tabela `empresa`. **Recomendação:** endereço, atividade, contato e a lista de representantes entram como colunas novas da empresa, só para a retaguarda; contato basta para salvar a proposta; endereço, atividade e representantes com a referência da prova são exigidos para a conta movimentar, junto com a validação (R-35). A atividade vem de consulta à Receita, com a data, e não digitada livremente. Os representantes são da **empresa** e ficam separados do Master: confirmar os poderes do Master (3.7) passa a ser conferir que ele é um dos representantes, ou que tem procuração deles. Confirma?
+- **D-20 [aberto, dúvida para o Tide] Beneficiário final e dados econômicos: quando exigir.** O pedido diz "quando aplicáveis". **Recomendação:** não exigir de toda empresa. Exigir quando a norma confirmada na D-18 ou a política de prevenção à lavagem de dinheiro de quem provê a conta pedir, ou quando a avaliação de risco da empresa indicar; guardar a **referência** da conferência e faixas (não valores exatos nem documentos). A regra de quando é "aplicável" sai do jurídico e de quem cuida da conformidade. Quem define essa regra?
