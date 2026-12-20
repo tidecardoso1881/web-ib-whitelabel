@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Marcas salvas no CMS</title>
+    <link rel="stylesheet" href="/demo.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Marcas salvas</h1>
+      <p>CMS · Somente leitura</p>
+      <p role="status">Carregando marcas…</p>
+    </main>
+    <script>
+      const estado = document.querySelector('[role=status]')
+      const nomes = {
+        primary: 'Primária',
+        secondary: 'Secundária',
+        base: 'Fundo',
+        baseEnd: 'Fim do fundo',
+        text: 'Texto',
+      }
+      function adicionar({ marca, atualizadaEm }) {
+        const item = document.createElement('article')
+        const titulo = document.createElement('h2')
+        titulo.textContent = marca.name || 'Marca sem nome'
+        const data = document.createElement('p')
+        data.textContent = 'Atualizada em ' + new Date(atualizadaEm).toLocaleString('pt-BR')
+        item.append(titulo, data)
+        const fonte = marca.logo?.default || marca.logo?.negative || marca.logo?.symbol
+        if (fonte) {
+          const logo = document.createElement('img')
+          logo.alt = 'Logo de ' + titulo.textContent
+          logo.src = fonte.startsWith('/') ? 'http://127.0.0.1:5403' + fonte : fonte
+          item.append(logo)
+        } else item.append('Sem logo')
+        for (const [chave, cor] of Object.entries(marca.colors)) {
+          const linha = document.createElement('p')
+          const amostra = document.createElement('i')
+          amostra.style.backgroundColor = cor
+          linha.append(amostra, nomes[chave] + ' · ' + cor)
+          item.append(linha)
+        }
+        document.querySelector('main').append(item)
+      }
+      async function obter(url) {
+        const resposta = await fetch(url)
+        if (!resposta.ok) throw new Error()
+        return resposta.json()
+      }
+      async function listar() {
+        try {
+          const ids = await obter('/api/cms/marcas')
+          for (const id of ids) adicionar(await obter('/api/cms/marcas/' + id))
+          estado.textContent = ids.length ? '' : 'Nenhuma marca salva.'
+        } catch {
+          estado.textContent = 'Não foi possível carregar todas as marcas. Recarregue a página.'
+        }
+      }
+      listar()
+    </script>
+  </body>
+</html>
