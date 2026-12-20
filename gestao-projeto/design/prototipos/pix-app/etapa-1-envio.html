@@ -1,0 +1,2065 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pix no app: etapa 1, valor, revisão, comprovante e estados (protótipo do Design)</title>
+    <style>
+      /*
+        Protótipo estático do Design para o Pix no app, etapa 1 (F6.A4 e estados de erro e vazio).
+        Só usa as variáveis --ib-* do tema (mesmos nomes que o brandCss gera) e medidas em múltiplos de 4 dp.
+        Valores: marca neutra do app (#181818), calculados à mão a partir das regras de deriveTokens em 18/12/2026.
+        Aproximações: content-danger no claro, content-success e as cores de fundo de estado ainda não existem no
+        pacote tema (ver design-system/app-tokens-pix.md). O contraste exato deve ser conferido com deriveTokens.
+        Nada daqui é código de produto.
+      */
+      :root {
+        --u: 4px;
+        --e1: calc(var(--u) * 1);
+        --e2: calc(var(--u) * 2);
+        --e3: calc(var(--u) * 3);
+        --e4: calc(var(--u) * 4);
+        --e5: calc(var(--u) * 5);
+        --e6: calc(var(--u) * 6);
+        --e8: calc(var(--u) * 8);
+        --e10: calc(var(--u) * 10);
+        --e11: calc(var(--u) * 11);
+        --e14: calc(var(--u) * 14);
+        --e16: calc(var(--u) * 16);
+        --e22: calc(var(--u) * 22);
+        --margem: var(--e5);
+        --raio: var(--e2);
+        --raio-grande: var(--e4);
+        --raio-pilula: var(--e11);
+        --alvo: var(--e11);
+        --corpo: 16px;
+        --pequeno: 14px;
+        --titulo: 20px;
+        --valor-grande: 24px;
+        --largura-referencia: 390px;
+        font-family:
+          system-ui,
+          -apple-system,
+          'Segoe UI',
+          Roboto,
+          sans-serif;
+      }
+
+      [data-theme='light'] {
+        --ib-bg-app: #ffffff;
+        --ib-bg-app-end: #ffffff;
+        --ib-bg-surface: #f5f5f5;
+        --ib-content-primary: #181818;
+        --ib-content-secondary: #585858;
+        --ib-content-muted: #696969;
+        --ib-content-on-brand: #ffffff;
+        --ib-content-danger: #c62828;
+        --ib-content-success: #1b5e20;
+        --ib-brand-fill: #181818;
+        --ib-brand-primary: #181818;
+        --ib-brand-strong: #7a7a7a;
+        --ib-brand-primary-subtle: #1818181f;
+        --ib-line-subtle: #dedede;
+        --ib-line-focus: #181818;
+        --detalhe: var(--ib-content-secondary);
+        --superficie: var(--ib-bg-surface);
+        --bg-success-subtle: color-mix(in srgb, var(--ib-content-success) 12%, var(--ib-bg-app));
+        --bg-danger-subtle: color-mix(in srgb, var(--ib-content-danger) 12%, var(--ib-bg-app));
+        --sombra: 0 var(--e1) var(--e3) var(--ib-brand-primary-subtle);
+        --borda-elevado: 1px solid transparent;
+        --borda-preenchido: 1px solid transparent;
+      }
+
+      [data-theme='dark'] {
+        --ib-bg-app: #121212;
+        --ib-bg-app-end: #2e2e2e;
+        --ib-bg-surface: rgb(255 255 255 / 5%);
+        --ib-content-primary: #ffffff;
+        --ib-content-secondary: rgb(255 255 255 / 75%);
+        --ib-content-muted: #959595;
+        --ib-content-on-brand: #ffffff;
+        --ib-content-danger: #f84b4b;
+        --ib-content-success: #81c784;
+        --ib-brand-fill: #181818;
+        --ib-brand-primary: #959595;
+        --ib-brand-strong: #7a7a7a;
+        --ib-brand-primary-subtle: #95959526;
+        --ib-line-subtle: rgb(255 255 255 / 25%);
+        --ib-line-focus: #959595;
+        --detalhe: var(--ib-content-muted);
+        --superficie: var(--ib-bg-app-end);
+        --bg-success-subtle: color-mix(in srgb, var(--ib-content-success) 15%, var(--ib-bg-app));
+        --bg-danger-subtle: color-mix(in srgb, var(--ib-content-danger) 15%, var(--ib-bg-app));
+        --sombra: none;
+        --borda-elevado: 1px solid var(--ib-line-subtle);
+        --borda-preenchido: 1px solid var(--ib-brand-primary);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--ib-bg-surface);
+        color: var(--ib-content-primary);
+        font-size: var(--corpo);
+        line-height: 1.4;
+      }
+      p,
+      h1,
+      h2,
+      h3,
+      h4 {
+        margin: 0;
+      }
+      .so-leitor {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      :focus-visible {
+        outline: 2px solid var(--ib-line-focus);
+        outline-offset: 2px;
+      }
+
+      /* Página de documentação */
+      .pagina {
+        max-width: 880px;
+        margin: 0 auto;
+        padding: var(--e8) var(--e5);
+      }
+      .pagina h1 {
+        font-size: 28px;
+        margin-bottom: var(--e3);
+      }
+      .pagina h2 {
+        font-size: var(--titulo);
+        margin: var(--e10) 0 var(--e2);
+      }
+      .nota {
+        color: var(--detalhe);
+        font-size: var(--pequeno);
+        max-width: 68ch;
+      }
+      .nota + .nota {
+        margin-top: var(--e2);
+      }
+      .aviso-prov {
+        display: inline-block;
+        margin-top: var(--e3);
+        padding: var(--e1) var(--e3);
+        border: 1px solid var(--ib-content-primary);
+        border-radius: var(--raio);
+        font-size: var(--pequeno);
+        font-weight: 600;
+      }
+      .par {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--e6);
+        align-items: flex-start;
+        margin-top: var(--e5);
+      }
+
+      /* Aparelho (390 dp de referência) */
+      .aparelho {
+        position: relative;
+        flex: 0 1 var(--largura-referencia);
+        width: min(var(--largura-referencia), 100%);
+        background: var(--ib-bg-app);
+        color: var(--ib-content-primary);
+        border: 1px solid var(--ib-line-subtle);
+        border-radius: calc(var(--u) * 8);
+        overflow: hidden;
+        padding-bottom: var(--e22);
+      }
+      .tema-etiqueta {
+        display: block;
+        padding: var(--e2) var(--margem) 0;
+        font-size: var(--pequeno);
+        color: var(--detalhe);
+      }
+
+      /* Cabeçalho da conta (base do app) */
+      .conta {
+        background: var(--ib-brand-fill);
+        color: var(--ib-content-on-brand);
+        padding: var(--margem);
+        display: grid;
+        gap: var(--e4);
+        border-radius: 0 0 var(--margem) var(--margem);
+      }
+      .preenchido {
+        border: var(--borda-preenchido);
+      }
+      .conta .marca {
+        font-size: var(--titulo);
+        font-weight: 600;
+      }
+      .conta .apoio {
+        font-size: var(--pequeno);
+        line-height: 20px;
+      }
+      .conta__saldo {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: var(--e2);
+      }
+      .saldo {
+        font-size: var(--valor-grande);
+        font-weight: 700;
+      }
+
+      /* Ícones e toque */
+      .icone {
+        width: 24px;
+        height: 24px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        flex: none;
+      }
+      .icone.p {
+        width: 16px;
+        height: 16px;
+      }
+      .toque {
+        min-width: var(--alvo);
+        min-height: var(--alvo);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: none;
+        border: 0;
+        padding: 0;
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+      }
+
+      /* Barra de título */
+      .barra-titulo {
+        display: grid;
+        grid-template-columns: var(--alvo) 1fr var(--alvo);
+        align-items: center;
+        min-height: var(--e14);
+        margin: var(--e4) var(--margem) var(--e6);
+      }
+      .barra-titulo h3 {
+        grid-column: 2;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--e2);
+        font-size: var(--titulo);
+        font-weight: 600;
+        text-align: center;
+      }
+
+      .conteudo {
+        padding: 0 var(--margem);
+        display: grid;
+        gap: var(--e6);
+      }
+      .grupo {
+        display: grid;
+        gap: var(--e2);
+      }
+      .titulo {
+        font-size: var(--titulo);
+        font-weight: 600;
+      }
+      .forte {
+        font-weight: 600;
+      }
+      .detalhe {
+        font-size: var(--pequeno);
+        line-height: 20px;
+        color: var(--detalhe);
+      }
+
+      /* Campo de linha inferior */
+      .campo {
+        display: grid;
+        gap: var(--e2);
+      }
+      .campo__rotulo {
+        font-weight: 600;
+      }
+      .campo__entrada {
+        width: 100%;
+        min-height: var(--alvo);
+        padding: 0 0 0 var(--e4);
+        background: transparent;
+        border: 0;
+        border-bottom: 1px solid var(--detalhe);
+        color: var(--ib-content-primary);
+        font: inherit;
+        resize: none;
+      }
+      .campo__entrada::placeholder {
+        color: var(--detalhe);
+        opacity: 1;
+      }
+      .campo__entrada.com-erro {
+        border-bottom: 2px solid var(--ib-content-danger);
+      }
+      .campo__prefixo {
+        display: flex;
+        align-items: center;
+      }
+      .erro {
+        display: flex;
+        gap: var(--e1);
+        align-items: flex-start;
+        font-size: var(--pequeno);
+        line-height: 20px;
+        color: var(--ib-content-danger);
+      }
+
+      /* Busca */
+      .busca {
+        display: flex;
+        align-items: center;
+        gap: var(--e2);
+        min-height: var(--alvo);
+        padding: 0 var(--e2) 0 var(--e4);
+        background: var(--superficie);
+        border: 1px solid var(--detalhe);
+        border-radius: var(--raio-pilula);
+      }
+      .busca input {
+        flex: 1;
+        min-width: 0;
+        background: none;
+        border: 0;
+        color: var(--ib-content-primary);
+        font: inherit;
+      }
+      .busca input::placeholder {
+        color: var(--detalhe);
+        opacity: 1;
+      }
+
+      /* Botões */
+      .botao {
+        min-height: var(--alvo);
+        padding: var(--e2) var(--e4);
+        border-radius: var(--raio);
+        border: 1px solid transparent;
+        font: inherit;
+        font-weight: 600;
+        width: 100%;
+        cursor: pointer;
+      }
+      .botao.primario {
+        background: var(--ib-brand-fill);
+        color: var(--ib-content-on-brand);
+        border: var(--borda-preenchido);
+      }
+      .botao.secundario {
+        background: transparent;
+        color: var(--ib-content-primary);
+        border: 1px solid var(--ib-content-primary);
+      }
+      .botao.texto {
+        background: none;
+        color: var(--ib-content-primary);
+        text-decoration: underline;
+      }
+      .botao[disabled] {
+        background: var(--superficie);
+        color: var(--detalhe);
+        border: 1px solid var(--ib-line-subtle);
+        cursor: not-allowed;
+      }
+      .botao.pequeno {
+        width: auto;
+        min-height: var(--alvo);
+      }
+
+      /* Cartões */
+      .elevado {
+        background: var(--ib-bg-app);
+        border: var(--borda-elevado);
+        border-radius: var(--raio);
+        box-shadow: var(--sombra);
+      }
+      .resumo {
+        padding: var(--e4);
+        display: grid;
+        gap: var(--e1);
+      }
+
+      /* Aviso */
+      .avisoi {
+        display: flex;
+        gap: var(--e3);
+        padding: var(--e3) var(--e4);
+        border-radius: var(--raio);
+        background: var(--superficie);
+        align-items: flex-start;
+      }
+      .avisoi .icone {
+        color: var(--detalhe);
+      }
+      .avisoi.sucesso {
+        background: var(--bg-success-subtle);
+      }
+      .avisoi.sucesso .icone {
+        color: var(--ib-content-success);
+      }
+      .avisoi.erro-bloco {
+        background: var(--bg-danger-subtle);
+        color: var(--ib-content-primary);
+      }
+      .avisoi.erro-bloco .icone {
+        color: var(--ib-content-danger);
+      }
+      .avisoi__corpo {
+        display: grid;
+        gap: var(--e1);
+        flex: 1;
+      }
+      .avisoi.tracejado {
+        border: 2px dashed var(--detalhe);
+        background: transparent;
+      }
+
+      /* Interruptor */
+      .linha-interruptor {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--e4);
+        min-height: calc(var(--u) * 14);
+      }
+      .trilho {
+        width: calc(var(--u) * 13);
+        height: var(--e8);
+        border: 2px solid var(--detalhe);
+        border-radius: var(--raio-pilula);
+        position: relative;
+        flex: none;
+      }
+      .trilho::after {
+        content: '';
+        position: absolute;
+        top: 6px;
+        left: 6px;
+        width: var(--e4);
+        height: var(--e4);
+        border-radius: 50%;
+        background: var(--detalhe);
+      }
+
+      /* Linha de opção */
+      .opcao {
+        display: flex;
+        align-items: center;
+        gap: var(--e4);
+        min-height: calc(var(--u) * 20);
+        border-bottom: 1px dashed var(--ib-line-subtle);
+        background: none;
+        border-left: 0;
+        border-right: 0;
+        border-top: 0;
+        width: 100%;
+        color: inherit;
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+        padding: 0;
+      }
+      .circulo {
+        width: var(--e10);
+        height: var(--e10);
+        border-radius: 50%;
+        background: var(--ib-brand-fill);
+        color: var(--ib-content-on-brand);
+        display: grid;
+        place-items: center;
+        border: var(--borda-preenchido);
+        flex: none;
+      }
+
+      /* Cartão de atalho (variante icone) e opção */
+      .faixa-atalhos {
+        display: flex;
+        gap: calc(var(--u) * 7);
+        overflow: hidden;
+        margin: 0 calc(var(--margem) * -1);
+        padding: var(--e1) var(--margem) var(--e1);
+      }
+      .atalho {
+        flex: none;
+        width: calc(var(--u) * 15);
+        display: grid;
+        gap: var(--e1);
+        justify-items: center;
+        text-align: center;
+        font-size: var(--pequeno);
+        line-height: 20px;
+        color: var(--detalhe);
+      }
+      .atalho__cartao {
+        width: calc(var(--u) * 15);
+        height: calc(var(--u) * 15);
+        display: grid;
+        place-items: center;
+        color: var(--ib-content-primary);
+      }
+      .atalho span {
+        width: calc(var(--u) * 20);
+      }
+
+      /* Esqueleto */
+      .esqueleto {
+        background: var(--superficie);
+        border-radius: var(--raio);
+      }
+
+      /* Cartão de chave */
+      .chave {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: var(--e3);
+        min-height: var(--e16);
+        padding: var(--e4);
+        padding-left: calc(var(--e4) + var(--e1));
+        overflow: hidden;
+      }
+      .chave::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: var(--e1);
+        background: var(--ib-brand-fill);
+      }
+      .chave__texto {
+        flex: 1;
+        min-width: 0;
+      }
+      .redondo {
+        width: var(--e10);
+        height: var(--e10);
+        border-radius: 50%;
+        background: var(--superficie);
+        color: var(--ib-content-primary);
+        display: grid;
+        place-items: center;
+      }
+
+      /* Detalhes do comprovante */
+      .detalhes {
+        background: var(--superficie);
+        border-radius: var(--raio-grande);
+        padding: var(--e4);
+        display: grid;
+        gap: var(--e4);
+      }
+      .detalhes__grupo {
+        display: grid;
+        gap: var(--e1);
+      }
+      .detalhes__grupo + .detalhes__grupo {
+        padding-top: var(--e4);
+        border-top: 1px dashed var(--ib-line-subtle);
+      }
+      .detalhes .linha {
+        display: flex;
+        justify-content: space-between;
+        gap: var(--e3);
+      }
+      .detalhes .linha span:last-child {
+        text-align: right;
+      }
+      .valor-grande {
+        font-size: var(--valor-grande);
+        font-weight: 700;
+      }
+      .rodape-marca {
+        border-top: 1px solid var(--ib-line-subtle);
+        padding-top: var(--e4);
+        display: flex;
+        justify-content: space-between;
+        gap: var(--e4);
+        align-items: flex-end;
+      }
+      .rodape-marca .marca-nome {
+        font-weight: 700;
+        font-size: var(--corpo);
+      }
+
+      /* Botão Início */
+      .inicio {
+        position: absolute;
+        bottom: var(--e4);
+        left: 50%;
+        transform: translateX(-50%);
+        min-width: calc(var(--u) * 26);
+        min-height: var(--e16);
+        padding: 0 var(--e4);
+        display: flex;
+        align-items: center;
+        gap: var(--e2);
+        border-radius: var(--raio-pilula);
+        background: var(--ib-brand-fill);
+        color: var(--ib-content-on-brand);
+        border: var(--borda-preenchido);
+        font: inherit;
+        font-size: var(--pequeno);
+        cursor: pointer;
+      }
+      .inicio__pilha {
+        display: grid;
+        justify-items: center;
+      }
+
+      /* Legenda */
+      .legenda {
+        margin-top: var(--e3);
+        font-size: var(--pequeno);
+        color: var(--detalhe);
+        max-width: 68ch;
+      }
+      table.tokens {
+        border-collapse: collapse;
+        margin-top: var(--e3);
+        font-size: var(--pequeno);
+      }
+      table.tokens th,
+      table.tokens td {
+        text-align: left;
+        padding: var(--e1) var(--e3);
+        border-bottom: 1px solid var(--ib-line-subtle);
+        vertical-align: top;
+      }
+
+      @media (max-width: 480px) {
+        .pagina {
+          padding: var(--e5) var(--e3);
+        }
+      }
+    </style>
+  </head>
+  <body data-theme="light">
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true" focusable="false">
+      <defs>
+        <symbol id="i-voltar" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></symbol>
+        <symbol id="i-seta" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" /></symbol>
+        <symbol id="i-casa" viewBox="0 0 24 24">
+          <path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z" />
+        </symbol>
+        <symbol id="i-info" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 16v-5M12 8h.01" />
+        </symbol>
+        <symbol id="i-sucesso" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M8 12.5l3 3 5-6" />
+        </symbol>
+        <symbol id="i-copiar" viewBox="0 0 24 24">
+          <rect x="9" y="9" width="11" height="11" rx="2" />
+          <path d="M5 15V6a2 2 0 0 1 2-2h9" />
+        </symbol>
+        <symbol id="i-compartilhar" viewBox="0 0 24 24">
+          <circle cx="6" cy="12" r="2.5" />
+          <circle cx="18" cy="6" r="2.5" />
+          <circle cx="18" cy="18" r="2.5" />
+          <path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6" />
+        </symbol>
+        <symbol id="i-olho" viewBox="0 0 24 24">
+          <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" />
+          <circle cx="12" cy="12" r="3" />
+        </symbol>
+        <symbol id="i-olho-cortado" viewBox="0 0 24 24">
+          <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" />
+          <circle cx="12" cy="12" r="3" />
+          <path d="M4 4l16 16" />
+        </symbol>
+        <symbol id="i-transferir" viewBox="0 0 24 24">
+          <path d="M4 8h14l-3-3M20 16H6l3 3" />
+        </symbol>
+        <symbol id="i-busca" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="6" />
+          <path d="M20 20l-4.5-4.5" />
+        </symbol>
+        <symbol id="i-limpar" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></symbol>
+        <symbol id="i-enviar" viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8" /></symbol>
+        <symbol id="i-receber" viewBox="0 0 24 24"><path d="M17 7L7 17M7 9v8h8" /></symbol>
+        <symbol id="i-pix-automatico" viewBox="0 0 24 24">
+          <path d="M4 12a8 8 0 0 1 14-5l2 2M20 12a8 8 0 0 1-14 5l-2-2M20 5v4h-4M4 19v-4h4" />
+        </symbol>
+        <symbol id="i-chave" viewBox="0 0 24 24">
+          <circle cx="8" cy="15" r="4" />
+          <path d="M11 12l9-9M16 7l3 3" />
+        </symbol>
+        <symbol id="i-limites" viewBox="0 0 24 24">
+          <path d="M4 7h10M18 7h2M4 17h2M10 17h10" />
+          <circle cx="16" cy="7" r="2" />
+          <circle cx="8" cy="17" r="2" />
+        </symbol>
+        <symbol id="i-copia-e-cola" viewBox="0 0 24 24">
+          <path d="M7 3h7l4 4v14H7zM14 3v4h4" />
+        </symbol>
+        <symbol id="i-qr" viewBox="0 0 24 24">
+          <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h3M20 14v6M14 20h3" />
+        </symbol>
+        <symbol id="i-banco" viewBox="0 0 24 24">
+          <path d="M3 9l9-5 9 5M5 9v9M9.5 9v9M14.5 9v9M19 9v9M3 20h18" />
+        </symbol>
+      </defs>
+    </svg>
+
+    <div class="pagina">
+      <h1>Pix no app: valor, revisão, comprovante e estados</h1>
+      <p class="nota">
+        Protótipo do Design para a etapa 1 (F6.A1 a F6.A4). Cobre o que não tem PNG: valor e
+        mensagem, revisão, comprovante (a partir do PNG que já existe) e os estados de erro e vazio.
+        Cada tela aparece nos temas
+        <strong>Claro</strong> e <strong>Escuro</strong>, com a marca neutra do app, em 390 dp de
+        largura. No computador os dois temas ficam lado a lado; no celular, um embaixo do outro.
+      </p>
+      <p class="nota">
+        Só há variáveis do tema (<code>--ib-*</code>) e medidas em múltiplos de 4 dp. Empresas,
+        pessoas, CNPJ e valores são inventados. Os botões e campos recebem foco: use
+        <code>Tab</code> para ver o anel de foco. A confirmação do envio (senha e token, biometria
+        ou senha do aparelho) depende da Q2 e está marcada como provisória.
+      </p>
+      <p class="nota">
+        Referência de componentes e estados:
+        <a href="../../pix-app.md">pix-app.md</a>,
+        <a href="../../design-system/README.md">design-system/</a> e
+        <a href="../../checklist-visual-pix-app.md">checklist visual</a>.
+      </p>
+
+      <!-- 1. Valor e mensagem: preenchido -->
+      <h2>1. Valor e mensagem, preenchido (valores visíveis)</h2>
+      <p class="legenda">
+        Componentes: BarraTitulo, CampoMoeda e Campo (variante linha), LinhaDetalhe, BotaoPrimario
+        (ativo), BotaoInicio. O campo de valor mostra o que a pessoa digita; "Disponível para Pix"
+        obedece a "Ocultar valores". A mensagem é opcional e o limite de caracteres depende do PO
+        (pergunta 8).
+      </p>
+      <div class="par">
+        <article class="aparelho" data-theme="light" aria-label="Valor e mensagem, tema claro">
+          <span class="tema-etiqueta">Tema Claro</span>
+          <div class="conta preenchido">
+            <p class="marca">Conta PJ</p>
+            <div>
+              <p class="forte">Atlas Comércio Ltda.</p>
+              <p class="apoio">Agência 0001 · Conta 12345-6</p>
+            </div>
+            <div class="conta__saldo">
+              <div>
+                <p class="apoio">Saldo disponível</p>
+                <p class="saldo">R$ 32.450,60</p>
+              </div>
+              <button class="toque" aria-label="Ocultar valores">
+                <svg class="icone"><use href="#i-olho" /></svg>
+              </button>
+            </div>
+          </div>
+          <div class="barra-titulo">
+            <button class="toque" aria-label="Voltar">
+              <svg class="icone"><use href="#i-voltar" /></svg>
+            </button>
+            <h3>
+              <svg class="icone" aria-hidden="true"><use href="#i-transferir" /></svg>Transferência
+              Pix
+            </h3>
+          </div>
+          <div class="conteudo">
+            <div class="elevado resumo">
+              <p class="detalhe">Para</p>
+              <p class="forte">Ateliê Verde Ltda.</p>
+              <p class="detalhe">Chave CNPJ · 00.000.000/0001-00</p>
+            </div>
+            <div class="campo">
+              <label class="campo__rotulo" for="v1l">Valor</label>
+              <input class="campo__entrada" id="v1l" value="R$ 1.200,00" inputmode="decimal" />
+              <p class="detalhe">Disponível para Pix: R$ 32.450,60</p>
+            </div>
+            <div class="campo">
+              <label class="campo__rotulo" for="m1l">Mensagem (opcional)</label>
+              <textarea
+                class="campo__entrada"
+                id="m1l"
+                rows="2"
+                placeholder="Escreva uma mensagem para quem recebe"
+              >
+Pagamento do pedido 41</textarea>
+            </div>
+            <button class="botao primario">Continuar</button>
+          </div>
+          <button class="inicio preenchido" aria-label="Ir para o início">
+            <span class="inicio__pilha"
+              ><svg class="icone"><use href="#i-casa" /></svg>Início</span
+            >
+            <svg class="icone"><use href="#i-seta" /></svg>
+          </button>
+        </article>
+
+        <article class="aparelho" data-theme="dark" aria-label="Valor e mensagem, tema escuro">
+          <span class="tema-etiqueta">Tema Escuro</span>
+          <div class="conta preenchido">
+            <p class="marca">Conta PJ</p>
+            <div>
+              <p class="forte">Atlas Comércio Ltda.</p>
+              <p class="apoio">Agência 0001 · Conta 12345-6</p>
+            </div>
+            <div class="conta__saldo">
+              <div>
+                <p class="apoio">Saldo disponível</p>
+                <p class="saldo">R$ 32.450,60</p>
+              </div>
+              <button class="toque" aria-label="Ocultar valores">
+                <svg class="icone"><use href="#i-olho" /></svg>
+              </button>
+            </div>
+          </div>
+          <div class="barra-titulo">
+            <button class="toque" aria-label="Voltar">
+              <svg class="icone"><use href="#i-voltar" /></svg>
+            </button>
+            <h3>
+              <svg class="icone" aria-hidden="true"><use href="#i-transferir" /></svg>Transferência
+              Pix
+            </h3>
+          </div>
+          <div class="conteudo">
+            <div class="elevado resumo">
+              <p class="detalhe">Para</p>
+              <p class="forte">Ateliê Verde Ltda.</p>
+              <p class="detalhe">Chave CNPJ · 00.000.000/0001-00</p>
+            </div>
+            <div class="campo">
+              <label class="campo__rotulo" for="v1d">Valor</label>
+              <input class="campo__entrada" id="v1d" value="R$ 1.200,00" inputmode="decimal" />
+              <p class="detalhe">Disponível para Pix: R$ 32.450,60</p>
+            </div>
+            <div class="campo">
+              <label class="campo__rotulo" for="m1d">Mensagem (opcional)</label>
+              <textarea
+                class="campo__entrada"
+                id="m1d"
+                rows="2"
+                placeholder="Escreva uma mensagem para quem recebe"
+              >
+Pagamento do pedido 41</textarea>
+            </div>
+            <button class="botao primario">Continuar</button>
+          </div>
+          <button class="inicio preenchido" aria-label="Ir para o início">
+            <span class="inicio__pilha"
+              ><svg class="icone"><use href="#i-casa" /></svg>Início</span
+            >
+            <svg class="icone"><use href="#i-seta" /></svg>
+          </button>
+        </article>
+      </div>
+
+      <!-- 2. Valor com erro e valores ocultos -->
+      <h2>2. Valor acima do saldo, com "Ocultar valores" ligado</h2>
+      <p class="legenda">
+        Estados: erro de campo (linha de 2 dp, ícone e texto), botão "Continuar" desabilitado e
+        legível, valores ocultos (<code>R$ ••••••</code>) no cabeçalho e na ajuda. A mensagem de
+        erro não mostra número. O ícone do olho é o de "Mostrar valores".
+      </p>
+      <div class="par">
+        <article
+          class="aparelho"
+          data-theme="light"
+          aria-label="Valor com erro e valores ocultos, tema claro"
+        >
+          <span class="tema-etiqueta">Tema Claro</span>
+          <div class="conta preenchido">
+            <p class="marca">Conta PJ</p>
+            <div>
+              <p class="forte">Atlas Comércio Ltda.</p>
+              <p class="apoio">Agência 0001 · Conta 12345-6</p>
+            </div>
+            <div class="conta__saldo">
+              <div>
+                <p class="apoio">Saldo disponível</p>
+                <p class="saldo">
+                  <span aria-hidden="true">R$ ••••••</span
+                  ><span class="so-leitor">valor oculto</span>
+                </p>
+              </div>
+              <button class="toque" aria-label="Mostrar valores">
+                <svg class="icone"><use href="#i-olho-cortado" /></svg>
+              </button>
+            </div>
+          </div>
+          <div class="barra-titulo">
+            <button class="toque" aria-label="Voltar">
+              <svg class="icone"><use href="#i-voltar" /></svg>
+            </button>
+            <h3>
+              <svg class="icone" aria-hidden="true"><use href="#i-transferir" /></svg>Transferência
+              Pix
+            </h3>
+          </div>
+          <div class="conteudo">
+            <div class="elevado resumo">
+              <p class="detalhe">Para</p>
+              <p class="forte">Ateliê Verde Ltda.</p>
+              <p class="detalhe">Chave CNPJ · 00.000.000/0001-00</p>
+            </div>
+            <div class="campo">
+              <label class="campo__rotulo" for="v2l">Valor</label>
+              <input
+                class="campo__entrada com-erro"
+                id="v2l"
+                value="R$ 50.000,00"
+                aria-invalid="true"
+                aria-describedby="e2l"
+              />
+              <p class="erro" id="e2l" role="alert">
+                <svg class="icone p"><use href="#i-info" /></svg>Valor acima do saldo.
+              </p>
+              <p class="detalhe">
+                Disponível para Pix: <span aria-hidden="true">R$ ••••••</span
+                ><span class="so-leitor">valor oculto</span>
+              </p>
+            </div>
+            <div class="campo">
+              <label class="campo__rotulo" for="m2l">Mensagem (opcional)</label>
+              <textarea
+                class="campo__entrada"
+                id="m2l"
+                rows="2"
+                placeholder="Escreva uma mensagem para quem recebe"
+              ></textarea>
+            </div>
+            <button class="botao primario" disabled>Continuar</button>
+          </div>
+          <button class="inicio preenchido" aria-label="Ir para o início">
+            <span class="inicio__pilha"
+              ><svg class="icone"><use href="#i-casa" /></svg>Início</span
+            >
+            <svg class="icone"><use href="#i-seta" /></svg>
+          </button>
+        </article>
+
+        <article
+          class="aparelho"
+          data-theme="dark"
+          aria-label="Valor com erro e valores ocultos, tema escuro"
+        >
+          <span class="tema-etiqueta">Tema Escuro</span>
+          <div class="conta preenchido">
+            <p class="marca">Conta PJ</p>
+            <div>
+              <p class="forte">Atlas Comércio Ltda.</p>
+              <p class="apoio">Agência 0001 · Conta 12345-6</p>
+            </div>
+            <div class="conta__saldo">
+              <div>
+                <p class="apoio">Saldo disponível</p>
+                <p class="saldo">
+                  <span aria-hidden="true">R$ ••••••</span
+                  ><span class="so-leitor">valor oculto</span>
+                </p>
+              </div>
+              <button class="toque" aria-label="Mostrar valores">
+                <svg class="icone"><use href="#i-olho-cortado" /></svg>
+              </button>
+            </div>
+          </div>
+          <div class="barra-titulo">
+            <button class="toque" aria-label="Voltar">
+              <svg class="icone"><use href="#i-voltar" /></svg>
+            </button>
+            <h3>
+              <svg class="icone" aria-hidden="true"><use href="#i-transferir" /></svg>Transferência
+              Pix
+            </h3>
+          </div>
+          <div class="conteudo">
+            <div class="elevado resumo">
+              <p class="detalhe">Para</p>
+              <p class="forte">Ateliê Verde Ltda.</p>
+              <p class="detalhe">Chave CNPJ · 00.000.000/0001-00</p>
+            </div>
+            <div class="campo">
+              <label class="campo__rotulo" for="v2d">Valor</label>
+              <input
+                class="campo__entrada com-erro"
+                id="v2d"
+                value="R$ 50.000,00"
+                aria-invalid="true"
+                aria-describedby="e2d"
+              />
+              <p class="erro" id="e2d" role="alert">
+                <svg class="icone p"><use href="#i-info" /></svg>Valor acima do saldo.
+              </p>
+              <p class="detalhe">
+                Disponível para Pix: <span aria-hidden="true">R$ ••••••</span
+                ><span class="so-leitor">valor oculto</span>
+              </p>
+            </div>
+            <div class="campo">
+              <label class="campo__rotulo" for="m2d">Mensagem (opcional)</label>
+              <textarea
+                class="campo__entrada"
+                id="m2d"
+                rows="2"
+                placeholder="Escreva uma mensagem para quem recebe"
+              ></textarea>
+            </div>
+            <button class="botao primario" disabled>Continuar</button>
+          </div>
+          <button class="inicio preenchido" aria-label="Ir para o início">
+            <span class="inicio__pilha"
+              ><svg class="icone"><use href="#i-casa" /></svg>Início</span
+            >
+            <svg class="icone"><use href="#i-seta" /></svg>
+          </button>
+        </article>
+      </div>
+
+      <!-- 3. Revisão -->
+      <h2>3. Revisão do envio</h2>
+      <span class="aviso-prov">Provisória: a confirmação espera a Q2</span>
+      <p class="legenda">
+        Componentes: BarraTitulo, CartaoDetalhes (variante lado a lado), AvisoInformativo (espaço da
+        confirmação), BotaoPrimario e BotaoSecundario. Estados que seguem: "Enviando" (botão
+        ocupado, sem toque duplo) e erro de envio com ação. O quadro tracejado marca onde entra a
+        confirmação; ele some quando a Q2 for respondida.
+      </p>
+      <div class="par">
+        <article class="aparelho" data-theme="light" aria-label="Revisão do envio, tema claro">
+          <span class="tema-etiqueta">Tema Claro</span>
+          <div class="conta preenchido">
+            <p class="marca">Conta PJ</p>
+            <div>
+              <p class="forte">Atlas Comércio Ltda.</p>
+              <p class="apoio">Agência 0001 · Conta 12345-6</p>
+            </div>
+            <div class="conta__saldo">
+              <div>
+                <p class="apoio">Saldo disponível</p>
+                <p class="saldo">R$ 32.450,60</p>
+              </div>
+              <button class="toque" aria-label="Ocultar valores">
+                <svg class="icone"><use href="#i-olho" /></svg>
+              </button>
+            </div>
+          </div>
+          <div class="barra-titulo">
+            <button class="toque" aria-label="Voltar">
+              <svg class="icone"><use href="#i-voltar" /></svg>
+            </button>
+            <h3>
+              <svg class="icone" aria-hidden="true"><use href="#i-transferir" /></svg>Revisar Pix
+            </h3>
+          </div>
+          <div class="conteudo">
+            <h4 class="titulo" style="margin: 0">Confira os dados</h4>
+            <div class="detalhes">
+              <div class="detalhes__grupo">
+                <div class="linha">
+                  <span class="forte">Para</span><span>Ateliê Verde Ltda.</span>
+                </div>
+                <div class="linha">
+                  <span class="forte">Chave</span><span>CNPJ 00.000.000/0001-00</span>
+                </div>
+                <div class="linha">
+                  <span class="forte">Valor</span><span class="forte">R$ 1.200,00</span>
+                </div>
+                <div class="linha">
+                  <span class="forte">Quando</span><span>Hoje, 18/12/2026</span>
+                </div>
+                <div class="linha">
+                  <span class="forte">Mensagem</span><span>Pagamento do pedido 41</span>
+                </div>
+              </div>
+            </div>
+            <div class="avisoi tracejado" role="note">
+              <svg class="icone" aria-hidden="true"><use href="#i-info" /></svg>
+              <div class="avisoi__corpo">
+                <p class="forte">Confirmação: aguardando a Q2</p>
+                <p class="detalhe">
+                  Aqui entra a senha e o token, a biometria ou a senha do aparelho.
+                </p>
+              </div>
+            </div>
+            <div class="grupo">
+              <button class="botao primario">Confirmar envio</button>
+              <button class="botao secundario">Voltar e corrigir</button>
+            </div>
+          </div>
+          <button class="inicio preenchido" aria-label="Ir para o início">
+            <span class="inicio__pilha"
+              ><svg class="icone"><use href="#i-casa" /></svg>Início</span
+            >
+            <svg class="icone"><use href="#i-seta" /></svg>
+          </button>
+        </article>
+
+        <article class="aparelho" data-theme="dark" aria-label="Revisão do envio, tema escuro">
+          <span class="tema-etiqueta">Tema Escuro</span>
+          <div class="conta preenchido">
+            <p class="marca">Conta PJ</p>
+            <div>
+              <p class="forte">Atlas Comércio Ltda.</p>
+              <p class="apoio">Agência 0001 · Conta 12345-6</p>
+            </div>
+            <div class="conta__saldo">
+              <div>
+                <p class="apoio">Saldo disponível</p>
+                <p class="saldo">R$ 32.450,60</p>
+              </div>
+              <button class="toque" aria-label="Ocultar valores">
+                <svg class="icone"><use href="#i-olho" /></svg>
+              </button>
+            </div>
+          </div>
+          <div class="barra-titulo">
+            <button class="toque" aria-label="Voltar">
+              <svg class="icone"><use href="#i-voltar" /></svg>
+            </button>
+            <h3>
+              <svg class="icone" aria-hidden="true"><use href="#i-transferir" /></svg>Revisar Pix
+            </h3>
+          </div>
+          <div class="conteudo">
+            <h4 class="titulo" style="margin: 0">Confira os dados</h4>
+            <div class="detalhes">
+              <div class="detalhes__grupo">
+                <div class="linha">
+                  <span class="forte">Para</span><span>Ateliê Verde Ltda.</span>
+                </div>
+                <div class="linha">
+                  <span class="forte">Chave</span><span>CNPJ 00.000.000/0001-00</span>
+                </div>
+                <div class="linha">
+                  <span class="forte">Valor</span><span class="forte">R$ 1.200,00</span>
+                </div>
+                <div class="linha">
+                  <span class="forte">Quando</span><span>Hoje, 18/12/2026</span>
+                </div>
+                <div class="linha">
+                  <span class="forte">Mensagem</span><span>Pagamento do pedido 41</span>
+                </div>
+              </div>
+            </div>
+            <div class="avisoi tracejado" role="note">
+              <svg class="icone" aria-hidden="true"><use href="#i-info" /></svg>
+              <div class="avisoi__corpo">
+                <p class="forte">Confirmação: aguardando a Q2</p>
+                <p class="detalhe">
+                  Aqui entra a senha e o token, a biometria ou a senha do aparelho.
+                </p>
+              </div>
+            </div>
+            <div class="grupo">
+              <button class="botao primario">Confirmar envio</button>
+              <button class="botao secundario">Voltar e corrigir</button>
+            </div>
+          </div>
+          <button class="inicio preenchido" aria-label="Ir para o início">
+            <span class="inicio__pilha"
+              ><svg class="icone"><use href="#i-casa" /></svg>Início</span
+            >
+            <svg class="icone"><use href="#i-seta" /></svg>
+          </button>
+        </article>
+      </div>
+
+      <!-- 4. Comprovante -->
+      <h2>4. Comprovante</h2>
+      <p class="legenda">
+        Parte do PNG <code>comprovantes/png/Comprovante Pix.png</code>. Muda: marca, nomes e CNPJ
+        fictícios; botão "Fazer novo <strong>Pix</strong>" (o PNG diz TED); cores de estado por
+        token. Componentes: BarraTitulo, AvisoInformativo (sucesso), CartaoDetalhes, LinhaDetalhe,
+        BotaoPrimario, BotaoSecundario, botão de texto.
+      </p>
+      <div class="par">
+        <article class="aparelho" data-theme="light" aria-label="Comprovante, tema claro">
+          <span class="tema-etiqueta">Tema Claro</span>
+          <div class="barra-titulo" style="margin-top: var(--e8)">
+            <button class="toque" aria-label="Voltar">
+              <svg class="icone"><use href="#i-voltar" /></svg>
+            </button>
+            <h3>Comprovante de transferência</h3>
+          </div>
+          <div class="conteudo">
+            <div class="avisoi sucesso" role="status">
+              <svg class="icone" aria-hidden="true"><use href="#i-sucesso" /></svg>
+              <p class="forte">Pix realizado com sucesso</p>
+            </div>
+            <div class="grupo">
+              <p class="valor-grande">Valor R$ 1.200,00</p>
+              <p><span class="forte">Realizado em</span> 18/12/2026, às 14:32:08</p>
+            </div>
+            <div class="detalhes">
+              <div class="detalhes__grupo">
+                <p class="forte">Recebedor</p>
+                <p class="forte">Ateliê Verde Ltda.</p>
+                <p>CNPJ 00.000.000/0001-00</p>
+                <p>Instituição Banco Exemplo</p>
+                <p>Agência 0001 Conta 98765-4</p>
+              </div>
+              <div class="detalhes__grupo">
+                <p class="forte">Pagador</p>
+                <p class="forte">Atlas Comércio Ltda.</p>
+                <p>CNPJ 11.111.111/0001-11</p>
+                <p>Instituição Conta PJ (demonstração)</p>
+                <p>Agência 0001 Conta 12345-6</p>
+              </div>
+              <div class="detalhes__grupo detalhe">
+                <p>Identificador 3298741</p>
+                <p style="display: flex; align-items: center; gap: var(--e1)">
+                  ID da transação: 7f3a9c21b4e8
+                  <button class="toque" aria-label="Copiar ID da transação">
+                    <svg class="icone p"><use href="#i-copiar" /></svg>
+                  </button>
+                </p>
+                <p>Autenticação: 18/12/2026 | 14:32:08</p>
+              </div>
+            </div>
+            <div class="grupo">
+              <p class="forte">Comentário</p>
+              <p>Pagamento do pedido 41.</p>
+            </div>
+            <div class="rodape-marca">
+              <p class="marca-nome">Conta PJ</p>
+              <p class="detalhe" style="text-align: right">
+                Banco Exemplo S/A<br />CNPJ 00.000.000/0001-00<br />Demonstração sem movimentação de
+                saldo
+              </p>
+            </div>
+            <div class="grupo">
+              <button class="botao primario">Compartilhar</button>
+              <button class="botao secundario">Fazer novo Pix</button>
+              <button class="botao texto">Fechar</button>
+            </div>
+          </div>
+          <button class="inicio preenchido" aria-label="Ir para o início">
+            <span class="inicio__pilha"
+              ><svg class="icone"><use href="#i-casa" /></svg>Início</span
+            >
+            <svg class="icone"><use href="#i-seta" /></svg>
+          </button>
+        </article>
+
+        <article class="aparelho" data-theme="dark" aria-label="Comprovante, tema escuro">
+          <span class="tema-etiqueta">Tema Escuro</span>
+          <div class="barra-titulo" style="margin-top: var(--e8)">
+            <button class="toque" aria-label="Voltar">
+              <svg class="icone"><use href="#i-voltar" /></svg>
+            </button>
+            <h3>Comprovante de transferência</h3>
+          </div>
+          <div class="conteudo">
+            <div class="avisoi sucesso" role="status">
+              <svg class="icone" aria-hidden="true"><use href="#i-sucesso" /></svg>
+              <p class="forte">Pix realizado com sucesso</p>
+            </div>
+            <div class="grupo">
+              <p class="valor-grande">Valor R$ 1.200,00</p>
+              <p><span class="forte">Realizado em</span> 18/12/2026, às 14:32:08</p>
+            </div>
+            <div class="detalhes">
+              <div class="detalhes__grupo">
+                <p class="forte">Recebedor</p>
+                <p class="forte">Ateliê Verde Ltda.</p>
+                <p>CNPJ 00.000.000/0001-00</p>
+                <p>Instituição Banco Exemplo</p>
+                <p>Agência 0001 Conta 98765-4</p>
+              </div>
+              <div class="detalhes__grupo">
+                <p class="forte">Pagador</p>
+                <p class="forte">Atlas Comércio Ltda.</p>
+                <p>CNPJ 11.111.111/0001-11</p>
+                <p>Instituição Conta PJ (demonstração)</p>
+                <p>Agência 0001 Conta 12345-6</p>
+              </div>
+              <div class="detalhes__grupo detalhe">
+                <p>Identificador 3298741</p>
+                <p style="display: flex; align-items: center; gap: var(--e1)">
+                  ID da transação: 7f3a9c21b4e8
+                  <button class="toque" aria-label="Copiar ID da transação">
+                    <svg class="icone p"><use href="#i-copiar" /></svg>
+                  </button>
+                </p>
+                <p>Autenticação: 18/12/2026 | 14:32:08</p>
+              </div>
+            </div>
+            <div class="grupo">
+              <p class="forte">Comentário</p>
+              <p>Pagamento do pedido 41.</p>
+            </div>
+            <div class="rodape-marca">
+              <p class="marca-nome">Conta PJ</p>
+              <p class="detalhe" style="text-align: right">
+                Banco Exemplo S/A<br />CNPJ 00.000.000/0001-00<br />Demonstração sem movimentação de
+                saldo
+              </p>
+            </div>
+            <div class="grupo">
+              <button class="botao primario">Compartilhar</button>
+              <button class="botao secundario">Fazer novo Pix</button>
+              <button class="botao texto">Fechar</button>
+            </div>
+          </div>
+          <button class="inicio preenchido" aria-label="Ir para o início">
+            <span class="inicio__pilha"
+              ><svg class="icone"><use href="#i-casa" /></svg>Início</span
+            >
+            <svg class="icone"><use href="#i-seta" /></svg>
+          </button>
+        </article>
+      </div>
+
+      <!-- 5. Chave inválida -->
+      <h2>5. Transferência por chave: chave inválida</h2>
+      <p class="legenda">
+        Estados: erro de campo depois de sair do campo ou tocar em "Continuar" (nunca a cada tecla),
+        botão desabilitado e legível, interruptor desligado, opções alternativas. O interruptor fica
+        fora da primeira entrega enquanto a Q5 não tiver resposta; está desenhado para quando
+        entrar.
+      </p>
+      <div class="par">
+        <article class="aparelho" data-theme="light" aria-label="Chave inválida, tema claro">
+          <span class="tema-etiqueta">Tema Claro</span>
+          <div class="conta preenchido">
+            <p class="marca">Conta PJ</p>
+            <div>
+              <p class="forte">Atlas Comércio Ltda.</p>
+              <p class="apoio">Agência 0001 · Conta 12345-6</p>
+            </div>
+            <div class="conta__saldo">
+              <div>
+                <p class="apoio">Saldo disponível</p>
+                <p class="saldo">R$ 32.450,60</p>
+              </div>
+              <button class="toque" aria-label="Ocultar valores">
+                <svg class="icone"><use href="#i-olho" /></svg>
+              </button>
+            </div>
+          </div>
+          <div class="barra-titulo">
+            <button class="toque" aria-label="Voltar">
+              <svg class="icone"><use href="#i-voltar" /></svg>
+            </button>
+            <h3>
+              <svg class="icone" aria-hidden="true"><use href="#i-transferir" /></svg>Transferir
+            </h3>
+          </div>
+          <div class="conteudo">
+            <h4 class="titulo" style="margin: 0">Transferência Pix</h4>
+            <div class="campo">
+              <label class="campo__rotulo" for="c5l">Chave Pix</label>
+              <input
+                class="campo__entrada com-erro"
+                id="c5l"
+                value="123.456"
+                aria-invalid="true"
+                aria-describedby="ce5l"
+              />
+              <p class="erro" id="ce5l" role="alert">
+                <svg class="icone p"><use href="#i-info" /></svg>Chave Pix inválida.
+              </p>
+            </div>
+            <div class="campo">
+              <label class="campo__rotulo" for="n5l">Nome/razão social (opcional)</label>
+              <input class="campo__entrada" id="n5l" placeholder="Digite o nome ou razão social" />
+            </div>
+            <div class="linha-interruptor">
+              <span>Salvar como favorecido</span>
+              <span
+                class="trilho"
+                role="switch"
+                aria-checked="false"
+                aria-label="Salvar como favorecido"
+              ></span>
+            </div>
+            <button class="botao primario" disabled>Continuar</button>
+            <div class="grupo">
+              <h4 class="titulo">Você também pode usar</h4>
+              <button class="opcao">
+                <span class="circulo"
+                  ><svg class="icone"><use href="#i-copia-e-cola" /></svg></span
+                >Pix copia e cola
+              </button>
+              <button class="opcao">
+                <span class="circulo"
+                  ><svg class="icone"><use href="#i-qr" /></svg></span
+                >Ler QR Code
+              </button>
+              <button class="opcao">
+                <span class="circulo"
+                  ><svg class="icone"><use href="#i-banco" /></svg></span
+                >Agência e conta
+              </button>
+            </div>
+          </div>
+          <button class="inicio preenchido" aria-label="Ir para o início">
+            <span class="inicio__pilha"
+              ><svg class="icone"><use href="#i-casa" /></svg>Início</span
+            >
+            <svg class="icone"><use href="#i-seta" /></svg>
+          </button>
+        </article>
+
+        <article class="aparelho" data-theme="dark" aria-label="Chave inválida, tema escuro">
+          <span class="tema-etiqueta">Tema Escuro</span>
+          <div class="conta preenchido">
+            <p class="marca">Conta PJ</p>
+            <div>
+              <p class="forte">Atlas Comércio Ltda.</p>
+              <p class="apoio">Agência 0001 · Conta 12345-6</p>
+            </div>
+            <div class="conta__saldo">
+              <div>
+                <p class="apoio">Saldo disponível</p>
+                <p class="saldo">R$ 32.450,60</p>
+              </div>
+              <button class="toque" aria-label="Ocultar valores">
+                <svg class="icone"><use href="#i-olho" /></svg>
+              </button>
+            </div>
+          </div>
+          <div class="barra-titulo">
+            <button class="toque" aria-label="Voltar">
+              <svg class="icone"><use href="#i-voltar" /></svg>
+            </button>
+            <h3>
+              <svg class="icone" aria-hidden="true"><use href="#i-transferir" /></svg>Transferir
+            </h3>
+          </div>
+          <div class="conteudo">
+            <h4 class="titulo" style="margin: 0">Transferência Pix</h4>
+            <div class="campo">
+              <label class="campo__rotulo" for="c5d">Chave Pix</label>
+              <input
+                class="campo__entrada com-erro"
+                id="c5d"
+                value="123.456"
+                aria-invalid="true"
+                aria-describedby="ce5d"
+              />
+              <p class="erro" id="ce5d" role="alert">
+                <svg class="icone p"><use href="#i-info" /></svg>Chave Pix inválida.
+              </p>
+            </div>
+            <div class="campo">
+              <label class="campo__rotulo" for="n5d">Nome/razão social (opcional)</label>
+              <input class="campo__entrada" id="n5d" placeholder="Digite o nome ou razão social" />
+            </div>
+            <div class="linha-interruptor">
+              <span>Salvar como favorecido</span>
+              <span
+                class="trilho"
+                role="switch"
+                aria-checked="false"
+                aria-label="Salvar como favorecido"
+              ></span>
+            </div>
+            <button class="botao primario" disabled>Continuar</button>
+            <div class="grupo">
+              <h4 class="titulo">Você também pode usar</h4>
+              <button class="opcao">
+                <span class="circulo"
+                  ><svg class="icone"><use href="#i-copia-e-cola" /></svg></span
+                >Pix copia e cola
+              </button>
+              <button class="opcao">
+                <span class="circulo"
+                  ><svg class="icone"><use href="#i-qr" /></svg></span
+                >Ler QR Code
+              </button>
+              <button class="opcao">
+                <span class="circulo"
+                  ><svg class="icone"><use href="#i-banco" /></svg></span
+                >Agência e conta
+              </button>
+            </div>
+          </div>
+          <button class="inicio preenchido" aria-label="Ir para o início">
+            <span class="inicio__pilha"
+              ><svg class="icone"><use href="#i-casa" /></svg>Início</span
+            >
+            <svg class="icone"><use href="#i-seta" /></svg>
+          </button>
+        </article>
+      </div>
+
+      <!-- 6. Busca sem resultado -->
+      <h2>6. Transferir: busca sem resultado</h2>
+      <p class="legenda">
+        Estado vazio: a busca não achou favorecido. Componentes: CampoBusca (com "Limpar busca"),
+        texto de apoio, CartaoAtalho variante <code>opcao</code>. O resultado é anunciado ("Nenhum
+        favorecido encontrado").
+      </p>
+      <div class="par">
+        <article class="aparelho" data-theme="light" aria-label="Busca sem resultado, tema claro">
+          <span class="tema-etiqueta">Tema Claro</span>
+          <div class="conta preenchido">
+            <p class="marca">Conta PJ</p>
+            <div>
+              <p class="forte">Atlas Comércio Ltda.</p>
+              <p class="apoio">Agência 0001 · Conta 12345-6</p>
+            </div>
+            <div class="conta__saldo">
+              <div>
+                <p class="apoio">Saldo disponível</p>
+                <p class="saldo">R$ 32.450,60</p>
+              </div>
+              <button class="toque" aria-label="Ocultar valores">
+                <svg class="icone"><use href="#i-olho" /></svg>
+              </button>
+            </div>
+          </div>
+          <div class="barra-titulo">
+            <button class="toque" aria-label="Voltar">
+              <svg class="icone"><use href="#i-voltar" /></svg>
+            </button>
+            <h3>
+              <svg class="icone" aria-hidden="true"><use href="#i-transferir" /></svg>Transferir
+            </h3>
+          </div>
+          <div class="conteudo">
+            <div class="busca" role="search">
+              <input aria-label="Buscar favorecido" value="Padaria Sol" />
+              <button class="toque" aria-label="Limpar busca">
+                <svg class="icone"><use href="#i-limpar" /></svg>
+              </button>
+            </div>
+            <p class="detalhe" role="status">Nenhum favorecido encontrado.</p>
+            <p>Busque um favorecido cadastrado ou escolha o tipo de transferência para iniciar.</p>
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--e6)">
+              <button
+                class="elevado toque"
+                style="min-height: calc(var(--u) * 22); flex-direction: column; gap: var(--e2)"
+              >
+                <svg class="icone"><use href="#i-transferir" /></svg
+                ><span class="detalhe">Pix</span>
+              </button>
+              <button
+                class="elevado toque"
+                style="min-height: calc(var(--u) * 22); flex-direction: column; gap: var(--e2)"
+              >
+                <svg class="icone"><use href="#i-transferir" /></svg
+                ><span class="detalhe">TEF</span>
+              </button>
+              <button
+                class="elevado toque"
+                style="min-height: calc(var(--u) * 22); flex-direction: column; gap: var(--e2)"
+              >
+                <svg class="icone"><use href="#i-banco" /></svg><span class="detalhe">TED</span>
+              </button>
+            </div>
+          </div>
+          <button class="inicio preenchido" aria-label="Ir para o início">
+            <span class="inicio__pilha"
+              ><svg class="icone"><use href="#i-casa" /></svg>Início</span
+            >
+            <svg class="icone"><use href="#i-seta" /></svg>
+          </button>
+        </article>
+
+        <article class="aparelho" data-theme="dark" aria-label="Busca sem resultado, tema escuro">
+          <span class="tema-etiqueta">Tema Escuro</span>
+          <div class="conta preenchido">
+            <p class="marca">Conta PJ</p>
+            <div>
+              <p class="forte">Atlas Comércio Ltda.</p>
+              <p class="apoio">Agência 0001 · Conta 12345-6</p>
+            </div>
+            <div class="conta__saldo">
+              <div>
+                <p class="apoio">Saldo disponível</p>
+                <p class="saldo">R$ 32.450,60</p>
+              </div>
+              <button class="toque" aria-label="Ocultar valores">
+                <svg class="icone"><use href="#i-olho" /></svg>
+              </button>
+            </div>
+          </div>
+          <div class="barra-titulo">
+            <button class="toque" aria-label="Voltar">
+              <svg class="icone"><use href="#i-voltar" /></svg>
+            </button>
+            <h3>
+              <svg class="icone" aria-hidden="true"><use href="#i-transferir" /></svg>Transferir
+            </h3>
+          </div>
+          <div class="conteudo">
+            <div class="busca" role="search">
+              <input aria-label="Buscar favorecido" value="Padaria Sol" />
+              <button class="toque" aria-label="Limpar busca">
+                <svg class="icone"><use href="#i-limpar" /></svg>
+              </button>
+            </div>
+            <p class="detalhe" role="status">Nenhum favorecido encontrado.</p>
+            <p>Busque um favorecido cadastrado ou escolha o tipo de transferência para iniciar.</p>
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--e6)">
+              <button
+                class="elevado toque"
+                style="min-height: calc(var(--u) * 22); flex-direction: column; gap: var(--e2)"
+              >
+                <svg class="icone"><use href="#i-transferir" /></svg
+                ><span class="detalhe">Pix</span>
+              </button>
+              <button
+                class="elevado toque"
+                style="min-height: calc(var(--u) * 22); flex-direction: column; gap: var(--e2)"
+              >
+                <svg class="icone"><use href="#i-transferir" /></svg
+                ><span class="detalhe">TEF</span>
+              </button>
+              <button
+                class="elevado toque"
+                style="min-height: calc(var(--u) * 22); flex-direction: column; gap: var(--e2)"
+              >
+                <svg class="icone"><use href="#i-banco" /></svg><span class="detalhe">TED</span>
+              </button>
+            </div>
+          </div>
+          <button class="inicio preenchido" aria-label="Ir para o início">
+            <span class="inicio__pilha"
+              ><svg class="icone"><use href="#i-casa" /></svg>Início</span
+            >
+            <svg class="icone"><use href="#i-seta" /></svg>
+          </button>
+        </article>
+      </div>
+
+      <!-- 7. Painel carregando -->
+      <h2>7. Painel Pix: carregando</h2>
+      <p class="legenda">
+        Estado de carregamento: a faixa de atalhos e a busca já funcionam; os blocos que dependem de
+        dados mostram esqueleto (sem linhas de gráfico nem valores). A faixa mostra o quinto atalho
+        cortado na borda, a dica de rolagem. Componentes: CartaoAtalho variante <code>icone</code>,
+        CampoBusca, GraficoFluxo e CartaoChave carregando.
+      </p>
+      <div class="par">
+        <article class="aparelho" data-theme="light" aria-label="Painel carregando, tema claro">
+          <span class="tema-etiqueta">Tema Claro</span>
+          <div class="conta preenchido">
+            <p class="marca">Conta PJ</p>
+            <div>
+              <p class="forte">Atlas Comércio Ltda.</p>
+              <p class="apoio">Agência 0001 · Conta 12345-6</p>
+            </div>
+            <div class="conta__saldo">
+              <div>
+                <p class="apoio">Saldo disponível</p>
+                <p class="saldo">R$ 32.450,60</p>
+              </div>
+              <button class="toque" aria-label="Ocultar valores">
+                <svg class="icone"><use href="#i-olho" /></svg>
+              </button>
+            </div>
+          </div>
+          <div class="barra-titulo">
+            <button class="toque" aria-label="Voltar">
+              <svg class="icone"><use href="#i-voltar" /></svg>
+            </button>
+            <h3>
+              <svg class="icone" aria-hidden="true"><use href="#i-transferir" /></svg>Pix
+            </h3>
+          </div>
+          <div class="conteudo" aria-busy="true">
+            <div class="faixa-atalhos">
+              <button class="atalho toque" style="flex-direction: column; align-items: center">
+                <span class="atalho__cartao elevado"
+                  ><svg class="icone"><use href="#i-enviar" /></svg
+                ></span>
+                <span>Enviar</span>
+              </button>
+              <button class="atalho toque" style="flex-direction: column; align-items: center">
+                <span class="atalho__cartao elevado"
+                  ><svg class="icone"><use href="#i-receber" /></svg
+                ></span>
+                <span>Receber</span>
+              </button>
+              <button class="atalho toque" style="flex-direction: column; align-items: center">
+                <span class="atalho__cartao elevado"
+                  ><svg class="icone"><use href="#i-pix-automatico" /></svg
+                ></span>
+                <span>Pix automático</span>
+              </button>
+              <button class="atalho toque" style="flex-direction: column; align-items: center">
+                <span class="atalho__cartao elevado"
+                  ><svg class="icone"><use href="#i-chave" /></svg
+                ></span>
+                <span>Chaves</span>
+              </button>
+              <button class="atalho toque" style="flex-direction: column; align-items: center">
+                <span class="atalho__cartao elevado"
+                  ><svg class="icone"><use href="#i-limites" /></svg
+                ></span>
+                <span>Limites</span>
+              </button>
+            </div>
+            <div class="grupo">
+              <h4 class="titulo" style="margin: 0">Enviar Pix</h4>
+              <div class="busca" role="search">
+                <input aria-label="Buscar favorecido" placeholder="Buscar favorecido" />
+                <span class="toque"
+                  ><svg class="icone"><use href="#i-busca" /></svg
+                ></span>
+              </div>
+            </div>
+            <div class="grupo">
+              <h4 class="titulo" style="margin: 0">Fluxo de caixa Pix</h4>
+              <div class="esqueleto" style="height: var(--e11)"></div>
+              <div class="esqueleto" style="height: calc(var(--u) * 30)"></div>
+              <p class="detalhe">Carregando o fluxo de caixa…</p>
+            </div>
+            <div class="grupo">
+              <h4 class="titulo" style="margin: 0">Minhas chaves</h4>
+              <div class="esqueleto" style="height: var(--e16)"></div>
+              <div class="esqueleto" style="height: var(--e16)"></div>
+            </div>
+          </div>
+          <button class="inicio preenchido" aria-label="Ir para o início">
+            <span class="inicio__pilha"
+              ><svg class="icone"><use href="#i-casa" /></svg>Início</span
+            >
+            <svg class="icone"><use href="#i-seta" /></svg>
+          </button>
+        </article>
+
+        <article class="aparelho" data-theme="dark" aria-label="Painel carregando, tema escuro">
+          <span class="tema-etiqueta">Tema Escuro</span>
+          <div class="conta preenchido">
+            <p class="marca">Conta PJ</p>
+            <div>
+              <p class="forte">Atlas Comércio Ltda.</p>
+              <p class="apoio">Agência 0001 · Conta 12345-6</p>
+            </div>
+            <div class="conta__saldo">
+              <div>
+                <p class="apoio">Saldo disponível</p>
+                <p class="saldo">R$ 32.450,60</p>
+              </div>
+              <button class="toque" aria-label="Ocultar valores">
+                <svg class="icone"><use href="#i-olho" /></svg>
+              </button>
+            </div>
+          </div>
+          <div class="barra-titulo">
+            <button class="toque" aria-label="Voltar">
+              <svg class="icone"><use href="#i-voltar" /></svg>
+            </button>
+            <h3>
+              <svg class="icone" aria-hidden="true"><use href="#i-transferir" /></svg>Pix
+            </h3>
+          </div>
+          <div class="conteudo" aria-busy="true">
+            <div class="faixa-atalhos">
+              <button class="atalho toque" style="flex-direction: column; align-items: center">
+                <span class="atalho__cartao elevado"
+                  ><svg class="icone"><use href="#i-enviar" /></svg
+                ></span>
+                <span>Enviar</span>
+              </button>
+              <button class="atalho toque" style="flex-direction: column; align-items: center">
+                <span class="atalho__cartao elevado"
+                  ><svg class="icone"><use href="#i-receber" /></svg
+                ></span>
+                <span>Receber</span>
+              </button>
+              <button class="atalho toque" style="flex-direction: column; align-items: center">
+                <span class="atalho__cartao elevado"
+                  ><svg class="icone"><use href="#i-pix-automatico" /></svg
+                ></span>
+                <span>Pix automático</span>
+              </button>
+              <button class="atalho toque" style="flex-direction: column; align-items: center">
+                <span class="atalho__cartao elevado"
+                  ><svg class="icone"><use href="#i-chave" /></svg
+                ></span>
+                <span>Chaves</span>
+              </button>
+              <button class="atalho toque" style="flex-direction: column; align-items: center">
+                <span class="atalho__cartao elevado"
+                  ><svg class="icone"><use href="#i-limites" /></svg
+                ></span>
+                <span>Limites</span>
+              </button>
+            </div>
+            <div class="grupo">
+              <h4 class="titulo" style="margin: 0">Enviar Pix</h4>
+              <div class="busca" role="search">
+                <input aria-label="Buscar favorecido" placeholder="Buscar favorecido" />
+                <span class="toque"
+                  ><svg class="icone"><use href="#i-busca" /></svg
+                ></span>
+              </div>
+            </div>
+            <div class="grupo">
+              <h4 class="titulo" style="margin: 0">Fluxo de caixa Pix</h4>
+              <div class="esqueleto" style="height: var(--e11)"></div>
+              <div class="esqueleto" style="height: calc(var(--u) * 30)"></div>
+              <p class="detalhe">Carregando o fluxo de caixa…</p>
+            </div>
+            <div class="grupo">
+              <h4 class="titulo" style="margin: 0">Minhas chaves</h4>
+              <div class="esqueleto" style="height: var(--e16)"></div>
+              <div class="esqueleto" style="height: var(--e16)"></div>
+            </div>
+          </div>
+          <button class="inicio preenchido" aria-label="Ir para o início">
+            <span class="inicio__pilha"
+              ><svg class="icone"><use href="#i-casa" /></svg>Início</span
+            >
+            <svg class="icone"><use href="#i-seta" /></svg>
+          </button>
+        </article>
+      </div>
+
+      <!-- 8. Painel com erro e cartões de chave -->
+      <h2>8. Painel Pix: erro ao carregar o fluxo e cartões de chave</h2>
+      <p class="legenda">
+        Estado de erro: o bloco que falhou mostra aviso de erro com a ação "Tentar de novo"; o resto
+        da tela segue funcionando. Abaixo, o cartão de chave com a barra de acento, "copiar" e
+        "compartilhar" (círculos de 40 dp com área de toque de 44 dp) e o botão "Ir para Minhas
+        chaves".
+      </p>
+      <div class="par">
+        <article class="aparelho" data-theme="light" aria-label="Painel com erro, tema claro">
+          <span class="tema-etiqueta">Tema Claro</span>
+          <div class="conta preenchido">
+            <p class="marca">Conta PJ</p>
+            <div>
+              <p class="forte">Atlas Comércio Ltda.</p>
+              <p class="apoio">Agência 0001 · Conta 12345-6</p>
+            </div>
+            <div class="conta__saldo">
+              <div>
+                <p class="apoio">Saldo disponível</p>
+                <p class="saldo">R$ 32.450,60</p>
+              </div>
+              <button class="toque" aria-label="Ocultar valores">
+                <svg class="icone"><use href="#i-olho" /></svg>
+              </button>
+            </div>
+          </div>
+          <div class="barra-titulo">
+            <button class="toque" aria-label="Voltar">
+              <svg class="icone"><use href="#i-voltar" /></svg>
+            </button>
+            <h3>
+              <svg class="icone" aria-hidden="true"><use href="#i-transferir" /></svg>Pix
+            </h3>
+          </div>
+          <div class="conteudo">
+            <div class="grupo">
+              <h4 class="titulo" style="margin: 0">Fluxo de caixa Pix</h4>
+              <div class="avisoi erro-bloco" role="alert">
+                <svg class="icone" aria-hidden="true"><use href="#i-info" /></svg>
+                <div class="avisoi__corpo">
+                  <p>Não foi possível carregar o fluxo de caixa.</p>
+                  <button class="botao texto pequeno" style="align-self: flex-end">
+                    Tentar de novo
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="grupo">
+              <h4 class="titulo" style="margin: 0">Minhas chaves</h4>
+              <div class="elevado chave">
+                <div class="chave__texto">
+                  <p class="forte">CNPJ</p>
+                  <p class="detalhe">00.000.000/0001-00</p>
+                </div>
+                <button class="redondo toque" aria-label="Copiar chave CNPJ">
+                  <svg class="icone"><use href="#i-copiar" /></svg>
+                </button>
+                <button class="redondo toque" aria-label="Compartilhar chave CNPJ">
+                  <svg class="icone"><use href="#i-compartilhar" /></svg>
+                </button>
+              </div>
+              <div class="elevado chave">
+                <div class="chave__texto">
+                  <p class="forte">E-mail</p>
+                  <p class="detalhe">financeiro@atlas.example</p>
+                </div>
+                <button class="redondo toque" aria-label="Copiar chave E-mail">
+                  <svg class="icone"><use href="#i-copiar" /></svg>
+                </button>
+                <button class="redondo toque" aria-label="Compartilhar chave E-mail">
+                  <svg class="icone"><use href="#i-compartilhar" /></svg>
+                </button>
+              </div>
+              <button class="botao primario">Ir para Minhas chaves</button>
+            </div>
+          </div>
+          <button class="inicio preenchido" aria-label="Ir para o início">
+            <span class="inicio__pilha"
+              ><svg class="icone"><use href="#i-casa" /></svg>Início</span
+            >
+            <svg class="icone"><use href="#i-seta" /></svg>
+          </button>
+        </article>
+
+        <article class="aparelho" data-theme="dark" aria-label="Painel com erro, tema escuro">
+          <span class="tema-etiqueta">Tema Escuro</span>
+          <div class="conta preenchido">
+            <p class="marca">Conta PJ</p>
+            <div>
+              <p class="forte">Atlas Comércio Ltda.</p>
+              <p class="apoio">Agência 0001 · Conta 12345-6</p>
+            </div>
+            <div class="conta__saldo">
+              <div>
+                <p class="apoio">Saldo disponível</p>
+                <p class="saldo">R$ 32.450,60</p>
+              </div>
+              <button class="toque" aria-label="Ocultar valores">
+                <svg class="icone"><use href="#i-olho" /></svg>
+              </button>
+            </div>
+          </div>
+          <div class="barra-titulo">
+            <button class="toque" aria-label="Voltar">
+              <svg class="icone"><use href="#i-voltar" /></svg>
+            </button>
+            <h3>
+              <svg class="icone" aria-hidden="true"><use href="#i-transferir" /></svg>Pix
+            </h3>
+          </div>
+          <div class="conteudo">
+            <div class="grupo">
+              <h4 class="titulo" style="margin: 0">Fluxo de caixa Pix</h4>
+              <div class="avisoi erro-bloco" role="alert">
+                <svg class="icone" aria-hidden="true"><use href="#i-info" /></svg>
+                <div class="avisoi__corpo">
+                  <p>Não foi possível carregar o fluxo de caixa.</p>
+                  <button class="botao texto pequeno" style="align-self: flex-end">
+                    Tentar de novo
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="grupo">
+              <h4 class="titulo" style="margin: 0">Minhas chaves</h4>
+              <div class="elevado chave">
+                <div class="chave__texto">
+                  <p class="forte">CNPJ</p>
+                  <p class="detalhe">00.000.000/0001-00</p>
+                </div>
+                <button class="redondo toque" aria-label="Copiar chave CNPJ">
+                  <svg class="icone"><use href="#i-copiar" /></svg>
+                </button>
+                <button class="redondo toque" aria-label="Compartilhar chave CNPJ">
+                  <svg class="icone"><use href="#i-compartilhar" /></svg>
+                </button>
+              </div>
+              <div class="elevado chave">
+                <div class="chave__texto">
+                  <p class="forte">E-mail</p>
+                  <p class="detalhe">financeiro@atlas.example</p>
+                </div>
+                <button class="redondo toque" aria-label="Copiar chave E-mail">
+                  <svg class="icone"><use href="#i-copiar" /></svg>
+                </button>
+                <button class="redondo toque" aria-label="Compartilhar chave E-mail">
+                  <svg class="icone"><use href="#i-compartilhar" /></svg>
+                </button>
+              </div>
+              <button class="botao primario">Ir para Minhas chaves</button>
+            </div>
+          </div>
+          <button class="inicio preenchido" aria-label="Ir para o início">
+            <span class="inicio__pilha"
+              ><svg class="icone"><use href="#i-casa" /></svg>Início</span
+            >
+            <svg class="icone"><use href="#i-seta" /></svg>
+          </button>
+        </article>
+      </div>
+
+      <h2>Tokens usados</h2>
+      <table class="tokens">
+        <caption class="nota" style="text-align: left">
+          Marca neutra do app (#181818). Fonte:
+          <code>deriveTokens</code
+          >; tokens de estado marcados "novo" ainda não existem no pacote tema.
+        </caption>
+        <thead>
+          <tr>
+            <th>Token</th>
+            <th>Claro</th>
+            <th>Escuro</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>bg-app</td>
+            <td>#ffffff</td>
+            <td>#121212</td>
+          </tr>
+          <tr>
+            <td>bg-app-end (superfície no escuro)</td>
+            <td>#ffffff</td>
+            <td>#2e2e2e</td>
+          </tr>
+          <tr>
+            <td>bg-surface (superfície no claro)</td>
+            <td>#f5f5f5</td>
+            <td>5% branco</td>
+          </tr>
+          <tr>
+            <td>content-primary</td>
+            <td>#181818</td>
+            <td>#ffffff</td>
+          </tr>
+          <tr>
+            <td>detalhe (content-secondary / content-muted)</td>
+            <td>#585858</td>
+            <td>#959595</td>
+          </tr>
+          <tr>
+            <td>brand-fill / content-on-brand</td>
+            <td>#181818 / #ffffff</td>
+            <td>#181818 / #ffffff + borda brand-primary</td>
+          </tr>
+          <tr>
+            <td>brand-primary / line-focus</td>
+            <td>#181818</td>
+            <td>#959595</td>
+          </tr>
+          <tr>
+            <td>line-subtle</td>
+            <td>#dedede</td>
+            <td>25% branco</td>
+          </tr>
+          <tr>
+            <td>content-danger</td>
+            <td>#c62828 (aproximado)</td>
+            <td>#f84b4b</td>
+          </tr>
+          <tr>
+            <td>content-success (novo)</td>
+            <td>#1b5e20 (sugestão)</td>
+            <td>#81c784 (sugestão)</td>
+          </tr>
+          <tr>
+            <td>bg-success-subtle e bg-danger-subtle (novos)</td>
+            <td>12% da cor sobre bg-app</td>
+            <td>15% da cor sobre bg-app</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </body>
+</html>
