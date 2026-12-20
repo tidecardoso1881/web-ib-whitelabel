@@ -1,8 +1,11 @@
-# PROPOSTA de fluxo (cartão P145). Agentes não editam .github/: o orquestrador move este arquivo para
-# .github/workflows/homologacao.yml em PR separado, com o ok do Tide. Nenhum segredo aqui: só nomes.
+# Esteira de homologação (cartão P145). Nenhum segredo aqui: só nomes.
 #
-# Antes de ligar: criar o "Environment" `homologacao` no GitHub com o Tide como revisor obrigatório.
-# É esse clique do Tide que vale como "ok para aplicar migrações" (HML_OK_MIGRACAO).
+# DESLIGADA POR PADRÃO: os dois jobs só rodam se a variável do repositório HML_PUBLICAR for `sim`.
+# Ordem para ligar (tudo do Tide, nada automático):
+#   1. Criar o Environment `homologacao` no GitHub (Settings > Environments) com o Tide como revisor obrigatório.
+#   2. Cadastrar os segredos da homologação (nomes em scripts/homologacao/README.md).
+#   3. Só então criar a variável de repositório HML_PUBLICAR = sim (Settings > Secrets and variables > Actions > Variables).
+# A aprovação do Environment é o "ok para aplicar migrações" (HML_OK_MIGRACAO).
 name: Homologação
 
 on:
@@ -20,6 +23,7 @@ permissions:
 jobs:
   testes:
     name: Testes
+    if: vars.HML_PUBLICAR == 'sim'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     services:
@@ -53,6 +57,7 @@ jobs:
   publicar:
     name: Migrar, publicar e testar
     needs: testes
+    if: vars.HML_PUBLICAR == 'sim'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     # Ambiente protegido: a aprovação do Tide acontece aqui, antes de qualquer migração.
