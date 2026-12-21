@@ -13,13 +13,14 @@ on:
   workflow_dispatch:
     inputs:
       acao:
-        description: 'migrar = cria/atualiza o schema; usuarios = cria os logins do Core e do QA; seed = apaga os dados e regrava a massa fictícia'
+        description: 'migrar = cria/atualiza o schema; usuarios = cria os logins do Core e do QA; seed = apaga os dados e regrava a massa fictícia; verificar = só confere: Core exige token (smoke) e QA só lê'
         type: choice
         required: true
         options:
           - migrar
           - usuarios
           - seed
+          - verificar
 
 concurrency:
   group: homologacao-banco
@@ -45,6 +46,7 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Executar ${{ inputs.acao }}
+        if: inputs.acao != 'verificar'
         run: node scripts/homologacao/executar.ts "$ACAO"
         env:
           ACAO: ${{ inputs.acao }}
@@ -53,3 +55,15 @@ jobs:
           HML_DATABASE_URL_MIGRACAO: ${{ secrets.HML_DATABASE_URL_MIGRACAO }}
           HML_SENHA_CORE_APP: ${{ secrets.HML_SENHA_CORE_APP }}
           HML_SENHA_QA: ${{ secrets.HML_SENHA_QA }}
+      # Só leitura: não altera nada. O smoke fala com o Core publicado; a checagem do QA usa a conexão dele.
+      - name: Verificar o Core publicado (smoke)
+        if: inputs.acao == 'verificar'
+        run: node scripts/homologacao/smoke.mjs
+        env:
+          HML_CORE_URL: ${{ secrets.HML_CORE_URL }}
+          HML_CORE_TOKEN_BFF: ${{ secrets.HML_CORE_TOKEN_BFF }}
+      - name: Verificar que o QA só lê
+        if: inputs.acao == 'verificar'
+        run: node scripts/homologacao/verificar-qa.mjs
+        env:
+          HML_QA_DATABASE_URL: ${{ secrets.HML_QA_DATABASE_URL }}
