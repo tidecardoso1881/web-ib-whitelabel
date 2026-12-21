@@ -17,7 +17,15 @@ try {
   else {
     const primeira = tabelas.rows[0].table_name
     const leitura = await pool.query('select count(*)::int as n from core."' + primeira + '"')
-    console.log('Leitura ok: ' + tabelas.rowCount + ' tabelas visíveis; ' + primeira + ' tem ' + leitura.rows[0].n + ' linhas.')
+    console.log(
+      'Leitura ok: ' +
+        tabelas.rowCount +
+        ' tabelas visíveis; ' +
+        primeira +
+        ' tem ' +
+        leitura.rows[0].n +
+        ' linhas.',
+    )
     try {
       await pool.query('create table core.teste_escrita_qa (id int)')
       await pool.query('drop table core.teste_escrita_qa')
@@ -27,7 +35,9 @@ try {
     }
   }
 } catch (erro) {
-  falhou = 'não foi possível ler como QA: ' + (erro instanceof Error ? erro.message.replace(/postgres(ql)?:\/\/\S+/g, '***') : 'erro')
+  falhou =
+    'não foi possível ler como QA: ' +
+    (erro instanceof Error ? erro.message.replace(/postgres(ql)?:\/\/\S+/g, '***') : 'erro')
 } finally {
   await pool.end()
 }
