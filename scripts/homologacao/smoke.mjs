@@ -16,7 +16,11 @@ for (const espera of esperas) {
   await new Promise((r) => setTimeout(r, espera * 1000))
   try {
     const semToken = await pedir('/core/v1/saude')
-    const comToken = await pedir('/core/v1/saude', { authorization: 'Bearer ' + token })
+    // A saúde exige X-Parceiro quando a autenticação é obrigatória (sem ele a resposta é 400).
+    const comToken = await pedir('/core/v1/saude', {
+      authorization: 'Bearer ' + token,
+      'x-parceiro': 'demo',
+    })
     const adminSemToken = await pedir('/core/v1/admin/contas')
     const adminComTokenBff = await pedir('/core/v1/admin/contas', {
       authorization: 'Bearer ' + token,
