@@ -5,6 +5,11 @@
 name: Homologação (banco)
 
 on:
+  # O push abaixo existe só para o GitHub registrar este fluxo (o botão e a API só o conhecem depois de uma
+  # execução na develop). O job é pulado no push: nada toca no banco sem disparo manual e aprovação.
+  push:
+    branches: [develop]
+    paths: ['.github/workflows/homologacao-banco.yml']
   workflow_dispatch:
     inputs:
       acao:
@@ -27,7 +32,7 @@ jobs:
   banco:
     name: Aplicar no banco de homologação
     # Só a partir da develop (o que já passou pela revisão).
-    if: github.ref == 'refs/heads/develop'
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/develop'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     # Ambiente protegido: o Tide aprova aqui antes de qualquer comando tocar no banco.
