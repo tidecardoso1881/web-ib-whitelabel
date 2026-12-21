@@ -1,0 +1,50 @@
+# Banco de homologação (Supabase sinergia-ib-hml): migrar, criar usuários e carregar a massa fictícia.
+# Só roda quando alguém dispara à mão (Actions > Homologação (banco) > Run workflow) e só depois que o
+# Tide aprova o ambiente `homologacao`. Nenhum segredo aqui: só nomes. Sem aprovação, nada é aplicado.
+# Segredos usados (cadastrados pelo Tide): HML_DATABASE_URL_MIGRACAO, HML_SENHA_CORE_APP, HML_SENHA_QA.
+name: Homologação (banco)
+
+on:
+  workflow_dispatch:
+    inputs:
+      acao:
+        description: 'migrar = cria/atualiza o schema; usuarios = cria os logins do Core e do QA; seed = apaga os dados e regrava a massa fictícia'
+        type: choice
+        required: true
+        options:
+          - migrar
+          - usuarios
+          - seed
+
+concurrency:
+  group: homologacao-banco
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  banco:
+    name: Aplicar no banco de homologação
+    # Só a partir da develop (o que já passou pela revisão).
+    if: github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Ambiente protegido: o Tide aprova aqui antes de qualquer comando tocar no banco.
+    environment: homologacao
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Executar ${{ inputs.acao }}
+        run: node scripts/homologacao/executar.ts "$ACAO"
+        env:
+          ACAO: ${{ inputs.acao }}
+          HML_CONFIRMA: sinergia-ib-hml
+          HML_OK_MIGRACAO: sim # vale porque o ambiente exige a aprovação do Tide
+          HML_DATABASE_URL_MIGRACAO: ${{ secrets.HML_DATABASE_URL_MIGRACAO }}
+          HML_SENHA_CORE_APP: ${{ secrets.HML_SENHA_CORE_APP }}
+          HML_SENHA_QA: ${{ secrets.HML_SENHA_QA }}
