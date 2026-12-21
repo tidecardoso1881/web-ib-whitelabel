@@ -25,7 +25,23 @@ const criado = await fetch(base, {
   body: JSON.stringify({ clearCache: 'do_not_clear', commitId: commit }),
 })
 if (!criado.ok) {
-  console.error('Render recusou o deploy (HTTP ' + criado.status + ').')
+  // Diagnóstico sem segredo: o texto de erro do Render (sem a chave) e se a chave enxerga o serviço.
+  const texto = (await criado.text().catch(() => '')).replace(chave, '***').slice(0, 300)
+  const leitura = await fetch(base.replace(/\/deploys$/, ''), { headers: cabecalho }).catch(
+    () => undefined,
+  )
+  console.error(
+    'Render recusou o deploy (HTTP ' +
+      criado.status +
+      '). Resposta: ' +
+      texto +
+      ' | ler o serviço: HTTP ' +
+      (leitura?.status ?? 'sem resposta') +
+      ' | tamanho da chave: ' +
+      chave.length +
+      ' | tamanho do id: ' +
+      servico.length,
+  )
   process.exit(1)
 }
 const { id } = await criado.json()
