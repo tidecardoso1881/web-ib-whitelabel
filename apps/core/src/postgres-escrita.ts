@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import type pg from 'pg'
 import type { LancamentoCore } from '@ib/contratos/core-contas'
 import type { ConfiguracaoParceiroVersao } from '@ib/contratos/core-fundacao'
-import type { Empresa, Habilitacao } from './empresa.ts'
+import type { Empresa, Habilitacao, PedidoAbertura, VinculoMaster } from './empresa.ts'
 import type { ContaArquivo, Estado, OperacaoArquivo } from './estado.ts'
 import type { EntradaTrilha } from './trilha.ts'
 
@@ -141,6 +141,85 @@ export async function atualizarEmpresa(c: Cliente, empresa: Empresa) {
       empresa.validacaoMotivo,
       empresa.aberturaAceitaPor,
       empresa.aberturaAceitaEm,
+    ],
+  )
+}
+
+/** Conta de cliente nascida da aprovação do pedido (P136): saldo zero, sem lançamento, em abertura. */
+export async function inserirConta(c: Cliente, conta: ContaArquivo, instante: Date) {
+  await c.query(
+    `INSERT INTO core.conta (id, parceiro_id, natureza, agencia, numero, titular, situacao,
+       saldo_centavos, versao, criado_em)
+     VALUES ($1, $2, 'cliente', $3, $4, $5, $6, $7, $8, $9::timestamptz)`,
+    [
+      conta.id,
+      conta.parceiro,
+      conta.agencia,
+      conta.numero,
+      conta.titular,
+      conta.situacao,
+      conta.saldo,
+      conta.versao,
+      instante.toISOString(),
+    ],
+  )
+}
+
+export async function inserirPedido(c: Cliente, pedido: PedidoAbertura) {
+  await c.query(
+    `INSERT INTO core.pedido_abertura (id, parceiro_id, empresa_id, situacao, solicitado_por,
+       solicitado_em, aprovado_por, aprovado_em, conta_id, liberado_por, liberado_em)
+     VALUES ($1, $2, $3, $4, $5, $6::timestamptz, $7, $8::timestamptz, $9, $10, $11::timestamptz)`,
+    [
+      pedido.id,
+      pedido.parceiro,
+      pedido.empresa,
+      pedido.situacao,
+      pedido.solicitadoPor,
+      pedido.solicitadoEm,
+      pedido.aprovadoPor,
+      pedido.aprovadoEm,
+      pedido.conta,
+      pedido.liberadoPor,
+      pedido.liberadoEm,
+    ],
+  )
+}
+
+/** Só as colunas que o pedido muda depois de criado (o `core_app` não tem UPDATE nas outras). */
+export async function atualizarPedido(c: Cliente, pedido: PedidoAbertura) {
+  await c.query(
+    `UPDATE core.pedido_abertura SET situacao = $3, aprovado_por = $4, aprovado_em = $5::timestamptz,
+       conta_id = $6, liberado_por = $7, liberado_em = $8::timestamptz
+     WHERE id = $1 AND parceiro_id = $2`,
+    [
+      pedido.id,
+      pedido.parceiro,
+      pedido.situacao,
+      pedido.aprovadoPor,
+      pedido.aprovadoEm,
+      pedido.conta,
+      pedido.liberadoPor,
+      pedido.liberadoEm,
+    ],
+  )
+}
+
+export async function inserirVinculoMaster(c: Cliente, vinculo: VinculoMaster) {
+  await c.query(
+    `INSERT INTO core.vinculo_master (id, parceiro_id, conta_id, pessoa, nome, perfil, poderes,
+       vinculado_por, vinculado_em)
+     VALUES ($1, $2, $3, $4, $5, $6, $7::text[], $8, $9::timestamptz)`,
+    [
+      vinculo.id,
+      vinculo.parceiro,
+      vinculo.conta,
+      vinculo.pessoa,
+      vinculo.nome,
+      vinculo.perfil,
+      vinculo.poderes,
+      vinculo.vinculadoPor,
+      vinculo.vinculadoEm,
     ],
   )
 }

@@ -21,19 +21,31 @@ import {
 } from './efeitos.ts'
 import {
   efeitoAbrirConta,
+  efeitoAprovarAbertura,
   efeitoCadastrarEmpresa,
   efeitoHabilitarParceiro,
+  efeitoLiberarConta,
   efeitoVerificarEmpresa,
+  efeitoVincularMaster,
   obterEmpresa,
+  obterPedido,
 } from './efeitos-empresa.ts'
 import {
+  aprovacaoAberturaSchema,
   empresaSchema,
   habilitacaoSchema,
+  liberacaoContaSchema,
   novaEmpresaSchema,
+  novoMasterSchema,
+  pedidoAberturaSchema,
   verificacaoEmpresaSchema,
+  vinculoMasterSchema,
   type AberturaAceita,
   type Empresa,
   type Habilitacao,
+  type PedidoAbertura,
+  type PedidoConta,
+  type VinculoMaster,
 } from './empresa.ts'
 import { ErroCore } from './erro.ts'
 import {
@@ -46,13 +58,17 @@ import {
 import { resumoDoPedido } from './idempotencia.ts'
 import {
   atualizarEmpresa,
+  atualizarPedido,
   gravarEstado,
   inserirConfiguracao,
+  inserirConta,
   inserirEmpresa,
   inserirHabilitacao,
   inserirLancamento,
   inserirOperacao,
+  inserirPedido,
   inserirTrilha,
+  inserirVinculoMaster,
   juntarAtor,
   type Cliente,
 } from './postgres-escrita.ts'
@@ -83,6 +99,8 @@ export interface OpcoesPostgres {
 }
 
 const TABELAS = [
+  'core.vinculo_master',
+  'core.pedido_abertura',
   'core.empresa',
   'core.parceiro_habilitacao',
   'core.boleto_simulado',
@@ -277,11 +295,68 @@ const paraEmpresa = (linha: LinhaEmpresa): Empresa =>
     criadoEm: linha.criado_em.toISOString(),
   })
 
+interface LinhaPedido {
+  id: string
+  parceiro_id: string
+  empresa_id: string
+  situacao: string
+  solicitado_por: string
+  solicitado_em: Date
+  aprovado_por: string | null
+  aprovado_em: Date | null
+  conta_id: string | null
+  liberado_por: string | null
+  liberado_em: Date | null
+}
+const COLUNAS_PEDIDO = `id, parceiro_id, empresa_id, situacao, solicitado_por, solicitado_em, aprovado_por,
+  aprovado_em, conta_id, liberado_por, liberado_em`
+const paraPedido = (linha: LinhaPedido): PedidoAbertura =>
+  pedidoAberturaSchema.parse({
+    id: linha.id,
+    parceiro: linha.parceiro_id,
+    empresa: linha.empresa_id,
+    situacao: linha.situacao,
+    solicitadoPor: linha.solicitado_por,
+    solicitadoEm: linha.solicitado_em.toISOString(),
+    aprovadoPor: linha.aprovado_por,
+    aprovadoEm: linha.aprovado_em?.toISOString() ?? null,
+    conta: linha.conta_id,
+    liberadoPor: linha.liberado_por,
+    liberadoEm: linha.liberado_em?.toISOString() ?? null,
+  })
+
+interface LinhaVinculo {
+  id: string
+  parceiro_id: string
+  conta_id: string
+  pessoa: string
+  nome: string
+  perfil: string
+  poderes: string[]
+  vinculado_por: string
+  vinculado_em: Date
+}
+const COLUNAS_VINCULO = `id, parceiro_id, conta_id, pessoa, nome, perfil, poderes, vinculado_por, vinculado_em`
+const paraVinculo = (linha: LinhaVinculo): VinculoMaster =>
+  vinculoMasterSchema.parse({
+    id: linha.id,
+    parceiro: linha.parceiro_id,
+    conta: linha.conta_id,
+    pessoa: linha.pessoa,
+    nome: linha.nome,
+    perfil: linha.perfil,
+    poderes: linha.poderes,
+    vinculadoPor: linha.vinculado_por,
+    vinculadoEm: linha.vinculado_em.toISOString(),
+  })
+
 /** O que a escrita precisa travar e ler (6.1, passo 2). */
 interface Plano {
   /** Jornada PJ: trava a linha do parceiro, para duas escritas sobre a mesma empresa não se cruzarem. */
   jornada?: true
   contas?: string[]
+  /** Aprovação da abertura: lê (sem travar) as contas do parceiro, para numerar a nova e achar a que já nasceu. */
+  numeracao?: true
   /** Boleto: trava a conta dele e a interna de cobrança. */
   boleto?: string
   /** Operação a estornar: trava as contas de todos os lançamentos dela. */
@@ -292,12 +367,15 @@ interface Plano {
 interface Antes {
   operacoes: Set<string>
   lancamentos: Set<string>
-  contas: Map<string, { saldo: number; versao: number }>
+  contas: Map<string, { saldo: number; versao: number; situacao: string }>
   boletos: Map<string, string>
   configuracoes: number
   habilitacoes: number
   /** Empresa por id, como JSON, para gravar só as que mudaram. */
   empresas: Map<string, string>
+  /** Pedido por id, como JSON; o vínculo só por id (não muda depois de criado). */
+  pedidos: Map<string, string>
+  vinculos: Set<string>
 }
 
 export function repositorioPostgres(pool: pg.Pool, opcoes: OpcoesPostgres = {}): RepositorioCore {
@@ -374,6 +452,18 @@ export function repositorioPostgres(pool: pg.Pool, opcoes: OpcoesPostgres = {}):
        WHERE parceiro_id = $1 AND id = ANY($2::text[]) ORDER BY id FOR UPDATE`,
       [parceiro, [...ids]],
     )
+    // Só a aprovação da abertura precisa das demais contas do parceiro (números usados); sem travar:
+    // a trava da linha do parceiro já serializa quem abre conta, e o `UNIQUE` barra o resto.
+    const numeradas = plano.numeracao
+      ? await c.query<LinhaConta>(
+          `SELECT ${COLUNAS_CONTA} FROM core.conta
+           WHERE parceiro_id = $1 AND natureza = 'cliente' ORDER BY ordem`,
+          [parceiro],
+        )
+      : { rows: [] as LinhaConta[] }
+    const todasAsContas = new Map<string, LinhaConta>()
+    for (const linha of [...contas.rows, ...numeradas.rows]) todasAsContas.set(linha.id, linha)
+    const linhasDeConta = [...todasAsContas.values()]
     // Daqui em diante tudo é lido com as contas travadas.
     const parceiros = await c.query<{ id: string; nome: string; situacao: 'ativo' | 'suspenso' }>(
       'SELECT id, nome, situacao FROM core.parceiro WHERE id = $1',
@@ -428,6 +518,18 @@ export function repositorioPostgres(pool: pg.Pool, opcoes: OpcoesPostgres = {}):
           [parceiro],
         )
       : { rows: [] as LinhaEmpresa[] }
+    const pedidos = plano.jornada
+      ? await c.query<LinhaPedido>(
+          `SELECT ${COLUNAS_PEDIDO} FROM core.pedido_abertura WHERE parceiro_id = $1 ORDER BY ordem`,
+          [parceiro],
+        )
+      : { rows: [] as LinhaPedido[] }
+    const vinculos = plano.jornada
+      ? await c.query<LinhaVinculo>(
+          `SELECT ${COLUNAS_VINCULO} FROM core.vinculo_master WHERE parceiro_id = $1 ORDER BY ordem`,
+          [parceiro],
+        )
+      : { rows: [] as LinhaVinculo[] }
     return {
       habilitacoes: habilitacoes.rows.map((linha) =>
         habilitacaoSchema.parse({
@@ -438,6 +540,8 @@ export function repositorioPostgres(pool: pg.Pool, opcoes: OpcoesPostgres = {}):
         }),
       ),
       empresas: empresas.rows.map(paraEmpresa),
+      pedidosAbertura: pedidos.rows.map(paraPedido),
+      vinculosMaster: vinculos.rows.map(paraVinculo),
       parceiros: parceiros.rows,
       configuracoes: vigente.rows.map((linha) =>
         configuracaoParceiroVersaoSchema.parse({
@@ -449,8 +553,8 @@ export function repositorioPostgres(pool: pg.Pool, opcoes: OpcoesPostgres = {}):
         }),
       ),
       boletos: boletos.rows.map(paraBoleto),
-      contas: contas.rows.filter((linha) => linha.natureza === 'cliente').map(paraConta),
-      internas: contas.rows.filter((linha) => linha.natureza === 'interna').map(paraConta),
+      contas: linhasDeConta.filter((linha) => linha.natureza === 'cliente').map(paraConta),
+      internas: linhasDeConta.filter((linha) => linha.natureza === 'interna').map(paraConta),
       operacoes: operacoes.rows.map(paraOperacao),
       lancamentos: lancamentos.rows.map(paraLancamento),
       idempotencia: [],
@@ -464,13 +568,15 @@ export function repositorioPostgres(pool: pg.Pool, opcoes: OpcoesPostgres = {}):
     contas: new Map(
       [...estado.contas, ...estado.internas].map((conta) => [
         conta.id,
-        { saldo: conta.saldo, versao: conta.versao },
+        { saldo: conta.saldo, versao: conta.versao, situacao: conta.situacao },
       ]),
     ),
     boletos: new Map(estado.boletos.map((boleto) => [boleto.id, boleto.status])),
     configuracoes: estado.configuracoes.length,
     habilitacoes: estado.habilitacoes.length,
     empresas: new Map(estado.empresas.map((empresa) => [empresa.id, JSON.stringify(empresa)])),
+    pedidos: new Map(estado.pedidosAbertura.map((pedido) => [pedido.id, JSON.stringify(pedido)])),
+    vinculos: new Set(estado.vinculosMaster.map((vinculo) => vinculo.id)),
   })
 
   /** Grava o que o efeito mudou no recorte: operação, lançamentos, saldo e versão, boleto, configuração. */
@@ -494,10 +600,20 @@ export function repositorioPostgres(pool: pg.Pool, opcoes: OpcoesPostgres = {}):
     }
     for (const conta of [...estado.contas, ...estado.internas]) {
       const anterior = antes.contas.get(conta.id)
-      if (anterior?.saldo === conta.saldo && anterior.versao === conta.versao) continue
+      if (!anterior) {
+        await inserirConta(c, conta, instante) // conta nascida da aprovação do pedido (P136)
+        continue
+      }
+      if (
+        anterior.saldo === conta.saldo &&
+        anterior.versao === conta.versao &&
+        anterior.situacao === conta.situacao
+      )
+        continue
       await c.query(
-        `UPDATE core.conta SET saldo_centavos = $3, versao = $4 WHERE id = $1 AND parceiro_id = $2`,
-        [conta.id, parceiro, conta.saldo, conta.versao],
+        `UPDATE core.conta SET saldo_centavos = $3, versao = $4, situacao = $5
+         WHERE id = $1 AND parceiro_id = $2`,
+        [conta.id, parceiro, conta.saldo, conta.versao, conta.situacao],
       )
     }
     for (const boleto of estado.boletos) {
@@ -516,6 +632,14 @@ export function repositorioPostgres(pool: pg.Pool, opcoes: OpcoesPostgres = {}):
       if (anterior === undefined) await inserirEmpresa(c, empresa)
       else if (anterior !== JSON.stringify(empresa)) await atualizarEmpresa(c, empresa)
     }
+    // Pedido e vínculo vêm depois da empresa e da conta de que dependem (chaves estrangeiras).
+    for (const pedido of estado.pedidosAbertura) {
+      const anterior = antes.pedidos.get(pedido.id)
+      if (anterior === undefined) await inserirPedido(c, pedido)
+      else if (anterior !== JSON.stringify(pedido)) await atualizarPedido(c, pedido)
+    }
+    for (const vinculo of estado.vinculosMaster)
+      if (!antes.vinculos.has(vinculo.id)) await inserirVinculoMaster(c, vinculo)
   }
 
   async function parceiroExiste(c: Cliente, parceiro: string) {
@@ -827,6 +951,70 @@ export function repositorioPostgres(pool: pg.Pool, opcoes: OpcoesPostgres = {}):
         escrever(contexto, { empresa: id }, 201, { jornada: true }, (estado, instante) =>
           efeitoAbrirConta({ parceiro, contexto, estado, instante }, id),
         ) as Promise<Resultado<AberturaAceita>>,
+      pedido: (id) =>
+        leitura(async (c) => {
+          const achou = await c.query<LinhaPedido>(
+            `SELECT ${COLUNAS_PEDIDO} FROM core.pedido_abertura WHERE id = $1 AND parceiro_id = $2`,
+            [id, parceiro],
+          )
+          const pedidos = achou.rows.map(paraPedido)
+          const contaId = pedidos[0]?.conta
+          const contas = contaId
+            ? await c.query<LinhaConta>(
+                `SELECT ${COLUNAS_CONTA} FROM core.conta WHERE id = $1 AND parceiro_id = $2`,
+                [contaId, parceiro],
+              )
+            : { rows: [] as LinhaConta[] }
+          const vinculos = contaId
+            ? await c.query<LinhaVinculo>(
+                `SELECT ${COLUNAS_VINCULO} FROM core.vinculo_master
+                 WHERE conta_id = $1 AND parceiro_id = $2 ORDER BY ordem`,
+                [contaId, parceiro],
+              )
+            : { rows: [] as LinhaVinculo[] }
+          return obterPedido(
+            {
+              contas: contas.rows.map(paraConta),
+              pedidosAbertura: pedidos,
+              vinculosMaster: vinculos.rows.map(paraVinculo),
+            } as Estado,
+            parceiro,
+            id,
+          )
+        }),
+      aprovarAbertura: (id, entrada, contexto) => {
+        const aprovacao = aprovacaoAberturaSchema.parse(entrada)
+        return escrever(
+          contexto,
+          { pedido: id, ...aprovacao },
+          201,
+          { jornada: true, numeracao: true },
+          (estado, instante) =>
+            efeitoAprovarAbertura({ parceiro, contexto, estado, instante }, id, aprovacao),
+        ) as Promise<Resultado<PedidoConta>>
+      },
+      vincularMaster: (conta, entrada, contexto) => {
+        const novo = novoMasterSchema.parse(entrada)
+        return escrever(
+          contexto,
+          { conta, ...novo },
+          201,
+          { jornada: true, contas: [conta] },
+          (estado, instante) =>
+            efeitoVincularMaster({ parceiro, contexto, estado, instante }, conta, novo),
+        ) as Promise<Resultado<PedidoConta>>
+      },
+      liberarConta: (conta, entrada, contexto) => {
+        const liberacao = liberacaoContaSchema.parse(entrada)
+        return escrever(
+          contexto,
+          { conta, ...liberacao },
+          201,
+          { jornada: true, contas: [conta] },
+          (estado, instante) =>
+            efeitoLiberarConta({ parceiro, contexto, estado, instante }, conta, liberacao),
+        ) as Promise<Resultado<PedidoConta>>
+      },
     }
   }
 

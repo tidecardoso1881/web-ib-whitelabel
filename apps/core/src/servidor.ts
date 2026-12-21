@@ -277,6 +277,30 @@ export function criarServidor(
       const status = apelido && resultado.status === 201 ? 200 : resultado.status
       return { status, corpo: resultado.corpo }
     }
+    /** Etapa restrita recusada deixa rastro: quem pediu, qual alvo e por qual motivo (sem detalhe interno). */
+    async function comRastroDeRecusa<T>(
+      acaoDaRecusa: string,
+      alvo: Record<string, string>,
+      executar: () => Promise<T>,
+    ) {
+      try {
+        return await executar()
+      } catch (erro) {
+        if (erro instanceof ErroCore)
+          await repo
+            .registrarTrilha({
+              parceiro,
+              acao: acaoDaRecusa,
+              ator: contexto.ator,
+              canal,
+              requisicao: info.requisicao,
+              motivo,
+              depois: { ...alvo, erro: erro.erro },
+            })
+            .catch(() => undefined)
+        throw erro
+      }
+    }
     async function lerDado<T>(buscar: () => Promise<T>) {
       const dado = await buscar()
       if (motivoObrigatorio && motivo)
@@ -323,24 +347,25 @@ export function criarServidor(
       case 'admin.empresas.verificar':
         return escrita(await dono.verificarEmpresa(parametros.empresa, entrada as never, contexto))
       case 'admin.empresas.abertura':
-        try {
-          return escrita(await dono.pedirAbertura(parametros.empresa, contexto))
-        } catch (erro) {
-          // A etapa restrita recusada deixa rastro: quem pediu, qual empresa e por qual motivo.
-          if (erro instanceof ErroCore)
-            await repo
-              .registrarTrilha({
-                parceiro,
-                acao: 'empresa.abertura.recusar',
-                ator: contexto.ator,
-                canal,
-                requisicao: info.requisicao,
-                motivo,
-                depois: { empresa: parametros.empresa, erro: erro.erro },
-              })
-              .catch(() => undefined)
-          throw erro
-        }
+        return comRastroDeRecusa(
+          'empresa.abertura.recusar',
+          { empresa: parametros.empresa },
+          async () => escrita(await dono.pedirAbertura(parametros.empresa, contexto)),
+        )
+      case 'admin.pedidos.obter':
+        return ok(await dono.pedido(parametros.pedido))
+      case 'admin.pedidos.aprovar':
+        return comRastroDeRecusa('conta.abrir.recusar', { pedido: parametros.pedido }, async () =>
+          escrita(await dono.aprovarAbertura(parametros.pedido, entrada as never, contexto)),
+        )
+      case 'admin.contas.master.vincular':
+        return comRastroDeRecusa('conta.master.recusar', { conta: parametros.conta }, async () =>
+          escrita(await dono.vincularMaster(parametros.conta, entrada as never, contexto)),
+        )
+      case 'admin.contas.liberar':
+        return comRastroDeRecusa('conta.liberar.recusar', { conta: parametros.conta }, async () =>
+          escrita(await dono.liberarConta(parametros.conta, entrada as never, contexto)),
+        )
       case 'admin.semente.restaurar':
         await repo.restaurar(contexto)
         return ok({ restaurada: true })

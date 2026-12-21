@@ -17,17 +17,25 @@ import {
 } from './efeitos.ts'
 import {
   efeitoAbrirConta,
+  efeitoAprovarAbertura,
   efeitoCadastrarEmpresa,
   efeitoHabilitarParceiro,
+  efeitoLiberarConta,
   efeitoVerificarEmpresa,
+  efeitoVincularMaster,
   obterEmpresa,
+  obterPedido,
 } from './efeitos-empresa.ts'
 import {
+  aprovacaoAberturaSchema,
+  liberacaoContaSchema,
   novaEmpresaSchema,
+  novoMasterSchema,
   verificacaoEmpresaSchema,
   type AberturaAceita,
   type Empresa,
   type Habilitacao,
+  type PedidoConta,
 } from './empresa.ts'
 import { ErroCore } from './erro.ts'
 import { buscarConta, completar, configuracaoVigente, estadoSchema, type Estado } from './estado.ts'
@@ -263,6 +271,25 @@ export function repositorioLocal(
         escrever(contexto, { empresa: id }, 201, (estado, instante) =>
           efeitoAbrirConta({ parceiro, contexto, estado, instante }, id),
         ) as Promise<Resultado<AberturaAceita>>,
+      pedido: (id) => leitura((estado) => obterPedido(estado, parceiro, id)),
+      aprovarAbertura: (id, entrada, contexto) => {
+        const aprovacao = aprovacaoAberturaSchema.parse(entrada)
+        return escrever(contexto, { pedido: id, ...aprovacao }, 201, (estado, instante) =>
+          efeitoAprovarAbertura({ parceiro, contexto, estado, instante }, id, aprovacao),
+        ) as Promise<Resultado<PedidoConta>>
+      },
+      vincularMaster: (conta, entrada, contexto) => {
+        const novo = novoMasterSchema.parse(entrada)
+        return escrever(contexto, { conta, ...novo }, 201, (estado, instante) =>
+          efeitoVincularMaster({ parceiro, contexto, estado, instante }, conta, novo),
+        ) as Promise<Resultado<PedidoConta>>
+      },
+      liberarConta: (conta, entrada, contexto) => {
+        const liberacao = liberacaoContaSchema.parse(entrada)
+        return escrever(contexto, { conta, ...liberacao }, 201, (estado, instante) =>
+          efeitoLiberarConta({ parceiro, contexto, estado, instante }, conta, liberacao),
+        ) as Promise<Resultado<PedidoConta>>
+      },
     }
   }
 
