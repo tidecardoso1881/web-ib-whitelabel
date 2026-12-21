@@ -62,8 +62,13 @@ jobs:
         env:
           HML_CORE_URL: ${{ secrets.HML_CORE_URL }}
           HML_CORE_TOKEN_BFF: ${{ secrets.HML_CORE_TOKEN_BFF }}
+      - name: Verificar a conexão que o Core usa (core_app)
+        if: ${{ !cancelled() && inputs.acao == 'verificar' }}
+        run: node scripts/homologacao/verificar-core-db.mjs
+        env:
+          HML_DATABASE_URL: ${{ secrets.HML_DATABASE_URL }}
       - name: Verificar que o QA só lê
-        if: inputs.acao == 'verificar'
+        if: ${{ !cancelled() && inputs.acao == 'verificar' }}
         run: node scripts/homologacao/verificar-qa.mjs
         env:
           HML_QA_DATABASE_URL: ${{ secrets.HML_QA_DATABASE_URL }}
