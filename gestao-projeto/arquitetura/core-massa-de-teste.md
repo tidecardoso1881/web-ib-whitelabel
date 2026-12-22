@@ -75,7 +75,7 @@ Nenhuma pessoa tem CPF na massa: o `vinculo_master` não guarda documento. Conta
 | `l-11` | `ativa`       | 0                | 0         | 2 (entrada e saída iguais)          | 2 (CC-H05) | Encerrar sem pendência (CC-H05, CC-RN-27)                                                                                                       |
 | `l-12` | `ativa`       | ver 4.2          | 0         | 1.200 em 400 dias (seção 4.2)       | 1          | Filtros, período de 366 dias e recusa de 400 dias (CC-H08 b, c, d), volume                                                                      |
 
-Total `lyra-teste`: 12 contas de cliente (8 ativas, 1 bloqueada, 1 encerrada, 1 em abertura, mais `l-04`/`l-06` com bloqueio de saldo).
+Total `lyra-teste`: 12 contas de cliente (9 ativas, 1 bloqueada, 1 encerrada, 1 em abertura, mais `l-04`/`l-06` com bloqueio de saldo).
 
 Os bloqueios de `l-04` e `l-06` são do tipo "administrativo", com motivo `"Bloqueio fictício da massa"`, enquanto a Q13 (tipos de bloqueio) não for respondida; o tipo final segue a resposta.
 
@@ -131,7 +131,7 @@ Na consulta padrão (últimos 30 dias): total **45**, página 1 com 20, página 
 
 Abertura de crédito igual ao saldo da tabela 3.1 (uma operação). `l-08`: abertura `+30000`, saídas `−10000` e `−20000`, depois situação `encerrada`. `l-11`: entrada `+5000` e saída `−5000`. Contas com saldo 0 e "0 lançamentos" não têm nenhum.
 
-**Totais da massa:** cerca de 1.270 lançamentos de cliente (46 + 1.200 + ~24), mais as contrapartidas internas.
+**Totais da massa:** 1.263 lançamentos de cliente (46 + 1.200 + 17), mais as contrapartidas internas.
 
 ## 5. Cobrança e Pix
 
