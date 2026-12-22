@@ -61,6 +61,22 @@ jobs:
     name: Checagens
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # Postgres descartável: nasce vazio em cada execução e morre no fim. Só os testes [PG] do core o usam
+    # (CORE_TESTE_DATABASE_URL). Nada de Supabase nem de dado real. Teste [PG] que pular NÃO conta como aprovação.
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: teste
+          POSTGRES_PASSWORD: teste
+          POSTGRES_DB: core_teste
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U teste -d core_teste"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v4
 
@@ -76,6 +92,7 @@ jobs:
         run: npm run check
         env:
           BRAND_TERMS: ${{ secrets.BRAND_TERMS }}
+          CORE_TESTE_DATABASE_URL: postgres://teste:teste@localhost:5432/core_teste
 
       - name: Build do IB
         run: npm run build
