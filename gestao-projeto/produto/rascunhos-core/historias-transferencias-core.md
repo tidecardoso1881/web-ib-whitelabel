@@ -2,17 +2,17 @@
 
 > **PLANEJADO, NÃO LIBERADO PARA IMPLEMENTAÇÃO.** Rascunho de produto só em texto. Não abre sprint, não entra no Program Board e não autoriza cartão de desenvolvimento: a largada é do Tide, depois do P147.
 
-**Cartão:** P155-PO-CORE-HISTORIAS-TRANSFERENCIAS · **Épico:** CORE-F (E17, F17.1, F17.7) · **Área:** transferências e pagamentos · **Escrito em:** 22/12/2026 · **PO:** pagamentos
+**Cartão:** P155-PO-CORE-HISTORIAS-TRANSFERENCIAS · **Épico:** CORE-F (E17, F17.1, F17.7) · **Área:** transferências e pagamentos · **Escrito em:** 22/12/2026 · **Atualizado em:** 22/12/2026 com as decisões do Tide · **PO:** pagamentos
 
 ## 1. Escopo
 
-**Transferência interna** = a TEF: dinheiro entre duas contas de cliente do **mesmo banco e do mesmo parceiro**, liquidada dentro do Core, sem SPB. A TED (outro banco) e o Pix ficam para outras rodadas (SDD-04 5.1 e SDD-05).
+**Transferência interna** = a TEF: dinheiro entre duas contas de cliente do **mesmo banco e do mesmo parceiro**, com **débito e crédito na hora**, liquidada dentro do Core, sem SPB. Transferência para **outro parceiro não é TEF**: a TEF a recusa; o caminho dela é a TED, que é outro fluxo e **fica fora deste arquivo** (decisão do Tide, 22/12/2026). A TED (outro banco) e o Pix ficam para outras rodadas (SDD-04 5.1 e SDD-05).
 
 **Dentro:** regras de negócio e comportamento das APIs do Core, com critérios que se verificam chamando o Core direto.
 **Fora:** telas, UX, Web, Mobile, BFF, retaguarda visual, painel, código, configuração, dados reais, QA de release, deploy.
 **Não repete** Contas (P154): saldo, bloqueio e extrato são **contrato de outra história**; aqui só se **referencia** o que o SDD-03 já diz (C-01, C-04, C-08, C-10).
 
-**Decisões fechadas, não reabertas aqui:** (1) **Fluxo B** na abertura PJ: a conta só nasce depois da aprovação do pedido; antes disso a conta é `em_abertura` e não movimenta (SDD-03 C-01, C-33). (2) **Agendamento sem reserva** (Tide, 19/12/2026, Ajuste 22, cartão P122; SDD-04 R4-34a, D4-13 no recorte do agendamento). P136 é referência de produto e **não muda o escopo do P147**.
+**Decisões fechadas, não reabertas aqui:** (1) **Fluxo B** na abertura PJ: a conta só nasce depois da aprovação do pedido; antes disso a conta é `em_abertura` e não movimenta (SDD-03 C-01, C-33). (2) **Agendamento sem reserva** (Tide, 19/12/2026, Ajuste 22, cartão P122; SDD-04 R4-34a, D4-13 no recorte do agendamento). P136 é referência de produto e **não muda o escopo do P147**. (3) **Decisões do Tide de 22/12/2026** (seção 8): TEF só entre contas do mesmo parceiro, com débito e crédito na hora; início do horário noturno é campo do parceiro na retaguarda; TEF nunca tem tarifa; conta bloqueada recebe crédito (bloqueio só de saída); acima do limite recusa; agendamento de 365 dias, 3 tentativas, sem reservar saldo.
 
 **Sem contrato técnico novo.** Os códigos de erro, mensagens e regras abaixo são **citados** do SDD-04 (proposta do arquiteto de 19/12/2026) e do E17. Nenhum campo, rota ou tabela foi inventado aqui. Onde o SDD ainda está "proposta", a história diz.
 
@@ -69,6 +69,7 @@ Dependências de código (não de Contas) comuns: SDD-00 (razão, idempotência,
 - **RN-CT-01.5** A TEF funciona **em qualquer dia e horário**, sem janela. (E07 RN-7.21; S04 R4-08)
 - **RN-CT-01.6** O saldo é o resultado dos lançamentos gravados, não um número guardado à parte. (E17 RN-17.8; S00 R-07)
 - **RN-CT-01.7** O extrato do Core lista só lançamentos **efetivados**. (S03 C-10)
+- **RN-CT-01.8** **A TEF nunca tem tarifa**: nenhum lançamento de tarifa nasce de uma TEF, em nenhuma versão (decisão do Tide, 22/12/2026). Qualquer cobrança em transferência é de outro produto, não da TEF.
 
 **Critérios de aceite** (verificáveis pelas APIs do Core)
 
@@ -78,10 +79,11 @@ Dependências de código (não de Contas) comuns: SDD-00 (razão, idempotência,
 - **d. Dado** um pedido de TEF com o campo `executadoPor` no corpo, **quando** chega ao Core, **então** é recusado com `400 entrada_invalida` e nada é gravado. (RN-CT-01.4)
 - **e. Dado** um valor `0`, negativo ou não inteiro, **quando** o pedido chega, **então** é recusado como entrada inválida e nada é gravado. (RN-CT-01.1)
 - **f. Dado** que a gravação do consumo de limite ou da trilha falha (simulado em teste), **quando** a TEF é efetivada, **então** nada fica gravado: nem operação, nem lançamentos, nem situação. (S04 TT-81)
+- **g. Dado** uma TEF efetivada, **quando** consulto o extrato de A e o de B, **então** não há lançamento de tarifa em nenhuma das duas contas: só a saída e a entrada do valor. (RN-CT-01.8)
 
 **Dependências para começar:** S00 (razão e partidas dobradas) e S03 (situação e disponível da conta) existentes no Core. **Para aceitar:** CT-02, CT-03 e CT-10 aceitos; contrato de saldo e extrato de Contas (P154) estável, só consultado, não alterado aqui.
 
-**Pendências:** nenhuma própria. Ver pergunta 12 (tarifa).
+**Pendências:** nenhuma. Tarifa decidida: sem tarifa (Tide, 22/12/2026).
 
 ---
 
@@ -116,13 +118,13 @@ Dependências de código (não de Contas) comuns: SDD-00 (razão, idempotência,
 
 **Objetivo.** Que, quando a regra diz não, o Core recuse com o código certo e **não grave nada** (nem lançamento, nem consumo de limite, nem confirmação consumida).
 
-**Relação com o existente.** **Completa** E17 H17.1 (critérios c e d). **Corrige** dois textos: (i) E17 **RN-17.4** ("só se movimenta conta ativa") e E07 H7.3.h ("destino suspenso ou encerrado: 'A conta de destino não pode receber agora'"), que divergem de S03 C-01 e S04 R4-09: conta **bloqueada** aceita **crédito**, só **encerrada** não existe como destino; (ii) o mesmo S03 C-01 acrescenta `em_abertura` (Fluxo B), que nenhum épico cita. Fonte: S04 R4-09, R4-10; S03 C-01, C-04, C-08; S00 R-20.
+**Relação com o existente.** **Completa** E17 H17.1 (critérios c e d). **Corrige** dois textos (conta bloqueada recebe crédito: confirmado pelo Tide em 22/12/2026): (i) E17 **RN-17.4** ("só se movimenta conta ativa") e E07 H7.3.h ("destino suspenso ou encerrado: 'A conta de destino não pode receber agora'"), que divergem de S03 C-01 e S04 R4-09: conta **bloqueada** aceita **crédito**, só **encerrada** não existe como destino; (ii) o mesmo S03 C-01 acrescenta `em_abertura` (Fluxo B), que nenhum épico cita. Fonte: S04 R4-09, R4-10; S03 C-01, C-04, C-08; S00 R-20.
 
 **Regras de negócio**
 
 - **RN-CT-03.1** Débito só até o **disponível** (saldo menos bloqueado), conferido com a conta travada. Falta: `422 saldo_insuficiente`, sem dizer que há bloqueio. (S04 R4-10; S03 C-08)
 - **RN-CT-03.2** A **origem** tem de estar `ativa`. `bloqueada`, `encerrada` ou `em_abertura`: `422 conta_indisponivel` ("Conta indisponível"). (S04 R4-09; S03 C-01)
-- **RN-CT-03.3** O **destino** aceita crédito se estiver `ativa` ou `bloqueada`. `encerrada`: `404 destino_inexistente`. `em_abertura`: não aceita lançamento nenhum; resposta **verificar** (ver pergunta 9). (S04 R4-09; S03 C-01, C-04, C-33)
+- **RN-CT-03.3** O **destino** aceita crédito se estiver `ativa` ou `bloqueada`: **o bloqueio é só de saída** (decisão do Tide, 22/12/2026, até o Compliance responder). `encerrada`: `404 destino_inexistente`. `em_abertura`: não aceita lançamento nenhum; resposta **verificar** (ver pergunta 1). (S04 R4-09; S03 C-01, C-04, C-33)
 - **RN-CT-03.4** Valor acima do **valor máximo por operação do parceiro**: `422 valor_acima_do_limite`, **antes** de qualquer outro limite. (S04 R4-02; S00 R-20; E17 RN-17.13)
 - **RN-CT-03.5** Recusa por regra (`422`) **não consome** a confirmação, **não** grava transferência e **não** consome limite. (S04 R4-11, TT-12)
 - **RN-CT-03.6** Toda recusa de regra deixa registro na trilha (`operacao.recusar`). (S04 TT-03)
@@ -139,7 +141,7 @@ Dependências de código (não de Contas) comuns: SDD-00 (razão, idempotência,
 
 **Dependências para começar:** S03 (estados da conta, disponível). **Para aceitar:** CT-01.
 
-**Pendências:** perguntas 9 (bloqueio só de saída ou total e destino `em_abertura`) e 10 (Q17.1).
+**Pendências:** pergunta 1 (resposta para destino `em_abertura`). Bloqueio só de saída: decidido (Tide, 22/12/2026); **verificar** com o Compliance (Circular BCB 3.978/2020, sem consulta à fonte oficial na web nesta rodada).
 
 ---
 
@@ -151,10 +153,10 @@ Dependências de código (não de Contas) comuns: SDD-00 (razão, idempotência,
 
 **Regras de negócio**
 
-- **RN-CT-04.1** A TEF exige banco de destino igual ao banco do parceiro. Outro banco: `422 destino_invalido` ("Para transferir dentro do banco, escolha TEF." como já existe). (S04 R4-03)
+- **RN-CT-04.1** A TEF é **só entre contas do mesmo parceiro** e exige banco de destino igual ao banco do parceiro; o crédito no destino é na hora. Outro banco: `422 destino_invalido` ("Para transferir dentro do banco, escolha TEF." como já existe). (S04 R4-03)
 - **RN-CT-04.2** O Core acha a conta pelo par agência e número (sem pontuação), **no mesmo parceiro**, de natureza cliente. O documento informado tem de ser o do titular e o tipo `corrente`; se não bater, `422 destino_invalido` **sem dizer qual campo**. (S04 R4-04)
 - **RN-CT-04.3** Origem igual a destino: `422 destino_invalido`. (S04 R4-04; E07 RN-7.26)
-- **RN-CT-04.4** Conta de **outro parceiro** responde `404 destino_inexistente`, **igual** à de conta que não existe. (S04 R4-05; S00 R-11; E17 RN-17.6) Recomendação v1 em D4-02 (pergunta 2).
+- **RN-CT-04.4** Conta de **outro parceiro** responde `404 destino_inexistente`, **igual** à de conta que não existe. (S04 R4-05; S00 R-11; E17 RN-17.6) **Decidido pelo Tide em 22/12/2026:** na TEF, destino de outro parceiro é **recusado**; transferência para outro parceiro é TED, outro fluxo, fora deste arquivo. O código da recusa segue o do SDD-04 (R4-05); mudá-lo dependeria do arquiteto.
 - **RN-CT-04.5** A **consulta de titular** devolve nome e documento **mascarado**; no máximo **30 consultas por vínculo por minuto** (`429 muitas_consultas`); cada consulta vai ao log técnico com o resultado, sem agência nem número. (S04 R4-06)
 - **RN-CT-04.6** Se houver favorecido cadastrado com o mesmo destino, o Core o casa; favorecido informado que não bate com o destino: `422 destino_invalido`. (S04 R4-15) _Cadastro de favorecido é regra do SDD-04 e fica fora desta rodada._
 
@@ -169,7 +171,7 @@ Dependências de código (não de Contas) comuns: SDD-00 (razão, idempotência,
 
 **Dependências para começar:** S00 R-11 (isolamento por parceiro) e S01 (empresa titular da conta). **Para aceitar:** CT-07 (permissão da consulta: `transacional.incluir`).
 
-**Pendências:** pergunta 2 (D4-02, TEF entre parceiros).
+**Pendências:** nenhuma. TEF entre parceiros decidida: recusa (Tide, 22/12/2026).
 
 ---
 
@@ -202,16 +204,16 @@ Dependências de código (não de Contas) comuns: SDD-00 (razão, idempotência,
 
 **Objetivo.** Que a TEF respeite o valor máximo do parceiro e os limites da conta (por operação e do período), e que **acima do limite seja recusada**, nunca lançada nem enviada à aprovação.
 
-**Relação com o existente.** **Completa** E17 H17.5 (RN-17.13). **Corrige** E07 RN-7.24 ("acima de R$ 50.000,00 **ou do limite**, a TEF vira pendência"): S04 R4-45 e D4-03 recomendam **recusar** acima do limite (aprovação não aumenta limite). A parte "acima da **alçada**" continua válida (CT-08). Fonte: S04 R4-40 a R4-45, I4-03.
+**Relação com o existente.** **Completa** E17 H17.5 (RN-17.13). **Corrige** E07 RN-7.24 ("acima de R$ 50.000,00 **ou do limite**, a TEF vira pendência"): **decidido pelo Tide em 22/12/2026: acima do limite, recusar** (S04 R4-45 e D4-03) (aprovação não aumenta limite). A parte "acima da **alçada**" continua válida (CT-08). Fonte: S04 R4-40 a R4-45, I4-03.
 
 **Regras de negócio**
 
 - **RN-CT-06.1** Ordem de checagem: valor máximo do parceiro, depois limite **por operação**, depois (na efetivação, com conta travada) limite **do período**. (S04 7, ordem das checagens)
-- **RN-CT-06.2** Período: **noturno** se a hora local ≥ início do noturno **ou** < 6h; senão **diurno**. A janela de consumo é a data local do início do período (de 0h a 5h59 a janela é o dia anterior). (S04 R4-40) Horário padrão do noturno: **verificar** (D4-16, pergunta 6).
+- **RN-CT-06.2** Período: **noturno** se a hora local ≥ início do noturno **ou** < 6h; senão **diurno**. A janela de consumo é a data local do início do período (de 0h a 5h59 a janela é o dia anterior). (S04 R4-40) **O início do horário noturno é campo do parceiro, parametrizável na retaguarda; o Core não fixa 20h** nem outro horário (decisão do Tide, 22/12/2026). Valor padrão para parceiro novo, formato do campo e tela da retaguarda não são definidos aqui (pergunta 3).
 - **RN-CT-06.3** Por operação: `valor ≤ limite por operação` do (tipo, pessoa do destino, período do momento), senão `422 limite_excedido` (`limite_operacao`). Do período: `uso da janela + valor ≤ total` (`limite_periodo`). (S04 R4-41, R4-42)
-- **RN-CT-06.4** Para destino **não cadastrado como favorecido**, vale também o sublimite de não cadastrados (`limite_nao_cadastrados`). (S04 R4-43) Regra em aberto (pergunta 5).
+- **RN-CT-06.4** Para destino **não cadastrado como favorecido**, vale também o sublimite de não cadastrados (`limite_nao_cadastrados`). (S04 R4-43) Regra em aberto (pergunta 2).
 - **RN-CT-06.5** Toda TEF efetivada grava consumo de limite na mesma transação. Estorno da retaguarda **não** devolve limite. (S04 R4-44)
-- **RN-CT-06.6** **Acima do limite, recusa:** não vai para a fila de aprovação. (S04 R4-45, D4-03)
+- **RN-CT-06.6** **Acima do limite, recusa:** não vai para a fila de aprovação. (S04 R4-45, D4-03; confirmado pelo Tide em 22/12/2026: aprovação não aumenta limite)
 - **RN-CT-06.7** Limites são **regra de produto do parceiro**, não norma do Bacen para TEF interna. **Verificar** com Compliance se algum limite regulatório alcança a TEF. (hipótese; nenhuma fonte oficial consultada)
 
 **Critérios de aceite**
@@ -221,11 +223,12 @@ Dependências de código (não de Contas) comuns: SDD-00 (razão, idempotência,
 - **c. Dado** um valor acima do limite **e** acima da alçada de quem pede, **quando** o pedido chega, **então** é **recusado** por limite e **não** entra na fila de aprovação. (RN-CT-06.6; S04 R4-21)
 - **d. Dado** uma TEF efetivada no período noturno, **quando** consulto o consumo, **então** ele está no noturno da janela correta (às 3h, a janela é o dia anterior). (RN-CT-06.2)
 - **e. Dado** dois parceiros com valor máximo diferente, **quando** cada um opera, **então** vale o do **seu** parceiro. (E17 H17.5.b)
+- **e2. Dado** dois parceiros com início do noturno diferente na retaguarda (valores de teste: 19h e 21h), **quando** cada um faz uma TEF às 20h, **então** a do primeiro cai no noturno e a do segundo no diurno; **quando** um parceiro muda o início, **então** a mudança vale para as TEFs seguintes, sem alterar o consumo já gravado. (RN-CT-06.2)
 - **f. Dado** uma TEF efetivada, **quando** a retaguarda estorna o lançamento, **então** o consumo de limite **não** diminui. (RN-CT-06.5; S04 R4-44)
 
 **Dependências para começar:** S04 3.4 a 3.6 (limites versionados) e 3.10 (padrão do parceiro) existentes. **Para aceitar:** CT-01 e CT-10 (consumo gravado).
 
-**Pendências:** perguntas 3 (D4-03), 5 (D4-04), 6 (D4-16).
+**Pendências:** perguntas 2 (D4-04) e 3 (padrão do noturno e limite noturno da TEF). Acima do limite recusa: decidido (Tide, 22/12/2026).
 
 ---
 
@@ -239,7 +242,7 @@ Dependências de código (não de Contas) comuns: SDD-00 (razão, idempotência,
 
 - **RN-CT-07.1** Fazer TEF exige `transacional.incluir`, sessão válida e conta de origem do vínculo. Sem a caixa: `403 sem_permissao`, nada gravado, tentativa registrada (`seguranca.recusa`). O `403` vem **antes** de validar o corpo. (S04 R4-01, TT-14)
 - **RN-CT-07.2** Ver transferências e comprovante exige `transacional.visualizar`; consultar titular exige `transacional.incluir`. (S04 2.2)
-- **RN-CT-07.3** Toda TEF aceita exige uma **confirmação** (senha e token, SDD-01) válida, não usada e da mesma sessão. Errada, vencida, usada ou de outra sessão: `422 confirmacao_invalida`. A confirmação é consumida na mesma transação do pedido. (S04 R4-11) _Se confirmação completa é a regra certa: pergunta 7._
+- **RN-CT-07.3** Toda TEF aceita exige uma **confirmação** (senha e token, SDD-01) válida, não usada e da mesma sessão. Errada, vencida, usada ou de outra sessão: `422 confirmacao_invalida`. A confirmação é consumida na mesma transação do pedido. (S04 R4-11) _Se confirmação completa é a regra certa: pergunta 6._
 - **RN-CT-07.4** Conta de outro vínculo ou outro parceiro: não revela existência (`404`). (E17 RN-17.6)
 - **RN-CT-07.5** Sem ator, o Core recusa. (E17 RN-17.5)
 
@@ -254,7 +257,7 @@ Dependências de código (não de Contas) comuns: SDD-00 (razão, idempotência,
 
 **Dependências para começar:** SDD-02 (`pode()`) e SDD-01 (confirmação). **Para aceitar:** CT-01.
 
-**Pendências:** pergunta 7 (D4-12).
+**Pendências:** pergunta 6 (D4-12).
 
 ---
 
@@ -273,7 +276,7 @@ Dependências de código (não de Contas) comuns: SDD-00 (razão, idempotência,
 - **RN-CT-08.5** Ninguém aprova o que iniciou, nem o Master; cada pessoa vota uma vez; aprovar exige aprovar na área e valor dentro da alçada de quem vota. (E17 RN-17.22; S04 R4-24, R4-27)
 - **RN-CT-08.6** Na **última** aprovação a execução é feita na mesma transação do voto, com as regras do momento. Se falhar por regra (`422`), **o voto é desfeito** e o item continua pendente. A execução ocorre **uma vez**. (S04 R4-30; E17 H17.10.d)
 - **RN-CT-08.7** Reprovar exige motivo (1 a 140) e um voto basta. (S04 R4-28)
-- **RN-CT-08.8** Item pendente cuja data já passou **expira**, não executa atrasado. (S04 R4-31, R4-32) Regra em aberto (pergunta 8).
+- **RN-CT-08.8** Item pendente cuja data já passou **expira**, não executa atrasado. (S04 R4-31, R4-32) Regra em aberto (pergunta 7).
 
 **Critérios de aceite**
 
@@ -287,7 +290,7 @@ Dependências de código (não de Contas) comuns: SDD-00 (razão, idempotência,
 
 **Dependências para começar:** CT-01, CT-07, S04 3.8 e 3.9 (faixas e fila) e SDD-02 (`podeAprovar()`). **Para aceitar:** CT-02.
 
-**Pendências:** perguntas 4 (D4-13), 5b (D4-14), 8 (D4-11).
+**Pendências:** perguntas 4 (D4-13), 2 (D4-14) e 7 (D4-11).
 
 ---
 
@@ -300,9 +303,9 @@ Dependências de código (não de Contas) comuns: SDD-00 (razão, idempotência,
 **Regras de negócio**
 
 - **RN-CT-09.1** **Consultar saldo não autoriza o débito.** Agendar **não** muda o disponível: nada é lançado, bloqueado nem separado. O saldo é conferido **junto com o débito, na data**, com a conta travada. (S04 R4-34a)
-- **RN-CT-09.2** A data de hoje é imediata; de amanhã até o prazo máximo (padrão 365 dias, **verificar**, D4-09) é agendada; passada ou além do máximo: `400 entrada_invalida`. TEF agendada aceita **qualquer dia**. (S04 R4-33)
+- **RN-CT-09.2** A data de hoje é imediata; de amanhã até o prazo máximo de **365 dias** (confirmado pelo Tide, 22/12/2026) é agendada; passada ou além do máximo: `400 entrada_invalida`. TEF agendada aceita **qualquer dia**. (S04 R4-33)
 - **RN-CT-09.3** Na data, a tarefa de agendados roda **o mesmo caminho** da TEF imediata, com ator `sistema`, e **não** reconfere alçada. (S04 R4-37)
-- **RN-CT-09.4** Tentativas no dia (padrão 6h, 12h e 16h, **verificar**, D4-08): falha por regra numa tentativa que não é a última mantém `agendada` com o motivo no evento; na **última**, vira `falhou`. Não há nova tentativa em outro dia. (S04 R4-38)
+- **RN-CT-09.4** **Três tentativas** no dia (confirmado pelo Tide, 22/12/2026; os horários 6h, 12h e 16h vêm do S04 D4-08, **verificar**): falha por regra numa tentativa que não é a última mantém `agendada` com o motivo no evento; na **última**, vira `falhou`. Não há nova tentativa em outro dia. (S04 R4-38)
 - **RN-CT-09.5** A execução usa chave interna `agendado:{id}:{data}:{tentativa}`: rodar duas vezes não lança duas vezes. (S04 R4-39)
 - **RN-CT-09.6** Cancelar agendada: `transacional.incluir`, só em `agendada` e antes da execução do dia; outra situação: `409 nao_cancelavel`. Edição não existe: cancela e agenda de novo. (S04 R4-35, D4-09)
 - **RN-CT-09.7** Lançamento futuro **não aparece** no extrato do Core (só efetivados); a lista de agendadas vem da consulta de transferências. (S03 C-10; S04 R4-34)
@@ -322,7 +325,7 @@ Dependências de código (não de Contas) comuns: SDD-00 (razão, idempotência,
 
 **Dependências para começar:** CT-01 a CT-03; S04 tarefa de agendados; S03 C-08. **Para aceitar:** CT-05 (concorrência) e CT-06.
 
-**Pendências:** perguntas 4 (D4-13, fila), 11 (D4-17, avisar ou recusar sem saldo ao agendar), 13 (prazo e tentativas). A decisão "sem reserva" **não** se reabre.
+**Pendências:** perguntas 4 (D4-13, fila) e 5 (D4-17, avisar ou recusar sem saldo ao agendar). Prazo, 3 tentativas e sem reserva: confirmados (Tide, 22/12/2026). A decisão "sem reserva" **não** se reabre.
 
 ---
 
@@ -361,7 +364,7 @@ Dependências de código (não de Contas) comuns: SDD-00 (razão, idempotência,
 - **Segurança.** Isolamento por parceiro garantido **no banco**, não só no código (E17 RN-17.6; S00 3.1). Recusa não revela se o item existe.
 - **Integridade.** Sem saldo negativo, sem lançamento pela metade, sem duplicidade (RN-17.1 a RN-17.3, RN-17.9).
 - **Auditoria.** Trilha só acrescenta; sem dado sensível (RN-CT-10).
-- **Desempenho e disponibilidade.** Nenhum número fixado nas fontes para a TEF. **Pergunta 14.** Hipótese: não fixar meta nesta rodada.
+- **Desempenho e disponibilidade.** Sem número de meta nesta rodada (decisão do Tide, 22/12/2026); a meta vem da medição do primeiro ambiente de homologação.
 - **LGPD.** Documento mascarado nas respostas de consulta e fora da trilha (E17 RN-17.12, RN-17.17; Lei 13.709/2018, art. 6º, necessidade; consulta do E15 de 18/12/2026).
 
 ## 6. Dados de exemplo (fictícios)
@@ -376,21 +379,28 @@ Dependências de código (não de Contas) comuns: SDD-00 (razão, idempotência,
 
 ## 7. O que esta rodada **não** muda
 
-Nenhum épico, índice ou padrão de outro PO. Não altera E07, E17, SDD-00, SDD-03, SDD-04: as divergências ("corrige") ficam **registradas aqui** e o ajuste nos documentos de origem depende da decisão do Tide (perguntas 3, 8 e 9).
+Nenhum épico, índice ou padrão de outro PO. Não altera E07, E17, SDD-00, SDD-03, SDD-04: as divergências ("corrige") ficam **registradas aqui** e o ajuste nos documentos de origem depende da decisão do Tide (pergunta 1 e as decisões da seção 8).
 
-## 8. Pendências para o Tide (cada uma com recomendação)
+## 8. Decisões do Tide e pendências
 
-1. **Códigos P88, P134, P154 e P136.** Não os achei no repositório. _Recomendação:_ o Tide confirma que o conteúdo é o do E17, E07 e SDD-04 (usado aqui) ou envia os cartões para eu conferir e ajustar; este arquivo não duplica Contas.
-2. **TEF entre parceiros diferentes (D4-02).** _Recomendação:_ v1 recusa como inexistente (`404 destino_inexistente`); se quiser, entra depois como TED "interna" liquidada no Core.
-3. **Acima do limite: recusa ou aprovação (D4-03).** _Recomendação:_ recusar (`422 limite_excedido`); aprovação não aumenta limite. Corrigir E07 RN-7.24 em outro cartão.
-4. **Reservar saldo ao entrar na **fila de aprovação** (D4-13, recorte da fila).** _Recomendação:_ não reservar; conferir na execução, como no agendamento.
-5. **(a) "Não cadastrados" é sublimite do total (D4-04)?** _Recomendação:_ sim. **(b) Faixa e alçada juntas (D4-14).** _Recomendação:_ dentro da alçada do iniciador segue sem fila; acima, a faixa define quantos aprovam, sem contar quem iniciou.
-6. **Início do noturno: 19h ou 20h (D4-16)**, e se a TEF interna tem limite noturno. _Recomendação:_ padrão 20h do parceiro, um horário só; limite noturno é regra de produto, a confirmar com o Compliance.
-7. **Confirmação (senha e token) na TEF (D4-12).** _Recomendação:_ confirmação completa para transferir, aprovar, reprovar e alterar limites; sem confirmação para cancelar agendamento.
-8. **Pendência vencida: expirar ou executar atrasada (D4-11).** _Recomendação:_ expirar; TEF imediata em 30 dias, agendada no fim da data.
-9. **Conta bloqueada recebe crédito? E destino `em_abertura`?** O S03 C-01 diz que bloqueada recebe e `em_abertura` não recebe nada; o E17 RN-17.4 e o E07 H7.3.h dizem o contrário. _Recomendação:_ valer S03 C-01 (bloqueio só de saída, até conferir PLD/FT, Circular BCB 3.978/2020: **verificar**); destino `em_abertura` responde como `404 destino_inexistente`, sem revelar a existência.
-10. **Q17.1 do E17 (bloqueio só de saída ou total).** _Recomendação:_ só de saída, como na pergunta 9, até o Compliance responder.
-11. **Agendar sem saldo hoje (D4-17).** _Recomendação:_ não recusar o agendamento; o Core só informa o disponível, e o saldo do dia da execução é que vale; garantia/saldo separado fora da v1.
-12. **Tarifa na TEF interna.** Nenhuma fonte diz se há cobrança. _Recomendação:_ sem tarifa na v1; qualquer cobrança entra com história própria (S03 C-19 cobra tarifa em conta bloqueada).
-13. **Prazo máximo do agendamento e tentativas do dia (D4-08, D4-09).** _Recomendação:_ 365 dias; três tentativas (6h, 12h, 16h); sem edição, só cancelar e agendar de novo.
-14. **Metas de desempenho e disponibilidade do Core para a TEF.** Nenhuma fonte as define. _Recomendação:_ não fixar números agora; definir com a medição do primeiro ambiente de homologação.
+### 8.1 Decisões do Tide, 22/12/2026
+
+Fonte: decisões do Tide sobre as histórias do Core, 22/12/2026. Já aplicadas no texto acima.
+
+- **TEF só entre contas do mesmo parceiro**, com débito e crédito na hora; destino de outro parceiro é recusado na TEF; a TED é outro fluxo, fora deste arquivo. (CT-04; antiga pergunta 2)
+- **Início do horário noturno é campo parametrizável do parceiro na retaguarda**; o Core não fixa 20h. (CT-06; antiga pergunta 6, parte do horário)
+- **TEF nunca tem tarifa**, regra permanente e não só da v1. (CT-01; antiga pergunta 12)
+- **Conta bloqueada recebe crédito; bloqueio só de saída**, até o Compliance responder. (CT-03; antigas perguntas 9, parte do bloqueio, e 10)
+- **Acima do limite, recusar**; aprovação não aumenta limite. (CT-06; antiga pergunta 3)
+- **Agendamento:** 365 dias, 3 tentativas, sem reservar saldo, sem edição (só cancelar e agendar de novo). (CT-09; antiga pergunta 13)
+- **Metas de desempenho:** sem número agora. (seção 5; antiga pergunta 14)
+
+### 8.2 Perguntas em aberto (cada uma com recomendação)
+
+1. **Destino `em_abertura` na TEF.** O S03 C-01 diz que não recebe lançamento. _Recomendação:_ responder `404 destino_inexistente`, sem revelar a existência. Junto: os códigos P88, P134, P154 e P136 não foram achados no repositório; o Tide confirma que o conteúdo é o do E17, E07 e SDD-04, ou envia os cartões.
+2. **(a) "Não cadastrados" é sublimite do total (D4-04)?** _Recomendação:_ sim. **(b) Faixa e alçada juntas (D4-14).** _Recomendação:_ dentro da alçada do iniciador segue sem fila; acima, a faixa define quantos aprovam, sem contar quem iniciou.
+3. **Noturno:** qual valor padrão um parceiro novo recebe, e se a TEF interna tem limite noturno. _Recomendação:_ o padrão é definido na criação do parceiro; limite noturno é regra de produto, a confirmar com o Compliance.
+4. **Reservar saldo ao entrar na fila de aprovação (D4-13, recorte da fila).** _Recomendação:_ não reservar; conferir na execução, como no agendamento.
+5. **Agendar sem saldo hoje (D4-17).** _Recomendação:_ não recusar o agendamento; o Core só informa o disponível, e o saldo do dia da execução é que vale; garantia ou saldo separado fora da v1.
+6. **Confirmação (senha e token) na TEF (D4-12).** _Recomendação:_ confirmação completa para transferir, aprovar, reprovar e alterar limites; sem confirmação para cancelar agendamento.
+7. **Pendência vencida: expirar ou executar atrasada (D4-11).** Aguarda o ok do Tide (regra já explicada na conversa). _Recomendação:_ expirar; TEF imediata em 30 dias, agendada no fim da data.
