@@ -240,7 +240,8 @@ describe('ator', () => {
 
 describe('registro de rotas da v1 (4.2)', () => {
   it('tem uma rota por linha da tabela 4.2, todas em /core/v1', () => {
-    expect(rotasCoreV1).toHaveLength(14)
+    // 14 da tabela 4.2 + 9 da jornada PJ (core-empresa.ts).
+    expect(rotasCoreV1).toHaveLength(23)
     for (const rota of rotasCoreV1) expect(rota.caminho.startsWith('/core/v1/')).toBe(true)
   })
   it('ids e pares método + caminho são únicos', () => {

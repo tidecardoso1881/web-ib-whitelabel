@@ -16,6 +16,8 @@ export const chaveIdempotenciaSchema = z
   .max(150)
   .regex(/^[A-Za-z0-9_.:-]+$/)
 
+export const motivoCoreSchema = z.string().min(1).max(500)
+
 /** Catálogo de erros do core (SDD-00, 7.2): status HTTP e mensagem padrão, em português. */
 export const catalogoErrosCore = {
   entrada_invalida: { status: 400, mensagem: 'Confira os dados enviados.' },

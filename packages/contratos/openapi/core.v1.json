@@ -2613,6 +2613,1692 @@
           }
         }
       }
+    },
+    "/core/v1/admin/parceiros/{parceiro}/habilitacao": {
+      "post": {
+        "operationId": "admin.parceiros.habilitar",
+        "summary": "Habilita o parceiro para a jornada PJ.",
+        "tags": ["retaguarda"],
+        "security": [
+          {
+            "tokenRetaguarda": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "parceiro",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 150
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Parceiro"
+          },
+          {
+            "$ref": "#/components/parameters/AtorObrigatorio"
+          },
+          {
+            "$ref": "#/components/parameters/ChaveObrigatoria"
+          },
+          {
+            "$ref": "#/components/parameters/Motivo"
+          },
+          {
+            "$ref": "#/components/parameters/Canal"
+          },
+          {
+            "$ref": "#/components/parameters/Requisicao"
+          },
+          {
+            "$ref": "#/components/parameters/IpOrigem"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HabilitarParceiro"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Habilita o parceiro para a jornada PJ.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              },
+              "Idempotent-Replayed": {
+                "$ref": "#/components/headers/Repeticao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Habilitacao"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "entrada_invalida: Confira os dados enviados. idempotencia_ausente: Falta a chave de idempotência.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["entrada_invalida", "idempotencia_ausente"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "nao_autenticado: Acesso não autorizado.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["nao_autenticado"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "parceiro_indisponivel: Serviço indisponível.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["parceiro_indisponivel"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "erro_interno: Falha ao acessar as contas.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["erro_interno"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/core/v1/admin/empresas": {
+      "post": {
+        "operationId": "admin.empresas.cadastrar",
+        "summary": "Cadastra a empresa titular (só em parceiro habilitado).",
+        "tags": ["retaguarda"],
+        "security": [
+          {
+            "tokenRetaguarda": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Parceiro"
+          },
+          {
+            "$ref": "#/components/parameters/AtorObrigatorio"
+          },
+          {
+            "$ref": "#/components/parameters/ChaveObrigatoria"
+          },
+          {
+            "$ref": "#/components/parameters/Motivo"
+          },
+          {
+            "$ref": "#/components/parameters/Canal"
+          },
+          {
+            "$ref": "#/components/parameters/Requisicao"
+          },
+          {
+            "$ref": "#/components/parameters/IpOrigem"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NovaEmpresa"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Cadastra a empresa titular (só em parceiro habilitado).",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              },
+              "Idempotent-Replayed": {
+                "$ref": "#/components/headers/Repeticao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Empresa"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "entrada_invalida: Confira os dados enviados. idempotencia_ausente: Falta a chave de idempotência.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["entrada_invalida", "idempotencia_ausente"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "nao_autenticado: Acesso não autorizado.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["nao_autenticado"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "parceiro_indisponivel: Serviço indisponível.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["parceiro_indisponivel"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "erro_interno: Falha ao acessar as contas.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["erro_interno"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/core/v1/admin/empresas/{empresa}": {
+      "get": {
+        "operationId": "admin.empresas.obter",
+        "summary": "Dados e situação de validação da empresa.",
+        "tags": ["retaguarda"],
+        "security": [
+          {
+            "tokenRetaguarda": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "empresa",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 150
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Parceiro"
+          },
+          {
+            "$ref": "#/components/parameters/AtorOpcional"
+          },
+          {
+            "$ref": "#/components/parameters/Motivo"
+          },
+          {
+            "$ref": "#/components/parameters/Canal"
+          },
+          {
+            "$ref": "#/components/parameters/Requisicao"
+          },
+          {
+            "$ref": "#/components/parameters/IpOrigem"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Dados e situação de validação da empresa.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Empresa"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "nao_autenticado: Acesso não autorizado.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["nao_autenticado"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "nao_encontrado: Recurso não encontrado. parceiro_indisponivel: Serviço indisponível.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["nao_encontrado", "parceiro_indisponivel"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "erro_interno: Falha ao acessar as contas.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["erro_interno"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/core/v1/admin/empresas/{empresa}/verificacao": {
+      "post": {
+        "operationId": "admin.empresas.verificar",
+        "summary": "Registra o resultado da validação da empresa.",
+        "tags": ["retaguarda"],
+        "security": [
+          {
+            "tokenRetaguarda": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "empresa",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 150
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Parceiro"
+          },
+          {
+            "$ref": "#/components/parameters/AtorObrigatorio"
+          },
+          {
+            "$ref": "#/components/parameters/ChaveObrigatoria"
+          },
+          {
+            "$ref": "#/components/parameters/Motivo"
+          },
+          {
+            "$ref": "#/components/parameters/Canal"
+          },
+          {
+            "$ref": "#/components/parameters/Requisicao"
+          },
+          {
+            "$ref": "#/components/parameters/IpOrigem"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerificacaoEmpresa"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Registra o resultado da validação da empresa.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              },
+              "Idempotent-Replayed": {
+                "$ref": "#/components/headers/Repeticao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Empresa"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "entrada_invalida: Confira os dados enviados. idempotencia_ausente: Falta a chave de idempotência.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["entrada_invalida", "idempotencia_ausente"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "nao_autenticado: Acesso não autorizado.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["nao_autenticado"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "nao_encontrado: Recurso não encontrado. parceiro_indisponivel: Serviço indisponível.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["nao_encontrado", "parceiro_indisponivel"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "erro_interno: Falha ao acessar as contas.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["erro_interno"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/core/v1/admin/empresas/{empresa}/abertura-conta": {
+      "post": {
+        "operationId": "admin.empresas.abertura",
+        "summary": "Pede a etapa restrita de abrir conta (não cria conta nem lançamento).",
+        "tags": ["retaguarda"],
+        "security": [
+          {
+            "tokenRetaguarda": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "empresa",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 150
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Parceiro"
+          },
+          {
+            "$ref": "#/components/parameters/AtorObrigatorio"
+          },
+          {
+            "$ref": "#/components/parameters/ChaveObrigatoria"
+          },
+          {
+            "$ref": "#/components/parameters/Motivo"
+          },
+          {
+            "$ref": "#/components/parameters/Canal"
+          },
+          {
+            "$ref": "#/components/parameters/Requisicao"
+          },
+          {
+            "$ref": "#/components/parameters/IpOrigem"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AberturaConta"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Pede a etapa restrita de abrir conta (não cria conta nem lançamento).",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              },
+              "Idempotent-Replayed": {
+                "$ref": "#/components/headers/Repeticao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AberturaAceita"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "entrada_invalida: Confira os dados enviados. idempotencia_ausente: Falta a chave de idempotência.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["entrada_invalida", "idempotencia_ausente"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "nao_autenticado: Acesso não autorizado.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["nao_autenticado"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "sem_permissao: Você não tem permissão para esta operação.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["sem_permissao"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "nao_encontrado: Recurso não encontrado. parceiro_indisponivel: Serviço indisponível.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["nao_encontrado", "parceiro_indisponivel"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "erro_interno: Falha ao acessar as contas.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["erro_interno"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/core/v1/admin/pedidos-abertura/{pedido}": {
+      "get": {
+        "operationId": "admin.pedidos.obter",
+        "summary": "Situação do pedido de abertura, da conta que nasceu dele e do Master.",
+        "tags": ["retaguarda"],
+        "security": [
+          {
+            "tokenRetaguarda": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "pedido",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 150
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Parceiro"
+          },
+          {
+            "$ref": "#/components/parameters/AtorOpcional"
+          },
+          {
+            "$ref": "#/components/parameters/Motivo"
+          },
+          {
+            "$ref": "#/components/parameters/Canal"
+          },
+          {
+            "$ref": "#/components/parameters/Requisicao"
+          },
+          {
+            "$ref": "#/components/parameters/IpOrigem"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Situação do pedido de abertura, da conta que nasceu dele e do Master.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PedidoConta"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "nao_autenticado: Acesso não autorizado.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["nao_autenticado"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "nao_encontrado: Recurso não encontrado. parceiro_indisponivel: Serviço indisponível.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["nao_encontrado", "parceiro_indisponivel"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "erro_interno: Falha ao acessar as contas.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["erro_interno"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/core/v1/admin/pedidos-abertura/{pedido}/aprovacao": {
+      "post": {
+        "operationId": "admin.pedidos.aprovar",
+        "summary": "Aprova o pedido: nasce uma única conta PJ, em abertura (sem movimentar).",
+        "tags": ["retaguarda"],
+        "security": [
+          {
+            "tokenRetaguarda": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "pedido",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 150
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Parceiro"
+          },
+          {
+            "$ref": "#/components/parameters/AtorObrigatorio"
+          },
+          {
+            "$ref": "#/components/parameters/ChaveObrigatoria"
+          },
+          {
+            "$ref": "#/components/parameters/Motivo"
+          },
+          {
+            "$ref": "#/components/parameters/Canal"
+          },
+          {
+            "$ref": "#/components/parameters/Requisicao"
+          },
+          {
+            "$ref": "#/components/parameters/IpOrigem"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AprovacaoAbertura"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Aprova o pedido: nasce uma única conta PJ, em abertura (sem movimentar).",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              },
+              "Idempotent-Replayed": {
+                "$ref": "#/components/headers/Repeticao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PedidoConta"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "entrada_invalida: Confira os dados enviados. idempotencia_ausente: Falta a chave de idempotência.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["entrada_invalida", "idempotencia_ausente"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "nao_autenticado: Acesso não autorizado.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["nao_autenticado"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "sem_permissao: Você não tem permissão para esta operação.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["sem_permissao"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "nao_encontrado: Recurso não encontrado. parceiro_indisponivel: Serviço indisponível.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["nao_encontrado", "parceiro_indisponivel"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "erro_interno: Falha ao acessar as contas.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["erro_interno"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/core/v1/admin/contas/{conta}/master": {
+      "post": {
+        "operationId": "admin.contas.master.vincular",
+        "summary": "Vincula o Master à conta, com os poderes de Master.",
+        "tags": ["retaguarda"],
+        "security": [
+          {
+            "tokenRetaguarda": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "conta",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 150
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Parceiro"
+          },
+          {
+            "$ref": "#/components/parameters/AtorObrigatorio"
+          },
+          {
+            "$ref": "#/components/parameters/ChaveObrigatoria"
+          },
+          {
+            "$ref": "#/components/parameters/Motivo"
+          },
+          {
+            "$ref": "#/components/parameters/Canal"
+          },
+          {
+            "$ref": "#/components/parameters/Requisicao"
+          },
+          {
+            "$ref": "#/components/parameters/IpOrigem"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NovoMaster"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Vincula o Master à conta, com os poderes de Master.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              },
+              "Idempotent-Replayed": {
+                "$ref": "#/components/headers/Repeticao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PedidoConta"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "entrada_invalida: Confira os dados enviados. idempotencia_ausente: Falta a chave de idempotência.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["entrada_invalida", "idempotencia_ausente"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "nao_autenticado: Acesso não autorizado.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["nao_autenticado"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "sem_permissao: Você não tem permissão para esta operação.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["sem_permissao"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "conta_inexistente: Conta não encontrada. parceiro_indisponivel: Serviço indisponível.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["conta_inexistente", "parceiro_indisponivel"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflito_versao: Os dados mudaram. Recarregue e tente de novo.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["conflito_versao"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "erro_interno: Falha ao acessar as contas.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["erro_interno"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/core/v1/admin/contas/{conta}/liberacao": {
+      "post": {
+        "operationId": "admin.contas.liberar",
+        "summary": "Libera a conta para movimentar (empresa validada e Master com poderes).",
+        "tags": ["retaguarda"],
+        "security": [
+          {
+            "tokenRetaguarda": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "conta",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 150
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Parceiro"
+          },
+          {
+            "$ref": "#/components/parameters/AtorObrigatorio"
+          },
+          {
+            "$ref": "#/components/parameters/ChaveObrigatoria"
+          },
+          {
+            "$ref": "#/components/parameters/Motivo"
+          },
+          {
+            "$ref": "#/components/parameters/Canal"
+          },
+          {
+            "$ref": "#/components/parameters/Requisicao"
+          },
+          {
+            "$ref": "#/components/parameters/IpOrigem"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LiberacaoConta"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Libera a conta para movimentar (empresa validada e Master com poderes).",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              },
+              "Idempotent-Replayed": {
+                "$ref": "#/components/headers/Repeticao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PedidoConta"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "entrada_invalida: Confira os dados enviados. idempotencia_ausente: Falta a chave de idempotência.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["entrada_invalida", "idempotencia_ausente"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "nao_autenticado: Acesso não autorizado.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["nao_autenticado"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "sem_permissao: Você não tem permissão para esta operação.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["sem_permissao"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "conta_inexistente: Conta não encontrada. parceiro_indisponivel: Serviço indisponível.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["conta_inexistente", "parceiro_indisponivel"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "erro_interno: Falha ao acessar as contas.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["erro_interno"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -3235,9 +4921,20 @@
           "banco": {
             "type": "string",
             "const": "ok"
+          },
+          "commit": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{7}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
-        "required": ["ok", "banco"],
+        "required": ["ok", "banco", "commit"],
         "additionalProperties": false
       },
       "DocumentoOpenApi": {
@@ -3261,6 +4958,376 @@
         "required": ["openapi", "info", "paths"],
         "additionalProperties": {},
         "description": "Documento OpenAPI 3.1 do core, gerado a partir de rotasCoreV1."
+      },
+      "Habilitacao": {
+        "$id": "#/components/schemas/Habilitacao",
+        "type": "object",
+        "properties": {
+          "parceiro": {
+            "type": "string"
+          },
+          "habilitadoPor": {
+            "type": "string"
+          },
+          "habilitadoEm": {
+            "type": "string"
+          },
+          "motivo": {
+            "type": "string"
+          }
+        },
+        "required": ["parceiro", "habilitadoPor", "habilitadoEm", "motivo"],
+        "additionalProperties": false
+      },
+      "HabilitarParceiro": {
+        "$id": "#/components/schemas/HabilitarParceiro",
+        "type": "object",
+        "properties": {
+          "motivo": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "required": ["motivo"],
+        "additionalProperties": false
+      },
+      "Empresa": {
+        "$id": "#/components/schemas/Empresa",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "parceiro": {
+            "type": "string"
+          },
+          "cnpj": {
+            "type": "string",
+            "pattern": "^\\d{14}$"
+          },
+          "razaoSocial": {
+            "type": "string"
+          },
+          "responsavel": {
+            "default": null,
+            "type": ["string", "null"]
+          },
+          "endereco": {
+            "default": null,
+            "type": ["string", "null"]
+          },
+          "validacao": {
+            "default": "pendente",
+            "type": "string",
+            "enum": ["pendente", "validada", "recusada"]
+          },
+          "validadoPor": {
+            "default": null,
+            "type": ["string", "null"]
+          },
+          "validadoEm": {
+            "default": null,
+            "type": ["string", "null"]
+          },
+          "validacaoMotivo": {
+            "default": null,
+            "type": ["string", "null"]
+          },
+          "aberturaAceitaPor": {
+            "default": null,
+            "type": ["string", "null"]
+          },
+          "aberturaAceitaEm": {
+            "default": null,
+            "type": ["string", "null"]
+          },
+          "criadoPor": {
+            "type": "string"
+          },
+          "criadoEm": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "parceiro",
+          "cnpj",
+          "razaoSocial",
+          "responsavel",
+          "endereco",
+          "validacao",
+          "validadoPor",
+          "validadoEm",
+          "validacaoMotivo",
+          "aberturaAceitaPor",
+          "aberturaAceitaEm",
+          "criadoPor",
+          "criadoEm"
+        ],
+        "additionalProperties": false
+      },
+      "NovaEmpresa": {
+        "$id": "#/components/schemas/NovaEmpresa",
+        "type": "object",
+        "properties": {
+          "cnpj": {
+            "type": "string",
+            "pattern": "^\\d{14}$"
+          },
+          "razaoSocial": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150
+          },
+          "responsavel": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150
+          },
+          "endereco": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          }
+        },
+        "required": ["cnpj", "razaoSocial"],
+        "additionalProperties": false
+      },
+      "VerificacaoEmpresa": {
+        "$id": "#/components/schemas/VerificacaoEmpresa",
+        "type": "object",
+        "properties": {
+          "resultado": {
+            "type": "string",
+            "enum": ["validada", "recusada"]
+          },
+          "motivo": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "required": ["resultado", "motivo"],
+        "additionalProperties": false
+      },
+      "AberturaConta": {
+        "$id": "#/components/schemas/AberturaConta",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "AberturaAceita": {
+        "$id": "#/components/schemas/AberturaAceita",
+        "type": "object",
+        "properties": {
+          "pedido": {
+            "type": "string"
+          },
+          "empresa": {
+            "type": "string"
+          },
+          "parceiro": {
+            "type": "string"
+          },
+          "situacao": {
+            "type": "string",
+            "const": "aceita"
+          },
+          "habilitadoPor": {
+            "type": "string"
+          },
+          "habilitadoEm": {
+            "type": "string"
+          },
+          "validadoPor": {
+            "type": "string"
+          },
+          "validadoEm": {
+            "type": "string"
+          },
+          "aceitaPor": {
+            "type": "string"
+          },
+          "aceitaEm": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "pedido",
+          "empresa",
+          "parceiro",
+          "situacao",
+          "habilitadoPor",
+          "habilitadoEm",
+          "validadoPor",
+          "validadoEm",
+          "aceitaPor",
+          "aceitaEm"
+        ],
+        "additionalProperties": false
+      },
+      "AprovacaoAbertura": {
+        "$id": "#/components/schemas/AprovacaoAbertura",
+        "type": "object",
+        "properties": {
+          "motivo": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "required": ["motivo"],
+        "additionalProperties": false
+      },
+      "PedidoConta": {
+        "$id": "#/components/schemas/PedidoConta",
+        "type": "object",
+        "properties": {
+          "pedido": {
+            "type": "string"
+          },
+          "parceiro": {
+            "type": "string"
+          },
+          "empresa": {
+            "type": "string"
+          },
+          "situacao": {
+            "type": "string",
+            "enum": ["solicitado", "aprovado", "liberado"]
+          },
+          "solicitadoPor": {
+            "type": "string"
+          },
+          "solicitadoEm": {
+            "type": "string"
+          },
+          "aprovadoPor": {
+            "type": ["string", "null"]
+          },
+          "aprovadoEm": {
+            "type": ["string", "null"]
+          },
+          "conta": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "agencia": {
+                    "type": "string"
+                  },
+                  "numero": {
+                    "type": "string"
+                  },
+                  "titular": {
+                    "type": "string"
+                  },
+                  "situacao": {
+                    "type": "string"
+                  }
+                },
+                "required": ["id", "agencia", "numero", "titular", "situacao"],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "master": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "pessoa": {
+                    "type": "string"
+                  },
+                  "nome": {
+                    "type": "string"
+                  },
+                  "perfil": {
+                    "type": "string",
+                    "const": "master"
+                  },
+                  "poderes": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": ["consultar", "movimentar", "aprovar", "gerir_acessos"]
+                    }
+                  },
+                  "vinculadoPor": {
+                    "type": "string"
+                  },
+                  "vinculadoEm": {
+                    "type": "string"
+                  }
+                },
+                "required": ["pessoa", "nome", "perfil", "poderes", "vinculadoPor", "vinculadoEm"],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "liberadoPor": {
+            "type": ["string", "null"]
+          },
+          "liberadoEm": {
+            "type": ["string", "null"]
+          }
+        },
+        "required": [
+          "pedido",
+          "parceiro",
+          "empresa",
+          "situacao",
+          "solicitadoPor",
+          "solicitadoEm",
+          "aprovadoPor",
+          "aprovadoEm",
+          "conta",
+          "master",
+          "liberadoPor",
+          "liberadoEm"
+        ],
+        "additionalProperties": false
+      },
+      "NovoMaster": {
+        "$id": "#/components/schemas/NovoMaster",
+        "type": "object",
+        "properties": {
+          "pessoa": {
+            "type": "string",
+            "maxLength": 160,
+            "pattern": "^vinculo:[A-Za-z0-9_.:-]+$"
+          },
+          "nome": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150
+          }
+        },
+        "required": ["pessoa", "nome"],
+        "additionalProperties": false
+      },
+      "LiberacaoConta": {
+        "$id": "#/components/schemas/LiberacaoConta",
+        "type": "object",
+        "properties": {
+          "motivo": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "required": ["motivo"],
+        "additionalProperties": false
       },
       "ErroCore": {
         "$id": "#/components/schemas/ErroCore",

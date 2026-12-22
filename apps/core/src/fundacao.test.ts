@@ -1,7 +1,7 @@
 import { once } from 'node:events'
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { afterEach, expect, test } from 'vitest'
+import { afterEach, expect, test, vi } from 'vitest'
 import {
   contaCoreSchema,
   lancamentoCoreSchema,
@@ -10,6 +10,7 @@ import {
 import {
   erroCoreSchema,
   rotasCoreV1,
+  saudeCoreSchema,
   type CodigoErroCore,
   type IdRotaCore,
 } from '@ib/contratos/core-fundacao'
@@ -787,6 +788,10 @@ test('T-52 · toda rota do registro responde no formato do seu contrato', async 
   const estado = await core.ler('/admin/parceiros/demo/configuracao')
   let operacao = ''
   let outra = ''
+  let empresa = ''
+  let pedido = ''
+  let conta = ''
+  const quem = (ator: string) => ({ 'X-Ator': ator })
   const exemplos: Record<IdRotaCore, () => Promise<{ status: number; corpo: unknown }>> = {
     'contas.obter': () => core.ler('/contas/atlas'),
     'contas.lancamentos': () => core.ler('/contas/atlas/lancamentos?de=2000-01-01'),
@@ -816,6 +821,61 @@ test('T-52 · toda rota do registro responde no formato do seu contrato', async 
     'admin.semente.restaurar': () => core.escrever('/admin/semente', {}),
     'saude.obter': () => core.ler('/saude'),
     'openapi.obter': () => core.chamar('GET', '/core/v1/openapi.json'),
+    'admin.parceiros.habilitar': () =>
+      core.escrever('/admin/parceiros/demo/habilitacao', { motivo: 'Teste' }),
+    'admin.empresas.cadastrar': async () => {
+      const r = await core.escrever('/admin/empresas', {
+        cnpj: '11222333000181',
+        razaoSocial: 'Padaria Fictícia Ltda',
+        responsavel: 'Maria Fictícia',
+        endereco: 'Rua Fictícia, 1',
+      })
+      empresa = r.corpo.id
+      return r
+    },
+    'admin.empresas.obter': () => core.ler('/admin/empresas/' + empresa),
+    'admin.empresas.verificar': () =>
+      core.escrever(
+        '/admin/empresas/' + empresa + '/verificacao',
+        { resultado: 'validada', motivo: 'Teste' },
+        undefined,
+        quem('operador:valida'),
+      ),
+    'admin.empresas.abertura': async () => {
+      const r = await core.escrever(
+        '/admin/empresas/' + empresa + '/abertura-conta',
+        {},
+        undefined,
+        quem('operador:pede'),
+      )
+      pedido = r.corpo.pedido
+      return r
+    },
+    'admin.pedidos.obter': () => core.ler('/admin/pedidos-abertura/' + pedido),
+    'admin.pedidos.aprovar': async () => {
+      const r = await core.escrever(
+        '/admin/pedidos-abertura/' + pedido + '/aprovacao',
+        { motivo: 'Teste' },
+        undefined,
+        quem('operador:aprova'),
+      )
+      conta = r.corpo.conta?.id
+      return r
+    },
+    'admin.contas.master.vincular': () =>
+      core.escrever(
+        '/admin/contas/' + conta + '/master',
+        { pessoa: 'vinculo:master-teste', nome: 'Maria Fictícia' },
+        undefined,
+        quem('operador:vincula'),
+      ),
+    'admin.contas.liberar': () =>
+      core.escrever(
+        '/admin/contas/' + conta + '/liberacao',
+        { motivo: 'Teste' },
+        undefined,
+        quem('operador:libera'),
+      ),
   }
   expect(Object.keys(exemplos).sort()).toEqual(rotasCoreV1.map((rota) => rota.id).sort())
   for (const rota of rotasCoreV1) {
@@ -859,7 +919,39 @@ test('saúde e OpenAPI respondem sem token, e o OpenAPI não pede parceiro', asy
   expect(doc.status).toBe(200)
   expect(doc.corpo.openapi).toMatch(/^3\.1/)
   const saude = await core.ler('/saude', { Authorization: 'Bearer token-do-bff' })
-  expect(saude.corpo).toEqual({ ok: true, banco: 'ok' })
+  expect(saude.corpo).toEqual({ ok: true, banco: 'ok', commit: null })
+  expect(saudeCoreSchema.safeParse(saude.corpo).success).toBe(true)
+})
+
+test('saúde devolve só os 7 primeiros caracteres do commit publicado e exige token', async () => {
+  vi.stubEnv('RENDER_GIT_COMMIT', 'ABCDEF0123456789abcdef0123456789abcdef01')
+  try {
+    const core = await montar({
+      autenticacao: 'exigir',
+      tokens: { bff: ['token-do-bff'], retaguarda: [] },
+    })
+    const saude = await core.ler('/saude', { Authorization: 'Bearer token-do-bff' })
+    expect(saude.corpo).toEqual({ ok: true, banco: 'ok', commit: 'abcdef0' })
+    expect((await core.ler('/saude')).status).toBe(401)
+    vi.stubEnv('RENDER_GIT_COMMIT', 'não é um commit')
+    const invalido = await core.ler('/saude', { Authorization: 'Bearer token-do-bff' })
+    expect(invalido.corpo.commit).toBeNull()
+  } finally {
+    vi.unstubAllEnvs()
+  }
+})
+
+test('toda rota que o Core atende está no contrato publicado (e no OpenAPI)', async () => {
+  // O Core só roteia o que está em `rotasCoreV1`; o `switch` do servidor não pode ter caso sem rota.
+  const fonte = await readFile(new URL('./servidor.ts', import.meta.url), 'utf8')
+  const atendidas = [...fonte.matchAll(/^\s+case '([a-z.]+)':/gm)].map((achado) => achado[1])
+  const publicadas = rotasCoreV1.map((rota) => rota.id)
+  expect(atendidas.filter((id) => !publicadas.includes(id as never))).toEqual([])
+  expect(publicadas.filter((id) => !atendidas.includes(id))).toEqual([])
+  const core = await montar()
+  const doc = (await core.chamar('GET', '/core/v1/openapi.json')).corpo
+  for (const rota of rotasCoreV1)
+    expect(doc.paths[rota.caminho]?.[rota.metodo.toLowerCase()]?.operationId, rota.id).toBe(rota.id)
 })
 
 test('arquivo antigo, sem operações nem contas internas, é completado e continua somando zero', async () => {

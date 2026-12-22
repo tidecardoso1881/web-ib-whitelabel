@@ -12,7 +12,6 @@ import {
   type RotaCore,
 } from '@ib/contratos/core-fundacao'
 import { textoOpenApiCore } from '@ib/contratos/openapi-core'
-import { rotasJornadaEmpresa } from './empresa.ts'
 import { ErroCore, detalhesDe } from './erro.ts'
 import {
   repositorioLocal,
@@ -61,8 +60,7 @@ function logPadrao(linha: LinhaLog) {
   if (process.env.CORE_LOG !== 'off') process.stdout.write(JSON.stringify(linha) + '\n')
 }
 
-// A jornada PJ (P135) ainda não está em `rotasCoreV1`: o servidor a soma à tabela até o arquiteto a registrar.
-const tabela = [...rotasCoreV1, ...rotasJornadaEmpresa].map((rota: RotaCore) => ({
+const tabela = rotasCoreV1.map((rota: RotaCore) => ({
   rota,
   regex: new RegExp(
     '^' + rota.caminho.replaceAll('.', '\\.').replace(/\{(\w+)\}/g, '(?<$1>[^/]+)') + '$',
@@ -81,6 +79,12 @@ const leiturasDeCliente = new Set([
   'admin.contas.listar',
   'admin.boletos.listar',
 ])
+
+/** Commit publicado: a hospedagem injeta `RENDER_GIT_COMMIT`; só os 7 primeiros caracteres saem. */
+function commitPublicado(): string | null {
+  const curto = process.env.RENDER_GIT_COMMIT?.trim().slice(0, 7).toLowerCase()
+  return curto && /^[0-9a-f]{7}$/.test(curto) ? curto : null
+}
 
 const invalida = (detalhes?: ReturnType<typeof detalhesDe>) =>
   new ErroCore('entrada_invalida', detalhes)
@@ -375,7 +379,7 @@ export function criarServidor(
         } catch {
           throw new ErroCore('tente_novamente')
         }
-        return ok({ ok: true, banco: 'ok' })
+        return ok({ ok: true, banco: 'ok', commit: commitPublicado() })
       case 'openapi.obter':
         return { status: 200, corpo: undefined, texto: textoOpenApiCore() }
     }
