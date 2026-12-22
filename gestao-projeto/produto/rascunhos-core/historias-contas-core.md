@@ -296,7 +296,6 @@ Este arquivo só escreve histórias e requisitos. **Não** edita SDD, ADR, épic
 - **e. Dado** que o saldo da conta no início do período era R$ 2.000,00 e a soma dos lançamentos do período é R$ +300,00, **quando** se aplica um filtro de tipo, **então** saldo inicial e final seguem R$ 2.000,00 e R$ 2.300,00. (CC-RN-49)
 - **f. Dado** um lançamento novo entrando entre a página 1 e a página 2, **quando** se pede a página 2, **então** nenhum lançamento da página 1 reaparece. (CC-RN-50; E17 H17.12b) **Hoje não está garantido** pela paginação por número de página; depende de Q14.
 - **g. Dado** o extrato de um parceiro com mesmo valor e data de outro, **quando** consulto o meu, **então** não vejo nada do outro. (CC-RN-51; E17 H17.12c)
-- **h. Dado** um vínculo sem a permissão de ver o extrato, **quando** consulta, **então** a recusa é a do SDD-02 e nada é devolvido. (CC-H10)
 
 **Dependências para começar:** CC-H06; SDD-00 (lançamento e `versao_conta`); decisão Q14. **Para aceitar:** TC do SDD-03 "Extrato"; teste de desempenho se o período máximo subir (D3-07).
 
@@ -325,6 +324,8 @@ Este arquivo só escreve histórias e requisitos. **Não** edita SDD, ADR, épic
 
 **Dependências para começar:** CC-H08, Q16. **Para aceitar:** TC do SDD-03 "Extrato".
 
+**Pendências com recomendação:** Q16 (conteúdo do lançamento como base do comprovante).
+
 ---
 
 ### CC-H10 · Quem pode ler conta, saldo e extrato
@@ -337,7 +338,7 @@ Este arquivo só escreve histórias e requisitos. **Não** edita SDD, ADR, épic
 
 - **CC-RN-56.** Rota do IB com conta confere, nesta ordem: a conta existe **no parceiro** e é de cliente; o ator é vínculo ativo dessa conta; a conta não está `encerrada`. Qualquer falha devolve o mesmo `404 conta_inexistente`, sem revelar se a conta existe (SDD-03 4.1, C-22; E17 RN-17.6).
 - **CC-RN-57.** Empresa suspensa: `404 conta_inexistente` nas rotas do IB; a retaguarda continua lendo (SDD-03 C-05).
-- **CC-RN-58.** Ver saldo e extrato exige a permissão de Extrato › Visualizar na conta (SDD-03 2.1); ver só os dados da conta (cabeçalho) vale para qualquer vínculo (Q14.8 do E14).
+- **CC-RN-58.** A permissão da caixa (Extrato, Tarifas) é conferida **fora do Core**, no BFF (SDD-02); o Core confere só o **vínculo ativo** com a conta (SDD-03 C-22; E14, autorização no BFF). O Core não recusa por falta de Extrato › Visualizar e esta história não cria essa verificação no Core.
 - **CC-RN-59.** A retaguarda lê dado de cliente **só com motivo** (`X-Motivo`): sem ele, `400 motivo_obrigatorio`. Cada leitura grava a trilha `acesso_dado_cliente` (SDD-03 2.2, 4.2).
 - **CC-RN-60.** Parceiro suspenso ou não habilitado: `404 parceiro_indisponivel` (QA J-01).
 - **CC-RN-61.** Resposta nunca traz dado de outro parceiro, nem em mensagem de erro (QA J-10).
@@ -348,9 +349,9 @@ Este arquivo só escreve histórias e requisitos. **Não** edita SDD, ADR, épic
 - **b. Dado** um vínculo bloqueado, **quando** lê o saldo, **então** `404 conta_inexistente`. (CC-RN-56)
 - **c. Dado** a empresa suspensa, **quando** o cliente lê o extrato, **então** `404 conta_inexistente`; **e a retaguarda**, com motivo, lê normalmente. (CC-RN-57)
 - **d. Dado** uma leitura da retaguarda sem motivo, **quando** chega, **então** `400 motivo_obrigatorio`, e **com motivo** a trilha registra quem leu, quando e por quê. (CC-RN-59)
-- **e. Dado** um vínculo sem a permissão de Extrato › Visualizar, **quando** pede extrato e saldo, **então** é recusado, e **ainda lê** o cabeçalho da conta. (CC-RN-58)
+- **e. Dado** um vínculo ativo com a conta, **quando** pede cabeçalho, saldo e extrato, **então** o Core responde a todos, pois só confere o vínculo; a conferência da permissão de Extrato fica fora do Core. (CC-RN-58; SDD-03 C-22)
 
-**Dependências para começar:** SDD-01 (vínculo), SDD-02 (`pode()`), CC-H06 e CC-H08. **Para aceitar:** QA J-10; TC do SDD-03 "Situação da conta" e "Extrato".
+**Dependências para começar:** SDD-01 (vínculo), CC-H06 e CC-H08. A permissão de Extrato (SDD-02) é conferida no BFF, fora do Core. **Para aceitar:** QA J-10; TC do SDD-03 "Situação da conta" e "Extrato".
 
 ---
 
