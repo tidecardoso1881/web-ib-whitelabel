@@ -156,7 +156,47 @@ export function semente(agora = new Date()): SementeCore {
   }
 }
 
+/** Parceiros fictícios do QA independente (plano, seção 3.1). Sem empresas nem contas: o QA cria pelas APIs. */
+export const PARCEIROS_QA = [
+  { id: 'aurora-teste', nome: 'Aurora (teste)', situacao: 'ativo' },
+  { id: 'cometa-teste', nome: 'Cometa (teste)', situacao: 'ativo' },
+  { id: 'boreal-teste', nome: 'Boreal (teste)', situacao: 'suspenso' },
+] as const
+
+/**
+ * Operadores do plano (3.2). Não há o que gravar: `operador:` é só o ator do cabeçalho e os
+ * `vinculo:` nascem presos a uma conta, que o QA abre no J-04. Fica a lista para conferência.
+ */
+export const OPERADORES_QA = [
+  'operador:qa-ana',
+  'vinculo:qa-master-padaria',
+  'vinculo:qa-oper-paulo',
+  'vinculo:qa-master-oficina',
+  'vinculo:qa-oper-olga',
+  'vinculo:qa-oper-otto',
+] as const
+
+export type OpcoesSemente = {
+  /** Inclui os parceiros do QA. Padrão: variável `CORE_SEMENTE_QA=1` (só a esteira de homologação liga). */
+  massaQa?: boolean
+}
+
 /** A semente já no formato do estado (com os padrões e a `versao` das contas). */
-export function estadoDaSemente(agora = new Date()) {
-  return completar(estadoSchema.parse(semente(agora)))
+export function estadoDaSemente(agora = new Date(), opcoes: OpcoesSemente = {}) {
+  const base = semente(agora)
+  if (opcoes.massaQa ?? process.env.CORE_SEMENTE_QA === '1') {
+    base.parceiros = [
+      { id: PARCEIRO_DEMO, nome: 'Demonstração', situacao: 'ativo' },
+      ...PARCEIROS_QA,
+    ]
+    base.configuracoes = [
+      ...(base.configuracoes ?? []),
+      ...PARCEIROS_QA.map((p) => configuracaoInicial(p.id, agora)),
+    ]
+    base.internas = [
+      ...(base.internas ?? []),
+      ...PARCEIROS_QA.flatMap((p) => finalidadesInternas.map((f) => novaInterna(p.id, f))),
+    ]
+  }
+  return completar(estadoSchema.parse(base))
 }

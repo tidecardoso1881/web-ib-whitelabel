@@ -42,7 +42,7 @@ Os scripts ainda exigem `HML_CONFIRMA=sinergia-ib-hml` e recusam qualquer URL qu
 
 ## Reset e massa inicial
 
-`seed` e `reset` fazem o mesmo: esvaziam as tabelas do Core e regravam a massa fictícia inicial (a mesma semente da demonstração), com uma linha na trilha. Só a equipe de homologação, com as variáveis acima. Avise o QA antes: tudo o que ele criou some.
+`seed` e `reset` fazem o mesmo: esvaziam as tabelas do Core e regravam a massa fictícia inicial (a semente da demonstração mais os parceiros do QA: `aurora-teste` e `cometa-teste` ativos e `boreal-teste` suspenso, cada um com a configuração mínima), com uma linha na trilha. Operadores `operador:` são só o ator do cabeçalho e os `vinculo:` nascem com a conta que o QA abre; empresas, contas e transferências o QA cria pelas APIs. Só a equipe de homologação, com as variáveis acima. Avise o QA antes: tudo o que ele criou some.
 
 ## QA
 

@@ -39,8 +39,10 @@ async function executar() {
     case 'seed':
     case 'reset':
       exigirOkDeMigracao(env)
+      // Só aqui (esteira de homologação) a semente inclui os parceiros do QA.
+      process.env.CORE_SEMENTE_QA = '1'
       await restaurarMassaFicticia(url)
-      console.log('Massa fictícia inicial gravada.')
+      console.log('Massa fictícia inicial gravada (demo e parceiros do QA).')
       return
     default:
       throw new Error('Comando desconhecido. Use: migrar, usuarios, seed ou reset.')
