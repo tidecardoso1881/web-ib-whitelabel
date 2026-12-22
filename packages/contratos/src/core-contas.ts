@@ -120,8 +120,18 @@ export const lancamentoExtratoCoreSchema = lancamentoCoreSchema.extend({
  */
 export const filtrosExtratoCoreSchema = z
   .strictObject({
-    de: z.iso.date().optional(),
-    ate: z.iso.date().optional(),
+    de: z.iso
+      .date()
+      .describe(
+        'Início do período (AAAA-MM-DD). Sem datas, o extrato cobre os últimos 30 dias; o período máximo é de 366 dias por consulta. Quem aplica a regra é o servidor.',
+      )
+      .optional(),
+    ate: z.iso
+      .date()
+      .describe(
+        'Fim do período (AAAA-MM-DD). Sem datas, o extrato cobre os últimos 30 dias; o período máximo é de 366 dias por consulta. Quem aplica a regra é o servidor.',
+      )
+      .optional(),
     canais: z
       .string()
       .min(1)

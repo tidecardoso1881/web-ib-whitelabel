@@ -230,6 +230,7 @@ export const rotasCoreV1 = [
     admin: false,
     parceiro: true,
     erros: [
+      'entrada_invalida',
       'nao_autenticado',
       'conta_inexistente',
       'lancamento_inexistente',

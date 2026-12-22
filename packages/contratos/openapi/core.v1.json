@@ -546,7 +546,8 @@
             "schema": {
               "type": "string",
               "format": "date",
-              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+              "description": "Início do período (AAAA-MM-DD). Sem datas, o extrato cobre os últimos 30 dias; o período máximo é de 366 dias por consulta. Quem aplica a regra é o servidor."
             }
           },
           {
@@ -557,7 +558,8 @@
             "schema": {
               "type": "string",
               "format": "date",
-              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+              "description": "Fim do período (AAAA-MM-DD). Sem datas, o extrato cobre os últimos 30 dias; o período máximo é de 366 dias por consulta. Quem aplica a regra é o servidor."
             }
           },
           {
@@ -876,6 +878,33 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/LancamentoExtratoCore"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "entrada_invalida: Confira os dados enviados.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["entrada_invalida"]
+                        }
+                      }
+                    }
+                  ]
                 }
               }
             }
