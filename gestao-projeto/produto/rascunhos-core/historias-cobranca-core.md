@@ -722,7 +722,7 @@ Nenhuma história **duplica** outra: onde o SDD-07 já escreve a regra (CB-nn), 
 
 Saíram da lista de perguntas abertas (a numeração da seção 5.2 foi mantida, por causa das remissões nas histórias):
 
-- **Antiga pergunta 1 (Núclea real) → decidida (item 8):** abrir a homologação com a Núclea. Vale em CC-19 (RN-CC19-04) e no quadro 0.1. O serviço mockado que simula a Núclea é proposta do Tide, **a decidir** em cartão próprio; o modelo de acesso (participante direto ou banco participante) segue sem decisão.
+- **Antiga pergunta 1 (Núclea real) → decidida em parte (item 8):** abrir a homologação com a Núclea. Vale em CC-19 (RN-CC19-04) e no quadro 0.1. O serviço mockado que simula a Núclea é proposta do Tide, **a decidir** em cartão próprio; o modelo de acesso (participante direto ou banco participante) segue sem decisão.
 - **Antiga pergunta 2 (híbrido e Pix) → decidida (item 8):** 01/02/2027 é a data de risco; conferência na fonte no quadro 0.3 (fonte oficial só indica 01/02/2027; 01/07/2027 não achada, **verificar** no texto da Res. BCB 587/2026). O híbrido segue fora do escopo desta versão (depende do SDD-05).
 - **Antiga pergunta 9, parte da PJ → decidida (item 9):** protesto e negativação só pessoa física no início (CC-10, RN-CC10-06, critérios 7 e 8). Resta a parte de prazo mínimo e custas.
 - **Antiga pergunta 10, parte de quem define → decidida (item 10):** o parceiro define a tarifa de cobrança; o banco define só o piso (CC-13, RN-CC13-05, critérios 7 e 8). Restam: emissão grátis × tarifa só na liquidação e o valor do piso.
@@ -734,7 +734,25 @@ Resumo; o detalhe e a fonte de cada uma estão nas histórias. Os números 2 e 1
 
 **1.** **Modelo de acesso à Núclea:** participante direto ou banco participante? O Tide decidiu abrir a homologação (item 8), mas não este ponto. _Recomendo_ banco participante no início, pelo menor custo e prazo, e rever o participante direto quando o volume justificar; confirmar com a Núclea (**verificar**) (CC-19, RN-CC19-04).
 
-**3.** **Pagamento fora do esperado:** aceitar a menor, a maior ou após o vencimento, e quem decide o "pago após baixa"? _Recomendo_ creditar o que foi pago em boleto aberto ou cancelado, nunca creditar duplicado, sempre abrir pendência, e permitir parcial por cedente depois (D-09, A-08, D7-02). 4. **Vencimento em dia não útil e feriado:** rejeitar ou aceitar e pagar no dia útil seguinte? _Recomendo_ aceitar e prorrogar sem encargo, como o mercado, com feriado nacional na base e aviso (não bloqueio) de feriado local; isso altera RC-07 e CB-06 (D-03, A-03, D7-04). 5. **Juros:** base de 30 ou 365 dias e arredondamento? _Recomendo_ 30 dias e arredondar cada encargo, e confirmar na homologação com a Núclea (A-09). 6. **Alçada:** quem aprova protesto e negativação e se **cancelar** acima de um valor exige aprovação? _Recomendo_ manter a política atual (Operador sempre, Master acima da alçada) e exigir aprovação para cancelar acima de um teto por parceiro (D-04, A-21, D7-14, D7-17). 7. **Boleto recusado:** guardar com situação `recusado` (como o SDD) ou "não nasce" (RC-12)? _Recomendo_ guardar, fora da lista padrão, pois o nosso número já foi gasto e nada se apaga; o custo é criar `em-registro` e `recusado` no status do portal (D7-19). 8. **Trocar cedente:** manter ou gerar nosso número novo? _Recomendo_ gerar novo no destino, que é o que o portal faz e o par (cedente, número) precisa continuar único (D-06, D7-06). 9. **Prazo e custas do protesto:** qual o prazo mínimo após o vencimento e as custas? _Recomendo_ fechar com o convênio (A-11, A-12). (PJ: decidido, só pessoa física no início.) 10. **Tarifa:** a emissão é grátis com tarifa só na liquidação, e qual o piso do banco? _Recomendo_ emissão grátis e tarifa na liquidação (D-10, A-16). (Quem define: decidido, parceiro define e banco fixa o piso.) 11. **Retenção:** por quanto tempo guardar boletos e o CPF/CNPJ do pagador do link? _Recomendo_ o prazo de guarda fiscal e contábil do banco, a confirmar com compliance, e do link só o necessário (D-08). 12. **O que fica para depois:** confirmar que planilha, CNAB, perfis de cobrança, lembretes, instruções "conceder desconto" e "alterar encargos" (D7-18), cartão no link e antecipação de recebíveis ficam fora desta lista de histórias. _Recomendo_ confirmar; cada um segue nas fontes e ganha história própria quando for liberado.
+**3.** **Pagamento fora do esperado:** aceitar a menor, a maior ou após o vencimento, e quem decide o "pago após baixa"? _Recomendo_ creditar o que foi pago em boleto aberto ou cancelado, nunca creditar duplicado, sempre abrir pendência, e permitir parcial por cedente depois (D-09, A-08, D7-02).
+
+**4.** **Vencimento em dia não útil e feriado:** rejeitar ou aceitar e pagar no dia útil seguinte? _Recomendo_ aceitar e prorrogar sem encargo, como o mercado, com feriado nacional na base e aviso (não bloqueio) de feriado local; isso altera RC-07 e CB-06 (D-03, A-03, D7-04).
+
+**5.** **Juros:** base de 30 ou 365 dias e arredondamento? _Recomendo_ 30 dias e arredondar cada encargo, e confirmar na homologação com a Núclea (A-09).
+
+**6.** **Alçada:** quem aprova protesto e negativação e se **cancelar** acima de um valor exige aprovação? _Recomendo_ manter a política atual (Operador sempre, Master acima da alçada) e exigir aprovação para cancelar acima de um teto por parceiro (D-04, A-21, D7-14, D7-17).
+
+**7.** **Boleto recusado:** guardar com situação `recusado` (como o SDD) ou "não nasce" (RC-12)? _Recomendo_ guardar, fora da lista padrão, pois o nosso número já foi gasto e nada se apaga; o custo é criar `em-registro` e `recusado` no status do portal (D7-19).
+
+**8.** **Trocar cedente:** manter ou gerar nosso número novo? _Recomendo_ gerar novo no destino, que é o que o portal faz e o par (cedente, número) precisa continuar único (D-06, D7-06).
+
+**9.** **Prazo e custas do protesto:** qual o prazo mínimo após o vencimento e as custas? _Recomendo_ fechar com o convênio (A-11, A-12). (PJ: decidido, só pessoa física no início.)
+
+**10.** **Tarifa:** a emissão é grátis com tarifa só na liquidação, e qual o piso do banco? _Recomendo_ emissão grátis e tarifa na liquidação (D-10, A-16). (Quem define: decidido, parceiro define e banco fixa o piso.)
+
+**11.** **Retenção:** por quanto tempo guardar boletos e o CPF/CNPJ do pagador do link? _Recomendo_ o prazo de guarda fiscal e contábil do banco, a confirmar com compliance, e do link só o necessário (D-08).
+
+**12.** **O que fica para depois:** confirmar que planilha, CNAB, perfis de cobrança, lembretes, instruções "conceder desconto" e "alterar encargos" (D7-18), cartão no link e antecipação de recebíveis ficam fora desta lista de histórias. _Recomendo_ confirmar; cada um segue nas fontes e ganha história própria quando for liberado.
 
 **14.** **Para o arquiteto, sem custo ao Tide:** como a conciliação evita pendência duplicada da mesma diferença (CC-15, critério 5)? _Recomendo_ registrar a regra no SDD-07.
 
