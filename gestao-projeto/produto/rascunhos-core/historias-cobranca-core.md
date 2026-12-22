@@ -23,24 +23,40 @@
 
 **Relação com o que existe.** Cada história traz **Relação**: **completa** (acrescenta o que falta a algo existente), **corrige** (muda o que está escrito) ou **cria** (não havia). Corrigir aqui significa só **propor** a correção: nenhum documento existente foi alterado.
 
-**Norma e data.** Normas e manuais citados (Circular Bacen 3.598/2012 e alterações, Res. BCB 443/2024 e 587/2026, Regulamento do Pix art. 11-AA, Núclea, Febraban, Lei 9.492/1997, CDC, Súmula 359 STJ, LGPD) foram consultados em **18 e 19/12/2026** por P51 e P94, sempre por fonte secundária onde está dito. **Não houve nova consulta em 22/12**, e o site e os manuais da Núclea não são acessíveis sem ser participante. Por isso toda regra que depende deles continua **"verificar"** (RC/A-01). Nenhum artigo, prazo ou valor regulatório foi acrescentado aqui.
+**Norma e data.** Normas e manuais citados (Circular Bacen 3.598/2012 e alterações, Res. BCB 443/2024 e 587/2026, Regulamento do Pix art. 11-AA, Núclea, Febraban, Lei 9.492/1997, CDC, Súmula 359 STJ, LGPD) foram consultados em **18 e 19/12/2026** por P51 e P94, sempre por fonte secundária onde está dito. **Em 22/12/2026 (P162)** foram conferidas na web, em fonte oficial (bcb.gov.br, normativos.bcb.gov.br, planalto.gov.br), a Circular 3.598/2012, a Res. BCB 443/2024, a Res. BCB 587/2026, a Lei 9.492/1997 e a Circular BCB 3.978/2020: ver o quadro 0.3. O site e os manuais da Núclea não são acessíveis sem ser participante, e o texto integral de artigos não foi relido: toda regra que depende deles continua **"verificar"** (RC/A-01). Nenhum artigo, prazo ou valor regulatório foi acrescentado aqui.
+
+**Decisões do Tide de 22/12/2026** (comunicacao/23, itens 8 a 11) já estão incorporadas nas histórias CC-10, CC-13, CC-19 e nos requisitos não funcionais; o resumo está na seção 5.
 
 **Decisões fechadas, não reabertas.** Fluxo B na abertura PJ (conta só nasce depois da aprovação do pedido) e agendamento sem reserva. P136 é referência de produto e não muda o escopo do P147. **Efeito na cobrança:** a emissão exige conta `ativa` (CB-13); sob o Fluxo B isso só acontece depois da aprovação do pedido de abertura, então nenhuma história aqui cria cedente nem emite boleto para conta ainda não aprovada. Agendamento sem reserva não toca a cobrança.
 
 ### 0.1 Simulação × integração real
 
-| Parte                                | Nesta versão (planejada)                                               | Depende de integração real e fica pendente                                      |
-| ------------------------------------ | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| Registro do boleto                   | Registradora **simulada** atrás de uma porta trocável (SDD-07 4.6)     | Núclea (Base Centralizada): manual, homologação, códigos de recusa (A-01, A-05) |
-| Baixa efetiva (pagamento)            | Só por **simulação de pagamento** em ambiente `demo` (CB-48)           | Arquivo/mensagem de baixa da Núclea e liquidação por compensação (A-13, A-15)   |
-| Baixa operacional e seu cancelamento | Cancelar grava baixa operacional interna; sem prazo D+2 nem decurso    | Regras de D+2 úteis, decurso de prazo, códigos (A-13)                           |
-| Campo livre e nosso número           | Formato de simulação (CB-03); 10 dígitos                               | Formato do convênio com o banco (A-04)                                          |
-| Protesto e negativação               | Só estado e evento; a "simulada" marca protestado/negativado no aceite | Cartório/instituto de protesto e bureau (A-11, A-12); aviso prévio é do bureau  |
-| Conciliação                          | Só o lado interno (boleto pago × operação)                             | Arquivo da Núclea (A-17)                                                        |
-| Boleto híbrido, Pix, cartão no link  | Fora (Pix é do SDD-05; cartão recusado)                                | Res. BCB 587/2026 (vigência a confirmar), SDD-05, adquirente (A-19, A-20)       |
-| CNAB 240/400, planilha               | Fora; chamariam a mesma função de emissão                              | Layout e versão do banco (A-18)                                                 |
+| Parte                                | Nesta versão (planejada)                                                                       | Depende de integração real e fica pendente                                                       |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Registro do boleto                   | Registradora **simulada** atrás de uma porta trocável (SDD-07 4.6)                             | Núclea (Base Centralizada): manual, homologação, códigos de recusa (A-01, A-05)                  |
+| Baixa efetiva (pagamento)            | Só por **simulação de pagamento** em ambiente `demo` (CB-48)                                   | Arquivo/mensagem de baixa da Núclea e liquidação por compensação (A-13, A-15)                    |
+| Baixa operacional e seu cancelamento | Cancelar grava baixa operacional interna; sem prazo D+2 nem decurso                            | Regras de D+2 úteis, decurso de prazo, códigos (A-13)                                            |
+| Campo livre e nosso número           | Formato de simulação (CB-03); 10 dígitos                                                       | Formato do convênio com o banco (A-04)                                                           |
+| Protesto e negativação               | Só pagador **pessoa física** (decisão 22/12); só estado e evento; a "simulada" marca no aceite | Cartório/instituto de protesto e bureau (A-11, A-12); aviso prévio é do bureau                   |
+| Conciliação                          | Só o lado interno (boleto pago × operação)                                                     | Arquivo da Núclea (A-17)                                                                         |
+| Boleto híbrido, Pix, cartão no link  | Fora (Pix é do SDD-05; cartão recusado)                                                        | Res. BCB 587/2026 (vigência 01/02/2027, data de risco, ver 0.3), SDD-05, adquirente (A-19, A-20) |
+| CNAB 240/400, planilha               | Fora; chamariam a mesma função de emissão                                                      | Layout e versão do banco (A-18)                                                                  |
 
-**Consequência declarada:** sem a Núclea real o boleto **não circula de verdade** entre bancos. Este conjunto de histórias entrega o comportamento do Core com registradora simulada. Ver história CC-19 e a pergunta 1.
+**Consequência declarada:** sem a Núclea real o boleto **não circula de verdade** entre bancos. Este conjunto de histórias entrega o comportamento do Core com registradora simulada. **Decisão do Tide, 22/12:** abrir o processo de homologação com a Núclea. Ver história CC-19.
+
+### 0.3 Normas conferidas na fonte oficial (consulta de 22/12/2026)
+
+A conferência usou busca na web restrita aos sites oficiais; o resultado traz título, data e resumo, **não o texto integral dos artigos**. Onde o artigo não foi lido, está **"verificar"**.
+
+| Norma                                        | Conferido                                                                                                                                                                                                             | Trecho/uso nesta história                                                                                                                                                                                       | Situação                                                                                                                                                                                                      | Link                                                                                                                                                                                                               |
+| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Circular Bacen 3.598, de 6/6/2012            | Número e data confirmados. Cria o boleto de pagamento (substitui o bloqueto de cobrança); liquidação de boleto a partir de R$ 250.000 pelo STR no mesmo dia; alterada pelas Circ. 3.656/2013 e 3.956/2019.            | Base do boleto de pagamento (RC-02, CC-05). Artigos exatos: **verificar**.                                                                                                                                      | O Voto 221/2024-BCB a lista entre normas a revogar pela nova regulação do boleto: se está **revogada ou substituída pela Res. BCB 443/2024, verificar** no normativo consolidado antes de citar como vigente. | [Circ. 3.598](https://normativos.bcb.gov.br/Lists/Normativos/Attachments/49169/Circ_3598_v3_P.pdf); [Voto 221/2024](https://normativos.bcb.gov.br/Votos/BCB/2024221/Voto_do_BC_221_2024.pdf)                       |
+| Res. BCB 443, de 12/12/2024 (DOU 16/12/2024) | Número e data confirmados pelo Voto 221/2024. Disciplina o arranjo de pagamento do boleto: espécies, emissão, apresentação e liquidação; cria o boleto de cobrança dinâmico (hipótese a validar no texto).            | Base do arranjo de boleto (CC-05, CC-13, CC-19). Artigos exatos e alterações (inclusive prorrogação do prazo da convenção, proposta no Voto 44/2025): **verificar**. O texto da resolução em si não foi aberto. | Vigente; consolidado a conferir.                                                                                                                                                                              | [Voto 221/2024](https://normativos.bcb.gov.br/Votos/BCB/2024221/Voto_do_BC_221_2024.pdf); [Voto 44/2025](https://normativos.bcb.gov.br/Votos/BCB/202544/Voto_do_BC_44_2025.pdf)                                    |
+| Res. BCB 587, de 18/9/2026                   | Confirmada como a resolução que consolida as mudanças do Pix e traz a **cobrança híbrida** (boleto com código de barras e QR Code Pix; paga por um meio, o outro é recusado/cancelado, § 7º segundo o Voto 105/2026). | Boleto híbrido (fora do escopo desta versão, SDD-05). Número do artigo: **verificar**. Não confundir com a Res. BCB 587 de 31/01/2025 (Open Finance).                                                           | Ver vigência abaixo.                                                                                                                                                                                          | [Voto 105/2026](https://normativos.bcb.gov.br/Votos/BCB/2026105/Voto_do_BC_105_2026.pdf); [Fórum Pix, 26/11/2026](https://bcb.gov.br/content/estabilidadefinanceira/pix/Forum_Pix_Plenaria/20261126-Forum_Pix.pdf) |
+| Lei 9.492, de 10/9/1997                      | Texto oficial no Planalto; define protesto e disciplina os serviços notariais; alterada (Lei 12.767/2012, Lei 14.711/2023).                                                                                           | Protesto (CC-10, RN-CC10-04). Artigo por artigo: **verificar**.                                                                                                                                                 | Vigente.                                                                                                                                                                                                      | [Lei 9.492](https://www.planalto.gov.br/ccivil_03/leis/l9492.htm)                                                                                                                                                  |
+| Circular BCB 3.978, de 23/1/2020             | Confirmada como a norma de PLD/FT das instituições autorizadas (política, procedimentos, monitoramento, prazo de até 45 dias de análise). Há voto de 22/9/2026 propondo ajustes, publicação **não confirmada**.       | Contexto de PLD/FT (monitoramento de operações de cobrança); não cria regra própria nas histórias. Artigos: **verificar**.                                                                                      | Vigente, com alterações; consolidado a conferir.                                                                                                                                                              | [Circ. 3.978](https://normativos.bcb.gov.br/Lists/Normativos/Attachments/50905/Circ_3978_v6_P.pdf); [Voto 107/2026](https://normativos.bcb.gov.br/Votos/BCB/2026107/Voto_do_BC_107_2026.pdf)                       |
+
+**Vigência do boleto híbrido com Pix.** A fonte oficial encontrada (slide "Cobrança Híbrida" do Fórum Pix do Bacen, arquivo de 26/11/2026, bcb.gov.br) indica **01/02/2027**. **Não foi encontrada fonte oficial que indique 01/07/2027**; essa data só aparecia em uma fonte secundária (RC/A-19), que não foi confirmada. Fica: **01/02/2027 como data de risco** (decisão do Tide, 22/12), com **"verificar"** no texto publicado da Res. BCB 587/2026 antes de qualquer compromisso de prazo. Consulta de 22/12/2026.
 
 ### 0.2 Mapa das histórias
 
@@ -369,6 +385,7 @@ Convenção dos critérios: **D**ado / **Q**uando / **E**ntão. "Sucesso" e "Rec
 - **RN-CC10-03.** Boleto protestado só é baixado por pagamento (com custas) ou por cancelamento do protesto (RC-25, **verificar**); nesta versão, ver D7-14.
 - **RN-CC10-04.** Protesto segue a Lei 9.492/1997 e a lei da UF; negativação exige aviso prévio ao pagador (CDC art. 43 §2º, Súmula 359 do STJ, para consumidor). **Verificar** (não relido no texto). Na simulação, o Core só marca `protestado` ou `negativado` no aceite e **não** faz o aviso prévio, que é do bureau real (D7-02).
 - **RN-CC10-05.** Protesto e negativação são ações próprias de permissão e, quando a política pedir, de aprovação (RC-44; CC-11).
+- **RN-CC10-06.** _(Decisão do Tide, 22/12.)_ No início, protesto e negativação valem **só para pagador pessoa física** (CPF). Boleto cujo pagador é pessoa jurídica (CNPJ) é recusado nas duas ações com `422 acao_indisponivel`; a liberação para PJ é decisão futura do Tide, depois de parecer jurídico. O erro não ecoa o documento do pagador.
 
 **Critérios.**
 
@@ -378,10 +395,12 @@ Convenção dos critérios: **D**ado / **Q**uando / **E**ntão. "Sucesso" e "Rec
 4. _Sucesso._ **D** boleto vencido e negativado que é pago; **Q** a baixa chega; **E** o boleto vira `pago` (liquidação, CC-13); o pedido de retirada da negativação é da integração real (pendente).
 5. _Recusa._ **D** boleto `cancelado` ou `pago`; **Q** pede protestar; **E** `422 acao_indisponivel`.
 6. _Recusa._ **D** usuário sem `cobranca.gestao.incluir`; **Q** pede protestar; **E** `403 sem_permissao`.
+7. _Sucesso (PF)._ **D** boleto vencido há 7 dias cujo pagador é pessoa física (Marina Duarte, CPF); **Q** pede protestar ou negativar; **E** segue os critérios 1 e 3.
+8. _Recusa (PJ)._ **D** boleto vencido há 7 dias cujo pagador é pessoa jurídica (Nova Rota Transportes, CNPJ); **Q** pede protestar ou negativar; **E** `422 acao_indisponivel`, nada muda no boleto e a tentativa fica no histórico.
 
 **Dependências para começar.** CC-05, CC-09/CC-11. **Para aceitar.** Prazo de protesto vindo da configuração do parceiro, não fixo no código. **Pendente de integração real:** convênio e custas do protesto (A-11); bureau, prazo de aviso e retirada em até 5 dias úteis após o pagamento (A-12, **verificar**).
 
-**Decisões pendentes.** D-05/A-12 (negativação de pagador PJ): **recomendo** liberar só para pessoa física no início e PJ após parecer jurídico. A-11 (prazo mínimo após o vencimento e custas): sem decisão, pendente. **Pergunta 9.**
+**Decisões do Tide (22/12).** D-05/A-12: protesto e negativação **só para pessoa física** no início (RN-CC10-06); PJ depois de parecer jurídico. **Pendente:** A-11 (prazo mínimo após o vencimento e custas): sem decisão, fica com o convênio; **pergunta 9** (só a parte de prazo e custas).
 
 ---
 
@@ -452,7 +471,7 @@ Convenção dos critérios: **D**ado / **Q**uando / **E**ntão. "Sucesso" e "Rec
 - **RN-CC13-02.** A baixa localiza o boleto pelo par (cedente, nosso número) ou pelo código de barras, em **qualquer versão** de registro (CB-40, CB-47).
 - **RN-CC13-03.** A baixa é **idempotente** por (parceiro, origem, id externo): a mesma baixa recebida duas vezes é processada uma vez (CB-40).
 - **RN-CC13-04.** Boleto `aberto`: credita-se o **valor pago** (não o esperado) em partidas dobradas contra a conta interna de cobrança do parceiro; lançamento do canal Cobrança, tipo "Boleto compensado", com o pagador como contraparte e a descrição "Boleto <nosso número>" (RC-34, CB-41).
-- **RN-CC13-05.** A tarifa de cobrança sai em lançamento **separado** (duas linhas no extrato) (RC-34, CB-41). Valor e quem define: A-16.
+- **RN-CC13-05.** A tarifa de cobrança sai em lançamento **separado** (duas linhas no extrato) (RC-34, CB-41). _(Decisão do Tide, 22/12.)_ **O parceiro define o valor da tarifa de cobrança por serviço; o banco define só o piso.** O Core recusa configurar tarifa abaixo do piso do banco. Não há valor fixo no Core.
 - **RN-CC13-06.** O boleto passa a `pago` com data, valor pago e a baixa que o encerrou; evento `pago` (CB-41).
 - **RN-CC13-07.** O valor esperado é o da **versão vigente** na data do pagamento; pagar pela linha de versão antiga vale como pagamento (CB-47).
 - **RN-CC13-08.** Se o boleto veio de link, aplica-se também CC-17.
@@ -468,12 +487,14 @@ Convenção dos critérios: **D**ado / **Q**uando / **E**ntão. "Sucesso" e "Rec
 4. _Recusa._ **D** boleto em `em_registro` ou `recusado`, ou baixa de boleto desconhecido; **Q** baixa real chega; **E** não credita e abre pendência `baixa_sem_boleto` (CC-14).
 5. _Recusa._ **D** valor pago que estoura o limite seguro de inteiros; **Q** chega; **E** `422 saldo_invalido` e pendência.
 6. _Recusa (consistência)._ **D** falha após creditar e antes de marcar `pago`; **Q** a transação termina; **E** nada fica pela metade: ou tudo é gravado ou nada.
+7. _Sucesso (tarifa)._ **D** tarifa de liquidação do parceiro Atlas configurada acima do piso do banco; **Q** a baixa é liquidada; **E** a tarifa lançada é a do parceiro, em linha separada.
+8. _Recusa (piso)._ **D** o parceiro tenta configurar tarifa de cobrança abaixo do piso do banco; **Q** salva; **E** recusado, sem alterar a tarifa vigente. (Rota e código de erro: a definir pelo arquiteto; não inventados aqui.)
 
 **Dependências para começar.** CC-05, CC-06; SDD-00 (partidas dobradas, contas internas) e SDD-03 (`registrarUso` e cobrador de tarifas). **Para aceitar.** Teste de duas baixas simultâneas do mesmo boleto; teste de saldo da conta interna.
 
 **Pendente de integração real.** A fonte da baixa efetiva é a Núclea (arquivo ou mensagem, leiaute MAPX, RC-29, A-01, A-13, A-15): nesta versão só chega por simulação (CC-16). O volume real pode exigir processamento em lote por conta (SDD-07 6.1, "gargalo").
 
-**Decisões pendentes.** A-15 (data de crédito por canal) e A-16 (tarifa e quem a define): **recomendo** que o parceiro defina a tarifa por serviço e o banco fixe só o piso, e sugiro emissão grátis e tarifa na liquidação (D-10). **Pergunta 10.**
+**Decisões do Tide (22/12).** A-16: o parceiro define a tarifa por serviço e o banco fixa só o piso (RN-CC13-05). **Pendente:** A-15 (data de crédito por canal); e se a emissão é grátis com tarifa só na liquidação (D-10, sugestão do PO, **não decidida**) e o valor do piso: **pergunta 10**.
 
 ---
 
@@ -532,7 +553,7 @@ Convenção dos critérios: **D**ado / **Q**uando / **E**ntão. "Sucesso" e "Rec
 
 **Dependências para começar.** CC-13, CC-14. **Para aceitar.** Teste com divergência injetada. **Pendente de integração real:** arquivo, horário e leiaute da Núclea (A-17).
 
-**Decisões pendentes.** A-17: sem decisão, pendente; **recomendo** definir na homologação com a Núclea. O critério 5 é pergunta ao arquiteto (sem custo ao Tide; vai junto da pergunta 1).
+**Decisões pendentes.** A-17: sem decisão, pendente; **recomendo** definir na homologação com a Núclea. O critério 5 é pergunta ao arquiteto (sem custo ao Tide; pergunta 14).
 
 ---
 
@@ -638,6 +659,7 @@ Convenção dos critérios: **D**ado / **Q**uando / **E**ntão. "Sucesso" e "Rec
 - **RN-CC19-01.** Todo boleto é registrado na base centralizada antes de circular (RC-02).
 - **RN-CC19-02.** Baixa operacional e baixa efetiva são mensagens distintas; há cancelamento da baixa operacional (D+2 úteis) e decurso de prazo (RC-28, RC-29). Fonte: material secundário hospedado por terceiros; manual vigente a obter.
 - **RN-CC19-03.** A troca da registradora simulada pela real **não pode mudar** as histórias CC-03 a CC-17 (porta trocável, SDD-07 4.6).
+- **RN-CC19-04.** _(Decisão do Tide, 22/12.)_ **Abrir o processo de homologação com a Núclea**, em paralelo ao desenvolvimento. Vigência do boleto híbrido com Pix: **01/02/2027 como data de risco** (quadro 0.3; confirmar no texto da Res. BCB 587/2026). O Tide também propôs um **serviço mockado que simula a Núclea**; **a decidir** em cartão próprio (não é criado por estas histórias; a registradora simulada de CC-05 já é a porta onde ele entraria).
 
 **Critérios (aceite futuro, só valem quando a integração for liberada).**
 
@@ -646,7 +668,7 @@ Convenção dos critérios: **D**ado / **Q**uando / **E**ntão. "Sucesso" e "Rec
 3. **D** baixa efetiva real; **Q** o arquivo ou mensagem chega; **E** a liquidação (CC-13) ocorre sem alterar o contrato do Core, com a conciliação (CC-15) comparando com a lista da Núclea.
 4. _Recusa._ **D** acesso não concedido ou manual não obtido; **Q** alguém tenta liberar a integração; **E** continua a simulada e as regras "verificar" permanecem assim.
 
-**Dependências para começar.** Decisão do Tide (pergunta 1); acesso como participante ou parceria com banco participante; manual vigente. **Para aceitar.** Homologação da Núclea. **Decisões pendentes.** Pergunta 1.
+**Dependências para começar.** Início do processo de homologação (decidido pelo Tide em 22/12); acesso como participante ou parceria com banco participante; manual vigente. **Para aceitar.** Homologação da Núclea. **Decisões pendentes.** Só o serviço mockado da Núclea (cartão a decidir) e o modelo de acesso (participante direto ou banco participante), que o Tide não definiu.
 
 ---
 
@@ -656,7 +678,7 @@ Convenção dos critérios: **D**ado / **Q**uando / **E**ntão. "Sucesso" e "Rec
 - **Consistência:** emissão tudo ou nada; liquidação em transação única com contas travadas em ordem fixa; idempotência em toda escrita (SDD-07 6).
 - **Segurança:** isolamento por parceiro e conta (CC-18); documento do pagador fora de log e trilha.
 - **Auditoria:** histórico imutável por boleto; trilha de toda ação e de toda tentativa negada.
-- **Desempenho e capacidade:** sem meta numérica definida nas fontes. **Pergunta 13.** O SDD-07 só diz que o volume atual é baixo e que a Núclea real pode trazer milhares de baixas por dia (6.1).
+- **Desempenho e capacidade:** **sem meta numérica agora** (decisão do Tide, 22/12); nenhum critério de aceite desta versão cita tempo ou volume. O SDD-07 só diz que o volume atual é baixo e que a Núclea real pode trazer milhares de baixas por dia (6.1).
 - **Disponibilidade da registradora:** o Core tolera indisponibilidade com nova tentativa e alerta em 24 h (CC-05).
 
 ## 3. Dados de exemplo (inventados)
@@ -681,7 +703,7 @@ Convenção dos critérios: **D**ado / **Q**uando / **E**ntão. "Sucesso" e "Rec
 | CC-07 | completa | responde A-14: Core deriva o status                                                         |
 | CC-08 | completa | cancelamento em lote e sem aprovação (CB-31, D7-14)                                         |
 | CC-09 | corrige  | RC-22 (abatimento só em vencido) e RC-23 (nosso número novo na troca de cedente)            |
-| CC-10 | completa | prazos mínimos e estados de protesto e negativação (simulação)                              |
+| CC-10 | completa | prazos mínimos e estados de protesto e negativação (simulação); só pagador PF (22/12)       |
 | CC-11 | completa | política de alçada em função única; depende do SDD-04                                       |
 | CC-12 | completa | CB-27 e matriz 5.5                                                                          |
 | CC-13 | completa | liquidação com partidas dobradas e tarifa separada; substitui o `compensar` simples de hoje |
@@ -694,24 +716,33 @@ Convenção dos critérios: **D**ado / **Q**uando / **E**ntão. "Sucesso" e "Rec
 
 Nenhuma história **duplica** outra: onde o SDD-07 já escreve a regra (CB-nn), a história a referencia e reúne os critérios de aceite que o SDD espalha em 9 (casos de teste TC-nn).
 
-## 5. Perguntas abertas ao Tide, cada uma com recomendação
+## 5. Decisões do Tide, 22/12/2026, e perguntas abertas
 
-Resumo; o detalhe e a fonte de cada uma estão nas histórias.
+### 5.1 Decisões do Tide, 22/12/2026 (comunicacao/23)
 
-1. **Núclea real:** quando contratar o acesso como participante (ou parceria com banco participante)? _Recomendo_ abrir já o processo de homologação, em paralelo ao desenvolvimento, porque é o caminho mais longo e, sem ele, o boleto não circula de verdade (D-01, D7-01).
-2. **Híbrido e Pix:** o banco oferecerá o boleto com QR Code Pix (Res. BCB 587/2026), e qual é a vigência (01/02/2027 na maioria das fontes, 01/07/2027 em uma)? _Recomendo_ tratar 01/02/2027 como data de risco, confirmar no texto oficial e oferecer logo no início, mas só depois do SDD-05 (D-02, A-19).
+Saíram da lista de perguntas abertas (a numeração da seção 5.2 foi mantida, por causa das remissões nas histórias):
+
+- **Antiga pergunta 1 (Núclea real) → decidida (item 8):** abrir a homologação com a Núclea. Vale em CC-19 (RN-CC19-04) e no quadro 0.1. O serviço mockado que simula a Núclea é proposta do Tide, **a decidir** em cartão próprio; o modelo de acesso (participante direto ou banco participante) segue sem decisão.
+- **Antiga pergunta 2 (híbrido e Pix) → decidida (item 8):** 01/02/2027 é a data de risco; conferência na fonte no quadro 0.3 (fonte oficial só indica 01/02/2027; 01/07/2027 não achada, **verificar** no texto da Res. BCB 587/2026). O híbrido segue fora do escopo desta versão (depende do SDD-05).
+- **Antiga pergunta 9, parte da PJ → decidida (item 9):** protesto e negativação só pessoa física no início (CC-10, RN-CC10-06, critérios 7 e 8). Resta a parte de prazo mínimo e custas.
+- **Antiga pergunta 10, parte de quem define → decidida (item 10):** o parceiro define a tarifa de cobrança; o banco define só o piso (CC-13, RN-CC13-05, critérios 7 e 8). Restam: emissão grátis × tarifa só na liquidação e o valor do piso.
+- **Antiga pergunta 13 (desempenho) → decidida (item 11):** sem meta de desempenho agora (seção 2).
+
+### 5.2 Perguntas abertas ao Tide, cada uma com recomendação
+
+Resumo; o detalhe e a fonte de cada uma estão nas histórias. Números 1, 2 e 13 foram resolvidos acima.
+
 3. **Pagamento fora do esperado:** aceitar a menor, a maior ou após o vencimento, e quem decide o "pago após baixa"? _Recomendo_ creditar o que foi pago em boleto aberto ou cancelado, nunca creditar duplicado, sempre abrir pendência, e permitir parcial por cedente depois (D-09, A-08, D7-02).
 4. **Vencimento em dia não útil e feriado:** rejeitar ou aceitar e pagar no dia útil seguinte? _Recomendo_ aceitar e prorrogar sem encargo, como o mercado, com feriado nacional na base e aviso (não bloqueio) de feriado local; isso altera RC-07 e CB-06 (D-03, A-03, D7-04).
 5. **Juros:** base de 30 ou 365 dias e arredondamento? _Recomendo_ 30 dias e arredondar cada encargo, e confirmar na homologação com a Núclea (A-09).
 6. **Alçada:** quem aprova protesto e negativação e se **cancelar** acima de um valor exige aprovação? _Recomendo_ manter a política atual (Operador sempre, Master acima da alçada) e exigir aprovação para cancelar acima de um teto por parceiro (D-04, A-21, D7-14, D7-17).
 7. **Boleto recusado:** guardar com situação `recusado` (como o SDD) ou "não nasce" (RC-12)? _Recomendo_ guardar, fora da lista padrão, pois o nosso número já foi gasto e nada se apaga; o custo é criar `em-registro` e `recusado` no status do portal (D7-19).
 8. **Trocar cedente:** manter ou gerar nosso número novo? _Recomendo_ gerar novo no destino, que é o que o portal faz e o par (cedente, número) precisa continuar único (D-06, D7-06).
-9. **Negativação:** vale para pagador PJ, e qual o prazo mínimo e as custas do protesto? _Recomendo_ só pessoa física no início, PJ após parecer jurídico, e fechar prazo e custas com o convênio (D-05, A-11, A-12).
-10. **Tarifa:** emissão e liquidação, quem define e valor? _Recomendo_ que o parceiro defina por serviço, o banco fixe só o piso, com emissão grátis e tarifa na liquidação (D-10, A-16).
+9. **Prazo e custas do protesto:** qual o prazo mínimo após o vencimento e as custas? _Recomendo_ fechar com o convênio (A-11, A-12). (PJ: decidido, só pessoa física no início.)
+10. **Tarifa:** a emissão é grátis com tarifa só na liquidação, e qual o piso do banco? _Recomendo_ emissão grátis e tarifa na liquidação (D-10, A-16). (Quem define: decidido, parceiro define e banco fixa o piso.)
 11. **Retenção:** por quanto tempo guardar boletos e o CPF/CNPJ do pagador do link? _Recomendo_ o prazo de guarda fiscal e contábil do banco, a confirmar com compliance, e do link só o necessário (D-08).
 12. **O que fica para depois:** confirmar que planilha, CNAB, perfis de cobrança, lembretes, instruções "conceder desconto" e "alterar encargos" (D7-18), cartão no link e antecipação de recebíveis ficam fora desta lista de histórias. _Recomendo_ confirmar; cada um segue nas fontes e ganha história própria quando for liberado.
-13. **Desempenho:** há meta de volume (boletos por dia, baixas por dia, tempo de resposta)? _Recomendo_ o PO dimensionar com o primeiro parceiro antes da homologação da Núclea; hoje não há número em fonte nenhuma.
-14. **Para o arquiteto, sem custo ao Tide:** como a conciliação evita pendência duplicada da mesma diferença (CC-15, critério 5)? _Recomendo_ registrar a regra no SDD-07.
+13. **Para o arquiteto, sem custo ao Tide:** como a conciliação evita pendência duplicada da mesma diferença (CC-15, critério 5)? _Recomendo_ registrar a regra no SDD-07.
 
 ---
 
