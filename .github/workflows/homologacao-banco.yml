@@ -36,8 +36,10 @@ jobs:
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/develop'
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    # Ambiente protegido: o Tide aprova aqui antes de qualquer comando tocar no banco.
-    environment: homologacao
+    # Ambiente protegido: o Tide aprova aqui antes de qualquer comando que mude o schema ou os usuários do banco.
+    # `seed` só regrava a massa fictícia (sem dado real): usa o ambiente `homologacao-qa`, sem aprovador (decisão do Tide, 22/12),
+    # para que as rodadas de QA não dependam de clique. Os segredos são do repositório, valem nos dois ambientes.
+    environment: ${{ inputs.acao == 'seed' && 'homologacao-qa' || 'homologacao' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
