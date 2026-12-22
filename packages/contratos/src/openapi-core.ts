@@ -8,6 +8,19 @@ import {
   transferenciaCoreSchema,
 } from './core-contas.ts'
 import {
+  aberturaAceitaSchema,
+  aberturaContaSchema,
+  aprovacaoAberturaSchema,
+  empresaSchema,
+  habilitacaoSchema,
+  habilitarParceiroSchema,
+  liberacaoContaSchema,
+  novaEmpresaSchema,
+  novoMasterSchema,
+  pedidoContaSchema,
+  verificacaoEmpresaSchema,
+} from './core-empresa.ts'
+import {
   atorCoreSchema,
   cabecalhosCore,
   cabecalhosRespostaCore,
@@ -56,6 +69,17 @@ const componentes: [string, z.ZodType][] = [
   ['SementeCore', sementeCoreSchema],
   ['SaudeCore', saudeCoreSchema],
   ['DocumentoOpenApi', documentoOpenApiSchema],
+  ['Habilitacao', habilitacaoSchema],
+  ['HabilitarParceiro', habilitarParceiroSchema],
+  ['Empresa', empresaSchema],
+  ['NovaEmpresa', novaEmpresaSchema],
+  ['VerificacaoEmpresa', verificacaoEmpresaSchema],
+  ['AberturaConta', aberturaContaSchema],
+  ['AberturaAceita', aberturaAceitaSchema],
+  ['AprovacaoAbertura', aprovacaoAberturaSchema],
+  ['PedidoConta', pedidoContaSchema],
+  ['NovoMaster', novoMasterSchema],
+  ['LiberacaoConta', liberacaoContaSchema],
   ['ErroCore', erroCoreSchema],
 ]
 

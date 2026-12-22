@@ -11,9 +11,11 @@ import {
   periodoCoreSchema,
   transferenciaCoreSchema,
 } from './core-contas.ts'
+import { rotasJornadaEmpresa } from './core-empresa.ts'
 
 // Contratos da fundação do core (SDD-00, 4.3) e registro das rotas da v1 (4.2).
 export * from './core-comum.ts'
+export * from './core-empresa.ts'
 export {
   operacaoCoreSchema,
   tiposOperacaoCore,
@@ -71,7 +73,15 @@ export const filtroBoletosCoreSchema = z.strictObject({
   status: boletoCoreSchema.shape.status.optional(),
 })
 export const sementeCoreSchema = z.object({ restaurada: z.literal(true) })
-export const saudeCoreSchema = z.object({ ok: z.literal(true), banco: z.literal('ok') })
+export const saudeCoreSchema = z.object({
+  ok: z.literal(true),
+  banco: z.literal('ok'),
+  /** Commit publicado (7 primeiros caracteres), ou `null` se a hospedagem não informa. */
+  commit: z
+    .string()
+    .regex(/^[0-9a-f]{7}$/)
+    .nullable(),
+})
 export const documentoOpenApiSchema = z
   .looseObject({ openapi: z.string(), info: z.object({}).loose(), paths: z.object({}).loose() })
   .describe('Documento OpenAPI 3.1 do core, gerado a partir de rotasCoreV1.')
@@ -99,7 +109,6 @@ export const atorCoreSchema = z
   .max(160)
   .regex(/^(?:vinculo|operador):[A-Za-z0-9_.:-]+$/)
 export const canalCoreSchema = z.enum(canaisParceiro)
-export const motivoCoreSchema = z.string().min(1).max(500)
 
 export type RotaCore = {
   /** Método HTTP. Escrita é sempre POST na v1. */
@@ -365,6 +374,7 @@ export const rotasCoreV1 = [
     parceiro: false,
     erros: [],
   },
+  ...rotasJornadaEmpresa,
 ] as const satisfies readonly RotaCore[]
 
 export type IdRotaCore = (typeof rotasCoreV1)[number]['id']
