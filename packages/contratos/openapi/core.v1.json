@@ -2767,6 +2767,33 @@
               }
             }
           },
+          "409": {
+            "description": "chave_em_uso: Chave já usada em outra operação.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["chave_em_uso"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
           "500": {
             "description": "erro_interno: Falha ao acessar as contas.",
             "headers": {
@@ -2786,6 +2813,36 @@
                       "properties": {
                         "erro": {
                           "enum": ["erro_interno"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "tente_novamente: Serviço ocupado. Tente de novo em instantes.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/TenteDepois"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["tente_novamente"]
                         }
                       }
                     }
@@ -2940,6 +2997,33 @@
               }
             }
           },
+          "409": {
+            "description": "chave_em_uso: Chave já usada em outra operação.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["chave_em_uso"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
           "500": {
             "description": "erro_interno: Falha ao acessar as contas.",
             "headers": {
@@ -2959,6 +3043,36 @@
                       "properties": {
                         "erro": {
                           "enum": ["erro_interno"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "tente_novamente: Serviço ocupado. Tente de novo em instantes.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/TenteDepois"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["tente_novamente"]
                         }
                       }
                     }
@@ -3263,6 +3377,33 @@
               }
             }
           },
+          "409": {
+            "description": "chave_em_uso: Chave já usada em outra operação.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["chave_em_uso"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
           "500": {
             "description": "erro_interno: Falha ao acessar as contas.",
             "headers": {
@@ -3282,6 +3423,36 @@
                       "properties": {
                         "erro": {
                           "enum": ["erro_interno"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "tente_novamente: Serviço ocupado. Tente de novo em instantes.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/TenteDepois"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["tente_novamente"]
                         }
                       }
                     }
@@ -3473,6 +3644,33 @@
               }
             }
           },
+          "409": {
+            "description": "chave_em_uso: Chave já usada em outra operação.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["chave_em_uso"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
           "500": {
             "description": "erro_interno: Falha ao acessar as contas.",
             "headers": {
@@ -3492,6 +3690,36 @@
                       "properties": {
                         "erro": {
                           "enum": ["erro_interno"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "tente_novamente: Serviço ocupado. Tente de novo em instantes.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/TenteDepois"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["tente_novamente"]
                         }
                       }
                     }
@@ -3823,6 +4051,33 @@
               }
             }
           },
+          "409": {
+            "description": "chave_em_uso: Chave já usada em outra operação.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["chave_em_uso"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
           "500": {
             "description": "erro_interno: Falha ao acessar as contas.",
             "headers": {
@@ -3842,6 +4097,36 @@
                       "properties": {
                         "erro": {
                           "enum": ["erro_interno"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "tente_novamente: Serviço ocupado. Tente de novo em instantes.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/TenteDepois"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["tente_novamente"]
                         }
                       }
                     }
@@ -4034,7 +4319,7 @@
             }
           },
           "409": {
-            "description": "conflito_versao: Os dados mudaram. Recarregue e tente de novo.",
+            "description": "chave_em_uso: Chave já usada em outra operação. conflito_versao: Os dados mudaram. Recarregue e tente de novo.",
             "headers": {
               "X-Requisicao": {
                 "$ref": "#/components/headers/Requisicao"
@@ -4051,7 +4336,7 @@
                       "type": "object",
                       "properties": {
                         "erro": {
-                          "enum": ["conflito_versao"]
+                          "enum": ["chave_em_uso", "conflito_versao"]
                         }
                       }
                     }
@@ -4079,6 +4364,36 @@
                       "properties": {
                         "erro": {
                           "enum": ["erro_interno"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "tente_novamente: Serviço ocupado. Tente de novo em instantes.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/TenteDepois"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["tente_novamente"]
                         }
                       }
                     }
@@ -4270,6 +4585,33 @@
               }
             }
           },
+          "409": {
+            "description": "chave_em_uso: Chave já usada em outra operação.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["chave_em_uso"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
           "500": {
             "description": "erro_interno: Falha ao acessar as contas.",
             "headers": {
@@ -4289,6 +4631,36 @@
                       "properties": {
                         "erro": {
                           "enum": ["erro_interno"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "tente_novamente: Serviço ocupado. Tente de novo em instantes.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/TenteDepois"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["tente_novamente"]
                         }
                       }
                     }

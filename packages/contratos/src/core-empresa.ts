@@ -172,7 +172,13 @@ const empresaCaminho = z.object({ empresa: identificadorSchema })
 const pedidoCaminho = z.object({ pedido: identificadorSchema })
 const contaCaminho = z.object({ conta: identificadorSchema })
 
-const errosEscrita = ['entrada_invalida', 'idempotencia_ausente', 'nao_autenticado'] as const
+const errosEscrita = [
+  'entrada_invalida',
+  'idempotencia_ausente',
+  'nao_autenticado',
+  'chave_em_uso',
+  'tente_novamente',
+] as const
 const base = { admin: true, parceiro: true } as const
 
 export const rotasJornadaEmpresa = [
