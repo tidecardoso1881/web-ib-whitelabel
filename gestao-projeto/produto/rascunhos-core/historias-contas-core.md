@@ -186,7 +186,8 @@ Este arquivo só escreve histórias e requisitos. **Não** edita SDD, ADR, épic
 **Regras de negócio**
 
 - **CC-RN-25.** Transições permitidas: `em_abertura → ativa` (CC-H03), `em_abertura → encerrada` (desistência), `ativa → bloqueada`, `bloqueada → ativa`, `ativa → encerrada`, `bloqueada → encerrada`. `encerrada` é final. Pedir a situação em que a conta já está, ou sair de `encerrada`: `409 situacao_invalida` (SDD-03 C-02).
-- **CC-RN-26.** `bloqueada` aceita crédito e recusa débito pedido pelo cliente ou pela retaguarda, exceto cobrança de tarifa (SDD-03 C-01, C-19). Débito recusado: `422 conta_indisponivel`. Esta é a **recomendação** do SDD-03 D3-02, ainda **aberta** (Q5).
+- **CC-RN-26.** `bloqueada` aceita crédito e recusa débito pedido pelo cliente ou pela retaguarda, exceto cobrança de tarifa (SDD-03 C-01, C-19). Débito recusado: `422 conta_indisponivel`. **Decisão do Tide, 22/12:** conta bloqueada recebe crédito; o bloqueio impede só a saída, até o Compliance responder (era a Q5, agora fechada; ver "Decisões do Tide, 22/12"). A exceção de tarifa não vale para a TEF: TEF nunca tem tarifa (CC-RN-26A).
+- **CC-RN-26A.** (Alinhada com as histórias de transferência, P155.) **TEF** é só entre contas da mesma instituição, ou seja, do mesmo parceiro, com débito e crédito na hora; destino de outro parceiro é recusado, e a transferência para outro parceiro é TED, outro fluxo. **TEF nunca tem tarifa** (regra, não só da v1). Por isso, conta bloqueada **não cobra tarifa de TEF**: a TEF que sai dela é recusada pelo bloqueio (`422 conta_indisponivel`), e a que entra é crédito, aceito, sem tarifa.
 - **CC-RN-27.** Encerrar exige, com a conta travada: saldo 0, bloqueado 0, nenhuma tarifa pendente e nenhum agendamento futuro. Faltando: `422 conta_com_pendencias`, com `detalhes` dizendo quais (`saldo`, `bloqueio`, `tarifa_pendente`, `agendamento`), sem valores (SDD-03 C-03). O Ajuste 13 acrescenta `operacao_em_andamento` e `escrow_nao_liquidado`.
 - **CC-RN-28.** Mudar a situação exige motivo e grava trilha com quem, quando, de qual situação para qual (E17 RN-17.24; SDD-03 trilha `conta.situacao.alterar`).
 - **CC-RN-29.** Conta `encerrada` continua legível **na retaguarda** para sempre; no IB toda rota com essa conta devolve `404 conta_inexistente` e ela não entra em lista (SDD-03 C-04, recomendação da D3-03, Q6).
@@ -196,16 +197,18 @@ Este arquivo só escreve histórias e requisitos. **Não** edita SDD, ADR, épic
 **Critérios de aceite**
 
 - **a. Dado** a conta ativa da Atlas, **quando** o operador autorizado bloqueia com motivo, **então** a situação vira `bloqueada` e a trilha mostra operador, data, motivo e a mudança. (CC-RN-28; E17 H17.11b)
-- **b. Dado** a conta bloqueada, **quando** o cliente pede uma transferência, **então** a recusa é `422 conta_indisponivel` e nada sai. **E quando** entra um Pix recebido, **então** é creditado (se Q5 for aceita). (CC-RN-26; E17 H17.11a)
+- **b. Dado** a conta bloqueada, **quando** o cliente pede uma transferência, **então** a recusa é `422 conta_indisponivel` e nada sai. **E quando** entra um Pix recebido, **então** é creditado. (CC-RN-26; E17 H17.11a; decisão do Tide, 22/12)
 - **c. Dado** a conta bloqueada, **quando** o operador desbloqueia, **então** a conta volta a `ativa` e a transferência é aceita. (E17 H17.11c)
 - **d. Dado** a conta com saldo de R$ 50,00, **quando** se pede o encerramento, **então** a resposta é `422 conta_com_pendencias` com `saldo` nos detalhes, sem o valor, e a situação não muda. (CC-RN-27)
 - **e. Dado** a conta já encerrada, **quando** se pede para reativá-la, **então** a resposta é `409 situacao_invalida`. (CC-RN-25)
 - **f. Dado** uma conta encerrada, **quando** o vínculo do cliente lê o extrato, **então** a resposta é `404 conta_inexistente`, igual à de conta que não existe. **E a retaguarda**, com motivo informado, lê o extrato. (CC-RN-29)
+- **f2. Dado** a conta bloqueada da Atlas, **quando** chega uma TEF vinda de outra conta do mesmo parceiro, **então** o crédito entra e nenhuma tarifa é lançada; **e quando** a Atlas tenta enviar uma TEF dessa conta, **então** a recusa é `422 conta_indisponivel`, sem tarifa de TEF. (CC-RN-26, CC-RN-26A)
+- **f3. Dado** uma TEF para conta de outro parceiro, **quando** chega ao Core, **então** é recusada como TEF (a TED é outro fluxo) e nada é lançado. **Pendente:** o código exato da recusa não está escrito (Q17). (CC-RN-26A)
 - **g. Dado** um pedido de bloqueio sem motivo ou sem a chave de repetição, **quando** chega, **então** é recusado e nada muda. (CC-RN-28; SDD-00 R-14)
 
 **Dependências para começar:** CC-H03; SDD-00 (trilha, chave); SDD-04 para a consulta de agendamentos futuros (**até existir, a condição é verdadeira**, SDD-03 C-03). **Para aceitar:** TC do SDD-03 (seção 9, "Situação da conta").
 
-**Pendências com recomendação:** Q5 (bloqueio só de saída), Q6 (conta encerrada no IB), Q7 (workflow no encerramento). Prazo e aviso do encerramento perante o Banco Central: **verificar** (seção 5).
+**Pendências com recomendação:** Q6 (conta encerrada no IB), Q7 (workflow no encerramento), Q17 (código da recusa de TEF para outro parceiro). A Q5 foi decidida em 22/12. Prazo e aviso do encerramento perante o Banco Central: **verificar** (seção 5).
 
 ---
 
@@ -369,7 +372,7 @@ Este arquivo só escreve histórias e requisitos. **Não** edita SDD, ADR, épic
 2. **Q2. Quais são os nomes de estado do pedido de abertura?** ADR-2S: `em_analise`, `aprovado`, `conta_solicitada`, `concluido`, `recusado`. Plano de QA: `solicitado`, `aprovado`, `liberado`. **Recomendação:** adotar a lista do ADR-2S (que cobre a perda de resposta) e registrar a tradução para o que o Core já devolve no cartão do arquiteto. Depende do aceite do ADR-2S.
 3. **Q3. A data de início do tarifário é a da criação da conta ou a do pedido?** (P129, Q-2.) **Recomendação:** criação da conta, para não cobrar mensalidade proporcional de conta que ainda não existia.
 4. **Q4. Conta em abertura recebe crédito? E o que o cliente lê dela?** (SDD-03 D3-16; DEC 19/12: não há movimentação real antes das validações.) **Recomendação:** nem crédito nem débito; o depósito inicial entra depois da liberação; leitura pelo cliente: `404 conta_inexistente`.
-5. **Q5. Conta bloqueada recebe crédito?** (SDD-03 D3-02; E17 H17.11 deixa **[aberto]**.) **Recomendação:** sim; bloqueio impede a saída, não o recebimento. Se o Tide quiser bloqueio total, entra uma quarta situação, sem mudar as outras. Para suspeita de fraude vale o Ajuste 12 (SDD-03 C-71 a C-78). **Verificar** a Circular BCB nº 3.978/2020 com o jurídico antes de virar regra.
+5. **Q5.** Decidida em 22/12 e movida para "Decisões do Tide, 22/12" (abaixo).
 6. **Q6. Conta encerrada aparece para o cliente?** (SDD-03 D3-03.) **Recomendação:** não; o extrato antigo fica só na retaguarda, que exporta quando o cliente pedir.
 7. **Q7. Encerrar conta passa por aprovador?** (SDD-03 D3-10; o Ajuste 13 já separa o **registro** do pedido, que não passa.) **Recomendação:** sim, um aprovador; "excluir" encerra e nunca apaga.
 8. **Q8. Formato e geração do número da conta, e titular digitado?** (SDD-03 D3-11 e D3-17.) **Recomendação:** o Core gera sequencial por parceiro e agência com dígito verificador módulo 11 e copia o titular da razão social; **confirmar o formato** com quem integrar com o banco liquidante.
@@ -381,6 +384,15 @@ Este arquivo só escreve histórias e requisitos. **Não** edita SDD, ADR, épic
 14. **Q14. Como garantir que o extrato paginado não repete lançamento quando entra um novo?** O E17 (RN-17.25) exige isso; o SDD-03 pagina por número de página (C-14), em ordem do mais recente ao mais antigo, o que desloca os itens quando algo novo entra. **Recomendação:** pedir ao arquiteto uma paginação com corte fixo na ordem de efetivação (a primeira resposta fixa até onde a consulta vale), sem o PO desenhar o contrato. Alternativa: aceitar a repetição e retirar a RN-17.25.
 15. **Q15. Período padrão e máximo do extrato, e meta de tempo de resposta.** (SDD-03 D3-07.) **Recomendação:** 30 dias de padrão e 366 de máximo; **meta de tempo: o Tide ou o arquiteto definem** (não há número escrito em fonte nenhuma).
 16. **Q16. O que o lançamento individual traz como base do comprovante?** **Recomendação:** os mesmos campos da lista do extrato mais os dados da operação de origem, a detalhar pelo arquiteto no contrato; o PO não define campo.
+17. **Q17. Qual o código de recusa de uma TEF para conta de outro parceiro?** (Decisão do Tide, 22/12: destino de outro parceiro é recusado na TEF; a TED é outro fluxo.) Nenhuma fonte escreve o código. **Recomendação:** pedir ao arquiteto, no contrato da transferência interna (P155), um código próprio, sem o PO inventá-lo.
+
+### Decisões do Tide, 22/12
+
+Fonte: `comunicacao/23-decisoes-tide-historias-core-22-12.md`. Só as que tocam as histórias de contas:
+
+- **Q5 (fechada).** Conta bloqueada **recebe crédito**; o bloqueio impede **só a saída**, até o Compliance responder. Aplicada em CC-RN-26 e no critério CC-H05-b. Mantida a nota: suspeita de fraude segue o Ajuste 12 (SDD-03 C-71 a C-78), e a Circular BCB nº 3.978/2020 fica **verificar** com o jurídico (seção 5).
+- **TEF (alinhada à P155).** TEF é só dentro do mesmo parceiro, com débito e crédito na hora; outro parceiro é TED. **TEF nunca tem tarifa**, e conta bloqueada não cobra tarifa de TEF. Aplicada em CC-RN-26A e nos critérios f2 e f3 de CC-H05. Abre a Q17.
+- Demais decisões do documento (limite, pendência vencida, horário noturno, agendamento, cobrança, protesto, metas) não tocam estas histórias. **Nota:** o horário noturno é parâmetro do parceiro na retaguarda, e o Core não fixa 20h; nada neste arquivo fixa esse horário. Meta de tempo (Q15) segue sem número, como decidido.
 
 ## 5. Normas e verificações
 
@@ -397,7 +409,7 @@ Fictícios: empresa **Atlas Comercial Ltda.** (parceiro de teste Aurora), **Nova
 
 ## 7. Sugestão de organização para quando o Tide liberar (sem criar cartão)
 
-Ordem lógica de dependência, **sem prazo e sem sprint**: CC-H06 e CC-H08 (leitura, menor risco) podem andar antes das de abertura; CC-H01 a CC-H04 dependem do aceite do ADR-2S e do ajuste dos SDDs ao Fluxo B; CC-H05 e CC-H07 dependem das respostas Q5 a Q7 e Q13. O papel é sempre **backend do Core**; nenhuma história tem front-web ou front-mobile.
+Ordem lógica de dependência, **sem prazo e sem sprint**: CC-H06 e CC-H08 (leitura, menor risco) podem andar antes das de abertura; CC-H01 a CC-H04 dependem do aceite do ADR-2S e do ajuste dos SDDs ao Fluxo B; CC-H05 e CC-H07 dependem das respostas Q6, Q7, Q13 e Q17 (a Q5 já foi decidida em 22/12). O papel é sempre **backend do Core**; nenhuma história tem front-web ou front-mobile.
 
 ## 8. O que este arquivo não faz
 
