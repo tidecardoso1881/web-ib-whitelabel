@@ -120,6 +120,7 @@ Ordem de dependência: GA-H08 e GA-H06 são regras de base; GA-H01 e GA-H02 são
 - **e. Ação da Sinergia.** **Dado** uma mudança feita pela retaguarda com motivo, **quando** o Master consulta, **então** vê "Sinergia" sem nome do operador nem motivo. (GA-RN-17)
 - **f. Imutável.** **Dado** qualquer tentativa de `PUT`, `PATCH` ou `DELETE` no histórico, **quando** chega, **então** a rota não existe e nada muda. (GA-RN-18)
 - **g. Sem segredo.** **Dado** qualquer evento, **quando** devolvido, **então** não há senha, token, semente, IP nem CPF aberto. (GA-RN-07, 17)
+- **h. Escalada.** **Dado** Rafael Lima como Operador em A1 que envia `X-Ator` com o identificador de Marina Duarte (ator forjado) ou tenta ler o histórico por outra rota, **quando** a chamada chega, **então** o ator vale só o da sessão, o resultado é `401` (ator divergente) ou `403 sem_permissao`, nada do histórico volta e fica uma `seguranca.recusa`. (GA-RN-01, 02)
 
 **Dependências para começar:** GA-H03 a GA-H05 gravam os eventos; SDD-10 (trilha). **Para aceitar:** SDD-10 T-38, T-40.
 
@@ -222,7 +223,7 @@ Ordem de dependência: GA-H08 e GA-H06 são regras de base; GA-H01 e GA-H02 são
 - **h. Sem permissão.** **Dado** Rafael como Operador em A1, **quando** tenta inativar Helena, **então** `403 sem_permissao`, nada muda, uma `seguranca.recusa`. (GA-RN-01)
 - **i. Isolamento.** **Dado** Beatriz Nunes (Master de C1), **quando** tenta inativar o vínculo de Helena em A1 (id conhecido), **então** `404 usuario_inexistente`, igual a id inventado, e nada muda. (GA-RN-02)
 - **j. Conta em outro caminho.** **Dado** Marina com sessão em A1, **quando** envia o `PATCH` de um vínculo de A2 com `{conta}` = A2, **então** `409 conta_trocada`. (GA-RN-02)
-- **k. Concorrência.** **Dado** dois Masters que tentam rebaixar e inativar um ao outro ao mesmo tempo, **quando** os pedidos se cruzam, **então** o segundo recebe `422 ultimo_master` ou `409 conflito_versao` e a conta mantém um Master válido. (GA-RN-06, 36; SDD-02 6)
+- **k. Concorrência.** **Dado** dois pedidos da **Sinergia** (retaguarda; pelo IB o Master não revoga Master, GA-RN-38) que rebaixam um Master e inativam o outro ao mesmo tempo, **quando** os pedidos se cruzam, **então** o segundo recebe `422 ultimo_master` ou `409 conflito_versao` e a conta mantém um Master válido. (GA-RN-06, 36; SDD-02 6)
 - **l. Sessão aberta.** **Dado** Helena com sessão aberta em A1, **quando** é inativada, **então** vale a decisão da Q-GA-2; **com a recomendação**, a próxima chamada dela devolve `401 sessao_invalida`. (GA-RN-34)
 - **m. Repetição.** **Dado** o mesmo pedido de inativar, **quando** repetido, **então** `200` sem nova versão nem nova trilha. (GA-RN-40)
 - **n. Sem confirmação.** **Dado** o pedido sem `confirmacao` válida, **quando** chega, **então** `422 confirmacao_invalida` e o vínculo não muda. (GA-RN-05)
@@ -281,10 +282,11 @@ Ordem de dependência: GA-H08 e GA-H06 são regras de base; GA-H01 e GA-H02 são
 
 **Confirmação.**
 
-- **a. Representante sem vínculo.** **Dado** Paulo Vieira listado como representante da Atlas, mas sem vínculo, **quando** tenta entrar em A1, **então** `404 conta_inexistente`. (GA-RN-52)
+- **a. Representante sem vínculo.** **Dado** Bruno Teixeira listado como representante da Atlas, mas sem vínculo em A1, **quando** tenta entrar em A1, **então** `404 conta_inexistente`. (GA-RN-52)
 - **b. Master não é representante.** **Dado** Marina Master de A1 e fora da lista de representantes, **quando** chama qualquer rota de cadastro de representante pelo IB, **então** `403 sem_permissao`. (GA-RN-53)
 - **c. Poderes por conta.** **Dado** Rafael Master com poderes confirmados em A2 e sem em A1, **quando** a Sinergia pede a liberação de A1 (CC-H03), **então** a recusa é a da falta de Master com poderes **nesta** conta. (GA-RN-54)
 - **d. Master não confirma poderes.** **Dado** Marina, **quando** tenta confirmar os próprios poderes pelo IB, **então** `403 sem_permissao`; só `/admin/.../poderes` com motivo. (GA-RN-54)
+- **f. Isolamento entre parceiros.** **Dado** Beatriz Nunes (Master de C1, parceiro Cometa) ou alguém listado como representante da Ateliê Verde, **quando** tenta agir sobre a Atlas (entrar em A1, ler ou alterar representante ou poderes de A1), **então** `404 conta_inexistente` (igual a conta inventada), nada muda e fica uma `seguranca.recusa`. (GA-RN-02, 52, 53)
 - **e. Independentes.** **Dado** Paulo removido da lista de representantes pela retaguarda, **quando** consulta, **então** o vínculo dele segue como estava, e o contrário também. (GA-RN-55)
 
 **Dependências para começar:** SDD-01 3.3.1 e 3.7; CC-H03. **Para aceitar:** Q-GA-1; decisão do SDD-01 D-19/D-20 sobre a lista de representantes.
@@ -311,6 +313,8 @@ Ordem de dependência: GA-H08 e GA-H06 são regras de base; GA-H01 e GA-H02 são
 - **c. Fluxo 2.** **Dado** a Atlas com conta `ativa` e Marina Master, **quando** convida Bruno, **então** vale a GA-H03, sem mudança. (GA-RN-57)
 - **d. Sem motivo.** **Dado** a retaguarda sem `X-Motivo`, **quando** vincula, **então** `400 motivo_obrigatorio`. (GA-RN-56; SDD-02 R-20)
 - **e. Mesma regra de identidade.** **Dado** Rafael já Master em A2 e a Sinergia vinculando-o a A1, **quando** concede, **então** nasce só o vínculo, sem copiar poder de A2. (GA-RN-60)
+- **f. Isolamento entre parceiros.** **Dado** um operador ou Master do parceiro Cometa (Beatriz Nunes), **quando** tenta conceder vínculo em A1 (parceiro Aurora), pela retaguarda ou pelo IB, **então** `404 conta_inexistente`, nada nasce e fica uma `seguranca.recusa`. (GA-RN-59, 60; GA-RN-02)
+- **g. Isolamento entre contas.** **Dado** Rafael Lima Master de A2 com sessão em A2, **quando** tenta convidar ou vincular Bruno em A1, **então** `409 conta_trocada` (ou `403 sem_permissao`, pois em A1 ele não é Master) e nada nasce; e Marina, Master de A1, também não concede em A2. (GA-RN-57, 59; GA-RN-02)
 
 **Dependências para começar:** E17 H17.7; CC-H02 e CC-H03; SDD-01 4.3. **Para aceitar:** QA do Fluxo B (J-02, J-05).
 
