@@ -90,7 +90,7 @@ Este arquivo só escreve histórias e requisitos. **Não** edita SDD, ADR, épic
 
 - **a. Dado** a Marina Duarte (fictícia), com sessão `com_conta` na Atlas Comercial, **quando** lê o perfil, **então** recebe nome, CPF mascarado, e-mail e celular, cada campo marcado como editável ou verificado, e nenhum campo de segredo. (CP-RN-03, CP-RN-04)
 - **b. Dado** um vínculo de Operador sem **nenhuma** permissão marcada, **quando** lê o perfil, **então** a leitura funciona (mínimo de todos). (CP-RN-01)
-- **c. Dado** a sessão `aguardando_token`, **quando** pede o perfil, **então** a recusa é `401 sessao_invalida`, e nada é devolvido. (R-14)
+- **c. Sem permissão. Dado** a sessão `aguardando_token`, um token inválido ou uma sessão de **outro parceiro**, **quando** pede o perfil, **então** a recusa é `401 sessao_invalida`, e nada é devolvido. (R-14)
 - **d. Dado** a mesma Marina com vínculos nos parceiros Aurora e Cometa, **quando** lê o perfil entrando pelo Aurora, **então** a resposta não contém sinal do vínculo do Cometa. (CP-RN-05; R-07)
 - **e. Dado** um pedido que tente informar outro identificador de pessoa no caminho, no corpo ou em cabeçalho, **quando** chega ao Core, **então** o identificador é ignorado ou recusado (`400 entrada_invalida`) e só a pessoa da sessão é lida. (CP-RN-02)
 - **f. Dado** a leitura feita, **então** o registro técnico não tem CPF, e-mail, celular nem token (SDD-01 8.2). (CP-RN-06)
@@ -412,6 +412,7 @@ Este arquivo só escreve histórias e requisitos. **Não** edita SDD, ADR, épic
 - **d. Dado** o pedido aprovado, **quando** a conta nasce, **então** continua `em_abertura`, sem crédito, e `verificacao` segue `pendente` até CP-H08. (CP-RN-82, CP-RN-83)
 - **e. Dado** a Atlas já validada e um segundo pedido de conta, **quando** é aprovado, **então** a empresa **não** é recadastrada, a validação continua `concluida`, mas a **liberação da nova conta** exige poderes do Master **nela**. (CP-RN-84)
 - **f. Dado** a mesma proposta repetida com a mesma chave, **quando** chega, **então** o **mesmo** pedido volta e **uma** empresa existe. (CC-RN-06; E17 RN-17.9)
+- **g. Sem permissão. Dado** o Master da Atlas pelo IB, ou um token que não é o da retaguarda da Sinergia, **quando** tenta salvar uma proposta ou criar o pedido de abertura, **então** a resposta é `403 sem_permissao` (ou `401` se o token for inválido ou a sessão estiver em `aguardando_token`), e **não** nasce nenhum pedido, nenhuma empresa nem nenhuma `pessoa`. (CP-RN-78, CP-RN-80)
 
 **Dependências para começar:** CC-H01 a CC-H03; ADR-2S aceito; **o cartão do arquiteto que ajusta SDD-01, SDD-03, SDD-B3 e o ADR ao Fluxo B e à regra "só completo"** (hoje há textos escritos para rascunho); Q14. **Para aceitar:** plano de QA J-20B e J-21B atualizado para a recusa por incompletude.
 
