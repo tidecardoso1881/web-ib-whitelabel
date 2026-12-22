@@ -137,12 +137,12 @@ Os operadores do plano anterior sem Master (`vinculo:qa-oper-paulo`, `vinculo:qa
 | -------- | ---------------------------------------------------------------------------------------------------------- | ----------------------- | -------------------------------------------------- |
 | J-01     | `qa-RR-j01a`, `qa-RR-j01b`, `qa-RR-j01c`                                                                   | -                       | - / - / -                                          |
 | J-04a    | `qa-RR-j04-hab-a`, `qa-RR-j04-hab-c`, `qa-RR-j04-e1`, `qa-RR-j04-e2`, `qa-RR-j04-ec`                       | -                       | - / - / -                                          |
-| J-02 (a) | `qa-RR-j02a` (recusa `409`/`422` guardada: **não** reutilizar)                                                         | -                       | - / - / -                                          |
+| J-02 (a) | `qa-RR-j02a` (recusa `409`/`422` guardada: **não** reutilizar)                                             | -                       | - / - / -                                          |
 | J-04b    | `qa-RR-j04-v1`, `qa-RR-j04-v2`, `qa-RR-j04-vc`                                                             | -                       | - / - / -                                          |
 | J-20B    | `qa-RR-j20-ab1`, `-ab2`, `-abc`; `qa-RR-j20-ap1`, `-ap2`, `-apc`                                           | -                       | 0 / 0 / 0                                          |
 | J-21B    | `qa-RR-j20-ab1` e `qa-RR-j20-ap1` (repetidas), `qa-RR-j21a` (abertura nova), `qa-RR-j21b` (aprovação nova) | -                       | 0 / 0 / 0                                          |
 | J-03     | `qa-RR-j03a` (ajuste), `qa-RR-j03b` (transferência)                                                        | `100000` e `1000`       | 0 / 0 / 0                                          |
-| J-02 (b) | `qa-RR-j02b` (recusa `409`/`422` guardada: **não** reutilizar)                                                         | -                       | 0 / 0 / 0                                          |
+| J-02 (b) | `qa-RR-j02b` (recusa `409`/`422` guardada: **não** reutilizar)                                             | -                       | 0 / 0 / 0                                          |
 | J-05     | `qa-RR-j05-m1`, `-m2`, `-mc`; `qa-RR-j05-l1`, `-l2`, `-lc`                                                 | -                       | 0 / 0 / 0                                          |
 | J-06     | `qa-RR-j06`                                                                                                | crédito `100000`        | 100000 / 0 / 0                                     |
 | J-07     | `qa-RR-j07`                                                                                                | `25000` (1 → 2)         | 75000 / 25000 / 0                                  |
