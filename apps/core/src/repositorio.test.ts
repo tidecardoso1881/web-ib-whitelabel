@@ -21,7 +21,7 @@ import {
 } from './jornada-transferencia.ts'
 import { ErroCore } from './erro.ts'
 import { aplicarMigracoes, lerMigracoes, PASTA_MIGRACOES, resumoDoSql } from './migracoes.ts'
-import { repositorioLocal } from './repositorio-arquivo.ts'
+import { renomearComRetentativa, repositorioLocal } from './repositorio-arquivo.ts'
 import { repositorioPostgres } from './repositorio-postgres.ts'
 import { criarServidor } from './servidor.ts'
 import { suiteRepositorio, type FabricaRepositorio } from './repositorio-suite.ts'
@@ -713,5 +713,58 @@ describe.skipIf(!url)('[PG] repositório em Postgres', () => {
   test('restaurar sem a conexão do dono responde nao_encontrado', async () => {
     const repo = repositorioPostgres(app)
     await expect(repo.restaurar(preparo)).rejects.toMatchObject({ erro: 'nao_encontrado' })
+  })
+})
+
+describe('renomearComRetentativa (EPERM transitório no Windows)', () => {
+  const erroCom = (code: string) => Object.assign(new Error(code), { code })
+
+  test('repete com espera crescente de 10 a 50 ms e conclui quando o arquivo é liberado', async () => {
+    const esperas: number[] = []
+    let chamadas = 0
+    await renomearComRetentativa(
+      'a',
+      'b',
+      async () => {
+        if (++chamadas <= 4) throw erroCom(['EPERM', 'EBUSY', 'EACCES', 'EPERM'][chamadas - 1]!)
+      },
+      async (ms) => {
+        esperas.push(ms)
+      },
+    )
+    expect(chamadas).toBe(5)
+    expect(esperas).toEqual([10, 20, 30, 40])
+  })
+
+  test('desiste na quinta tentativa e devolve o erro original', async () => {
+    let chamadas = 0
+    await expect(
+      renomearComRetentativa(
+        'a',
+        'b',
+        async () => {
+          chamadas++
+          throw erroCom('EPERM')
+        },
+        async () => {},
+      ),
+    ).rejects.toMatchObject({ code: 'EPERM' })
+    expect(chamadas).toBe(5)
+  })
+
+  test('outro erro sobe na primeira tentativa, sem repetir', async () => {
+    let chamadas = 0
+    await expect(
+      renomearComRetentativa(
+        'a',
+        'b',
+        async () => {
+          chamadas++
+          throw erroCom('ENOENT')
+        },
+        async () => {},
+      ),
+    ).rejects.toMatchObject({ code: 'ENOENT' })
+    expect(chamadas).toBe(1)
   })
 })
