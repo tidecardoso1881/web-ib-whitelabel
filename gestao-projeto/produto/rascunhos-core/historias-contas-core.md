@@ -2,6 +2,8 @@
 
 **Situação: planejado, não liberado para implementação.** Rascunho de produto do PO Conta · **Data:** 22/12/2026 · **Cartão:** P154-PO-CORE-HISTORIAS-CONTAS · **Épico de origem:** CORE-F (E17, F17.6 e F17.1) · **Pedido:** Tide, 22/12 (comunicacao/17).
 
+**Ajuste de 22/12 (P190, item T-1 do [mapa de aderência](../../arquitetura/core-mapa-aderencia-contas.md)):** o texto foi alinhado às decisões do Tide de 22/12 e às respostas P-1 a P-14 (seção 4A). Não há regra nova: só o que o Tide aceitou e o que o código já faz (P136, P151). Os nomes de item (C-0, A-1, B-1 etc.) são os do mapa.
+
 Este arquivo só escreve histórias e requisitos. **Não** edita SDD, ADR, épico, índice nem código, e **não** inicia sprint ou Program Board (a largada é do Tide, depois do P147). Enquanto o Tide não liberar, nenhum dev trabalha a partir daqui.
 
 ## 0. Como ler
@@ -14,7 +16,8 @@ Este arquivo só escreve histórias e requisitos. **Não** edita SDD, ADR, épic
 
 1. **Fluxo B** para abrir conta PJ: ao salvar nasce só o **pedido** (ID durável); a conta nasce **depois da aprovação**, em abertura, sem movimentar; **aprovar não libera dinheiro**; o convite do Master só sai com a conta confirmada. Fonte: [decisão do Tide, 20/12](../../02-decisoes.md) e [comparativo P129](../comparativo-momento-criacao-conta-pj.md).
 2. **Agendamento sem reserva** de saldo: agendar não muda o disponível; o saldo é conferido na data, junto com o débito. Fonte: [rastreabilidade do agendamento](../rastreabilidade-agendamento.md) (R4-34a, SDD-04). Efeito aqui: o saldo **disponível** da conta nunca desconta agendamento (ver CC-H06).
-3. P136 é referência de produto e **não muda o escopo do P147**. J-30 e J-31 do plano de QA estão fora ("aguarda rota de aprovação no Core; release P147").
+3. P136 é referência de produto e **não muda o escopo do P147**. J-30 e J-31 do plano de QA estão fora ("aguarda rota de aprovação no Core; release P147"). **Atualização de 22/12:** o P136 entra na sprint 1 (fluxo B), reaproveitando P136 e P151 que já estão na develop.
+4. **Decisões do Tide de 22/12** (fonte: `comunicacao/26-decisoes-tide-sprint1-core-22-12.md`): só o pedido completo de abertura, sem rascunho incompleto (D2); só o Master agora, permissões detalhadas depois (D3); conta em abertura não recebe crédito (D4); as 14 recomendações P-1 a P-14 do mapa aceitas (seção 4A).
 
 **Fontes principais** (siglas usadas nas histórias):
 
@@ -65,25 +68,26 @@ Este arquivo só escreve histórias e requisitos. **Não** edita SDD, ADR, épic
 
 **Regras de negócio**
 
-- **CC-RN-01.** O pedido nasce com ID próprio dado pelo serviço dono do pedido, e o ID não muda nunca (ADR-2S 6.2). Os estados do pedido são `em_analise`, `aprovado`, `conta_solicitada`, `concluido` e `recusado` (ADR-2S 6.1). **Pendente:** os nomes de estado que o Core já devolve no plano de QA são outros (`solicitado`, `aprovado`, `liberado`; QA J-20B e J-05). Ver Q2.
+- **CC-RN-01.** O pedido nasce com ID próprio dado pelo serviço dono do pedido, e o ID não muda nunca (ADR-2S 6.2). Na sprint 1 os estados do pedido são os que o código já usa: `solicitado`, `aprovado` e `liberado` (P-2, aceita pelo Tide em 22/12; QA J-20B e J-05). A lista do ADR-2S (`em_analise`, `aprovado`, `conta_solicitada`, `concluido`, `recusado`) fica para quando o ADR-2S for aceito; o estado `recusado` não existe na sprint 1 (P-5).
 - **CC-RN-02.** Salvar de novo a proposta da mesma empresa **reaproveita o mesmo pedido**; não nasce um segundo. Um segundo pedido para a mesma empresa e o mesmo modelo de conta só nasce pela mão de um operador, com motivo (ADR-2S 6.2, item 4).
 - **CC-RN-03.** Antes da aprovação **não existe conta**: não há número, saldo, tarifário vigente nem convite (P129, seção 4).
-- **CC-RN-04.** Proposta incompleta pode ser guardada como pedido `em_analise` (P129, seção 4). O que falta para aprovar é dito na recusa (CC-H02).
-- **CC-RN-05.** A abertura só é aceita para empresa que existe no parceiro e com a validação da empresa e o parceiro habilitado conforme as regras já escritas (QA J-01 e J-02: parceiro não habilitado ou suspenso é `404 parceiro_indisponivel`; empresa com validação pendente é recusada com `403 sem_permissao`). O código `403` ainda é pendente (Q1).
+- **CC-RN-04.** **Removida (decisão do Tide, 22/12, D2).** Não existe rascunho: só o pedido **completo** é guardado. Cadastro incompleto é recusado com `400 entrada_invalida` e `detalhes` do que falta, e nenhum pedido nasce (código atual, P135 critério b). O número CC-RN-04 não é reaproveitado.
+- **CC-RN-05.** A abertura só é aceita para empresa que existe no parceiro e com a validação da empresa e o parceiro habilitado conforme as regras já escritas (QA J-01 e J-02: parceiro não habilitado ou suspenso é `404 parceiro_indisponivel`). Empresa com validação pendente ou sem Master é recusada com `422 ativacao_pendente` e `detalhes` (`empresa`, `master`) (P-1, aceita em 22/12; item A-1 do mapa). Hoje o código devolve `403 sem_permissao`; o ajuste de código é da frente A, depois de o C-0 publicar o código no catálogo.
 - **CC-RN-06.** Toda escrita leva ator (operador) e chave de repetição; repetir a mesma chave com o mesmo corpo devolve a mesma resposta (E17 RN-17.5, RN-17.9, RN-17.10; QA J-21B).
 
 **Critérios de aceite** (verificáveis pela API)
 
 - **a. Dado** a empresa Atlas Comercial Ltda. (fictícia), validada, em parceiro habilitado, **quando** o operador pede a abertura, **então** a resposta traz um pedido com ID e situação inicial, e a lista de contas do parceiro continua sem a conta dela. (CC-RN-01, CC-RN-03; QA J-20B)
 - **b. Dado** o pedido já criado, **quando** o operador repete com a mesma chave e o mesmo corpo, **então** recebe a mesma resposta marcada como repetição. **E quando** repete com chave nova, **então** recebe o **mesmo** pedido, e nenhum segundo pedido aparece. (CC-RN-02; QA J-21B)
-- **c. Dado** uma empresa com validação pendente, **quando** o operador pede a abertura, **então** a recusa é a do Core (código pendente, Q1) e nenhum pedido nasce. (CC-RN-05; QA J-02a)
+- **c. Dado** uma empresa com validação pendente, **quando** o operador pede a abertura, **então** a recusa é `422 ativacao_pendente` com `detalhes` e nenhum pedido nasce. (CC-RN-05; P-1; QA J-02a, a reescrever pelo arquiteto, T-2)
+- **c2. Dado** um cadastro incompleto, **quando** o operador pede a abertura, **então** a resposta é `400 entrada_invalida` com `detalhes`, e nenhum pedido nasce. (CC-RN-04 removida; P135 b)
 - **d. Dado** um parceiro suspenso ou não habilitado, **quando** se pede a abertura, **então** a resposta é `404 parceiro_indisponivel` e nada é criado. (CC-RN-05; QA J-01)
 - **e. Dado** o pedido aberto, **quando** se lê o pedido, **então** não há número de conta, e nenhum convite foi emitido. (CC-RN-03; P129 seção 4)
 - **f. Dado** a mesma chave com corpo diferente, **quando** chega, **então** a recusa é `409 chave_em_uso` e nada muda. (CC-RN-06; E17 RN-17.10; QA J-08)
 
-**Dependências para começar:** cartão do arquiteto que ajusta SDD-01/SDD-03/SDD-B3/ADR-2S ao Fluxo B (DEC 20/12); **aceite do Tide ao ADR-2S** (hoje proposta); respostas Q1 e Q2. **Para aceitar:** ambiente com parceiro habilitado e empresa de teste; plano de QA J-20B e J-21B.
+**Dependências para começar:** cartão do arquiteto que ajusta SDD-01/SDD-03/SDD-B3/ADR-2S ao Fluxo B (DEC 20/12; item T-2); C-0 publicado com `ativacao_pendente`. Respostas Q1 e Q2 já dadas (P-1, P-2). **Para aceitar:** ambiente com parceiro habilitado e empresa de teste; plano de QA J-20B e J-21B.
 
-**Pendências com recomendação:** Q1 (código de recusa), Q2 (nomes de estado do pedido), Q9 (quem aprova e quais documentos).
+**Pendências com recomendação:** Q9 (quem aprova e quais documentos).
 
 ---
 
@@ -97,8 +101,8 @@ Este arquivo só escreve histórias e requisitos. **Não** edita SDD, ADR, épic
 
 - **CC-RN-07.** A conta só nasce na aprovação do pedido, em situação `em_abertura`, com saldo 0 (DEC 20/12; QA J-20B: `situacao: "em_abertura"`, saldo 0).
 - **CC-RN-08.** O Core aceita **uma conta só por pedido e parceiro, para sempre** (não só pelo prazo da chave). Mesmo pedido com os mesmos dados devolve a mesma conta; com dados diferentes, recusa por conflito e nada é criado (ADR-2S 6.2).
-- **CC-RN-09.** Na criação, o Core associa o tarifário padrão vigente do parceiro e grava perfil e versão aplicados; mudar o padrão depois não altera conta existente (SDD-03 C-43 e C-44). A data de início do tarifário é a da **criação da conta** (recomendação, Q3).
-- **CC-RN-10.** O número da conta só é gerado agora, depois da aprovação. Número repetido na agência: `409 numero_em_uso` (SDD-03 C-31). Formato do número: pendente (Q8).
+- **CC-RN-09.** **Fora da sprint 1 (P-6, aceita em 22/12).** O Core não tem tarifário; a aprovação não grava perfil de tarifa até o tarifário existir. Quando existir: associar o tarifário padrão vigente do parceiro, gravar perfil e versão, e mudar o padrão depois não altera conta existente (SDD-03 C-43 e C-44); a data de início é a da criação da conta (recomendação, Q3).
+- **CC-RN-10.** O número da conta só é gerado agora, depois da aprovação. Número repetido na agência: `409 numero_em_uso` (SDD-03 C-31). Na sprint 1 o dígito fica como está no código (soma dos algarismos, módulo 10), por ser número fictício de homologação (P-7, aceita em 22/12); o módulo 11 e o formato definitivo se decidem com quem integrar ao banco liquidante, **antes de qualquer número real** (Q8).
 - **CC-RN-11.** O titular da conta é a razão social da empresa (QA J-20B). O SDD-03 D3-17 recomenda tirar `titular` e `numero` da entrada do operador; ver Q8.
 - **CC-RN-12.** Se a resposta da criação se perder, repetir o mesmo pedido devolve a mesma conta (ADR-2S 6.3). O pedido não vai a `concluido` sem a confirmação do Core, e o convite do Master só sai nesse ponto.
 - **CC-RN-13.** Aprovar exige motivo e grava trilha com o ator (SDD-03 8.1, trilha `conta.abrir`; QA J-20B envia `motivo`).
@@ -109,19 +113,19 @@ Este arquivo só escreve histórias e requisitos. **Não** edita SDD, ADR, épic
 - **b. Dado** a conta já criada, **quando** a aprovação é repetida com a mesma chave, **então** vem a **mesma** conta, marcada como repetição. **E com chave nova**, **então** continua a mesma conta e a lista do parceiro tem uma só. (CC-RN-08; QA J-21B)
 - **c. Dado** a conta criada mas a resposta perdida, **quando** se repete o pedido com o mesmo número de pedido, **então** nenhuma segunda conta é criada. (CC-RN-12; ADR-2S 6.3)
 - **d. Dado** o mesmo número de pedido com dados diferentes, **quando** chega ao Core, **então** a recusa é por conflito e nada é criado. (CC-RN-08)
-- **e. Dado** parceiro suspenso no meio, **quando** se aprova, **então** a recusa é `404 parceiro_indisponivel` e o pedido fica recusado com o motivo. (ADR-2S 6.4; QA J-01)
-- **f. Dado** um pedido já `recusado`, **quando** alguém tenta aprová-lo, **então** a recusa é de situação inválida e nenhuma conta nasce. **Pendente:** o código está só no SDD-03 para a conta (`409 situacao_invalida`); para o pedido, Q2.
-- **g. Dado** o parceiro com o tarifário padrão na versão 3, **quando** a conta é criada e depois a versão 4 passa a ser o padrão, **então** a conta continua na versão 3. (CC-RN-09; SDD-03 C-44)
+- **e. Dado** parceiro suspenso no meio, **quando** se aprova, **então** a recusa é `404 parceiro_indisponivel` (código atual, P135 a) e o pedido segue `solicitado`. **Fora da sprint 1 (P-5, onda 2):** gravar o pedido como `recusado` com o motivo (ADR-2S 6.4; QA J-01).
+- **f. Fora da sprint 1 (P-5, onda 2).** Recusar o pedido formalmente (estado `recusado`, rota de recusa e migração) não entra; por isso não há, na sprint 1, aprovar pedido `recusado`. Fica o critério: **dado** um pedido `recusado`, **quando** alguém tenta aprová-lo, **então** a recusa é de situação inválida e nenhuma conta nasce (código a definir quando a recusa existir; item A-3 do mapa).
+- **g. Fora da sprint 1 (P-6).** Critério do tarifário (a conta continua na versão 3 quando a 4 vira padrão; CC-RN-09; SDD-03 C-44) fica para quando o tarifário existir.
 
-**Dependências para começar:** CC-H01; **ADR-2S aceito pelo Tide**; DS-01 a DS-09 do ADR-2S respondidas (corte de serviços). **Para aceitar:** parceiro com perfil de tarifa padrão vigente; plano de QA J-20B e J-21B; teste de perda de resposta do ADR-2S 6.3.
+**Dependências para começar:** CC-H01; reaproveitar P136 (aprovação já na develop); **ADR-2S aceito pelo Tide** só para o desenho de dois serviços, que não é da sprint 1. **Para aceitar:** plano de QA J-20B e J-21B; teste de perda de resposta (P136 a e c).
 
-**Pendências com recomendação:** Q3 (data do tarifário), Q8 (número e titular), Q9 (quem aprova), Q10 (prazo do pedido parado em "conta solicitada": o ADR sugere 15 minutos, DS-09).
+**Pendências com recomendação:** Q3 (data do tarifário, onda do tarifário), Q9 (quem aprova), Q10 (prazo do pedido parado em "conta solicitada": o ADR sugere 15 minutos, DS-09). Q8 respondida em P-7.
 
 ---
 
 ### CC-H03 · Liberar a conta para movimentar
 
-**Relação:** **completa** o SDD-03 C-33, C-36 a C-42 (ativação). **Corrige** o código de recusa: o SDD-03 diz `422 ativacao_pendente`, mas o plano de QA (J-02, P148) registra `403 sem_permissao` para a mesma falta (Q1).
+**Relação:** **completa** o SDD-03 C-33, C-36 a C-42 (ativação). **Corrige** o código de recusa: vale o `422 ativacao_pendente` do SDD-03 (P-1, aceita em 22/12); o código de hoje e o plano de QA (J-02, P148) ainda dizem `403 sem_permissao` e mudam nos itens A-1 e T-2.
 
 **Objetivo.** Depois de aprovada, a conta continua em abertura até a Sinergia liberá-la. O Core só aceita a liberação quando a empresa titular tem a validação concluída **e** há um Master com poderes confirmados **para esta conta** (R-35 do SDD-01).
 
@@ -129,24 +133,24 @@ Este arquivo só escreve histórias e requisitos. **Não** edita SDD, ADR, épic
 
 - **CC-RN-14.** Aprovar e liberar são **dois passos**. Aprovar cria a conta em abertura; liberar passa para `ativa` (DEC 20/12).
 - **CC-RN-15.** Liberar exige, conferido com a conta travada: (1) validação da empresa titular concluída; (2) ao menos um Master válido com poderes confirmados **para esta conta**. Parceiro ativo não supre a validação da empresa, e poderes de Master em outra conta não valem (SDD-03 C-33; P129 seção 2).
-- **CC-RN-16.** A conta **não** passa a `ativa` sozinha quando as condições se cumprem: um operador autorizado pede (SDD-03 C-33, C-36). No modo padrão, o mesmo operador pode conferir e liberar; o parceiro pode exigir segunda aprovação (SDD-03 C-39 a C-42).
+- **CC-RN-16.** A conta **não** passa a `ativa` sozinha quando as condições se cumprem: um operador autorizado pede (SDD-03 C-33, C-36). Na sprint 1 vale só o modo padrão, em que o mesmo operador confere e libera. **A segunda aprovação (`dois_operadores`, SDD-03 C-39 a C-42) fica fora da sprint 1 (P-8, aceita em 22/12)**, porque a sprint não tem permissões detalhadas (D3). Ressalva do coordenador ao Tide: ela precisa entrar **antes de qualquer uso real** (cartão P189, onda 2).
 - **CC-RN-17.** Nenhum modo dispensa as validações (SDD-03 C-40). A trilha guarda quem liberou, quando, o motivo e a referência às evidências (SDD-03 C-37; formato da referência: D3-17 do SDD-03).
 - **CC-RN-18.** O Master é vinculado à conta antes da liberação e recebe os poderes que o Core define (QA J-05: consultar, movimentar, aprovar, gerir acessos). Liberar **não credita** nada: o saldo continua 0 (QA J-05).
-- **CC-RN-19.** Conta já `ativa` ou `encerrada`: pedir de novo a mesma situação é `409 situacao_invalida` (SDD-03 C-02).
+- **CC-RN-19.** Liberar de novo uma conta já liberada, com chave nova, **devolve o mesmo resultado** (`201` com o mesmo corpo), como no P136 e como já valem o pedido (CC-RN-02) e a aprovação (CC-RN-08): repetir o mesmo fato não é erro (P-3, aceita em 22/12). Não há `409 situacao_invalida` para a liberação repetida. O `409 situacao_invalida` do SDD-03 C-02 fica para a mudança de situação da onda 2 (CC-H05), por exemplo sair de `encerrada`.
 - **CC-RN-20.** O convite do Master só sai com a conta confirmada no Core (DEC 20/12). Este arquivo não define o envio do e-mail (fica no onboarding).
 
 **Critérios de aceite**
 
 - **a. Dado** a conta da Atlas em abertura, empresa validada e Master vinculado com poderes, **quando** o operador autorizado pede a liberação com motivo, **então** a conta fica `ativa`, o registro mostra quem liberou, e o saldo segue 0. (CC-RN-15, CC-RN-18; QA J-05)
-- **b. Dado** a conta em abertura **sem Master**, **quando** se pede a liberação, **então** a recusa informa que falta o poder do Master (código a fechar, Q1), a conta segue em abertura e o pedido segue aprovado. (CC-RN-15; QA J-02b)
-- **c. Dado** a empresa ainda com validação pendente, **quando** se pede a liberação, **então** a recusa informa que falta a validação da empresa e a situação não muda. (CC-RN-15; SDD-03 C-33)
+- **b. Dado** a conta em abertura **sem Master**, **quando** se pede a liberação, **então** a recusa é `422 ativacao_pendente` com `detalhes` (`master`), a conta segue em abertura e o pedido segue aprovado. (CC-RN-15; QA J-02b)
+- **c. Dado** a empresa ainda com validação pendente, **quando** se pede a liberação, **então** a recusa é `422 ativacao_pendente` com `detalhes` (`empresa`) e a situação não muda. (CC-RN-15; SDD-03 C-33)
 - **d. Dado** um Master com poderes confirmados só em **outra** conta, **quando** se pede a liberação desta, **então** a recusa é a mesma do critério b. (CC-RN-15; P129 seção 2)
-- **e. Dado** a conta já `ativa`, **quando** se repete a liberação com chave nova, **então** a recusa é `409 situacao_invalida`; **com a mesma chave**, devolve a resposta original. (CC-RN-19; SDD-03 C-02)
-- **f. Dado** o parceiro com segunda aprovação exigida, **quando** o mesmo operador que pediu tenta aprovar, **então** a regra do modo `dois_operadores` do SDD-03 C-39 a C-42 recusa. (CC-RN-16; detalhes na fonte)
+- **e. Dado** a conta já `ativa`, **quando** se repete a liberação, **com chave nova ou com a mesma**, **então** a resposta é `201` com o mesmo corpo e nada muda (nenhuma segunda trilha de liberação). (CC-RN-19; P-3; teste "c · vincular o Master e liberar de novo" do P136)
+- **f. Fora da sprint 1 (P-8, onda 2, cartão P189).** Parceiro com segunda aprovação exigida: o mesmo operador que pediu não pode aprovar (modo `dois_operadores`, SDD-03 C-39 a C-42). (CC-RN-16)
 
-**Dependências para começar:** CC-H02; SDD-01 R-35 e vínculo do Master; SDD-02 (poderes). **Para aceitar:** QA J-02, J-05; decisão Q1.
+**Dependências para começar:** CC-H02; reaproveitar P136 (Master e liberação já na develop). **Para aceitar:** QA J-02, J-05; P-1 aplicada (A-1).
 
-**Pendências com recomendação:** Q1 (código), Q9 (documentos e quem confere: DR-20 do SDD-B3, **verificar** com o jurídico).
+**Pendências com recomendação:** Q9 (documentos e quem confere: DR-20 do SDD-B3, **verificar** com o jurídico).
 
 ---
 
@@ -160,8 +164,8 @@ Este arquivo só escreve histórias e requisitos. **Não** edita SDD, ADR, épic
 
 - **CC-RN-21.** Conta `em_abertura` não aceita lançamento nenhum: nem crédito, nem débito, nem tarifa, nem mensalidade, nem bloqueio. Recusa: `422 conta_indisponivel` (SDD-03 C-01, C-27, C-33).
 - **CC-RN-22.** A recusa vale para o cliente (transferência) e para a retaguarda (ajuste), e a repetição com a mesma chave devolve a mesma recusa, sem gravar nada (QA J-03).
-- **CC-RN-23.** Receber dinheiro de quem ainda não foi validado conta como movimentação; **recomendação** do SDD-03 D3-16: nem crédito. Depósito inicial entra depois da liberação (Q4).
-- **CC-RN-24.** No IB a conta em abertura não é lida (SDD-03 C-34). Pendente: o SDD-03 não diz o código exato nesse caso; a leitura de conta que o cliente não pode ver usa `404 conta_inexistente` (SDD-03 C-22). Recomendação: o mesmo `404` (Q4).
+- **CC-RN-23.** Conta em abertura **não recebe crédito** (decisão do Tide, 22/12, D4; a metade "crédito" da Q4 está fechada). O código já recusa (`razao.ts`, R-12: situação diferente de `ativa` dá `422 conta_indisponivel`; P136 b; QA J-03). O depósito inicial entra depois da liberação.
+- **CC-RN-24.** No IB a conta em abertura não é lida (SDD-03 C-34). Pela P-4 (aceita em 22/12), as rotas **novas** de saldo, extrato e lançamento (B-1) devolvem `404 conta_inexistente` para conta em abertura. `GET /core/v1/contas/{conta}` (`contas.obter`) segue como está, devolvendo `200` com saldo 0, até o BFF migrar para as rotas novas, para não quebrar quem usa (o teste `foto` do P136 lê assim).
 
 **Critérios de aceite**
 
@@ -169,17 +173,19 @@ Este arquivo só escreve histórias e requisitos. **Não** edita SDD, ADR, épic
 - **b. Dado** a mesma conta, **quando** o cliente pede uma transferência de R$ 10,00, **então** a resposta é `422 conta_indisponivel` e nada é gravado. (CC-RN-21)
 - **c. Dado** as duas recusas, **quando** a mesma chave é repetida, **então** vem a mesma recusa e o saldo continua igual. (CC-RN-22)
 - **d. Dado** a conta liberada (CC-H03), **quando** o mesmo crédito é pedido com chave nova, **então** é aceito e o saldo sobe R$ 1.000,00. (E17 RN-17.4)
-- **e. Dado** a conta em abertura, **quando** o vínculo do cliente tenta ler o saldo, **então** recebe a resposta definida em Q4 (recomendação: `404 conta_inexistente`).
+- **e. Dado** a conta em abertura, **quando** o Master vinculado tenta ler saldo, extrato ou um lançamento pelas rotas novas, **então** recebe `404 conta_inexistente` (P-4). Em `contas.obter` a leitura segue `200` até o BFF migrar (CC-RN-24).
 
 **Dependências para começar:** CC-H02. **Para aceitar:** QA J-03 e J-23 da matriz do plano.
 
-**Pendências com recomendação:** Q4.
+**Pendências com recomendação:** nenhuma (Q4 respondida em D4 e P-4).
 
 ---
 
 ### CC-H05 · Mudar a situação da conta: bloquear, desbloquear e encerrar
 
 **Relação:** **completa** E17 H17.11 (cartão, três critérios, **[aberto]** sobre bloqueio só de saída) com as transições e condições do SDD-03 C-02 a C-05. Pedido de encerramento e comprovante (Ajustes 13 e 15, C-79 a C-100) ficam **fora**: já têm regra própria.
+
+**Situação na sprint 1: fora (onda 2).** Esta história não tem rota hoje (`POST /core/v1/admin/contas/{conta}/situacao` é só proposta do SDD-03 4.2) e não entra na sprint 1. Quando entrar, o `razao.ts` precisa passar a aceitar crédito em conta `bloqueada` (decisão Q5 de 22/12), o que hoje ele recusa.
 
 **Objetivo.** A Sinergia muda a situação da conta com motivo e trilha; o Core aplica o que cada situação permite e recusa transições inválidas e o encerramento com pendências.
 
@@ -221,33 +227,35 @@ Este arquivo só escreve histórias e requisitos. **Não** edita SDD, ADR, épic
 **Regras de negócio**
 
 - **CC-RN-32.** `disponível = saldo contábil − bloqueado`. O Core calcula na leitura e nunca grava o disponível (SDD-03 C-06).
-- **CC-RN-33.** O saldo é sempre o resultado dos lançamentos gravados, nunca um número guardado à parte que possa divergir; dinheiro em centavos inteiros (E17 RN-17.1, RN-17.8).
+- **CC-RN-33.** O saldo guardado na conta (`core.conta.saldo_centavos`) e o `saldo_apos_centavos` de cada lançamento ficam, gravados na mesma transação, com a conta travada e `versao_conta` única. A regra se lê como: o saldo **nunca pode divergir** da soma dos lançamentos gravados (P-14, aceita em 22/12). Uma conferência (saldo igual à soma dos lançamentos) entra no teste de B-2. Dinheiro em centavos inteiros (E17 RN-17.1, RN-17.8). **Verificar** contra o SDD-00, que o mapa não alterou.
 - **CC-RN-34.** Todo débito em conta de cliente exige `valor ≤ disponível`, conferido com a conta travada. Falta: `422 saldo_insuficiente`, e a mensagem não diz que há bloqueio (SDD-03 C-08). Conta de cliente nunca fica abaixo do bloqueado nem negativa (E17 RN-17.3).
 - **CC-RN-35.** Saldo numa data `d` é o saldo após o último lançamento com data contábil menor ou igual a `d`, ou 0 se não houver. Com `em` informado, bloqueado e disponível vêm **do momento da leitura**, não da data. `em` no futuro: `400 entrada_invalida` (SDD-03 C-07).
-- **CC-RN-36.** O campo "saldo" do contrato de hoje continua sendo o **contábil**; bloqueado e disponível vão em campos novos (SDD-03 C-09; Q11, D3-01).
+- **CC-RN-36.** O campo "saldo" do contrato de hoje continua sendo o **contábil**; bloqueado e disponível vão em campos novos (SDD-03 C-09; Q11, D3-01). Na sprint 1, sem bloqueio de saldo (CC-H07 é da onda 2), `bloqueado` vem **0** e `disponivel` é **igual ao contábil** (P-9, aceita em 22/12). Assim o contrato não muda na onda 2.
 - **CC-RN-37.** **Agendamento não reserva saldo:** o disponível não desconta pagamento ou transferência agendados; o saldo é conferido na data, junto com o débito (R4-34a do SDD-04, decisão fechada).
 - **CC-RN-38.** Dois pedidos na mesma conta são atendidos em fila; o segundo vê o saldo já descontado pelo primeiro (E17 RN-17.11).
-- **CC-RN-39.** Quem só tem permissão de ver transações vê o extrato **sem saldo** (decisão do Tide, 19/12, [DEC](../../02-decisoes.md)). A regra que corta o campo, e onde, está pendente (Q12).
+- **CC-RN-39.** **Fora da sprint 1 (D3, 22/12).** O corte do saldo por perfil (quem só vê transações vê o extrato **sem saldo**, decisão do Tide de 19/12, [DEC](../../02-decisoes.md)) depende de permissões detalhadas, que vêm depois do Master. Na sprint 1 só o Master lê, com os quatro poderes fixos. A Q12 sai da sprint 1.
 
 **Critérios de aceite**
 
-- **a. Dado** a conta com saldo de R$ 1.000,00 e R$ 300,00 bloqueados, **quando** se lê o saldo, **então** o contábil é R$ 1.000,00, o bloqueado R$ 300,00 e o disponível R$ 700,00. (CC-RN-32)
-- **b. Dado** o mesmo estado, **quando** se pede um débito de R$ 700,01, **então** a resposta é `422 saldo_insuficiente`, sem citar bloqueio, e nada é gravado. **E R$ 700,00** é aceito. (CC-RN-34)
+- **a. Dado** a conta com saldo de R$ 1.000,00, **quando** se lê o saldo na sprint 1, **então** o contábil é R$ 1.000,00, o bloqueado é R$ 0,00 e o disponível R$ 1.000,00. (CC-RN-32, CC-RN-36; P-9) **Onda 2, com CC-H07:** com R$ 300,00 bloqueados, o bloqueado é R$ 300,00 e o disponível R$ 700,00.
+- **b. Dado** a conta com saldo de R$ 1.000,00, **quando** se pede um débito de R$ 1.000,01, **então** a resposta é `422 saldo_insuficiente` e nada é gravado. **E R$ 1.000,00** é aceito. (CC-RN-34) **Onda 2, com bloqueio:** a recusa não cita bloqueio (R$ 700,01 contra R$ 700,00 disponíveis).
 - **c. Dado** saldo de R$ 100,00, **quando** dois pagamentos de R$ 80,00 chegam juntos, **então** um é feito, o outro é recusado, e o saldo final é R$ 20,00. (CC-RN-38; E17 H17.3a)
 - **d. Dado** um pagamento de R$ 500,00 agendado para daqui a 5 dias, **quando** se lê o saldo hoje, **então** o disponível não muda; **e na data**, se o disponível for menor que R$ 500,00, o débito é recusado com `422 saldo_insuficiente`. (CC-RN-37)
 - **e. Dado** o saldo em uma data passada, **quando** se pede `em` com essa data, **então** vem o saldo após o último lançamento até ela; **e com data futura**, `400 entrada_invalida`. (CC-RN-35)
-- **f. Dado** um vínculo de outro parceiro ou sem vínculo com a conta, **quando** se pede o saldo, **então** a resposta é `404 conta_inexistente`, sem revelar que a conta existe. (CC-H10)
-- **g. Dado** o saldo lido depois de 50 pedidos simultâneos, **quando** terminam, **então** o saldo final é o inicial menos a soma dos aceitos, sem diferença de centavo. (CC-RN-33; E17 H17.3b)
+- **f. Dado** um ator de outro parceiro ou que não é o Master vinculado à conta, **quando** se pede o saldo, **então** a resposta é `404 conta_inexistente`, sem revelar que a conta existe. (CC-H10)
+- **g. Dado** o saldo lido depois de 50 pedidos simultâneos, **quando** terminam, **então** o saldo final é o inicial menos a soma dos aceitos, sem diferença de centavo, e o saldo da conta é igual à soma dos lançamentos. (CC-RN-33; P-14; E17 H17.3b)
 
-**Dependências para começar:** CC-H04 e CC-H05 (situações); SDD-00 (lançamento, travamento, idempotência); decisão Q11 sobre o campo "saldo". **Para aceitar:** TC do SDD-03 "Saldo e bloqueio"; teste de concorrência contra Postgres real (o inventário diz que **não existe** hoje, `inventario.md`, linha 196).
+**Dependências para começar:** CC-H04 (situações; CC-H05 é da onda 2); SDD-00 (lançamento, travamento, idempotência); C-0 publicado com a rota de saldo. **Para aceitar:** TC do SDD-03 "Saldo e bloqueio" (a parte de bloqueio é da onda 2); teste de concorrência de débito contra Postgres real (as suítes atuais provam concorrência na aprovação, não no débito).
 
-**Pendências com recomendação:** Q11 (qual saldo é "saldo"), Q12 (saldo visível por permissão).
+**Pendências com recomendação:** nenhuma (Q11 respondida em P-9; Q12 fora da sprint 1).
 
 ---
 
 ### CC-H07 · Bloquear e liberar saldo
 
 **Relação:** **completa** o SDD-03 C-26 a C-30; **cria** a história de produto (o SDD já tem as regras, o épico não).
+
+**Situação na sprint 1: fora (onda 2).** Não há tabela, rota nem código de erro de bloqueio de saldo no Core. Na sprint 1, `bloqueado` vem 0 (P-9).
 
 **Objetivo.** A retaguarda bloqueia parte do saldo (ordem judicial, administrativa ou de garantia) e depois libera, total ou parcialmente, sem a conta ficar abaixo do bloqueado.
 
@@ -286,7 +294,7 @@ Este arquivo só escreve histórias e requisitos. **Não** edita SDD, ADR, épic
 - **CC-RN-47.** Ordem: do mais recente para o mais antigo pela ordem de efetivação na conta, total e estável. Duas consultas iguais sem lançamento novo devolvem as mesmas páginas (SDD-03 C-12).
 - **CC-RN-48.** Filtros combinados com "e": canais, tipo (sem diferenciar maiúsculas), entradas, saídas ou tudo, valor mínimo e máximo sobre o **valor absoluto** com as pontas incluídas, e busca sem acento que procura em tipo e contraparte (SDD-03 C-13).
 - **CC-RN-49.** Paginação: página 1 e tamanho 20 por padrão, máximo 100. Total, soma de entradas e soma de saídas são do conjunto **filtrado inteiro**. Página além da última: lista vazia com o total certo, sem erro. Saldo inicial e final são da **conta** no período, sem os outros filtros (SDD-03 C-14).
-- **CC-RN-50.** Um lançamento nunca aparece duas vezes nem some enquanto se pagina (E17 RN-17.25). **Pendente:** o mecanismo (Q14).
+- **CC-RN-50.** Um lançamento nunca aparece duas vezes nem some enquanto se pagina (E17 RN-17.25). Mecanismo (P-10, aceita em 22/12): mantém página e tamanho (SDD-03 C-14) e fixa um corte. A primeira resposta devolve `ateVersao`, a maior `versao_conta` da conta naquela hora, e as páginas seguintes filtram `versao_conta <= ateVersao`. Sem migração (índice e unicidade já existem). Lançamento novo só aparece numa consulta nova.
 - **CC-RN-51.** Dado de um parceiro nunca aparece em outro (E17 RN-17.6). Consulta sem parceiro e conta no filtro não roda (SDD-03 C-32).
 - **CC-RN-52.** Exportação em PDF ou planilha **não** é do Core (SDD-03, "Não entra").
 
@@ -297,13 +305,13 @@ Este arquivo só escreve histórias e requisitos. **Não** edita SDD, ADR, épic
 - **c. Dado** período de 400 dias, **quando** se consulta, **então** a recusa é `400 entrada_invalida` apontando o campo de início. (CC-RN-46)
 - **d. Dado** `ate` no futuro, **quando** se consulta, **então** a resposta é igual à consulta com `ate` igual a hoje. (CC-RN-46)
 - **e. Dado** que o saldo da conta no início do período era R$ 2.000,00 e a soma dos lançamentos do período é R$ +300,00, **quando** se aplica um filtro de tipo, **então** saldo inicial e final seguem R$ 2.000,00 e R$ 2.300,00. (CC-RN-49)
-- **f. Dado** um lançamento novo entrando entre a página 1 e a página 2, **quando** se pede a página 2, **então** nenhum lançamento da página 1 reaparece. (CC-RN-50; E17 H17.12b) **Hoje não está garantido** pela paginação por número de página; depende de Q14.
+- **f. Dado** um lançamento novo entrando entre a página 1 e a página 2, **quando** se pede a página 2, **então** nenhum lançamento da página 1 reaparece. (CC-RN-50; E17 H17.12b) **Hoje não está garantido** pela paginação por número de página; passa a estar com o corte `ateVersao` (CC-RN-50; P-10).
 - **g. Dado** o extrato de um parceiro com mesmo valor e data de outro, **quando** consulto o meu, **então** não vejo nada do outro. (CC-RN-51; E17 H17.12c)
-- **h. Dado** um vínculo sem a permissão de ver o extrato, **quando** consulta, **então** a recusa é a do SDD-02 e nada é devolvido. (CC-H10)
+- **h. Dado** um ator que não é o Master vinculado à conta, **quando** consulta, **então** a resposta é `404 conta_inexistente` e nada é devolvido. (CC-H10; D3)
 
-**Dependências para começar:** CC-H06; SDD-00 (lançamento e `versao_conta`); decisão Q14. **Para aceitar:** TC do SDD-03 "Extrato"; teste de desempenho se o período máximo subir (D3-07).
+**Dependências para começar:** CC-H06; SDD-00 (lançamento e `versao_conta`); C-0 publicado. **Para aceitar:** TC do SDD-03 "Extrato"; teste de desempenho se o período máximo subir (D3-07).
 
-**Pendências com recomendação:** Q14, Q15, Q12.
+**Pendências com recomendação:** Q15 (período padrão e máximo; meta de tempo). Q14 respondida em P-10; Q12 fora da sprint 1.
 
 ---
 
@@ -317,7 +325,7 @@ Este arquivo só escreve histórias e requisitos. **Não** edita SDD, ADR, épic
 
 - **CC-RN-53.** O lançamento só é lido por quem tem vínculo ativo com a conta no mesmo parceiro (SDD-03 C-22). Lançamento que não existe na conta: `404 lancamento_inexistente`; conta que o ator não pode ver: `404 conta_inexistente` (SDD-03 4.1).
 - **CC-RN-54.** Lançamento é imutável (SDD-00); o que se lê hoje é o que se lerá sempre (E17 RN-17.2, RN-17.7).
-- **CC-RN-55.** O conteúdo do comprovante (campos e formato) é **pendente**: o SDD-03 só nomeia a proposta `lancamentoExtratoCoreSchema`. Não defini campos aqui (Q16).
+- **CC-RN-55.** Campos do lançamento individual (P-11, aceita em 22/12): os de `lancamentoCoreSchema` mais `operacao`, `saldoApos` e `dataContabil`, que já existem e hoje são opcionais. O detalhe da operação de origem fica para os cartões de transferência e Pix. O contrato exato é do item C-0 (`lancamentoExtratoCoreSchema`).
 
 **Critérios de aceite**
 
@@ -326,7 +334,7 @@ Este arquivo só escreve histórias e requisitos. **Não** edita SDD, ADR, épic
 - **c. Dado** um lançamento de outro parceiro, **quando** se lê, **então** a resposta é a mesma de lançamento que não existe, sem revelar que ele existe. (CC-RN-53; E17 RN-17.6)
 - **d. Dado** vínculo bloqueado ou de outra pessoa, **quando** se lê, **então** `404 conta_inexistente`. (CC-RN-53; SDD-03 C-22)
 
-**Dependências para começar:** CC-H08, Q16. **Para aceitar:** TC do SDD-03 "Extrato".
+**Dependências para começar:** CC-H08, C-0 publicado (Q16 respondida em P-11). **Para aceitar:** TC do SDD-03 "Extrato".
 
 ---
 
@@ -338,22 +346,22 @@ Este arquivo só escreve histórias e requisitos. **Não** edita SDD, ADR, épic
 
 **Regras de negócio**
 
-- **CC-RN-56.** Rota do IB com conta confere, nesta ordem: a conta existe **no parceiro** e é de cliente; o ator é vínculo ativo dessa conta; a conta não está `encerrada`. Qualquer falha devolve o mesmo `404 conta_inexistente`, sem revelar se a conta existe (SDD-03 4.1, C-22; E17 RN-17.6).
-- **CC-RN-57.** Empresa suspensa: `404 conta_inexistente` nas rotas do IB; a retaguarda continua lendo (SDD-03 C-05).
-- **CC-RN-58.** Ver saldo e extrato exige a permissão de Extrato › Visualizar na conta (SDD-03 2.1); ver só os dados da conta (cabeçalho) vale para qualquer vínculo (Q14.8 do E14).
-- **CC-RN-59.** A retaguarda lê dado de cliente **só com motivo** (`X-Motivo`): sem ele, `400 motivo_obrigatorio`. Cada leitura grava a trilha `acesso_dado_cliente` (SDD-03 2.2, 4.2).
+- **CC-RN-56.** Na sprint 1 (só o Master, D3), as rotas novas do IB (`contas.saldo`, `contas.extrato`, `contas.lancamento`) conferem, nesta ordem: a conta existe **no parceiro** e é de cliente; o `X-Ator` é o Master vinculado a ela (`core.vinculo_master`); a conta não está `em_abertura` (P-4). Qualquer falha devolve o mesmo `404 conta_inexistente`, sem revelar se a conta existe (SDD-03 4.1, C-22; E17 RN-17.6). A regra de conta `encerrada` (CC-RN-29) é da onda 2. Hoje as rotas do IB **não** conferem vínculo (item B-1 do mapa).
+- **CC-RN-57.** **Fora da sprint 1.** Empresa suspensa (`404 conta_inexistente` nas rotas do IB; a retaguarda continua lendo; SDD-03 C-05): o modelo de empresa de hoje não tem suspensão (validação `pendente`, `validada`, `recusada`).
+- **CC-RN-58.** **Fora da sprint 1 (D3, 22/12).** A permissão Extrato › Visualizar (SDD-03 2.1) e o cabeçalho para qualquer vínculo (Q14.8 do E14) dependem de permissões detalhadas, que vêm depois. Na sprint 1 a leitura é do Master.
+- **CC-RN-59.** A retaguarda lê dado de cliente **só com motivo** (`X-Motivo`): sem ele, `400 entrada_invalida`, que é o código que o P151 já publicou (P-12, aceita em 22/12; **não** se cria `motivo_obrigatorio`). Cada leitura grava a trilha `acesso_dado_cliente` (SDD-03 2.2, 4.2).
 - **CC-RN-60.** Parceiro suspenso ou não habilitado: `404 parceiro_indisponivel` (QA J-01).
 - **CC-RN-61.** Resposta nunca traz dado de outro parceiro, nem em mensagem de erro (QA J-10).
 
 **Critérios de aceite**
 
 - **a. Dado** a conta da Atlas no parceiro Aurora, **quando** um vínculo do parceiro Cometa a lê, **então** `404 conta_inexistente` com a mensagem padrão, sem nome, CNPJ ou número de Aurora. (CC-RN-56, CC-RN-61; QA J-10a)
-- **b. Dado** um vínculo bloqueado, **quando** lê o saldo, **então** `404 conta_inexistente`. (CC-RN-56)
-- **c. Dado** a empresa suspensa, **quando** o cliente lê o extrato, **então** `404 conta_inexistente`; **e a retaguarda**, com motivo, lê normalmente. (CC-RN-57)
-- **d. Dado** uma leitura da retaguarda sem motivo, **quando** chega, **então** `400 motivo_obrigatorio`, e **com motivo** a trilha registra quem leu, quando e por quê. (CC-RN-59)
-- **e. Dado** um vínculo sem a permissão de Extrato › Visualizar, **quando** pede extrato e saldo, **então** é recusado, e **ainda lê** o cabeçalho da conta. (CC-RN-58)
+- **b. Dado** um ator que não é o Master vinculado a esta conta (Master de outra conta, ou sem `X-Ator`), **quando** lê o saldo, **então** `404 conta_inexistente`, sempre igual. (CC-RN-56; B-1)
+- **c. Fora da sprint 1 (CC-RN-57).** Empresa suspensa: cliente com `404 conta_inexistente`, retaguarda lê com motivo.
+- **d. Dado** uma leitura da retaguarda sem motivo, **quando** chega, **então** `400 entrada_invalida`, e **com motivo** a trilha registra quem leu, quando e por quê. (CC-RN-59; P-12)
+- **e. Fora da sprint 1 (CC-RN-58, D3).** Vínculo sem a permissão de Extrato › Visualizar.
 
-**Dependências para começar:** SDD-01 (vínculo), SDD-02 (`pode()`), CC-H06 e CC-H08. **Para aceitar:** QA J-10; TC do SDD-03 "Situação da conta" e "Extrato".
+**Dependências para começar:** vínculo do Master (P136, `core.vinculo_master`), CC-H06 e CC-H08; C-0 publicado. SDD-02 (`pode()`) só quando houver permissões detalhadas. **Para aceitar:** QA J-10; TC do SDD-03 "Situação da conta" e "Extrato".
 
 ---
 
@@ -367,6 +375,8 @@ Este arquivo só escreve histórias e requisitos. **Não** edita SDD, ADR, épic
 - **RNF-06 Desempenho.** Filtro e paginação no banco, não em memória. Meta de tempo de resposta: **não definida**; pergunta Q15.
 
 ## 4. Perguntas abertas ao Tide (cada uma com recomendação)
+
+**Situação em 22/12:** Q1, Q2, Q3 (para a sprint 1), Q4, Q8, Q11, Q12, Q14 e Q16 foram respondidas ou tiradas da sprint 1 pelas decisões abaixo (tabela da seção 4A mostra qual P-n responde cada uma). Seguem abertas Q6, Q7, Q9, Q10, Q13 e Q15 (Q6, Q7 e Q13 são da onda 2). O texto original das perguntas fica como histórico.
 
 1. **Q1. Qual recusa quando a liberação ou a abertura falta validação da empresa ou poderes do Master?** O SDD-03 diz `422 ativacao_pendente` (com `detalhes` do que falta); o plano de QA, cartão P148, registra `403 sem_permissao`. **Recomendação:** `422 ativacao_pendente` com `detalhes`, porque `403` sugere que o operador não tem permissão, e o problema é o estado da empresa. Aplica-se a CC-H01 e CC-H03.
 2. **Q2. Quais são os nomes de estado do pedido de abertura?** ADR-2S: `em_analise`, `aprovado`, `conta_solicitada`, `concluido`, `recusado`. Plano de QA: `solicitado`, `aprovado`, `liberado`. **Recomendação:** adotar a lista do ADR-2S (que cobre a perda de resposta) e registrar a tradução para o que o Core já devolve no cartão do arquiteto. Depende do aceite do ADR-2S.
@@ -393,6 +403,31 @@ Fonte: `comunicacao/23-decisoes-tide-historias-core-22-12.md`. Só as que tocam 
 - **TEF (alinhada à P155).** TEF é só dentro do mesmo parceiro, com débito e crédito na hora; outro parceiro é TED. **TEF nunca tem tarifa**, e conta bloqueada não cobra tarifa de TEF. Aplicada em CC-RN-26A e nos critérios f2 e f3 de CC-H05. A recusa de TEF para outro parceiro usa `404 destino_inexistente` (RN-CT-04.4 da P155), sem código novo.
 - Demais decisões do documento (limite, pendência vencida, horário noturno, agendamento, cobrança, protesto, metas) não tocam estas histórias. **Nota:** o horário noturno é parâmetro do parceiro na retaguarda, e o Core não fixa 20h; nada neste arquivo fixa esse horário. Meta de tempo (Q15) segue sem número, como decidido.
 
+## 4A. Respostas do Tide, 22/12 (P-1 a P-14 do mapa de aderência)
+
+Fonte: `comunicacao/26-decisoes-tide-sprint1-core-22-12.md`, seção 10 (aceite por voz, 22/12, 19h16) e [mapa P164](../../arquitetura/core-mapa-aderencia-contas.md), seção 3. **Aceitas por: Tide, 22/12**, todas pela recomendação do arquiteto.
+
+| P-n  | Pergunta (Q da HIST)                                   | Resposta aceita                                                                                                                          | Onde entra neste arquivo            | Aceita por  |
+| ---- | ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- | ----------- |
+| P-1  | Recusa por falta de validação ou de Master (Q1)        | `422 ativacao_pendente` com `detalhes` (`empresa`, `master`), no lugar de `403 sem_permissao` (item A-1)                                 | CC-RN-05, CC-H01 c, CC-H03 b e c    | Tide, 22/12 |
+| P-2  | Nomes de estado do pedido (Q2)                         | Os do código: `solicitado`, `aprovado`, `liberado`. A lista do ADR-2S fica para depois                                                   | CC-RN-01                            | Tide, 22/12 |
+| P-3  | Liberar de novo conta já liberada, com chave nova      | Devolve o mesmo resultado (`201`, mesmo corpo), como no P136; não há `409 situacao_invalida` aqui                                        | CC-RN-19, CC-H03 e                  | Tide, 22/12 |
+| P-4  | O que o cliente lê de conta em abertura (metade da Q4) | `404 conta_inexistente` nas rotas novas de saldo, extrato e lançamento; `contas.obter` fica como está até o BFF migrar                   | CC-RN-24, CC-H04 e, CC-RN-56        | Tide, 22/12 |
+| P-5  | Recusar o pedido de abertura na sprint 1               | Fora; onda 2                                                                                                                             | CC-H02 e, f                         | Tide, 22/12 |
+| P-6  | Tarifário padrão na abertura (Q3)                      | Fora da sprint 1; a aprovação não grava perfil de tarifa                                                                                 | CC-RN-09, CC-H02 g                  | Tide, 22/12 |
+| P-7  | Dígito do número da conta (Q8)                         | Fica como está (módulo 10, fictício); decidir com quem integrar ao banco liquidante antes de qualquer número real                        | CC-RN-10                            | Tide, 22/12 |
+| P-8  | Segunda aprovação na liberação (`dois_operadores`)     | Fora da sprint 1. Ressalva do coordenador: entra antes de qualquer uso real (cartão P189)                                                | CC-RN-16, CC-H03 f                  | Tide, 22/12 |
+| P-9  | Bloqueado e disponível sem bloqueio de saldo (Q11)     | `bloqueado` vem 0; `disponivel` igual ao contábil; `saldo` segue contábil                                                                | CC-RN-36, CC-H06 a e b              | Tide, 22/12 |
+| P-10 | Paginação sem repetir lançamento (Q14)                 | Página e tamanho mais corte `ateVersao` (maior `versao_conta` na primeira resposta); sem migração                                        | CC-RN-50, CC-H08 f                  | Tide, 22/12 |
+| P-11 | Campos do lançamento individual (Q16)                  | Os de `lancamentoCoreSchema` mais `operacao`, `saldoApos` e `dataContabil`; origem da operação fica com Transferências e Pix             | CC-RN-55                            | Tide, 22/12 |
+| P-12 | `motivo_obrigatorio` ou `entrada_invalida` (CC-RN-59)  | Mantém `entrada_invalida` (P151); a HIST não usa `motivo_obrigatorio`                                                                    | CC-RN-59, CC-H10 d                  | Tide, 22/12 |
+| P-13 | Contas da massa sem Master                             | A massa robusta (item B-5) cria as contas de leitura pela jornada do P136, com Master; as contas antigas seguem nas rotas que já existem | (massa de teste; sem regra na HIST) | Tide, 22/12 |
+| P-14 | Saldo guardado na conta (CC-RN-33)                     | Mantém o saldo guardado, lido como "não pode divergir"; conferência no teste de B-2; verificar contra o SDD-00                           | CC-RN-33, CC-H06 g                  | Tide, 22/12 |
+
+**Decisões D2, D3 e D4 do mapa** (também de 22/12): D2 tira a CC-RN-04 (sem rascunho); D3 tira CC-RN-58, CC-RN-39 e a Q12 da sprint 1 (só o Master); D4 fecha a metade "crédito" da Q4 (CC-RN-23). Q4, "o que o cliente lê", é a P-4.
+
+**Fica fora da sprint 1 e não vira pergunta nova:** Q6, Q7 e Q13 (onda 2, com CC-H05 e CC-H07); Q9 e as normas da seção 5 seguem **verificar** com o jurídico.
+
 ## 5. Normas e verificações
 
 Nenhuma norma foi consultada na fonte oficial nesta sessão (22/12/2026). Pontos que dependem de norma e ficam **"verificar"**, sem número de artigo afirmado:
@@ -408,7 +443,7 @@ Fictícios: empresa **Atlas Comercial Ltda.** (parceiro de teste Aurora), **Nova
 
 ## 7. Sugestão de organização para quando o Tide liberar (sem criar cartão)
 
-Ordem lógica de dependência, **sem prazo e sem sprint**: CC-H06 e CC-H08 (leitura, menor risco) podem andar antes das de abertura; CC-H01 a CC-H04 dependem do aceite do ADR-2S e do ajuste dos SDDs ao Fluxo B; CC-H05 e CC-H07 dependem das respostas Q6, Q7 e Q13 (a Q5 já foi decidida em 22/12). O papel é sempre **backend do Core**; nenhuma história tem front-web ou front-mobile.
+Ordem lógica de dependência, **sem prazo**: sprint 1 = conta PJ pelo fluxo B, saldo e extrato (CC-H01 a CC-H04, CC-H06, CC-H08, CC-H09 e CC-H10 só com o Master), partindo do P136 e do P151 que já estão na develop; C-0 (contratos) vem antes das frentes A e B. CC-H05 e CC-H07 ficam na onda 2 e dependem das respostas Q6, Q7 e Q13 (a Q5 já foi decidida em 22/12). O ajuste dos SDDs ao Fluxo B é o item T-2 do arquiteto. O papel é sempre **backend do Core**; nenhuma história tem front-web ou front-mobile.
 
 ## 8. O que este arquivo não faz
 
