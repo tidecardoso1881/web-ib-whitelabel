@@ -5,7 +5,7 @@ export default defineConfig({
   test: {
     name: 'core',
     environment: 'node',
-    include: ['src/**/*.test.ts'],
+    include: ['src/**/*.test.ts', 'test/**/*.test.ts'],
     // Os testes [PG] recriam o schema do mesmo banco: um arquivo por vez.
     fileParallelism: false,
     // O log técnico (uma linha JSON por pedido) fica calado nos testes; os testes capturam o seu.
