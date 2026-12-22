@@ -1,13 +1,27 @@
 import type { z } from 'zod'
 import type { BoletoCore } from '@ib/contratos/core-boletos'
 import type { ContaCore, LancamentoCore } from '@ib/contratos/core-contas'
+import { efetivar } from './razao.ts'
+import {
+  efeitoAbrirConta,
+  efeitoAprovarAbertura,
+  efeitoCadastrarEmpresa,
+  efeitoHabilitarParceiro,
+  efeitoLiberarConta,
+  efeitoVerificarEmpresa,
+  efeitoVincularMaster,
+} from './efeitos-empresa.ts'
+import type { Cenario, Efeito } from './efeitos.ts'
+import type { Contexto } from './repositorio.ts'
 import {
   PARCEIRO_DEMO,
+  buscarInterna,
   completar,
   configuracaoInicial,
   estadoSchema,
   finalidadesInternas,
   novaInterna,
+  type Estado,
   type OperacaoArquivo,
 } from './estado.ts'
 
@@ -176,15 +190,234 @@ export const OPERADORES_QA = [
   'vinculo:qa-oper-otto',
 ] as const
 
+/**
+ * Massa de leitura (B-5, decisão 6 de 22/12): contas de cliente que nasceram pela jornada do P136
+ * (habilitação, empresa validada, pedido, aprovação, Master, liberação), com lançamentos fictícios em
+ * datas espalhadas. Ids fixos: gerar duas vezes dá o mesmo resultado. CNPJ sem dígito verificador válido.
+ */
+export interface ContaDaMassa {
+  parceiro: string
+  chave: string
+  cnpj: string
+  razaoSocial: string
+  master: string
+  nomeMaster: string
+}
+
+export const CONTAS_MASSA_LEITURA: readonly ContaDaMassa[] = [
+  {
+    parceiro: 'aurora-teste',
+    chave: 'aurora-leitura-1',
+    cnpj: '11111111000101',
+    razaoSocial: 'Padaria Fictícia Aurora Ltda',
+    master: 'vinculo:massa-master-aurora-1',
+    nomeMaster: 'Marta Fictícia',
+  },
+  {
+    parceiro: 'aurora-teste',
+    chave: 'aurora-leitura-2',
+    cnpj: '11111111000202',
+    razaoSocial: 'Oficina Fictícia Aurora ME',
+    master: 'vinculo:massa-master-aurora-2',
+    nomeMaster: 'Otávio Fictício',
+  },
+  {
+    parceiro: 'cometa-teste',
+    chave: 'cometa-leitura-1',
+    cnpj: '22222222000103',
+    razaoSocial: 'Mercearia Fictícia Cometa Ltda',
+    master: 'vinculo:massa-master-cometa-1',
+    nomeMaster: 'Carla Fictícia',
+  },
+]
+
+/** Lançamentos por conta da massa: mais de 20, para paginar. */
+export const LANCAMENTOS_POR_CONTA_MASSA = 24
+
+const DIA_MS = 86_400_000
+
+function passoDaMassa(indice: number) {
+  const base = 12_500 + ((indice * 7_919) % 90_000)
+  const ciclo = indice % 4
+  if (indice === 0)
+    return {
+      valor: 8_000_000,
+      canal: 'Crédito',
+      tipo: 'Saldo inicial',
+      contraparte: 'Administração',
+      descricao: 'Abertura da conta',
+    } as const
+  if (ciclo === 1)
+    return {
+      valor: base * 3,
+      canal: 'Pix',
+      tipo: 'Pix recebido',
+      contraparte: 'Cliente Fictício ' + indice,
+      descricao: 'Recebimento de vendas',
+    } as const
+  if (ciclo === 2)
+    return {
+      valor: -base,
+      canal: 'TED',
+      tipo: 'TED enviada',
+      contraparte: 'Fornecedor Fictício ' + indice,
+      descricao: 'Pagamento de insumos',
+    } as const
+  if (ciclo === 3)
+    return {
+      valor: base * 2,
+      canal: 'Pix',
+      tipo: 'Pix recebido',
+      contraparte: 'Cliente Fictício ' + indice,
+      descricao: 'Recebimento de serviços',
+    } as const
+  return {
+    valor: -Math.round(base / 2),
+    canal: 'Pix',
+    tipo: 'Pix enviado',
+    contraparte: 'Fornecedor Fictício ' + indice,
+    descricao: 'Pagamento de despesas',
+  } as const
+}
+
+/** Aplica a massa de leitura ao estado, pelas mesmas regras da jornada. Não duplica o que já existe. */
+export function aplicarMassaLeitura(estado: Estado, agora: Date) {
+  const contexto = (rota: string, chave: string): Contexto => ({
+    ator: 'sistema:semente',
+    requisicao: 'semente-leitura-' + chave,
+    rota,
+    motivo: 'Massa fictícia de leitura',
+  })
+  const trilhar = (cenario: Cenario, efeito: Efeito<unknown>) => {
+    if (!efeito.acao) return
+    estado.trilha.push({
+      seq: estado.trilha.length + 1,
+      quando: cenario.instante.toISOString(),
+      parceiro: cenario.parceiro,
+      acao: efeito.acao,
+      ator: cenario.contexto.ator,
+      canal: null,
+      requisicao: cenario.contexto.requisicao,
+      motivo: cenario.contexto.motivo ?? null,
+      operacao: null,
+      antes: efeito.antes ?? null,
+      depois: efeito.depois ?? null,
+    })
+  }
+  for (const item of CONTAS_MASSA_LEITURA) {
+    const cenario = (rota: string): Cenario => ({
+      parceiro: item.parceiro,
+      contexto: contexto(rota, item.chave),
+      estado,
+      instante: agora,
+    })
+    const idEmpresa = item.chave + '-empresa'
+    const idPedido = item.chave + '-pedido'
+    const idConta = item.chave + '-conta'
+    if (estado.contas.some((conta) => conta.id === idConta)) continue
+    const trilhaInicial = estado.trilha.length
+    const renomeados: [string, string][] = []
+    let c = cenario('admin.parceiro.habilitar')
+    trilhar(c, efeitoHabilitarParceiro(c, 'Massa fictícia de leitura'))
+    c = cenario('admin.empresa.cadastrar')
+    trilhar(
+      c,
+      efeitoCadastrarEmpresa(c, {
+        cnpj: item.cnpj,
+        razaoSocial: item.razaoSocial,
+        responsavel: item.nomeMaster,
+        endereco: 'Rua Fictícia, 100',
+      }),
+    )
+    const empresa = estado.empresas.find(
+      (e) => e.parceiro === item.parceiro && e.cnpj === item.cnpj,
+    )!
+    renomeados.push([empresa.id, idEmpresa])
+    empresa.id = idEmpresa
+    c = cenario('admin.empresa.verificar')
+    trilhar(
+      c,
+      efeitoVerificarEmpresa(c, idEmpresa, { resultado: 'validada', motivo: 'Validação fictícia' }),
+    )
+    c = cenario('admin.empresa.abrir-conta')
+    trilhar(c, efeitoAbrirConta(c, idEmpresa))
+    const pedido = estado.pedidosAbertura.find((p) => p.empresa === idEmpresa)!
+    renomeados.push([pedido.id, idPedido])
+    pedido.id = idPedido
+    c = cenario('admin.pedido.aprovar')
+    trilhar(c, efeitoAprovarAbertura(c, idPedido, { motivo: 'Documentos conferidos' }))
+    const conta = estado.contas.find((x) => x.id === pedido.conta)!
+    renomeados.push([conta.id, idConta])
+    conta.id = idConta
+    pedido.conta = idConta
+    c = cenario('admin.conta.master')
+    trilhar(c, efeitoVincularMaster(c, idConta, { pessoa: item.master, nome: item.nomeMaster }))
+    const vinculo = estado.vinculosMaster.find((v) => v.conta === idConta)!
+    renomeados.push([vinculo.id, item.chave + '-master'])
+    vinculo.id = item.chave + '-master'
+    c = cenario('admin.conta.liberar')
+    trilhar(c, efeitoLiberarConta(c, idConta, { motivo: 'Poderes do Master conferidos' }))
+
+    // A trilha guarda os ids sorteados pelas regras: troca pelos ids fixos, para a semente ser repetível.
+    for (let k = trilhaInicial; k < estado.trilha.length; k++) {
+      let texto = JSON.stringify(estado.trilha[k])
+      for (const [de, para] of renomeados) texto = texto.replaceAll(de, para)
+      estado.trilha[k] = JSON.parse(texto)
+    }
+
+    // Lançamentos do mais antigo ao mais novo, um a cada três dias, o último há três dias.
+    const abertura = buscarInterna(estado, item.parceiro, 'abertura')
+    for (let i = 0; i < LANCAMENTOS_POR_CONTA_MASSA; i++) {
+      const passo = passoDaMassa(i)
+      const dias = (LANCAMENTOS_POR_CONTA_MASSA - i) * 3
+      const instante = new Date(Date.parse(hoje(agora) + 'T15:00:00Z') - dias * DIA_MS)
+      const id = idConta + '-op-' + String(i + 1).padStart(2, '0')
+      const operacao = efetivar(estado, {
+        parceiro: item.parceiro,
+        tipo: 'abertura',
+        modulo: 'semente',
+        ator: 'sistema:semente',
+        requisicao: 'semente-leitura-' + item.chave,
+        pedido: null,
+        agora: instante,
+        id,
+        partidas: [
+          {
+            conta,
+            valor: passo.valor,
+            canal: passo.canal,
+            tipo: passo.tipo,
+            contraparte: passo.contraparte,
+            descricao: passo.descricao,
+          },
+          {
+            conta: abertura,
+            valor: -passo.valor,
+            canal: 'Crédito',
+            tipo: 'Saldo inicial',
+            contraparte: conta.titular,
+            descricao: passo.descricao,
+          },
+        ],
+      })
+      for (const lancamento of operacao.lancamentos)
+        lancamento.id = id + (lancamento.conta === idConta ? '-cliente' : '-contra')
+    }
+  }
+}
+
 export type OpcoesSemente = {
   /** Inclui os parceiros do QA. Padrão: variável `CORE_SEMENTE_QA=1` (só a esteira de homologação liga). */
   massaQa?: boolean
+  /** Inclui as contas de leitura (B-5), com os parceiros do QA. Padrão: `CORE_SEMENTE_LEITURA=1`. */
+  massaLeitura?: boolean
 }
 
 /** A semente já no formato do estado (com os padrões e a `versao` das contas). */
 export function estadoDaSemente(agora = new Date(), opcoes: OpcoesSemente = {}) {
   const base = semente(agora)
-  if (opcoes.massaQa ?? process.env.CORE_SEMENTE_QA === '1') {
+  const massaLeitura = opcoes.massaLeitura ?? process.env.CORE_SEMENTE_LEITURA === '1'
+  if (massaLeitura || (opcoes.massaQa ?? process.env.CORE_SEMENTE_QA === '1')) {
     base.parceiros = [
       { id: PARCEIRO_DEMO, nome: 'Demonstração', situacao: 'ativo' },
       ...PARCEIROS_QA,
@@ -198,5 +431,7 @@ export function estadoDaSemente(agora = new Date(), opcoes: OpcoesSemente = {}) 
       ...PARCEIROS_QA.flatMap((p) => finalidadesInternas.map((f) => novaInterna(p.id, f))),
     ]
   }
-  return completar(estadoSchema.parse(base))
+  const estado = estadoSchema.parse(base)
+  if (massaLeitura) aplicarMassaLeitura(estado, agora)
+  return completar(estado)
 }
