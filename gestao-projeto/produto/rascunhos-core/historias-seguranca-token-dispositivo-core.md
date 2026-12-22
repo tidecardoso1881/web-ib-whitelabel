@@ -146,6 +146,7 @@ Este arquivo só escreve histórias e requisitos. **Não** edita SDD, ADR, épic
 - **SG-RN-17.** Limite de dispositivos **ativos** por pessoa: **3 (proposta, Q2)**. Ao limite, `422 limite_dispositivos` **(proposta)**.
 - **SG-RN-18.** O mesmo aparelho já `ativo` para **outra** pessoa pode ser associado, mas fica um registro por pessoa; o Core **nunca** revela a existência da outra associação (alinha RN-05 do E14: resposta igual).
 - **SG-RN-19.** Nasce `pendente` e só vira `ativo` quando o aparelho prova a chave dele, pelo segundo passo do desafio. Pendente não autentica nem autoriza.
+- **SG-RN-19A.** Dispositivo `pendente` que não é ativado em **15 minutos (proposta, Q13)** expira: vai a `revogado` (terminal, SG-RN-14), não conta no limite da SG-RN-17 e a pessoa precisa associar de novo. A contagem é pelo relógio do Core.
 - **SG-RN-20.** Pessoa com credencial `bloqueada` ou token não `ativo` **não associa** dispositivo: `422 token_nao_ativo` **(proposta)**.
 - **SG-RN-21.** Escrita com chave de repetição: mesma chave e mesmo corpo devolvem o **mesmo dispositivo**; nunca nasce um segundo.
 
@@ -154,7 +155,7 @@ Este arquivo só escreve histórias e requisitos. **Não** edita SDD, ADR, épic
 - **a. (sucesso)** **Dado** Marina com token `ativo`, uma `confirmacao` e o desafio `associar_dispositivo` válido, **quando** associa o "Celular da Marina", **então** o dispositivo fica `ativo` com ID próprio e a trilha registra o evento. (SG-RN-14, SG-RN-15, SG-RN-19)
 - **b. (recusa)** **Dado** um pedido sem desafio consumido, **quando** chega, **então** `422 desafio_invalido` e nenhum dispositivo nasce. (SG-RN-15)
 - **c. (replay)** **Dado** o desafio já usado numa associação, **quando** ele é reapresentado, **então** `422 desafio_invalido` **sem** nenhum efeito, e a mesma chave de repetição devolve o mesmo dispositivo. (SG-RN-15, SG-RN-21)
-- **d. (expiração)** **Dado** um dispositivo `pendente` com mais de 15 minutos **(proposta)**, **quando** se tenta ativar, **então** `422 desafio_expirado` e ele não vira `ativo`. (SG-RN-19)
+- **d. (expiração)** **Dado** um dispositivo `pendente` com mais de 15 minutos **(proposta, Q13)**, **quando** se tenta ativar, **então** `422 desafio_expirado` e ele não vira `ativo`. (SG-RN-19A)
 - **e. (limite)** **Dado** três dispositivos ativos, **quando** ela associa o quarto, **então** `422 limite_dispositivos`. (SG-RN-17)
 - **f. (sem permissão)** **Dado** a sessão de Marina, **quando** o pedido nomeia o CPF de outra pessoa, **então** `403 sem_permissao` e trilha `seguranca.recusa`. (SG-RN-15)
 - **g. (revogação)** **Dado** token bloqueado, **quando** ela tenta associar, **então** `422 token_nao_ativo`. (SG-RN-20)
@@ -255,7 +256,7 @@ Este arquivo só escreve histórias e requisitos. **Não** edita SDD, ADR, épic
 - **c. (replay)** **Dado** a confirmação já usada, **quando** o mesmo pedido volta, **então** `422 confirmacao_invalida` e a operação **não** roda de novo; e a mesma chave de repetição devolve a resposta original. (SG-RN-34)
 - **d. (expiração)** **Dado** uma confirmação com 5 minutos e 1 segundo, **quando** é usada, **então** `422 confirmacao_invalida`. (SG-RN-34)
 - **e. (revogação)** **Dado** o token revogado ou a sessão encerrada depois de criar a confirmação, **quando** ela é usada, **então** `422 confirmacao_invalida` ou `401 sessao_invalida`, sem efeito. (SG-RN-09, SG-RN-23)
-- **f. (sem permissão)** **Dado** um Operador sem poder de transferir, **quando** confirma e envia o TED, **então** `403 sem_permissao` e a confirmação segue válida. (SG-RN-38)
+- **f. (sem permissão)** **Dado** Marina, Master da Atlas, **quando** confirma e envia um TED para uma conta da Nova Rota, onde não tem vínculo (ou com o vínculo suspenso), **então** `403 sem_permissao` e a confirmação segue válida. (SG-RN-38) Papéis com poderes diferentes (ex.: Operador) ficam para a **fase de permissões detalhadas**; nesta fase só o Master existe.
 - **g. (operação trocada)** **(se Q9 for aceita)** **Dado** uma confirmação para R$ 100,00 (fictício), **quando** o pedido traz R$ 10.000,00, **então** `422 confirmacao_invalida` e trilha `seguranca.recusa`. (SG-RN-36)
 
 **Dependências para começar:** SG-H05; resposta à Q9; E14 RN-26 aceito.
@@ -283,7 +284,7 @@ Este arquivo só escreve histórias e requisitos. **Não** edita SDD, ADR, épic
 - **SG-RN-43. (repetição)** O `nonce` é aleatório (mín. 128 bits **(proposta)**), imprevisível e nunca reutilizado. Reapresentar o desafio **consumido, vencido ou cancelado** é a mesma recusa e **soma** num contador de abuso (SG-RN-46).
 - **SG-RN-44. (resposta assinada)** A resposta traz o ID do desafio, o `nonce` e a assinatura do dispositivo `ativo` da pessoa. O mecanismo de assinatura (chave assimétrica por dispositivo ou TOTP) é **pendente, Q5**; seja qual for, a prova é **do dispositivo**, nunca só do QR.
 - **SG-RN-45. (QR não é prova isolada)** Para efeito que **move acesso ou dinheiro**, o desafio por QR **só vale junto** de uma sessão válida da pessoa e, quando a ação for sensível, de uma `confirmacao` (SG-H06). Desafio resolvido sem sessão: sem efeito, `401 sessao_invalida`. Para o propósito `autorizar_login_web`, o Core exige **também** a senha na sessão web (a pessoa não entra só pelo QR).
-- **SG-RN-46. (abuso)** Limite de **desafios pendentes** por pessoa: 3 **(proposta)**; excedeu, `429 muitos_desafios` **(proposta)**. Respostas inválidas somam em `tentativas_desafio`; a 5ª em 10 minutos **(proposta)** bloqueia novos desafios por 15 minutos e grava `seguranca.suspeita`.
+- **SG-RN-46. (abuso)** Limite de **desafios pendentes** por pessoa: 3 **(proposta, Q14)**; excedeu, `429 muitos_desafios` **(proposta)**. Respostas inválidas somam em `tentativas_desafio`; a 5ª em 10 minutos **(proposta, Q14)** bloqueia novos desafios por 15 minutos **(proposta, Q14)** e grava `seguranca.suspeita`.
 - **SG-RN-47. (cancelamento)** O criador cancela o desafio pendente; cancelado vale como consumido. Revogar o dispositivo (SG-RN-23) ou o token (SG-RN-09) **cancela** todos os desafios pendentes da pessoa.
 - **SG-RN-48.** O desafio **nunca** carrega dado pessoal, valor ou segredo; só o ID e o `nonce`. O Core grava do `nonce` apenas o **hash** (alinha SDD-01 R-13).
 - **SG-RN-49.** Escrita com chave de repetição: mesma chave e mesmo corpo na **criação** devolvem o **mesmo** desafio pendente; **na resposta**, a mesma chave devolve a resposta original (e **não** conta como segunda tentativa).
@@ -309,6 +310,14 @@ Este arquivo só escreve histórias e requisitos. **Não** edita SDD, ADR, épic
 **Relação:** **completa** a trilha do SDD-00 e as famílias de evento já citadas no SDD-01 (`seguranca.recusa`).
 
 **Cartão.** Como operador de segurança do banco, quero uma trilha de cada evento de token, dispositivo e desafio, para investigar fraude e provar quem fez o quê.
+
+**Conversa.**
+
+- **Quem lê:** a própria pessoa lê a sua trilha, resumida; a retaguarda da Sinergia lê qualquer uma, com motivo. O Master não lê a de outros usuários nesta fase (decisão vigente: só Master, sem permissões novas; Q7).
+- **Motivo interno não vai ao cliente:** a trilha guarda o motivo real da recusa (ex.: `nonce` já consumido), mas a resposta ao cliente é igual para todas as recusas, para não ensinar o atacante (SDD-01 R-11).
+- **Retenção:** o prazo está pendente (Q11); até a decisão, a trilha só cresce e nada se apaga.
+- **Decisões que valem aqui:** só o Master agora; sem rascunho nem cadastro incompleto na trilha de abertura (só entra completo); conta em abertura não recebe crédito.
+- **Fora desta história:** tela de consulta da trilha, exportação e alertas ao cliente (Q8, outra frente).
 
 **Regras de negócio**
 
@@ -343,22 +352,24 @@ Este arquivo só escreve histórias e requisitos. **Não** edita SDD, ADR, épic
 
 ## 4. Perguntas em aberto ao Tide (cada uma com recomendação)
 
-| Nº  | Pergunta                                                                                                     | Recomendação do PO                                                                                                      |
-| --- | ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
-| Q1  | Validade do desafio por QR?                                                                                  | 60 segundos, relógio do Core. Curto o bastante para impedir fotografia e reenvio.                                       |
-| Q2  | Quantos dispositivos ativos por pessoa?                                                                      | 3. O E12 mostra lista de vários; limite evita acúmulo de aparelhos esquecidos.                                          |
-| Q3  | Validade de uma emissão de token ainda não ativada?                                                          | 15 minutos, depois a semente é descartada.                                                                              |
-| Q4  | Algoritmo e janela do código do token?                                                                       | TOTP RFC 6238, 6 dígitos (como o SDD-01), passo 30 s e tolerância de ±1 passo. Passo aceito não repete.                 |
-| Q5  | O Core exige dispositivo associado para entrar no app? A prova é assinatura de chave do aparelho ou só TOTP? | Sim para o app; chave assimétrica por dispositivo (resposta assinada), TOTP como fallback. Detalhe é do Arquiteto.      |
-| Q6  | "Não remover o dispositivo atual" é regra do Core ou só da tela?                                             | Core recusa remover o dispositivo **da própria sessão** (`422 dispositivo_em_uso`), para não gerar travamento.          |
-| Q7  | Quem revoga token ou dispositivo **de outra pessoa**? O Master pode?                                         | Nesta fase **só a retaguarda da Sinergia**, com motivo. Master fica para quando as permissões detalhadas entrarem.      |
-| Q8  | A pessoa é avisada quando token ou dispositivo é revogado ou associado? Por qual canal?                      | Sim, por e-mail e celular cadastrados, sem o segredo. Canal e texto são de outra frente.                                |
-| Q9  | A `confirmacao` deve ficar presa à operação (valor, favorecido, tipo)?                                       | Sim. Hoje é presa só à sessão; prender evita trocar a operação após a confirmação.                                      |
-| Q10 | Quais propósitos o desafio por QR aceita?                                                                    | Só `associar_dispositivo` e `autorizar_login_web`. O resto é decisão nova do Tide.                                      |
-| Q11 | Retenção da trilha de segurança?                                                                             | **Verificar** a norma (Bacen e LGPD) antes de fixar; sem prazo escrito, não inventar. Preservar sem apagar até decidir. |
-| Q12 | Meta de desempenho de login, desafio e confirmação?                                                          | Definir com o Arquiteto após o primeiro ambiente; nada a fixar agora.                                                   |
+| Nº  | Pergunta                                                                                                      | Recomendação do PO                                                                                                      |
+| --- | ------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Q1  | Validade do desafio por QR?                                                                                   | 60 segundos, relógio do Core. Curto o bastante para impedir fotografia e reenvio.                                       |
+| Q2  | Quantos dispositivos ativos por pessoa?                                                                       | 3. O E12 mostra lista de vários; limite evita acúmulo de aparelhos esquecidos.                                          |
+| Q3  | Validade de uma emissão de token ainda não ativada?                                                           | 15 minutos, depois a semente é descartada.                                                                              |
+| Q4  | Algoritmo e janela do código do token?                                                                        | TOTP RFC 6238, 6 dígitos (como o SDD-01), passo 30 s e tolerância de ±1 passo. Passo aceito não repete.                 |
+| Q5  | O Core exige dispositivo associado para entrar no app? A prova é assinatura de chave do aparelho ou só TOTP?  | Sim para o app; chave assimétrica por dispositivo (resposta assinada), TOTP como fallback. Detalhe é do Arquiteto.      |
+| Q6  | "Não remover o dispositivo atual" é regra do Core ou só da tela?                                              | Core recusa remover o dispositivo **da própria sessão** (`422 dispositivo_em_uso`), para não gerar travamento.          |
+| Q7  | Quem revoga token ou dispositivo **de outra pessoa**? O Master pode?                                          | Nesta fase **só a retaguarda da Sinergia**, com motivo. Master fica para quando as permissões detalhadas entrarem.      |
+| Q8  | A pessoa é avisada quando token ou dispositivo é revogado ou associado? Por qual canal?                       | Sim, por e-mail e celular cadastrados, sem o segredo. Canal e texto são de outra frente.                                |
+| Q9  | A `confirmacao` deve ficar presa à operação (valor, favorecido, tipo)?                                        | Sim. Hoje é presa só à sessão; prender evita trocar a operação após a confirmação.                                      |
+| Q10 | Quais propósitos o desafio por QR aceita?                                                                     | Só `associar_dispositivo` e `autorizar_login_web`. O resto é decisão nova do Tide.                                      |
+| Q11 | Retenção da trilha de segurança?                                                                              | **Verificar** a norma (Bacen e LGPD) antes de fixar; sem prazo escrito, não inventar. Preservar sem apagar até decidir. |
+| Q12 | Meta de desempenho de login, desafio e confirmação?                                                           | Definir com o Arquiteto após o primeiro ambiente; nada a fixar agora.                                                   |
+| Q13 | Validade de um dispositivo `pendente` que não foi ativado?                                                    | 15 minutos, depois vai a `revogado` e sai do limite (SG-RN-19A). Mesmo prazo da emissão do token (Q3).                  |
+| Q14 | Limites de abuso do desafio por QR: pendentes por pessoa, erros por janela, tempo de bloqueio e código `429`? | 3 pendentes; 5 erros em 10 minutos bloqueiam novos desafios por 15 minutos; `429 muitos_desafios` (SG-RN-46).           |
 
-**Nada foi inventado:** os valores marcados "proposta" (60 s, 15 min, 3 dispositivos, 5 tentativas, 128 bits) são sugestão do PO, aguardando resposta.
+**Nada foi inventado:** os valores marcados "proposta" (60 s, 15 min da emissão e do dispositivo pendente, 3 dispositivos, 3 desafios pendentes, 5 erros em 10 minutos, bloqueio de 15 minutos, `429`, 128 bits) são sugestão do PO, aguardando resposta.
 
 ## 5. Normas e referências
 
@@ -377,7 +388,7 @@ Este arquivo só escreve histórias e requisitos. **Não** edita SDD, ADR, épic
 
 ## 6. Dados de exemplo (fictícios)
 
-- **Empresa:** Atlas Comercial Ltda. e Nova Rota Logística (parceiros A e B). Pessoas: **Marina Duarte** (Master da Atlas), **Rafael Teixeira** (Operador da Atlas e da Nova Rota, mesma identidade).
+- **Empresa:** Atlas Comercial Ltda. e Nova Rota Logística (parceiros A e B). Pessoas: **Marina Duarte** (Master da Atlas), **Rafael Teixeira** (Master da Nova Rota e sem vínculo com a Atlas; a mesma identidade pode ter vínculo em mais de um parceiro, e papéis além do Master ficam para a fase de permissões detalhadas).
 - **Dispositivos:** "Celular da Marina" (ativo), "Tablet antigo" (revogado).
 - **Cenários de massa:** token `pendente`, `ativo`, `bloqueado` e revogado; desafio pendente, consumido, vencido e cancelado; confirmação nova, usada e vencida; dois parceiros, para o teste de isolamento. Nenhum dado real, nenhum segredo.
 
