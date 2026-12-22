@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { identificadorSchema, textoSchema } from './comum.ts'
 import { centavosSchema, chaveIdempotenciaSchema } from './core-comum.ts'
-import { lancamentoSchema } from './lancamentos.ts'
+import { canalLancamentoSchema, lancamentoSchema } from './lancamentos.ts'
 
 // Saldo e valor assinado do lançamento são expressos em centavos no core (R-01).
 export const contaCoreSchema = z.object({
@@ -68,6 +68,107 @@ export const comprovanteCoreSchema = z.object({
   transferencia: transferenciaCoreSchema,
   operacao: operacaoCoreSchema.optional(),
 })
+// ---------------------------------------------------------------------------------------------
+// Saldo, extrato e lançamento (item C-0 do mapa core-mapa-aderencia-contas.md; SDD-03 4.1 e 4.3).
+// Convenção do core: na entrada, dinheiro leva o sufixo `Centavos` (como `valorCentavos`); na
+// saída, não (como `saldo` e `valor` de hoje). Tudo em centavos inteiros (R-01).
+
+/** Inteiro da consulta (a query chega como texto). */
+const inteiroConsultaSchema = z
+  .string()
+  .regex(/^\d{1,15}$/)
+  .transform(Number)
+  .pipe(z.int().nonnegative())
+
+/** Consulta de `contas.saldo`. Sem `em`, o saldo de agora. `em` no futuro: `400 entrada_invalida`. */
+export const consultaSaldoCoreSchema = z.strictObject({
+  em: z.iso.date().optional(),
+})
+
+/**
+ * Saldo da conta (CC-H06). `saldo` é o contábil (Q11); `disponivel = saldo - bloqueado` (C-06).
+ * Sprint 1 (P-9): não há bloqueio de saldo, então `bloqueado` vem 0 e `disponivel` é igual a
+ * `saldo`. Os campos já existem para o contrato não mudar quando o bloqueio chegar (onda 2).
+ * Com `em`, `saldo` é o do fim daquele dia; `bloqueado` e `disponivel` são os de agora (C-07).
+ */
+export const saldoCoreSchema = z.object({
+  conta: identificadorSchema,
+  saldo: centavosSchema.nonnegative(),
+  bloqueado: centavosSchema.nonnegative(),
+  disponivel: centavosSchema.nonnegative(),
+  /** `null` = agora; data = saldo no fim daquele dia contábil. */
+  em: z.iso.date().nullable(),
+})
+
+/**
+ * Lançamento como sai no extrato e na leitura individual (CC-H08, CC-H09; P-11): os campos de
+ * `lancamentoCoreSchema`, com `operacao`, `saldoApos` e `dataContabil` obrigatórios.
+ */
+export const lancamentoExtratoCoreSchema = lancamentoCoreSchema.extend({
+  operacao: identificadorSchema,
+  saldoApos: centavosSchema.nonnegative(),
+  dataContabil: z.iso.date(),
+})
+
+/**
+ * Filtros do extrato (CC-H08; SDD-03 C-11 a C-14), todos combinados com "e".
+ * `canais` vem separado por vírgula (`canais=Pix,TED`). `minCentavos` e `maxCentavos` valem
+ * sobre o valor absoluto, pontas incluídas. `pagina` padrão 1; `tamanho` padrão 20, máximo 100.
+ * `ateVersao` (P-10): ausente na primeira página; nas seguintes, repita o `ateVersao` que veio
+ * na primeira resposta, e o core filtra `versao_conta <= ateVersao`. Assim nenhum lançamento
+ * se repete nem some entre páginas; lançamento novo só aparece numa consulta nova.
+ */
+export const filtrosExtratoCoreSchema = z
+  .strictObject({
+    de: z.iso.date().optional(),
+    ate: z.iso.date().optional(),
+    canais: z
+      .string()
+      .min(1)
+      .max(200)
+      .transform((texto) => texto.split(','))
+      .pipe(z.array(canalLancamentoSchema).min(1).max(canalLancamentoSchema.options.length))
+      .optional(),
+    tipo: textoSchema.optional(),
+    movimento: z.enum(['tudo', 'entradas', 'saidas']).optional(),
+    minCentavos: inteiroConsultaSchema.optional(),
+    maxCentavos: inteiroConsultaSchema.optional(),
+    q: z.string().trim().min(1).max(100).optional(),
+    pagina: inteiroConsultaSchema.pipe(z.int().positive()).optional(),
+    tamanho: inteiroConsultaSchema.pipe(z.int().positive().max(100)).optional(),
+    ateVersao: inteiroConsultaSchema.optional(),
+  })
+  .refine(({ de, ate }) => !de || !ate || de <= ate, { path: ['ate'] })
+  .refine(
+    ({ minCentavos, maxCentavos }) =>
+      minCentavos === undefined || maxCentavos === undefined || minCentavos <= maxCentavos,
+    { path: ['maxCentavos'] },
+  )
+  .describe(
+    '`de` não pode ser depois de `ate`, nem `minCentavos` maior que `maxCentavos`. Nas páginas seguintes, repita o `ateVersao` da primeira resposta.',
+  )
+
+/**
+ * Página do extrato (CC-H08). `total`, `entradas` e `saidas` são do conjunto filtrado inteiro,
+ * não só da página; `saldoInicial` e `saldoFinal` são da conta no período, sem os outros
+ * filtros (C-14). `de` e `ate` são o período efetivo, já com o padrão aplicado (C-11).
+ * `ateVersao` é o corte fixo da consulta (P-10): a maior `versao_conta` da conta na primeira
+ * página (0 se a conta não tem lançamento), ou o valor recebido nas seguintes.
+ */
+export const paginaExtratoCoreSchema = z.object({
+  itens: z.array(lancamentoExtratoCoreSchema),
+  total: z.int().nonnegative(),
+  pagina: z.int().positive(),
+  tamanho: z.int().positive().max(100),
+  de: z.iso.date(),
+  ate: z.iso.date(),
+  entradas: centavosSchema.nonnegative(),
+  saidas: centavosSchema.nonnegative(),
+  saldoInicial: centavosSchema.nonnegative(),
+  saldoFinal: centavosSchema.nonnegative(),
+  ateVersao: z.int().nonnegative(),
+})
+
 export type ContaCore = z.infer<typeof contaCoreSchema>
 export type LancamentoCore = z.infer<typeof lancamentoCoreSchema>
 export type OperacaoCore = z.infer<typeof operacaoCoreSchema>
@@ -76,3 +177,11 @@ export type TransferenciaCore = z.infer<typeof transferenciaCoreSchema>
 export type AjusteCore = z.infer<typeof ajusteCoreSchema>
 export type PeriodoCore = z.infer<typeof periodoCoreSchema>
 export type ComprovanteCore = z.infer<typeof comprovanteCoreSchema>
+export type ConsultaSaldoCore = z.infer<typeof consultaSaldoCoreSchema>
+export type SaldoCore = z.infer<typeof saldoCoreSchema>
+export type LancamentoExtratoCore = z.infer<typeof lancamentoExtratoCoreSchema>
+/** Filtros já convertidos (números e lista de canais), como o core os recebe. */
+export type FiltrosExtratoCore = z.output<typeof filtrosExtratoCoreSchema>
+/** Filtros como vão na URL (tudo texto). */
+export type ConsultaExtratoCore = z.input<typeof filtrosExtratoCoreSchema>
+export type PaginaExtratoCore = z.infer<typeof paginaExtratoCoreSchema>

@@ -380,6 +380,11 @@ export function criarServidor(
           throw new ErroCore('tente_novamente')
         }
         return ok({ ok: true, banco: 'ok', commit: commitPublicado() })
+      // Casca do C-0: as frentes A e B trocam estes três pelo código real.
+      case 'contas.saldo':
+      case 'contas.extrato':
+      case 'contas.lancamento':
+        throw new ErroCore('nao_encontrado')
       case 'openapi.obter':
         return { status: 200, corpo: undefined, texto: textoOpenApiCore() }
     }
