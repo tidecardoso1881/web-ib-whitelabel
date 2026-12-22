@@ -5,10 +5,15 @@ import { centavosPositivosSchema, type CodigoErroCore } from './core-comum.ts'
 import {
   ajusteCoreSchema,
   comprovanteCoreSchema,
+  consultaSaldoCoreSchema,
   contaCoreSchema,
+  filtrosExtratoCoreSchema,
   lancamentoCoreSchema,
+  lancamentoExtratoCoreSchema,
   operacaoCoreSchema,
+  paginaExtratoCoreSchema,
   periodoCoreSchema,
+  saldoCoreSchema,
   transferenciaCoreSchema,
 } from './core-contas.ts'
 import { rotasJornadaEmpresa } from './core-empresa.ts'
@@ -17,9 +22,20 @@ import { rotasJornadaEmpresa } from './core-empresa.ts'
 export * from './core-comum.ts'
 export * from './core-empresa.ts'
 export {
+  consultaSaldoCoreSchema,
+  filtrosExtratoCoreSchema,
+  lancamentoExtratoCoreSchema,
   operacaoCoreSchema,
+  paginaExtratoCoreSchema,
+  saldoCoreSchema,
   tiposOperacaoCore,
+  type ConsultaExtratoCore,
+  type ConsultaSaldoCore,
+  type FiltrosExtratoCore,
+  type LancamentoExtratoCore,
   type OperacaoCore,
+  type PaginaExtratoCore,
+  type SaldoCore,
   type TipoOperacaoCore,
 } from './core-contas.ts'
 
@@ -67,6 +83,10 @@ export const configuracaoParceiroVersaoSchema = z.object({
 // Pedidos e respostas pequenos das rotas da tabela 4.2.
 export const corpoVazioCoreSchema = z.strictObject({})
 export const contaCaminhoCoreSchema = z.strictObject({ conta: identificadorSchema })
+export const lancamentoCaminhoCoreSchema = z.strictObject({
+  conta: identificadorSchema,
+  lancamento: identificadorSchema,
+})
 export const boletoCaminhoCoreSchema = z.strictObject({ id: identificadorSchema })
 export const parceiroCaminhoCoreSchema = z.strictObject({ parceiro: identificadorSchema })
 export const filtroBoletosCoreSchema = z.strictObject({
@@ -167,6 +187,55 @@ export const rotasCoreV1 = [
     admin: false,
     parceiro: true,
     erros: ['entrada_invalida', 'nao_autenticado', 'conta_inexistente', 'parceiro_indisponivel'],
+  },
+  // Sprint 1 de Contas (item C-0): conta em abertura, sem vínculo do Master ou de outro
+  // parceiro dá `404 conta_inexistente`, sempre igual (P-4, B-1).
+  {
+    metodo: 'GET',
+    caminho: '/core/v1/contas/{conta}/saldo',
+    id: 'contas.saldo',
+    resumo: 'Saldo contábil, bloqueado e disponível da conta, agora ou no fim de um dia.',
+    caminhoParametros: contaCaminhoCoreSchema,
+    consulta: consultaSaldoCoreSchema,
+    resposta: saldoCoreSchema,
+    status: 200,
+    escrita: false,
+    admin: false,
+    parceiro: true,
+    erros: ['entrada_invalida', 'nao_autenticado', 'conta_inexistente', 'parceiro_indisponivel'],
+  },
+  {
+    metodo: 'GET',
+    caminho: '/core/v1/contas/{conta}/extrato',
+    id: 'contas.extrato',
+    resumo: 'Extrato da conta, filtrado, paginado e com totais.',
+    caminhoParametros: contaCaminhoCoreSchema,
+    consulta: filtrosExtratoCoreSchema,
+    resposta: paginaExtratoCoreSchema,
+    status: 200,
+    escrita: false,
+    admin: false,
+    parceiro: true,
+    erros: ['entrada_invalida', 'nao_autenticado', 'conta_inexistente', 'parceiro_indisponivel'],
+  },
+  {
+    metodo: 'GET',
+    caminho: '/core/v1/contas/{conta}/lancamentos/{lancamento}',
+    id: 'contas.lancamento',
+    resumo: 'Um lançamento da conta.',
+    caminhoParametros: lancamentoCaminhoCoreSchema,
+    resposta: lancamentoExtratoCoreSchema,
+    status: 200,
+    escrita: false,
+    admin: false,
+    parceiro: true,
+    erros: [
+      'entrada_invalida',
+      'nao_autenticado',
+      'conta_inexistente',
+      'lancamento_inexistente',
+      'parceiro_indisponivel',
+    ],
   },
   {
     metodo: 'POST',

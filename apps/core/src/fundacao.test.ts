@@ -795,6 +795,10 @@ test('T-52 · toda rota do registro responde no formato do seu contrato', async 
   const exemplos: Record<IdRotaCore, () => Promise<{ status: number; corpo: unknown }>> = {
     'contas.obter': () => core.ler('/contas/atlas'),
     'contas.lancamentos': () => core.ler('/contas/atlas/lancamentos?de=2000-01-01'),
+    // Pendentes até as frentes A e B entregarem o código (C-0 só publica o contrato).
+    'contas.saldo': () => core.ler('/contas/atlas/saldo'),
+    'contas.extrato': () => core.ler('/contas/atlas/extrato'),
+    'contas.lancamento': () => core.ler('/contas/atlas/lancamentos/inexistente'),
     'transferencias.criar': async () => {
       const r = await core.escrever('/transferencias', transferencia)
       operacao = r.corpo.id
@@ -878,7 +882,9 @@ test('T-52 · toda rota do registro responde no formato do seu contrato', async 
       ),
   }
   expect(Object.keys(exemplos).sort()).toEqual(rotasCoreV1.map((rota) => rota.id).sort())
+  const pendentes = new Set<string>(['contas.saldo', 'contas.extrato', 'contas.lancamento'])
   for (const rota of rotasCoreV1) {
+    if (pendentes.has(rota.id)) continue
     const r = await exemplos[rota.id]()
     expect(r.status, rota.id).toBe(rota.status)
     expect(rota.resposta.safeParse(r.corpo).success, rota.id).toBe(true)

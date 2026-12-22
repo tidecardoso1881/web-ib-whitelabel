@@ -29,6 +29,8 @@ export const catalogoErrosCore = {
   conta_inexistente: { status: 404, mensagem: 'Conta não encontrada.' },
   operacao_inexistente: { status: 404, mensagem: 'Operação não encontrada.' },
   boleto_inexistente: { status: 404, mensagem: 'Boleto não encontrado.' },
+  /** Lançamento que não existe ou não é desta conta: a resposta é a mesma (CC-H09, SDD-03). */
+  lancamento_inexistente: { status: 404, mensagem: 'Lançamento não encontrado.' },
   parceiro_indisponivel: { status: 404, mensagem: 'Serviço indisponível.' },
   chave_em_uso: { status: 409, mensagem: 'Chave já usada em outra operação.' },
   ja_estornada: { status: 409, mensagem: 'Esta operação já foi estornada.' },
@@ -39,6 +41,11 @@ export const catalogoErrosCore = {
   valor_acima_do_limite: { status: 422, mensagem: 'Valor acima do permitido.' },
   estorno_invalido: { status: 422, mensagem: 'Esta operação não pode ser estornada.' },
   conta_indisponivel: { status: 422, mensagem: 'Conta indisponível para movimentação.' },
+  /** Falta validar a empresa ou vincular o Master (P-1); `detalhes` diz o quê. */
+  ativacao_pendente: {
+    status: 422,
+    mensagem: 'A conta ainda não pode movimentar: faltam validações.',
+  },
   erro_interno: { status: 500, mensagem: 'Falha ao acessar as contas.' },
   tente_novamente: { status: 503, mensagem: 'Serviço ocupado. Tente de novo em instantes.' },
 } as const satisfies Record<string, { status: number; mensagem: string }>
@@ -55,7 +62,10 @@ export const statusErroCoreSchema = z.union(
   ) as unknown as [z.ZodLiteral<StatusErroCore>, ...z.ZodLiteral<StatusErroCore>[]],
 )
 
-/** Corpo de toda resposta de erro do core (7.1). `detalhes` só em 400 e nunca ecoa o valor. */
+/**
+ * Corpo de toda resposta de erro do core (7.1). `detalhes` só em 400 e em `422 ativacao_pendente`,
+ * e nunca ecoa o valor.
+ */
 export const erroCoreSchema = z.object({
   erro: codigoErroCoreSchema,
   mensagem: z.string(),
@@ -63,6 +73,18 @@ export const erroCoreSchema = z.object({
   detalhes: z.array(z.object({ campo: z.string(), problema: z.string() })).optional(),
 })
 
+/** O que falta para ativar (P-1): a validação da `empresa`, o `master`, ou os dois. */
+export const pendenciasAtivacaoCore = ['empresa', 'master'] as const
+/** `detalhes` de `422 ativacao_pendente`: um item por pendência, sem repetir. */
+export const detalhesAtivacaoPendenteSchema = z
+  .array(z.object({ campo: z.enum(pendenciasAtivacaoCore), problema: z.string().min(1) }))
+  .min(1)
+  .max(pendenciasAtivacaoCore.length)
+  .refine((itens) => new Set(itens.map(({ campo }) => campo)).size === itens.length)
+  .describe('Uma pendência por item: `empresa` (validação) e/ou `master`.')
+
 export type Centavos = z.infer<typeof centavosSchema>
 export type ChaveIdempotencia = z.infer<typeof chaveIdempotenciaSchema>
 export type ErroCoreCorpo = z.infer<typeof erroCoreSchema>
+export type PendenciaAtivacaoCore = (typeof pendenciasAtivacaoCore)[number]
+export type DetalhesAtivacaoPendente = z.infer<typeof detalhesAtivacaoPendenteSchema>

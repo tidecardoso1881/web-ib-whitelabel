@@ -243,7 +243,13 @@ export const rotasJornadaEmpresa = [
     resposta: aberturaAceitaSchema,
     status: 201,
     escrita: true,
-    erros: [...errosEscrita, 'nao_encontrado', 'parceiro_indisponivel', 'sem_permissao'],
+    erros: [
+      ...errosEscrita,
+      'nao_encontrado',
+      'parceiro_indisponivel',
+      'sem_permissao',
+      'ativacao_pendente',
+    ],
   },
   {
     ...base,
@@ -268,7 +274,13 @@ export const rotasJornadaEmpresa = [
     resposta: pedidoContaSchema,
     status: 201,
     escrita: true,
-    erros: [...errosEscrita, 'nao_encontrado', 'parceiro_indisponivel', 'sem_permissao'],
+    erros: [
+      ...errosEscrita,
+      'nao_encontrado',
+      'parceiro_indisponivel',
+      'sem_permissao',
+      'ativacao_pendente',
+    ],
   },
   {
     ...base,
@@ -300,7 +312,13 @@ export const rotasJornadaEmpresa = [
     resposta: pedidoContaSchema,
     status: 201,
     escrita: true,
-    erros: [...errosEscrita, 'conta_inexistente', 'parceiro_indisponivel', 'sem_permissao'],
+    erros: [
+      ...errosEscrita,
+      'conta_inexistente',
+      'parceiro_indisponivel',
+      'sem_permissao',
+      'ativacao_pendente',
+    ],
   },
 ] as const satisfies readonly RotaCore[]
 

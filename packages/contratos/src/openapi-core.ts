@@ -5,6 +5,9 @@ import {
   comprovanteCoreSchema,
   contaCoreSchema,
   lancamentoCoreSchema,
+  lancamentoExtratoCoreSchema,
+  paginaExtratoCoreSchema,
+  saldoCoreSchema,
   transferenciaCoreSchema,
 } from './core-contas.ts'
 import {
@@ -56,6 +59,9 @@ const VERSAO_CONTRATO = '1.0.0'
 const componentes: [string, z.ZodType][] = [
   ['ContaCore', contaCoreSchema],
   ['LancamentoCore', lancamentoCoreSchema],
+  ['SaldoCore', saldoCoreSchema],
+  ['LancamentoExtratoCore', lancamentoExtratoCoreSchema],
+  ['PaginaExtratoCore', paginaExtratoCoreSchema],
   ['OperacaoCore', operacaoCoreSchema],
   ['TransferenciaCore', transferenciaCoreSchema],
   ['ComprovanteCore', comprovanteCoreSchema],
@@ -128,6 +134,11 @@ function parametrosDe(objeto: z.ZodObject | undefined, local: 'path' | 'query'):
     parametro.schema = jsonSchema(
       opcional && schema instanceof z.ZodOptional ? (schema.unwrap() as z.ZodType) : schema,
     )
+    // Lista na consulta vai separada por vírgula (`canais=Pix,TED`), não repetindo o nome.
+    if (local === 'query' && parametro.schema.type === 'array') {
+      parametro.style = 'form'
+      parametro.explode = false
+    }
     return parametro
   })
 }
