@@ -77,6 +77,15 @@ jobs:
           HML_OK_MIGRACAO: sim # vale porque o ambiente exige a aprovação do Tide
           HML_DATABASE_URL_MIGRACAO: ${{ secrets.HML_DATABASE_URL_MIGRACAO }}
 
+      # A homologação segue a develop: se alguém trocou a Branch do Render (ex.: para a main no release),
+      # volta para develop aqui, atrás da mesma aprovação do Environment. Só mexe na branch.
+      - name: Alinhar a Branch do Render com a develop
+        if: github.ref == 'refs/heads/develop'
+        run: node scripts/homologacao/definir-branch-render.mjs develop
+        env:
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+          RENDER_SERVICE_ID: ${{ secrets.RENDER_SERVICE_ID_CORE }}
+
       # Dispara o deploy e ESPERA ficar `live` (falha se der erro ou passar de 15 min). O SHA gravado em
       # commit-core.txt é o que o Render informa como publicado.
       - name: Publicar o Core e esperar ficar no ar
