@@ -50,6 +50,31 @@ import type {
 import { estadoDaSemente } from './semente.ts'
 import { gravarTrilha, type EntradaTrilha, type GanchosTrilha } from './trilha.ts'
 
+const ERROS_TRANSITORIOS_DO_RENAME = new Set(['EPERM', 'EBUSY', 'EACCES'])
+const TENTATIVAS_DO_RENAME = 5
+
+/**
+ * No Windows o rename sobre o arquivo de estado falha com EPERM/EBUSY/EACCES por instantes quando
+ * antivírus ou indexador o seguram. Até 5 tentativas, espera de 10 a 50 ms, só para esses códigos;
+ * qualquer outro erro sobe na hora.
+ */
+export async function renomearComRetentativa(
+  de: string,
+  para: string,
+  renomear: (de: string, para: string) => Promise<void> = rename,
+  esperar: (ms: number) => Promise<void> = (ms) => new Promise((ok) => setTimeout(ok, ms)),
+): Promise<void> {
+  for (let tentativa = 1; ; tentativa++) {
+    try {
+      return await renomear(de, para)
+    } catch (erro) {
+      const codigo = erro instanceof Error && 'code' in erro ? String(erro.code) : ''
+      if (!ERROS_TRANSITORIOS_DO_RENAME.has(codigo) || tentativa >= TENTATIVAS_DO_RENAME) throw erro
+      await esperar(tentativa * 10)
+    }
+  }
+}
+
 export interface OpcoesArquivo {
   /** Relógio. Os testes fixam o instante (T-18). */
   agora?: () => Date
@@ -67,7 +92,7 @@ export function repositorioLocal(
     const temporario = arquivo + '.' + randomUUID()
     try {
       await writeFile(temporario, JSON.stringify(estado))
-      await rename(temporario, arquivo)
+      await renomearComRetentativa(temporario, arquivo)
     } finally {
       await rm(temporario, { force: true })
     }
