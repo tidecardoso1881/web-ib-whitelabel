@@ -67,7 +67,7 @@ Este é o roteiro do QA para PX-08 (cenários QP-08.a a QP-08.h) e para todo cen
    - o fictício diz `liquidado` → a transação 2 só muda a situação para `liquidado`; **nenhum lançamento novo**;
    - o fictício diz `rejeitado` → a transação 2 grava **um** estorno ligado ao débito (`estorno_de`), devolve o consumo de limite, isenta a tarifa e muda para `rejeitado`;
    - o fictício diz `desconhecido` → nada muda.
-   - Como o QA faz o fictício "mudar de ideia": **Q-QA-2** (recomendação: mudar o `comportamento` da chave para `aceita` ou `rejeita`).
+   - Como o QA faz o fictício "mudar de ideia": **Q-QA-2** (recomendação: mudar o `comportamento` da chave para `aceita` ou `rejeita`). Até a resposta, QP-08.b e QP-08.c rodam em processo (nível A e PG) com a porta `Spi` trocada no próprio teste por um dublê que devolve `liquidado` ou `rejeitado` na consulta; por isso continuam CRÍTICOS e não ficam bloqueados.
 7. **Prazo vencido (T + 30 min + 1 s).** Ainda `desconhecido`: a tarefa muda para `em_verificacao`, grava aviso no log técnico e o envio aparece em `GET /core/v1/admin/pix/envios?situacao=em_verificacao`. **Sem estorno**: o saldo continua S0 − 80000 (RN-PX-08.3).
 8. **Conciliação.** A retaguarda chama `POST /core/v1/admin/pix/envios/{id}/conciliacao` com `X-Motivo` e `{ resultado, motivo, referenciaSpi }`:
    - `liquidado` → só muda a situação; nenhum lançamento;
@@ -165,14 +165,14 @@ CNPJ e documentos são de teste e inventados; conferir o dígito antes de usar. 
 
 ### 5.3 PX-03 · Excluir chave e encerramento
 
-| Cen.    | Entrada                                                                            | Resposta esperada                                                                                                                                   | Evidência                      | Dep.                   | Nível | SDD            |
-| ------- | ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ | ---------------------- | ----- | -------------- |
-| QP-03.a | `DELETE /chaves/{id}` às 15h; depois consulta por essa chave                       | `200 excluida`; some do DICT simulado; consulta `404 chave_inexistente`                                                                             | EV-API, EV-REG, EV-SIM, EV-FIC | R0, L0; M1             | A     | TP-10          |
-| QP-03.b | chave com pedido de saída aberto (rota de simulação)                               | `409 nao_excluivel`                                                                                                                                 | EV-API, EV-NAO, EV-FIC         | R0, L0; M1             | A     | TP-14          |
-| QP-03.c | agendamento de `nova-rota` para a chave excluída de `atlas`; tarefa na data        | o Pix segue pelos dados guardados                                                                                                                   | EV-REG, EV-RAZ, EV-FIC         | R1, R2, L1, A1; M1, M5 | A     | TP-10          |
-| QP-03.d | encerramento de conta com 3 chaves; depois com o DICT simulado falhando a exclusão | 3 chaves `excluida` com `conta_encerrada` antes do encerramento; com falha, a conta **não** encerra e o motivo é registrado (**resultado incerto**) | EV-REG, EV-TRI, EV-SIM, EV-FIC | R0, L0, C1; M6         | A     | TP-15 (Q-QA-1) |
-| QP-03.e | `verificacaoDias = 0`; tarefa de verificação                                       | nada conferido (`conferidas: 0`)                                                                                                                    | EV-API, EV-SIM, EV-FIC         | R0, L0; M1             | A     | —              |
-| QP-03.f | O4 exclui                                                                          | `403 sem_permissao`; `seguranca.recusa`                                                                                                             | EV-API, EV-TRI, EV-FIC         | R0, L0; M4             | A, H  | TP-34          |
+| Cen.      | Entrada                                                                            | Resposta esperada                                                                                                                                   | Evidência                      | Dep.                   | Nível | SDD            |
+| --------- | ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ | ---------------------- | ----- | -------------- |
+| QP-03.a   | `DELETE /chaves/{id}` às 15h; depois consulta por essa chave                       | `200 excluida`; some do DICT simulado; consulta `404 chave_inexistente`                                                                             | EV-API, EV-REG, EV-SIM, EV-FIC | R0, L0; M1             | A     | TP-10          |
+| QP-03.b   | chave com pedido de saída aberto (rota de simulação)                               | `409 nao_excluivel`                                                                                                                                 | EV-API, EV-NAO, EV-FIC         | R0, L0; M1             | A     | TP-14          |
+| QP-03.c   | agendamento de `nova-rota` para a chave excluída de `atlas`; tarefa na data        | o Pix segue pelos dados guardados                                                                                                                   | EV-REG, EV-RAZ, EV-FIC         | R1, R2, L1, A1; M1, M5 | A     | TP-10          |
+| QP-03.d ⚠ | encerramento de conta com 3 chaves; depois com o DICT simulado falhando a exclusão | 3 chaves `excluida` com `conta_encerrada` antes do encerramento; com falha, a conta **não** encerra e o motivo é registrado (**resultado incerto**) | EV-REG, EV-TRI, EV-SIM, EV-FIC | R0, L0, C1; M6         | A     | TP-15 (Q-QA-1) |
+| QP-03.e   | `verificacaoDias = 0`; tarefa de verificação                                       | nada conferido (`conferidas: 0`)                                                                                                                    | EV-API, EV-SIM, EV-FIC         | R0, L0; M1             | A     | —              |
+| QP-03.f   | O4 exclui                                                                          | `403 sem_permissao`; `seguranca.recusa`                                                                                                             | EV-API, EV-TRI, EV-FIC         | R0, L0; M4             | A, H  | TP-34          |
 
 ### 5.4 PX-04 · Portabilidade e reivindicação (recorte mínimo, condicional à Q9 do P170)
 
@@ -226,11 +226,11 @@ Sem a decisão da Q9, **só QP-04.a e QP-04.b** contam para a entrega. Os outros
 | QP-07.e | ISPB do banco X com destino `sem_resposta`                              | `202 processando` (roteiro 2.1)                           | EV-API, EV-RAZ, EV-DUP, EV-FIC | R1, R2, L1; M3 | A     | —     |
 | QP-07.f | O4 envia                                                                | `403 sem_permissao`                                       | EV-API, EV-TRI, EV-FIC         | R0, L0; M4     | A, H  | TP-34 |
 
-Observação: QP-07.e precisa que o comportamento do SPI fictício valha também para envio **sem chave** (o `comportamento` hoje mora na linha da chave em `sim_dict_chave`). Ver Q-QA-2.
+Observação: QP-07.e precisa que o comportamento do SPI fictício valha também para envio **sem chave** (o `comportamento` hoje mora na linha da chave em `sim_dict_chave`). Ver Q-QA-2. Até a resposta, QP-07.e roda no nível A com a porta `Spi` trocada no próprio teste por um dublê que não responde; por isso não leva ⚠.
 
 ### 5.8 PX-08 · Resultado incerto e conciliação
 
-Roteiro completo na seção 2.1. Os marcados ⚠ não aprovam nem reprovam a entrega até a resposta da pergunta citada.
+Roteiro completo na seção 2.1. Os marcados ⚠ não aprovam nem reprovam a entrega até a resposta da pergunta citada. QP-08.b, QP-08.c (Q-QA-2) e QP-08.h (Q-QA-3) **não** são ⚠: até a resposta, rodam em processo com a porta `Spi` trocada no próprio teste (QP-08.h no nível PG, com o dublê respondendo pela entrada de resultado do envio ao mesmo tempo que a tarefa) e continuam CRÍTICOS.
 
 | Cen.                | Entrada                                                                       | Resposta esperada                                                                             | Evidência                              | Dep.           | Nível | SDD            |
 | ------------------- | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- | -------------------------------------- | -------------- | ----- | -------------- |
@@ -334,7 +334,7 @@ Horas e número de tentativas do dia seguem a configuração (`pix.agendamento.t
 | QP-T.1 **CRÍTICO** | mesma `Idempotency-Key` com valor diferente; de outro vínculo              | `409 chave_em_uso`; nada gravado                                      | EV-API, EV-NAO, EV-FIC | R1; M4     | A, PG | TP-80          |
 | QP-T.2             | consulta repetida com a mesma chave                                        | mesma resposta; não conta no limite de consultas                      | EV-API, EV-FIC         | R0; M1     | A     | TP-18          |
 | QP-T.3             | varredura da trilha e do log técnico (fora de `demo`) de toda a suíte      | sem documento, chave de terceiro, código de posse nem corpo de pedido | EV-TRI, EV-FIC         | R0; M1     | A     | TP-85          |
-| QP-T.4             | falha simulada no consumo de limite ou na trilha durante um envio pelo SPI | nada gravado; o `Spi` **não** é chamado                               | EV-NAO, EV-SIM, EV-FIC | R1, L1; M3 | A     | TP-86 (Q-QA-4) |
+| QP-T.4 ⚠           | falha simulada no consumo de limite ou na trilha durante um envio pelo SPI | nada gravado; o `Spi` **não** é chamado                               | EV-NAO, EV-SIM, EV-FIC | R1, L1; M3 | A     | TP-86 (Q-QA-4) |
 | QP-T.5             | parceiro sem o produto `pix`                                               | `403 produto_indisponivel`; recebimento `recusado`                    | EV-API, EV-REG, EV-FIC | R0; M1     | A     | TP-88          |
 
 ## 6. Cobertura
@@ -343,18 +343,21 @@ Horas e número de tentativas do dia seguem a configuração (`pix.agendamento.t
 | -------- | ----------------- | -------- | ------------------------- | -------- |
 | PX-01    | 7 (a a g)         | 7        | QP-01.f                   | 1        |
 | PX-02    | 10 (a a j)        | 10       | QP-02.f                   | 0        |
-| PX-03    | 6 (a a f)         | 6        | QP-03.d (parte da falha)  | 0        |
+| PX-03    | 6 (a a f)         | 6        | QP-03.d (Q-QA-1)          | 0        |
 | PX-04    | 5 (a a e)         | 5        | c, d, e condicionais (Q9) | 0        |
 | PX-05    | 8 (a a h)         | 8        | QP-05.f                   | 0        |
 | PX-06    | 11 (a a k)        | 11       | —                         | 6        |
-| PX-07    | 6 (a a f)         | 6        | QP-07.e (Q-QA-2)          | 0        |
+| PX-07    | 6 (a a f)         | 6        | —                         | 0        |
 | PX-08    | 8 (a a h)         | 8 + 2    | QP-08.i, QP-08.j          | 6        |
 | PX-09    | 8 (a a h)         | 8        | QP-09.f                   | 4        |
 | PX-10    | 9 (a a i)         | 9        | —                         | 3        |
 | PX-11    | 11 (a a k)        | 11       | —                         | 4        |
 | PX-12    | 8 (a a h)         | 8        | —                         | 2        |
 | PX-13    | 13 (a a m)        | 13       | —                         | 6        |
-| Transv.  | RN-PX-T1 a T7     | 5        | QP-T.4                    | 1        |
+| Transv.  | RN-PX-T1 a T7     | 5        | QP-T.4 (Q-QA-4)           | 1        |
+| Total    | 110               | 117      | 8                         | 33       |
+
+Os 8 cenários ⚠ são QP-01.f, QP-02.f, QP-03.d, QP-05.f, QP-08.i, QP-08.j, QP-09.f e QP-T.4; nenhum deles é CRÍTICO, e nenhum dos 33 CRÍTICOS depende de pergunta aberta. QP-04.c a QP-04.e não são ⚠: dependem da Q9 do P170 (seção 7), não de pergunta deste documento. QP-07.e, QP-08.b, QP-08.c e QP-08.h rodam com a porta `Spi` trocada no próprio teste até a resposta da Q-QA-2 e da Q-QA-3.
 
 Todo critério de aceite do P170 tem um cenário com entrada, resposta esperada e evidência. QP-08.i e QP-08.j são **acréscimos** do arquiteto (resposta tardia depois de `em_verificacao` e conciliação divergente) e não contam até as perguntas Q-QA-7 e Q-QA-8.
 
@@ -377,9 +380,9 @@ Todo critério de aceite do P170 tem um cenário com entrada, resposta esperada 
 
 Nenhuma bloqueia a escrita do X0. As marcadas **bloqueia cenário** impedem que o cenário ⚠ conte para a entrega.
 
-1. **Q-QA-1 · Como o QA deixa o DICT simulado "fora do ar"?** (bloqueia QP-02.f, QP-03.d na parte da falha, QP-05.f.) O SDD-05 4.4 não tem rota para isso; TP-08 e PX-05 f supõem que existe. **Recomendação:** o arquiteto acrescenta ao SDD-05, no X0, um jeito de ligar e desligar a disponibilidade do DICT simulado (só em `demo`, como as outras rotas de 4.4). Até lá, os três cenários rodam só no nível A, com a porta trocada no próprio teste.
-2. **Q-QA-2 · De onde o `Spi.consultar` simulado tira o resultado tardio?** (bloqueia QP-08.b, QP-08.c, QP-07.e.) O SDD diz que o envio obedece ao `comportamento` da chave, mas não diz o que a consulta devolve depois, nem como fica o envio **sem chave** (dados bancários). **Recomendação:** a consulta lê o `comportamento` **atual** da chave de destino (`aceita` → `liquidado`, `rejeita` → `rejeitado`, `sem_resposta` → `desconhecido`), e o QA muda o comportamento com `PUT /admin/sim/dict/chaves/{valor}`. Para dados bancários, o comportamento vem de uma chave do mesmo banco fictício com a mesma agência e número. Registrar no SDD-05 3.12.
-3. **Q-QA-3 · Quanto a chave `lenta` demora e por onde a resposta chega?** (bloqueia QP-08.h.) **Recomendação:** responde depois de `esperaRespostaMs` mais um atraso de teste, pela entrada `resultadoEnvio(e2e, resultado)` (SDD-05 5.9), para disputar com a tarefa de pendências.
+1. **Q-QA-1 · Como o QA deixa o DICT simulado "fora do ar"?** (bloqueia QP-02.f, QP-03.d na parte da falha, QP-05.f.) O SDD-05 4.4 não tem rota para isso; TP-08 e PX-05 f supõem que existe. **Recomendação:** o arquiteto acrescenta ao SDD-05, no X0, um jeito de ligar e desligar a disponibilidade do DICT simulado (só em `demo`, como as outras rotas de 4.4). Até lá, os três cenários rodam só no nível A, com a porta trocada no próprio teste, mas seguem ⚠ e não contam para a entrega: sem a rota, o QA não consegue repeti-los na homologação.
+2. **Q-QA-2 · De onde o `Spi.consultar` simulado tira o resultado tardio?** (não bloqueia: até a resposta, QP-08.b, QP-08.c e QP-07.e rodam em processo com a porta `Spi` trocada no próprio teste e contam para a entrega.) O SDD diz que o envio obedece ao `comportamento` da chave, mas não diz o que a consulta devolve depois, nem como fica o envio **sem chave** (dados bancários). **Recomendação:** a consulta lê o `comportamento` **atual** da chave de destino (`aceita` → `liquidado`, `rejeita` → `rejeitado`, `sem_resposta` → `desconhecido`), e o QA muda o comportamento com `PUT /admin/sim/dict/chaves/{valor}`. Para dados bancários, o comportamento vem de uma chave do mesmo banco fictício com a mesma agência e número. Registrar no SDD-05 3.12.
+3. **Q-QA-3 · Quanto a chave `lenta` demora e por onde a resposta chega?** (não bloqueia: até a resposta, QP-08.h roda no nível PG com a porta `Spi` trocada no próprio teste, e o dublê entrega o resultado pela entrada de resultado do envio ao mesmo tempo que a tarefa; conta para a entrega.) **Recomendação:** responde depois de `esperaRespostaMs` mais um atraso de teste, pela entrada `resultadoEnvio(e2e, resultado)` (SDD-05 5.9), para disputar com a tarefa de pendências.
 4. **Q-QA-4 · Falhas injetadas (rede no envio, gravação do crédito, consumo de limite) entram pela API?** (bloqueia QP-01.f, QP-09.f, QP-T.4.) **Recomendação:** não. Ficam só em teste em processo (nível A ou PG), com dublê da porta ou do repositório; nenhuma rota de falha em `demo`.
 5. **Q-QA-5 · Nomes das tarefas em `/admin/sim/pix/tarefas/{nome}`.** O SDD lista as tarefas por descrição, sem o nome. **Recomendação:** fixar a lista no X0 (pendências do SPI, agendados, prazos de chave e posse, cobranças, MED, verificação), para o roteiro 2.1 citar o nome exato.
 6. **Q-QA-6 · Relógio pela API em `homologacao-qa`.** Só as tarefas aceitam `agora`; a hora do envio vem do relógio do Core. **Recomendação:** os cenários de horário (noturno, janela de chave, prazos) rodam só nos níveis A e PG com relógio fixado, como hoje em `repositorio-suite.ts`; não abrir rota para mudar o relógio.
