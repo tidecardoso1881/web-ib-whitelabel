@@ -1,0 +1,74 @@
+# Banco de homologação (Supabase sinergia-ib-hml): migrar, criar usuários e carregar a massa fictícia.
+# Só roda quando alguém dispara à mão (Actions > Homologação (banco) > Run workflow) e só depois que o
+# Tide aprova o ambiente `homologacao`. Nenhum segredo aqui: só nomes. Sem aprovação, nada é aplicado.
+# Segredos usados (cadastrados pelo Tide): HML_DATABASE_URL_MIGRACAO, HML_SENHA_CORE_APP, HML_SENHA_QA.
+name: Homologação (banco)
+
+on:
+  # O push abaixo existe só para o GitHub registrar este fluxo (o botão e a API só o conhecem depois de uma
+  # execução na develop). O job é pulado no push: nada toca no banco sem disparo manual e aprovação.
+  push:
+    branches: [develop]
+    paths: ['.github/workflows/homologacao-banco.yml']
+  workflow_dispatch:
+    inputs:
+      acao:
+        description: 'migrar = cria/atualiza o schema; usuarios = cria os logins do Core e do QA; seed = apaga os dados e regrava a massa fictícia; verificar = só confere: Core exige token (smoke) e QA só lê'
+        type: choice
+        required: true
+        options:
+          - migrar
+          - usuarios
+          - seed
+          - verificar
+
+concurrency:
+  group: homologacao-banco
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  banco:
+    name: Aplicar no banco de homologação
+    # Só a partir da develop (o que já passou pela revisão).
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Ambiente protegido: o Tide aprova aqui antes de qualquer comando tocar no banco.
+    environment: homologacao
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Executar ${{ inputs.acao }}
+        if: inputs.acao != 'verificar'
+        run: node scripts/homologacao/executar.ts "$ACAO"
+        env:
+          ACAO: ${{ inputs.acao }}
+          HML_CONFIRMA: sinergia-ib-hml
+          HML_OK_MIGRACAO: sim # vale porque o ambiente exige a aprovação do Tide
+          HML_DATABASE_URL_MIGRACAO: ${{ secrets.HML_DATABASE_URL_MIGRACAO }}
+          HML_SENHA_CORE_APP: ${{ secrets.HML_SENHA_CORE_APP }}
+          HML_SENHA_QA: ${{ secrets.HML_SENHA_QA }}
+      # Só leitura: não altera nada. O smoke fala com o Core publicado; a checagem do QA usa a conexão dele.
+      - name: Verificar o Core publicado (smoke)
+        if: inputs.acao == 'verificar'
+        run: node scripts/homologacao/smoke.mjs
+        env:
+          HML_CORE_URL: ${{ secrets.HML_CORE_URL }}
+          HML_CORE_TOKEN_BFF: ${{ secrets.HML_CORE_TOKEN_BFF }}
+      - name: Verificar a conexão que o Core usa (core_app)
+        if: ${{ !cancelled() && inputs.acao == 'verificar' }}
+        run: node scripts/homologacao/verificar-core-db.mjs
+        env:
+          HML_DATABASE_URL: ${{ secrets.HML_DATABASE_URL }}
+      - name: Verificar que o QA só lê
+        if: ${{ !cancelled() && inputs.acao == 'verificar' }}
+        run: node scripts/homologacao/verificar-qa.mjs
+        env:
+          HML_QA_DATABASE_URL: ${{ secrets.HML_QA_DATABASE_URL }}
