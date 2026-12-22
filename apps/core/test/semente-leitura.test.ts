@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest'
 import {
   CONTAS_MASSA_LEITURA,
   LANCAMENTOS_POR_CONTA_MASSA,
+  aplicarMassaLeitura,
   estadoDaSemente,
 } from '../src/semente.ts'
 import { PODERES_MASTER } from '../src/empresa.ts'
 
 // B-5: massa robusta de leitura. Contas nascidas pela jornada do P136, com Master e lançamentos fictícios.
-// Roda com o include `test/**/*.test.ts` (o vitest.config.ts do Core hoje só inclui `src/`).
 
 const agora = new Date('2026-12-22T12:00:00Z')
 const gerar = () => estadoDaSemente(agora, { massaLeitura: true })
@@ -41,6 +41,19 @@ describe('massa de leitura (B-5)', () => {
     expect(new Set(estado.contas.map((c) => c.id)).size).toBe(estado.contas.length)
     expect(new Set(estado.lancamentos.map((l) => l.id)).size).toBe(estado.lancamentos.length)
     expect(new Set(estado.empresas.map((e) => e.cnpj)).size).toBe(estado.empresas.length)
+  })
+
+  it('a) aplicar a massa duas vezes sobre o mesmo estado não aumenta contas, lançamentos nem trilha', () => {
+    const e = gerar()
+    const antes = structuredClone(e)
+    aplicarMassaLeitura(e, agora)
+    expect(e.contas).toHaveLength(antes.contas.length)
+    expect(e.lancamentos).toHaveLength(antes.lancamentos.length)
+    expect(e.trilha).toHaveLength(antes.trilha.length)
+    expect(e.empresas).toHaveLength(antes.empresas.length)
+    expect(e.vinculosMaster).toHaveLength(antes.vinculosMaster.length)
+    expect(e.pedidosAbertura).toHaveLength(antes.pedidosAbertura.length)
+    expect(e).toEqual(antes)
   })
 
   it('b) cada conta nasceu do pedido, tem Master com os poderes e saldo igual aos lançamentos', () => {
