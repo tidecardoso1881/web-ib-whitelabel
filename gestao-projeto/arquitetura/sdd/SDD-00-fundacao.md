@@ -573,6 +573,8 @@ COMMIT
 | Primeira tentativa terminou em erro de negócio (`409`, `422`)    | o erro **é guardado** (numa transação curta, depois de desfazer a operação) e devolvido igual nas repetições. O usuário precisa de chave nova para tentar outra vez     |
 | Primeira tentativa terminou em `400`, `401`, `403`, `404`, `5xx` | **não** é guardado: nada chegou a acontecer; a repetição executa de novo                                                                                                |
 
+- **Recusa por estado não fica presa na chave (confirmado em 22/12).** Se a primeira tentativa foi recusada por uma condição que depois mudou (por exemplo `404 parceiro_indisponivel` antes de o parceiro ser habilitado), a mesma chave, depois da mudança, executa normalmente e pode devolver `201`. Já `409` e `422` (como `saldo_insuficiente`) são guardados e se repetem.
+
 - **Guarda:** sem prazo, como tudo no core (P4). A tabela cresce uma linha por escrita; é aceitável no volume previsto. Ver D-07.
 - **Por que inserir no fim e não no começo:** a linha de idempotência é gravada no passo 6, na mesma transação, para a tabela continuar só de inclusão. A unicidade da PK resolve a corrida; o custo é uma operação desfeita no caso raro de duas tentativas simultâneas.
 

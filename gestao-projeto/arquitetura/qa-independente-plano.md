@@ -42,7 +42,7 @@ Regras que valem para toda a rodada:
 
 - **`X-Motivo` vai em toda chamada R**, inclusive nas leituras `GET /core/v1/contas/{conta}` e `.../lancamentos` com o token da retaguarda: sem ele o Core devolve `400 entrada_invalida` (lacuna de documentação L-5, seção 10). Valor codificado em URI, até 500 caracteres.
 - **Rota de retaguarda com o token do BFF** devolve `401 nao_autenticado` (R-21).
-- **Uma chave por chamada.** Recusa de negócio com chave também fica guardada: repetir a **mesma** chave devolve a **mesma** recusa, mesmo que o estado tenha mudado. Por isso cada passo da seção 3.3 tem chave própria, e chave usada num passo que recusou **nunca** é reaproveitada num passo que deve dar certo.
+- **Uma chave por chamada.** Pelo contrato (SDD-00, 6.2) só ficam guardados o sucesso e os erros de negócio `409` e `422` (como saldo insuficiente): repetir a **mesma** chave devolve a **mesma** resposta. Recusas `400`, `401`, `403` e `404` (por exemplo `404 parceiro_indisponivel` com o parceiro ainda não habilitado) **não** são guardadas: depois que a causa muda, a mesma chave executa de novo e pode dar `201`. Isso é o comportamento correto do Core (decisão do Tide, 22/12; o plano antes dizia o contrário e foi corrigido). Mesmo assim, cada passo da seção 3.3 mantém chave própria, para a evidência ficar inequívoca.
 - **Mesma chave com corpo diferente:** `409 chave_em_uso`, nada gravado.
 - O QA guarda o `X-Requisicao` de cada chamada: é a evidência no relatório.
 - Toda resposta de sucesso é conferida contra o esquema da rota; todo erro tem de passar em `erroCoreSchema`, com o `erro` e o status do `catalogoErrosCore` (é o J-13, feito em cada cenário). Exceção da lacuna L-6 (seção 10): em toda rota com `Idempotency-Key`, `409 chave_em_uso` e `503 tente_novamente` são aceitos mesmo quando a lista `erros` da rota não os traz.
@@ -137,12 +137,12 @@ Os operadores do plano anterior sem Master (`vinculo:qa-oper-paulo`, `vinculo:qa
 | -------- | ---------------------------------------------------------------------------------------------------------- | ----------------------- | -------------------------------------------------- |
 | J-01     | `qa-RR-j01a`, `qa-RR-j01b`, `qa-RR-j01c`                                                                   | -                       | - / - / -                                          |
 | J-04a    | `qa-RR-j04-hab-a`, `qa-RR-j04-hab-c`, `qa-RR-j04-e1`, `qa-RR-j04-e2`, `qa-RR-j04-ec`                       | -                       | - / - / -                                          |
-| J-02 (a) | `qa-RR-j02a` (recusa guardada: **não** reutilizar)                                                         | -                       | - / - / -                                          |
+| J-02 (a) | `qa-RR-j02a` (recusa `409`/`422` guardada: **não** reutilizar)                                             | -                       | - / - / -                                          |
 | J-04b    | `qa-RR-j04-v1`, `qa-RR-j04-v2`, `qa-RR-j04-vc`                                                             | -                       | - / - / -                                          |
 | J-20B    | `qa-RR-j20-ab1`, `-ab2`, `-abc`; `qa-RR-j20-ap1`, `-ap2`, `-apc`                                           | -                       | 0 / 0 / 0                                          |
 | J-21B    | `qa-RR-j20-ab1` e `qa-RR-j20-ap1` (repetidas), `qa-RR-j21a` (abertura nova), `qa-RR-j21b` (aprovação nova) | -                       | 0 / 0 / 0                                          |
 | J-03     | `qa-RR-j03a` (ajuste), `qa-RR-j03b` (transferência)                                                        | `100000` e `1000`       | 0 / 0 / 0                                          |
-| J-02 (b) | `qa-RR-j02b` (recusa guardada: **não** reutilizar)                                                         | -                       | 0 / 0 / 0                                          |
+| J-02 (b) | `qa-RR-j02b` (recusa `409`/`422` guardada: **não** reutilizar)                                             | -                       | 0 / 0 / 0                                          |
 | J-05     | `qa-RR-j05-m1`, `-m2`, `-mc`; `qa-RR-j05-l1`, `-l2`, `-lc`                                                 | -                       | 0 / 0 / 0                                          |
 | J-06     | `qa-RR-j06`                                                                                                | crédito `100000`        | 100000 / 0 / 0                                     |
 | J-07     | `qa-RR-j07`                                                                                                | `25000` (1 → 2)         | 75000 / 25000 / 0                                  |
