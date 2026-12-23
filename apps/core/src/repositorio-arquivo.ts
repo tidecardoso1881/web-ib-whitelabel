@@ -38,6 +38,13 @@ import {
   type PedidoConta,
 } from './empresa.ts'
 import { ErroCore } from './erro.ts'
+import {
+  conferirDataDoSaldo,
+  contaNaoApareceAoLeitor,
+  montarSaldo,
+  podeLer,
+  saldoNoFimDoDia,
+} from './leitura-conta.ts'
 import { buscarConta, completar, configuracaoVigente, estadoSchema, type Estado } from './estado.ts'
 import { buscarRegistro, resumoDoPedido } from './idempotencia.ts'
 import type {
@@ -47,7 +54,7 @@ import type {
   Resultado,
   SituacaoParceiro,
 } from './repositorio.ts'
-import { estadoDaSemente } from './semente.ts'
+import { estadoDaSemente, hoje } from './semente.ts'
 import { gravarTrilha, type EntradaTrilha, type GanchosTrilha } from './trilha.ts'
 
 const ERROS_TRANSITORIOS_DO_RENAME = new Set(['EPERM', 'EBUSY', 'EACCES'])
@@ -230,6 +237,17 @@ export function repositorioLocal(
               (!de || item.data >= de) &&
               (!ate || item.data.slice(0, 10) <= ate),
           )
+        }),
+      saldo: (id, leitor, em) =>
+        leitura((estado) => {
+          const conta = estado.contas.find((item) => item.id === id && item.parceiro === parceiro)
+          const pessoas = estado.vinculosMaster
+            .filter((item) => item.conta === id && item.parceiro === parceiro)
+            .map((item) => item.pessoa)
+          if (!conta || !podeLer(conta, pessoas, leitor)) throw contaNaoApareceAoLeitor()
+          conferirDataDoSaldo(em, hoje(agora()))
+          const lancamentos = estado.lancamentos.filter((item) => item.conta === id)
+          return montarSaldo(id, em ? saldoNoFimDoDia(lancamentos, em) : conta.saldo, em)
         }),
       listarBoletos: (status) =>
         leitura((estado) => {

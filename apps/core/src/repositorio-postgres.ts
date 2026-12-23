@@ -49,6 +49,12 @@ import {
 } from './empresa.ts'
 import { ErroCore } from './erro.ts'
 import {
+  conferirDataDoSaldo,
+  contaNaoApareceAoLeitor,
+  montarSaldo,
+  podeLer,
+} from './leitura-conta.ts'
+import {
   idInterna,
   type ContaArquivo,
   type Estado,
@@ -79,7 +85,7 @@ import type {
   Resultado,
   SituacaoParceiro,
 } from './repositorio.ts'
-import { estadoDaSemente } from './semente.ts'
+import { estadoDaSemente, hoje } from './semente.ts'
 import type { EntradaTrilha, GanchosTrilha } from './trilha.ts'
 
 // Repositório do core em PostgreSQL (SDD-00, 3, 6.1 e 6.2). Mesmas regras do repositório em arquivo:
@@ -839,6 +845,33 @@ export function repositorioPostgres(pool: pg.Pool, opcoes: OpcoesPostgres = {}):
             [id, parceiro, de ?? null, ate ?? null],
           )
           return achou.rows.map(paraLancamento)
+        }),
+      saldo: (id, leitor, em) =>
+        leitura(async (c) => {
+          // Uma consulta só: situação, vínculo e saldo vêm do mesmo instante.
+          const achou = await c.query<{
+            situacao: string
+            saldo: string
+            vinculado: boolean
+            saldo_em: string | null
+          }>(
+            `SELECT c.situacao, c.saldo_centavos::text AS saldo,
+                    EXISTS (SELECT 1 FROM core.vinculo_master v
+                            WHERE v.conta_id = c.id AND v.parceiro_id = c.parceiro_id
+                              AND v.pessoa = $3) AS vinculado,
+                    (SELECT l.saldo_apos_centavos::text FROM core.lancamento l
+                     WHERE l.conta_id = c.id AND l.parceiro_id = c.parceiro_id
+                       AND ($4::date IS NULL OR l.data_contabil <= $4::date)
+                     ORDER BY l.versao_conta DESC LIMIT 1) AS saldo_em
+             FROM core.conta c
+             WHERE c.id = $1 AND c.parceiro_id = $2 AND c.natureza = 'cliente'`,
+            [id, parceiro, leitor.ator ?? null, em ?? null],
+          )
+          const linha = achou.rows[0]
+          if (!linha || !podeLer(linha, linha.vinculado ? [leitor.ator!] : [], leitor))
+            throw contaNaoApareceAoLeitor()
+          conferirDataDoSaldo(em, hoje(agora()))
+          return montarSaldo(id, inteiro(em ? (linha.saldo_em ?? '0') : linha.saldo), em)
         }),
       listarBoletos: (status) =>
         leitura(async (c) => {
