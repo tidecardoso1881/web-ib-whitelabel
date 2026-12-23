@@ -12,7 +12,7 @@
 
 **Sem contrato técnico novo.** Códigos de erro, rotas, tabelas e configurações são **citados** do SDD-05 (proposta do arquiteto, 19/12/2026) e do SDD-04. Nenhum campo, rota ou tabela foi inventado aqui. O que o SDD não diz virou pergunta (seção 10).
 
-**Decisões do Tide já fechadas e não reabertas:** Fluxo B (conta `em_abertura` não movimenta e **não recebe crédito**, decisão 4 de 22/12); agendamento **sem reserva de saldo** (19/12, Ajuste 22, P122); início do horário noturno é **campo do parceiro na retaguarda**; acima do limite **recusa** (a aprovação não aumenta limite); sem número de desempenho agora (decisões da TEF de 22/12, que o Pix herda como padrão, ver conflitos C2 e C4); Pix **não é** Pix Automático (12/12).
+**Decisões do Tide já fechadas e não reabertas:** Fluxo B (conta `em_abertura` não movimenta e **não recebe crédito**, decisão 4 de 22/12); agendamento **sem reserva de saldo** (19/12, Ajuste 22, P122); início do horário noturno é **campo do parceiro na retaguarda**, com **20h ou 22h** até o Compliance confirmar outros valores (Tide, 23/12/2026, pergunta 3); Pix agendado **igual à TEF**: até 365 dias e 3 tentativas (6h, 12h, 16h) (Tide, 23/12/2026, pergunta 2); acima do limite **recusa** (a aprovação não aumenta limite); sem número de desempenho agora (decisões da TEF de 22/12, que o Pix herda como padrão, ver conflitos C2 e C4); Pix **não é** Pix Automático (12/12).
 
 ## 2. Fontes e como ler
 
@@ -388,13 +388,13 @@ Transversais a todas (valem sem repetir em cada uma): **RN-PX-T1** toda escrita 
 
 **Objetivo.** Que todo Pix respeite o menor limite aplicável, com período diurno e noturno, e que o início do noturno seja campo do parceiro, nunca fixo no código.
 
-**Relação com o existente.** **Completa** S05 R5-50 a R5-55, S04 3.4 a 3.6 e 3.10, RN-PIX-60 a RN-PIX-66. **Corrige** C2 (opções do início do noturno) e C10.
+**Relação com o existente.** **Completa** S05 R5-50 a R5-55, S04 3.4 a 3.6 e 3.10, RN-PIX-60 a RN-PIX-66. **Corrige** C2 (opções do início do noturno, decidido pelo Tide em 23/12/2026) e C10.
 
 **Regras de negócio**
 
 - **RN-PX-11.1** Ordem: valor máximo do parceiro, depois limite **por operação**, depois (na efetivação, conta travada) limite **do período**. Usa `conferirLimite` e `consumirLimite` do S04, com o período e a janela **do momento da execução** (agendado e aprovado incluídos). (S05 R5-50, R5-51; RN-PIX-63)
-- **RN-PX-11.2** Período **noturno** = hora local ≥ início do noturno **ou** < 6h; senão diurno. A janela do consumo é a data local do início do período (de 0h a 5h59 a janela é o dia anterior). **O início do noturno é campo do parceiro, parametrizável na retaguarda**; o Core não fixa 20h. (S04 R4-40; decisão do Tide de 22/12/2026; C2)
-- **RN-PX-11.3** Valores **permitidos** para o início: a fonte consultada diz que o padrão é 20h e que o usuário pode alterar o início para **20h ou 22h** (N8). O S04 e o contrato do pacote preveem 19h a 22h. **Enquanto Compliance não confirmar 19h e 21h, a recomendação é aceitar só 20h e 22h** (Q3). A mudança vale para as operações seguintes, sem alterar o consumo já gravado.
+- **RN-PX-11.2** Período **noturno** = hora local ≥ início do noturno **ou** < 6h; senão diurno. A janela do consumo é a data local do início do período (de 0h a 5h59 a janela é o dia anterior). **O início do noturno é campo do parceiro, parametrizável na retaguarda**; o Core não fixa 20h. (S04 R4-40; decisões do Tide de 22/12/2026 e de 23/12/2026; C2)
+- **RN-PX-11.3** Valores **permitidos** para o início: o parceiro escolhe **20h ou 22h** (decisão do Tide, 23/12/2026), até o Compliance confirmar outros valores; não há padrão fixo no código (o parceiro precisa escolher na configuração). A fonte consultada diz que o padrão do Pix é 20h e que o usuário pode alterar o início para 20h ou 22h (N8). O S04 e o contrato do pacote preveem 19h a 22h: 19h e 21h só entram com confirmação do Compliance. A mudança vale para as operações seguintes, sem alterar o consumo já gravado.
 - **RN-PX-11.4** Recusa por limite: `422 limite_excedido` com `detalhes[0] = { problema: 'limite_periodo' | 'limite_operacao', periodo, disponivelCentavos }`. Texto noturno: "Este Pix passa do seu limite noturno. Disponível agora: R$ X. Você pode ajustar o limite em Limites da conta."; diurno: "Este Pix passa do seu limite diário. Disponível hoje: R$ X.". (RN-PIX-64; S05 R5-52)
 - **RN-PX-11.5** **Acima do limite, recusa**: não vai para a fila de aprovação; aprovação não aumenta limite. (decisão do Tide, 22/12; S04 R4-45)
 - **RN-PX-11.6** Limite padrão de R$ 1.000,00 no noturno: a fonte o confirma **para pessoa natural** (N8); para PJ e MEI o valor é do parceiro e **não é fixado no Core** (Q12). Desde 2025 o Bacen diz que os limites se baseiam no perfil de risco do cliente (N8, verificar).
@@ -406,7 +406,8 @@ Transversais a todas (valem sem repetir em cada uma): **RN-PX-T1** toda escrita 
 - **a. Dado** o início do noturno em 20h e limite noturno por operação de R$ 1.000,00, **quando** Atlas envia R$ 1.500,00 às 22h40, **então** `422 limite_excedido` com `limite_operacao`, `periodo: noturno` e `disponivelCentavos`, e nada é gravado. (RN-PX-11.4)
 - **b. Dado** o mesmo Pix às 7h10 do dia seguinte, **quando** envio, **então** aceita (diurno). (RN-PX-11.2)
 - **c. Dado** dois parceiros com início em 20h e 22h, **quando** cada um faz um Pix às 21h, **então** o primeiro cai no noturno e o segundo no diurno; **quando** um muda o início, **então** vale só para os Pix seguintes e o consumo já gravado não muda. (RN-PX-11.2)
-- **d. Dado** uma tentativa de gravar início 19h, **quando** o parceiro salva, **então** o Core recusa enquanto 19h não estiver na lista permitida. (RN-PX-11.3)
+- **d. Dado** uma tentativa de gravar início 19h, **quando** o parceiro salva, **então** o Core recusa enquanto 19h não estiver na lista permitida (só 20h e 22h). (RN-PX-11.3)
+- **d2. Dado** um parceiro sem início do noturno configurado, **quando** o Core precisa classificar o período, **então** não assume 20h: a configuração do parceiro exige o valor (20h ou 22h) e a falta dele é erro de configuração, não padrão no código. (RN-PX-11.3)
 - **e. Dado** limite diurno de R$ 5.000,00 com R$ 4.500,00 usados, **quando** envio R$ 600,00, **então** `422 limite_excedido` com `limite_periodo`; **quando** R$ 500,00, **então** efetiva. (RN-PX-11.1)
 - **f. Dado** um Pix acima do limite **e** acima da alçada, **quando** chega, **então** é **recusado** por limite e **não** entra na fila. (RN-PX-11.5)
 - **g. Dado** cinco Pix de R$ 300,00 ao mesmo tempo com R$ 1.000,00 disponível, **quando** terminam, **então** exatamente três efetivam e o uso fica em R$ 900,00. (S04 TT-74)
@@ -417,7 +418,7 @@ Transversais a todas (valem sem repetir em cada uma): **RN-PX-T1** toda escrita 
 
 **Dependências para começar:** S04 3.4 a 3.6 (limites versionados), 3.10 (padrão do parceiro) e a mudança de `vigente_desde` (3.13). **Para aceitar:** PX-06 e PX-13.
 
-**Fica fora:** tela de limites, pedido de aumento à retaguarda (S04 R4-51). **Pendências:** Q3, Q12.
+**Fica fora:** tela de limites, pedido de aumento à retaguarda (S04 R4-51). **Pendências:** Q12 (Q3 decidida em 23/12/2026).
 
 ---
 
@@ -460,10 +461,10 @@ Transversais a todas (valem sem repetir em cada uma): **RN-PX-T1** toda escrita 
 **Regras de negócio**
 
 - **RN-PX-13.1** **Consultar saldo não autoriza o débito.** Criar, editar ou aprovar um agendamento não muda o disponível. O saldo e o limite do período são conferidos **na data, com a conta travada**, junto com o débito. (S05 R5-66a; N10)
-- **RN-PX-13.2** Data: de **amanhã** até o prazo máximo (**configuração**; S05 e PO dizem 730 dias, a TEF decidiu 365; C3, Q2). Hoje ou passado: `422 data_invalida` ("Escolha uma data a partir de amanhã."). Qualquer dia da semana, inclusive feriado. (RN-PIX-50, RN-PIX-51; S05 R5-60)
+- **RN-PX-13.2** Data: de **amanhã** até o prazo máximo (**configuração do parceiro, 365 dias** como na TEF, decisão do Tide de 23/12/2026; S05 e PO diziam 730; C3. A norma não fixa o prazo, N10). Hoje ou passado: `422 data_invalida` ("Escolha uma data a partir de amanhã."). Qualquer dia da semana, inclusive feriado. (RN-PIX-50, RN-PIX-51; S05 R5-60)
 - **RN-PX-13.3** Recorrências: semanal, quinzenal, mensal, bimestral, trimestral, semestral e anual, com data final **ou** número de ocorrências; dia 31 em mês curto executa no último dia. (RN-PIX-55; S05 R5-62; N10)
 - **RN-PX-13.4** O destino é o **resolvido no ato**. Na execução, se veio de chave, o Core consulta de novo: chave que sumiu **ou** titular de outro documento: **não paga** e avisa "O destino da chave mudou. O Pix agendado não foi enviado."; mesma titularidade em conta nova: paga na conta nova. (RN-PIX-52; S05 R5-61)
-- **RN-PX-13.5** Execução pela tarefa de agendados, com ator `sistema`, mesmo caminho do envio imediato, **sem** reconferir alçada. Horas e tentativas por dia: **configuração**; recomendação do arquiteto 6h e 12h (evita o noturno), a TEF decidiu 3 tentativas (6h, 12h, 16h); Q2. Falha por regra na última tentativa: ocorrência `não realizada` com o motivo e aviso ao cliente; a próxima ocorrência continua. Não há nova tentativa em outro dia. (RN-PIX-51, RN-PIX-63; S05 R5-65, D5-08)
+- **RN-PX-13.5** Execução pela tarefa de agendados, com ator `sistema`, mesmo caminho do envio imediato, **sem** reconferir alçada. **3 tentativas por dia, às 6h, 12h e 16h**, como na TEF (decisão do Tide, 23/12/2026; horas e número em configuração, sem horário fixo no código; 6h e não 0h, para não cair no noturno). Falha por regra na última tentativa: ocorrência `não realizada` com o motivo e aviso ao cliente; a próxima ocorrência continua. Não há nova tentativa em outro dia. (RN-PIX-51, RN-PIX-63; S05 R5-65, D5-08)
 - **RN-PX-13.6** Chave interna `pixagendado:{agendamento}:{ocorrência}:{tentativa}` e unicidade por ocorrência: rodar duas vezes não debita duas. (S05 R5-65; S04 R4-39)
 - **RN-PX-13.7** Cancelar o agendamento inteiro ou **uma ocorrência** até **23h59 do dia anterior**; no dia: `409 nao_cancelavel`. Norma: confirmada (N10). Editar = cancelar e criar outro, na mesma transação, com todas as regras de criação. Sem tarifa se cancelado. (RN-PIX-53; S05 R5-63, R5-64)
 - **RN-PX-13.8** Conta com agendamento `ativo` ou `aguardando_aprovacao` não encerra. Lançamento futuro **não** entra no extrato do Core (só efetivados); a lista vem da consulta de agendamentos. (S05 R5-66, R5-67; S03 C-10)
@@ -472,10 +473,10 @@ Transversais a todas (valem sem repetir em cada uma): **RN-PX-T1** toda escrita 
 
 - **a. Dado** disponível de R$ 800,00, **quando** agendo R$ 500,00 para a quinta, **então** o agendamento fica `ativo`, o disponível continua R$ 800,00 e nada é lançado nem consumido. (RN-PX-13.1)
 - **b. Dado** o item a e um Pix imediato de R$ 600,00 antes da quinta, **quando** a tarefa roda na quinta, **então** nenhum débito, evento da tentativa com `saldo_insuficiente` e disponível R$ 200,00. (RN-PX-13.1, 13.5)
-- **c. Dado** saldo insuficiente em todas as tentativas do dia, **quando** a última roda, **então** a ocorrência é `não realizada` com `saldo_insuficiente`; no dia seguinte a tarefa **não** a pega. (RN-PX-13.5)
+- **c. Dado** saldo insuficiente nas 3 tentativas do dia (6h, 12h e 16h), **quando** a das 16h roda, **então** a ocorrência é `não realizada` com `saldo_insuficiente`; no dia seguinte a tarefa **não** a pega. (RN-PX-13.5)
 - **d. Dado** saldo insuficiente na primeira tentativa e suficiente na seguinte, **quando** a tarefa roda, **então** o Pix é efetivado **uma vez** na tentativa que coube. (RN-PX-13.5)
 - **e. Dado** a tarefa disparada duas vezes ao mesmo tempo, **quando** termina, **então** há **um** Pix por ocorrência. (RN-PX-13.6)
-- **f. Dado** uma data de hoje, ontem ou além do máximo, **quando** agendo, **então** `422 data_invalida`. (RN-PX-13.2)
+- **f. Dado** uma data de hoje, ontem ou além de 365 dias, **quando** agendo, **então** `422 data_invalida`. (RN-PX-13.2)
 - **g. Dado** o dia 31 de janeiro mensal, **quando** a tarefa chega em fevereiro, **então** executa no último dia de fevereiro. (RN-PX-13.3)
 - **h. Dado** o agendamento por chave cuja titularidade mudou, **quando** a data chega, **então** **não** paga e avisa o texto acima. (RN-PX-13.4)
 - **i. Dado** o cancelamento e a tarefa ao mesmo tempo, **quando** terminam, **então** ou fica `cancelado` e a tarefa ignora, ou o Pix efetiva e o cancelamento recebe `409 nao_cancelavel`; nunca as duas. (RN-PX-13.7; S05 6.1)
@@ -484,7 +485,7 @@ Transversais a todas (valem sem repetir em cada uma): **RN-PX-T1** toda escrita 
 - **l. Dado** um Operador só com Visualizar, **quando** agenda, edita ou cancela pelo Core, **então** `403 sem_permissao`. (**sem permissão**)
 - **m. Dado** o agendamento acima da alçada, **quando** entra, **então** fica `aguardando_aprovacao` e a aprovação só o **ativa**; as ocorrências executam depois (PX-12). (S05 R5-42)
 
-**Dependências para começar:** PX-06, PX-11; S04 (tarefa de agendados). **Para aceitar:** PX-12. **Fica fora:** Pix Automático (mandato, cobrança do recebedor), agendamento por QR dinâmico. **Pendências:** Q2.
+**Dependências para começar:** PX-06, PX-11; S04 (tarefa de agendados). **Para aceitar:** PX-12. **Fica fora:** Pix Automático (mandato, cobrança do recebedor), agendamento por QR dinâmico. **Pendências:** nenhuma (Q2 decidida em 23/12/2026).
 
 ---
 
@@ -518,19 +519,19 @@ Fontes (bcb.gov.br): Resolution_BCB_1.pdf; Guia_MED.pdf e versões 4.2 e 4.4; X_
 
 ## 6. Conflitos entre SDD-05, regras do PO e E06
 
-| #   | Divergência                                                                                                                                                           | Recomendação                                                                                                                                                                          | Vira pergunta?    |
-| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
-| C1  | Prazo de contestação do MED: RN-PIX-80 e S05 (`prazoContestacaoDias`) dizem **90**; Guia MED e Manual do DICT v8.5 dizem **80** (N3)                                  | padrão **80** em configuração até conferir o texto vigente; MED fica fora desta rodada                                                                                                | Q4                |
-| C2  | Início do noturno: PO e E06 20h (E06 "20h ou 22h: verificar"); S04/S05 e `INICIOS_NOTURNO` 19h a 22h; norma consultada **20h ou 22h**; Tide: campo do parceiro        | campo do parceiro, valores permitidos **20h e 22h**; 19h e 21h só com confirmação de Compliance                                                                                       | Q3                |
-| C3  | Agendamento: PO e S05 **730 dias** e 2 tentativas (6h e 12h); TEF decidiu **365 dias** e **3 tentativas** (6h, 12h e 16h); PO pedia "primeira hora do dia"            | Pix igual à TEF (365 e 3 tentativas), em configuração, porque a norma não fixa a antecedência (N10) e evita duas regras de agendamento no Core; 6h e não 0h, para não cair no noturno | Q2                |
-| C4  | Conta bloqueada recebe: RN-PIX-39 diz que **recusa**; S05 R5-46 e D3-02 dizem que **recebe**; PO D-03 em aberto; Tide decidiu **recebe** para a TEF                   | **recebe** (bloqueio só de saída); `em_abertura` e `encerrada` não recebem; verificar com Compliance (N11)                                                                            | Q1                |
-| C5  | Ordem das checagens: E06 RN-6.3 (saldo, limite, alçada) contra S05 R5-21 (limite por operação, alçada, conta, saldo, limite do período)                               | S05 R5-21, para o mesmo pedido dar sempre o mesmo erro; atualizar o E06 depois                                                                                                        | não (arquitetura) |
-| C6  | Excluir chave: E06 RN-6.2 pede **senha e token**; S05 2.2 e matriz 5.1 dizem que excluir "só confirma"                                                                | pedir senha e token (segue E06 RN-6.2; operação que mexe em recebimento)                                                                                                              | Q5                |
-| C7  | Chave CPF e 5 chaves de PF (RN-PIX-10, RN-PIX-12) contra S05 (titular sempre PJ, sem `cpf`, limite 20)                                                                | Core só PJ na fase 1 (decisão do PI Planning: conta PJ); reabrir quando existir conta PF                                                                                              | não               |
-| C8  | Portabilidade sem resposta: RN-PIX-17 diz "o reivindicador pode concluir (verificar)"; a fonte (N7) diz que o doador cancela; S05 D5-07 diz que expira e a chave fica | seguir a fonte e S05 (a chave fica com o doador)                                                                                                                                      | não (norma)       |
-| C9  | Saldo e tarifa: RN-PIX-34 pede `valor + tarifa`; S05 R5-25 e D5-10 conferem só o `valor`                                                                              | só o valor; a tarifa vem do cobrador do S03; padrão R$ 0,00                                                                                                                           | Q6                |
-| C10 | Limite na devolução: S05 R5-55 consome o limite de quem devolve (comportamento de hoje); RN-PIX-66 só trata devolução recebida                                        | manter o consumo, com chave de configuração para desligar se a norma disser que não                                                                                                   | Q12               |
-| C11 | E06 RN-6.4 fala de PF e MEI com R$ 1.000,00 noturno; a fonte (N8) confirma só pessoa natural; PJ e MEI sem valor                                                      | padrão do parceiro; nada fixo no Core                                                                                                                                                 | Q12               |
+| #   | Divergência                                                                                                                                                           | Recomendação                                                                                                                                                                          | Vira pergunta?             |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| C1  | Prazo de contestação do MED: RN-PIX-80 e S05 (`prazoContestacaoDias`) dizem **90**; Guia MED e Manual do DICT v8.5 dizem **80** (N3)                                  | padrão **80** em configuração até conferir o texto vigente; MED fica fora desta rodada                                                                                                | Q4                         |
+| C2  | Início do noturno: PO e E06 20h (E06 "20h ou 22h: verificar"); S04/S05 e `INICIOS_NOTURNO` 19h a 22h; norma consultada **20h ou 22h**; Tide: campo do parceiro        | campo do parceiro, valores permitidos **20h e 22h**; 19h e 21h só com confirmação de Compliance                                                                                       | **decidido (Tide, 23/12)** |
+| C3  | Agendamento: PO e S05 **730 dias** e 2 tentativas (6h e 12h); TEF decidiu **365 dias** e **3 tentativas** (6h, 12h e 16h); PO pedia "primeira hora do dia"            | Pix igual à TEF (365 e 3 tentativas), em configuração, porque a norma não fixa a antecedência (N10) e evita duas regras de agendamento no Core; 6h e não 0h, para não cair no noturno | **decidido (Tide, 23/12)** |
+| C4  | Conta bloqueada recebe: RN-PIX-39 diz que **recusa**; S05 R5-46 e D3-02 dizem que **recebe**; PO D-03 em aberto; Tide decidiu **recebe** para a TEF                   | **recebe** (bloqueio só de saída); `em_abertura` e `encerrada` não recebem; verificar com Compliance (N11)                                                                            | Q1                         |
+| C5  | Ordem das checagens: E06 RN-6.3 (saldo, limite, alçada) contra S05 R5-21 (limite por operação, alçada, conta, saldo, limite do período)                               | S05 R5-21, para o mesmo pedido dar sempre o mesmo erro; atualizar o E06 depois                                                                                                        | não (arquitetura)          |
+| C6  | Excluir chave: E06 RN-6.2 pede **senha e token**; S05 2.2 e matriz 5.1 dizem que excluir "só confirma"                                                                | pedir senha e token (segue E06 RN-6.2; operação que mexe em recebimento)                                                                                                              | Q5                         |
+| C7  | Chave CPF e 5 chaves de PF (RN-PIX-10, RN-PIX-12) contra S05 (titular sempre PJ, sem `cpf`, limite 20)                                                                | Core só PJ na fase 1 (decisão do PI Planning: conta PJ); reabrir quando existir conta PF                                                                                              | não                        |
+| C8  | Portabilidade sem resposta: RN-PIX-17 diz "o reivindicador pode concluir (verificar)"; a fonte (N7) diz que o doador cancela; S05 D5-07 diz que expira e a chave fica | seguir a fonte e S05 (a chave fica com o doador)                                                                                                                                      | não (norma)                |
+| C9  | Saldo e tarifa: RN-PIX-34 pede `valor + tarifa`; S05 R5-25 e D5-10 conferem só o `valor`                                                                              | só o valor; a tarifa vem do cobrador do S03; padrão R$ 0,00                                                                                                                           | Q6                         |
+| C10 | Limite na devolução: S05 R5-55 consome o limite de quem devolve (comportamento de hoje); RN-PIX-66 só trata devolução recebida                                        | manter o consumo, com chave de configuração para desligar se a norma disser que não                                                                                                   | Q12                        |
+| C11 | E06 RN-6.4 fala de PF e MEI com R$ 1.000,00 noturno; a fonte (N8) confirma só pessoa natural; PJ e MEI sem valor                                                      | padrão do parceiro; nada fixo no Core                                                                                                                                                 | Q12                        |
 
 ---
 
@@ -579,8 +580,8 @@ Fontes (bcb.gov.br): Resolution_BCB_1.pdf; Guia_MED.pdf e versões 4.2 e 4.4; X_
 ## 10. Perguntas ao Tide (cada uma com recomendação)
 
 1. **Conta bloqueada recebe Pix?** A decisão de 22/12 foi para a TEF. **Recomendação:** vale também para o Pix (bloqueio só de saída), com `em_abertura` e `encerrada` recusando; Compliance confirma depois (N11). Inclui: conta bloqueada pode **cadastrar chave**? Recomendação: não.
-2. **Agendamento do Pix: 365 dias e 3 tentativas (6h, 12h, 16h) como na TEF, ou 730 dias e 2 tentativas do SDD-05?** **Recomendação:** igual à TEF (C3). A norma não fixa o prazo máximo.
-3. **Início do noturno: valores permitidos.** **Recomendação:** só 20h e 22h até o Compliance confirmar 19h e 21h (N8); campo do parceiro na retaguarda, sem padrão fixo no código.
+2. ~~Agendamento do Pix~~ **Decidida em 23/12/2026** (ver "Decisões do Tide, 23/12/2026", abaixo).
+3. ~~Início do noturno~~ **Decidida em 23/12/2026** (ver abaixo).
 4. **Quem confere o texto vigente do MED (80 ou 90 dias, 72 h e 11 dias) e do MED 2.0 (Res. BCB 493)?** **Recomendação:** o PO de pagamentos abre o Guia MED e o Manual do DICT no texto integral antes de qualquer história de MED; até lá o MED fica fora.
 5. **Excluir chave pede senha e token?** **Recomendação:** sim (E06 RN-6.2).
 6. **Saldo e tarifa do Pix de PJ: conferir só o valor ou valor + tarifa?** E a tarifa padrão R$ 0,00? **Recomendação:** só o valor; R$ 0,00 até o parceiro configurar (D5-10).
@@ -591,3 +592,10 @@ Fontes (bcb.gov.br): Resolution_BCB_1.pdf; Guia_MED.pdf e versões 4.2 e 4.4; X_
 11. **Pix na fila de aprovação reserva saldo? Pendência vencida expira ou executa atrasada?** **Recomendação:** não reservar (como no agendamento); **expirar** (como na TEF, D4-11).
 12. **Limites do Pix de PJ e MEI:** qual o padrão noturno e diurno, se a devolução enviada consome limite, se a espera de 24 h vale para a retaguarda, e a validade e tentativas do código de posse. **Recomendação:** o padrão é definido pelo parceiro (nenhum número fixo no Core); devolução consome limite; a espera vale também para a retaguarda; posse com 10 minutos e 3 tentativas.
 13. **Códigos P133 a P136 e P148 a P163.** Não os encontrei por esse código no repositório (só os que o P155, o P156, o P163 e os SDDs citam). **Recomendação:** o Tide confirma que o conteúdo é o do S04, S05 e dos rascunhos desta pasta, ou envia os cartões.
+
+### Decisões do Tide, 23/12/2026 (15h06, "aceito recomendações")
+
+Fonte: `comunicacao/26-decisoes-tide-sprint1-core-22-12.md`, seção 12, itens 4 e 5. Saíram da lista acima (perguntas 2 e 3) e já estão nos textos de PX-11 e PX-13 e dos conflitos C2 e C3.
+
+- **Pergunta 2, agendamento do Pix:** igual à TEF: **até 365 dias**, **3 tentativas por dia (6h, 12h e 16h)**, **sem reservar saldo**. Prazo, horas e número de tentativas ficam em configuração. A norma não fixa o prazo máximo (N10).
+- **Pergunta 3, início do noturno:** o parceiro escolhe **20h ou 22h**, até o Compliance confirmar outros valores (19h e 21h só com essa confirmação). Campo do parceiro na retaguarda, **sem padrão fixo no código**. Fonte N8 (Requisitos Mínimos v7.3: 20h ou 22h) segue como está, com PJ, MEI e a vigência da v7.4 em **"verificar"**.
