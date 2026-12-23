@@ -276,7 +276,8 @@ Dependências de código (não de Contas) comuns: SDD-00 (razão, idempotência,
 - **RN-CT-08.5** Ninguém aprova o que iniciou, nem o Master; cada pessoa vota uma vez; aprovar exige aprovar na área e valor dentro da alçada de quem vota. (E17 RN-17.22; S04 R4-24, R4-27)
 - **RN-CT-08.6** Na **última** aprovação a execução é feita na mesma transação do voto, com as regras do momento. Se falhar por regra (`422`), **o voto é desfeito** e o item continua pendente. A execução ocorre **uma vez**. (S04 R4-30; E17 H17.10.d)
 - **RN-CT-08.7** Reprovar exige motivo (1 a 140) e um voto basta. (S04 R4-28)
-- **RN-CT-08.8** Item pendente cuja data já passou **expira**, não executa atrasado. (S04 R4-31, R4-32) Regra em aberto (pergunta 7).
+- **RN-CT-08.8** Pendência sem as aprovações exigidas a tempo **expira** e **não executa atrasada** (decisão do Tide, 23/12/2026, D4-11). O prazo é: **imediata, 30 dias** contados da entrada na fila; **agendada, o fim do dia marcado** para a execução. Ao expirar, a transferência fica `expirada`, **nada é lançado nem consumido**, os votos já dados continuam gravados e o evento registra o motivo `pendencia_expirada`. Depois de expirada, aprovar ou reprovar recebe `409` (item já encerrado); quem quiser transferir pede de novo. (S04 R4-31, R4-32) A contagem exata dos 30 dias e o fuso do "fim do dia" (hipótese: fuso de Brasília, o mesmo do dia de execução do agendamento) são detalhe de implementação a confirmar com o Tide.
+- **RN-CT-08.9** Expirar e a última aprovação nunca valem juntas: se o voto final e a expiração chegam ao mesmo tempo, ou o voto executa a transferência (RN-CT-08.6) ou ela fica `expirada` e o voto recebe `409`; nunca as duas. Expirar, como executar, ocorre **uma vez**.
 
 **Critérios de aceite**
 
@@ -287,10 +288,14 @@ Dependências de código (não de Contas) comuns: SDD-00 (razão, idempotência,
 - **e. Dado** a última aprovação com **saldo insuficiente** no dia, **quando** o voto chega, **então** o voto é desfeito, o item continua `pendente` e o erro volta para esse item (`saldo_insuficiente`). (RN-CT-08.6)
 - **f. Dado** um aprovador com alçada menor que o valor, **quando** tenta votar, **então** `422 fora_da_alcada`. (RN-CT-08.5)
 - **g. Dado** uma reprovação sem motivo, **quando** chega, **então** é recusada; **com** motivo, o item e a transferência ficam `reprovada` e os votos anteriores continuam gravados. (RN-CT-08.7)
+- **h. Dado** uma imediata acima da alçada, pendente há 30 dias sem as aprovações, **quando** o prazo vence, **então** fica `expirada`, saldos e limites não mudam e o evento registra `pendencia_expirada`. (RN-CT-08.8)
+- **i. Dado** uma agendada acima da alçada, ainda `aguardando_aprovacao` quando o dia marcado termina, **quando** o dia acaba, **então** fica `expirada` e **não** executa no dia seguinte; a última aprovação **antes** do fim do dia executa normalmente (RN-CT-08.6). (RN-CT-08.8)
+- **j. Dado** uma pendência `expirada`, **quando** alguém tenta aprovar ou reprovar, **então** `409` e nada muda. (RN-CT-08.8)
+- **k. Dado** o voto final e a expiração no mesmo instante, **quando** ambos terminam, **então** a transferência está `efetivada` (uma vez) ou `expirada`, nunca as duas. (RN-CT-08.9)
 
 **Dependências para começar:** CT-01, CT-07, S04 3.8 e 3.9 (faixas e fila) e SDD-02 (`podeAprovar()`). **Para aceitar:** CT-02.
 
-**Pendências:** perguntas 4 (D4-13), 2 (D4-14) e 7 (D4-11).
+**Pendências:** perguntas 4 (D4-13) e 2 (D4-14). Expiração (D4-11) decidida pelo Tide em 23/12/2026.
 
 ---
 
@@ -310,6 +315,7 @@ Dependências de código (não de Contas) comuns: SDD-00 (razão, idempotência,
 - **RN-CT-09.6** Cancelar agendada: `transacional.incluir`, só em `agendada` e antes da execução do dia; outra situação: `409 nao_cancelavel`. Edição não existe: cancela e agenda de novo. (S04 R4-35, D4-09)
 - **RN-CT-09.7** Lançamento futuro **não aparece** no extrato do Core (só efetivados); a lista de agendadas vem da consulta de transferências. (S03 C-10; S04 R4-34)
 - **RN-CT-09.8** Conta com agendamento pendente não encerra (`conta_com_pendencias`, `agendamento`). (S04 R4-36)
+- **RN-CT-09.9** Agendada **acima da alçada** entra na fila (CT-08) e, se não for aprovada até o **fim do dia marcado**, **expira**: não executa no dia seguinte e as tentativas das 6h, 12h e 16h não a executam sem aprovação. Aprovada a tempo, a tarefa a executa conforme RN-CT-09.3 e 09.4. (decisão do Tide, 23/12/2026; RN-CT-08.8)
 
 **Critérios de aceite**
 
@@ -322,6 +328,7 @@ Dependências de código (não de Contas) comuns: SDD-00 (razão, idempotência,
 - **g. Dado** uma data de ontem, ou além do prazo máximo, **quando** o pedido chega, **então** `400 entrada_invalida`. (RN-CT-09.2; S04 TT-61)
 - **h. Dado** uma agendada, **quando** o cancelamento e a tarefa chegam ao mesmo tempo, **então** ou fica `cancelada` e a tarefa ignora, ou fica `efetivada` e o cancelamento recebe `409 nao_cancelavel`; nunca as duas. (RN-CT-09.6; S04 TT-67)
 - **i. Dado** uma agendada **já cancelada**, **quando** peço o cancelamento de novo, **então** `409 nao_cancelavel`. (S04 TT-66)
+- **j. Dado** uma agendada acima da alçada sem aprovação até o fim do dia marcado, **quando** o dia termina, **então** fica `expirada`, nada é lançado e a tarefa do dia seguinte não a pega. (RN-CT-09.9)
 
 **Dependências para começar:** CT-01 a CT-03; S04 tarefa de agendados; S03 C-08. **Para aceitar:** CT-05 (concorrência) e CT-06.
 
@@ -395,6 +402,12 @@ Fonte: decisões do Tide sobre as histórias do Core, 22/12/2026. Já aplicadas 
 - **Agendamento:** 365 dias, 3 tentativas, sem reservar saldo, sem edição (só cancelar e agendar de novo). (CT-09; antiga pergunta 13)
 - **Metas de desempenho:** sem número agora. (seção 5; antiga pergunta 14)
 
+### 8.1a Decisões do Tide, 23/12/2026 (15h06, aceite das recomendações)
+
+Fonte: seção 12 do arquivo de decisões do Tide para a sprint 1 do Core. Já aplicada no texto acima.
+
+- **Pendência vencida expira, não executa atrasada.** Imediata expira em 30 dias; agendada, no fim do dia marcado. (CT-08 RN-CT-08.8 e 08.9; CT-09 RN-CT-09.9; antiga pergunta 7, D4-11)
+
 ### 8.2 Perguntas em aberto (cada uma com recomendação)
 
 1. **Destino `em_abertura` na TEF.** O S03 C-01 diz que não recebe lançamento. _Recomendação:_ responder `404 destino_inexistente`, sem revelar a existência. Junto: os códigos P88, P134, P154 e P136 não foram achados no repositório; o Tide confirma que o conteúdo é o do E17, E07 e SDD-04, ou envia os cartões.
@@ -403,4 +416,4 @@ Fonte: decisões do Tide sobre as histórias do Core, 22/12/2026. Já aplicadas 
 4. **Reservar saldo ao entrar na fila de aprovação (D4-13, recorte da fila).** _Recomendação:_ não reservar; conferir na execução, como no agendamento.
 5. **Agendar sem saldo hoje (D4-17).** _Recomendação:_ não recusar o agendamento; o Core só informa o disponível, e o saldo do dia da execução é que vale; garantia ou saldo separado fora da v1.
 6. **Confirmação (senha e token) na TEF (D4-12).** _Recomendação:_ confirmação completa para transferir, aprovar, reprovar e alterar limites; sem confirmação para cancelar agendamento.
-7. **Pendência vencida: expirar ou executar atrasada (D4-11).** Aguarda o ok do Tide (regra já explicada na conversa). _Recomendação:_ expirar; TEF imediata em 30 dias, agendada no fim da data.
+7. **Detalhe da expiração (decorre de D4-11, já decidida em 8.1a).** Fuso do "fim do dia" e contagem dos 30 dias. _Recomendação:_ fuso de Brasília e 30 dias corridos desde a entrada na fila.
