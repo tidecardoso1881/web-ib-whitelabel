@@ -67,7 +67,7 @@ Dependências de código (não de Contas) comuns: SDD-00 (razão, idempotência,
 - **RN-CT-01.3** A saída na origem e a entrada no destino levam o **mesmo identificador** da operação. (E07 RN-7.23)
 - **RN-CT-01.4** O iniciador vem da sessão; o corpo do pedido **não** traz identidade (`executadoPor`, `usuario`): se trouxer, `400 entrada_invalida`. (S04 R4-12, TT-15)
 - **RN-CT-01.5** A TEF funciona **em qualquer dia e horário**, sem janela. (E07 RN-7.21; S04 R4-08)
-- **RN-CT-01.6** O saldo é o resultado dos lançamentos gravados, não um número guardado à parte. (E17 RN-17.8; S00 R-07)
+- **RN-CT-01.6** O saldo é o resultado dos lançamentos gravados; o saldo guardado pode existir, mas **não pode divergir** da soma dos lançamentos (mapa de Contas, P-14). (E17 RN-17.8; S00 R-07)
 - **RN-CT-01.7** O extrato do Core lista só lançamentos **efetivados**. (S03 C-10)
 - **RN-CT-01.8** **A TEF nunca tem tarifa**: nenhum lançamento de tarifa nasce de uma TEF, em nenhuma versão (decisão do Tide, 22/12/2026). Qualquer cobrança em transferência é de outro produto, não da TEF.
 
@@ -122,7 +122,7 @@ Dependências de código (não de Contas) comuns: SDD-00 (razão, idempotência,
 
 **Regras de negócio**
 
-- **RN-CT-03.1** Débito só até o **disponível** (saldo menos bloqueado), conferido com a conta travada. Falta: `422 saldo_insuficiente`, sem dizer que há bloqueio. (S04 R4-10; S03 C-08)
+- **RN-CT-03.1** Débito só até o **disponível** (saldo menos bloqueado), conferido com a conta travada. **Na sprint o bloqueado é sempre 0** e o disponível é igual ao saldo contábil (mapa de Contas, P-9); o bloqueio de valor volta quando existir. Falta: `422 saldo_insuficiente`, sem dizer que há bloqueio. (S04 R4-10; S03 C-08)
 - **RN-CT-03.2** A **origem** tem de estar `ativa`. `bloqueada`, `encerrada` ou `em_abertura`: `422 conta_indisponivel` ("Conta indisponível"). (S04 R4-09; S03 C-01)
 - **RN-CT-03.3** O **destino** aceita crédito se estiver `ativa` ou `bloqueada`: **o bloqueio é só de saída** (decisão do Tide, 22/12/2026, até o Compliance responder). `encerrada`: `404 destino_inexistente`. `em_abertura`: não aceita lançamento nenhum; resposta **verificar** (ver pergunta 1). (S04 R4-09; S03 C-01, C-04, C-33)
 - **RN-CT-03.4** Valor acima do **valor máximo por operação do parceiro**: `422 valor_acima_do_limite`, **antes** de qualquer outro limite. (S04 R4-02; S00 R-20; E17 RN-17.13)
@@ -282,7 +282,7 @@ Dependências de código (não de Contas) comuns: SDD-00 (razão, idempotência,
 **Critérios de aceite**
 
 - **a. Dado** um usuário com alçada de R$ 10.000,00, **quando** envia R$ 12.000,00, **então** a transferência fica `aguardando_aprovacao` e os saldos das duas contas **não mudam**. (RN-CT-08.1, 08.3; E17 H17.10.a)
-- **b. Dado** a pendência do item a, **quando** o próprio autor tenta aprová-la (direto no Core), **então** recusa `422 acao_sobre_si` e nada muda. (RN-CT-08.5; E17 H17.10.b)
+- **b. Dado** a pendência do item a, **quando** o próprio autor tenta aprová-la (direto no Core), **então** o item aparece em `recusadas` com `acao_sobre_si` na resposta `200` do lote (SDD-04 R4-30; QA 11) e nada muda. (RN-CT-08.5; E17 H17.10.b)
 - **c. Dado** uma faixa que exige duas aprovações, **quando** só uma chega, **então** continua pendente e nada é lançado. (RN-CT-08.4)
 - **d. Dado** a última aprovação feita com saldo suficiente, **quando** o Core a registra, **então** a TEF é executada **uma vez**, débito na origem e crédito no destino; repetir a mesma chave do voto não duplica. (RN-CT-08.6; E17 H17.10.d)
 - **e. Dado** a última aprovação com **saldo insuficiente** no dia, **quando** o voto chega, **então** o voto é desfeito, o item continua `pendente` e o erro volta para esse item (`saldo_insuficiente`). (RN-CT-08.6)
@@ -356,7 +356,7 @@ Dependências de código (não de Contas) comuns: SDD-00 (razão, idempotência,
 - **b. Dado** uma TEF recusada por saldo, **quando** abro a trilha, **então** a recusa está registrada com o motivo e **não** há lançamento. (RN-CT-10.1; CT-03)
 - **c. Dado** qualquer registro da trilha, **quando** tento alterá-lo ou apagá-lo (pela API ou pelo banco com o papel do Core), **então** é recusado. (RN-CT-10.3; E17 H17.4.b)
 - **d. Dado** a trilha de um parceiro, **quando** o operador de outro parceiro tenta lê-la, **então** não encontra nada. (E17 H17.4.c)
-- **e. Dado** a retaguarda lendo as transferências de uma conta **sem** motivo, **quando** a chamada chega, **então** `400 motivo_obrigatorio`; com motivo, `200` e `acesso_dado_cliente` gravado. (RN-CT-10.5; S04 TT-77)
+- **e. Dado** a retaguarda lendo as transferências de uma conta **sem** motivo, **quando** a chamada chega, **então** `400 entrada_invalida` (e não `motivo_obrigatorio`, P-12 do mapa de Contas); com motivo, `200` e `acesso_dado_cliente` gravado. (RN-CT-10.5; S04 TT-77)
 - **f. Dado** uma varredura do log técnico após a suíte, **quando** procuro documento, agência, número, valor ou corpo de pedido, **então** não encontro. (RN-CT-10.2; S04 TT-80)
 - **g. Dado** o fim de uma rajada de TEFs, **quando** a tarefa de invariantes roda, **então** I4-01 e I4-03 valem. (RN-CT-10.4)
 
@@ -410,7 +410,7 @@ Fonte: seção 12 do arquivo de decisões do Tide para a sprint 1 do Core. Já a
 
 ### 8.2 Perguntas em aberto (cada uma com recomendação)
 
-1. **Destino `em_abertura` na TEF.** O S03 C-01 diz que não recebe lançamento. _Recomendação:_ responder `404 destino_inexistente`, sem revelar a existência. Junto: os códigos P88, P134, P154 e P136 não foram achados no repositório; o Tide confirma que o conteúdo é o do E17, E07 e SDD-04, ou envia os cartões.
+1. **Destino `em_abertura` na TEF.** O S03 C-01 diz que não recebe lançamento. _Recomendação (a mesma do mapa, P-4: conta em abertura dá `404` nas rotas novas):_ responder `404 destino_inexistente`, sem revelar a existência. **Segue aberta até a resposta do Tide (TP-1).** Junto: os códigos P88, P134, P154 e P136 não foram achados no repositório; o Tide confirma que o conteúdo é o do E17, E07 e SDD-04, ou envia os cartões.
 2. **(a) "Não cadastrados" é sublimite do total (D4-04)?** _Recomendação:_ sim. **(b) Faixa e alçada juntas (D4-14).** _Recomendação:_ dentro da alçada do iniciador segue sem fila; acima, a faixa define quantos aprovam, sem contar quem iniciou.
 3. **Noturno:** qual valor padrão um parceiro novo recebe, e se a TEF interna tem limite noturno. _Recomendação:_ o padrão é definido na criação do parceiro; limite noturno é regra de produto, a confirmar com o Compliance.
 4. **Reservar saldo ao entrar na fila de aprovação (D4-13, recorte da fila).** _Recomendação:_ não reservar; conferir na execução, como no agendamento.
