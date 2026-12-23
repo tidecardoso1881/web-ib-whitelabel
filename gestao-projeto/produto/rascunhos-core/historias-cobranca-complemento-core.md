@@ -6,7 +6,7 @@
 
 ## 0. Como ler
 
-**Ajustes T-C1 (23/12/2026), a pedido do mapa de aderência ([`core-mapa-aderencia-cobranca.md`](../../arquitetura/core-mapa-aderencia-cobranca.md), seção 4.4).** Só texto. Na fase 1 só o Master age (D1): os critérios de só Emissão, só visualizar ou Operador (CX-05 critério 9, C3-04, C3-07) **ficam fora do aceite da fase 1** e voltam com as permissões detalhadas. O `409 conta_trocada` citado na ordem de respostas vira `404 conta_inexistente` sem `X-Sessao`; `400 motivo_obrigatorio` vira `400 entrada_invalida` (D7). Tarifa fora das ondas 1 e 2 até o tarifário (D6; ver RN-CX02-06 e a pergunta 10 do P156). As recomendações Q-C1 a Q-C5 do mapa são do arquiteto, **não decisões do Tide**, e seguem como perguntas na seção 5.2 de [`historias-cobranca-core.md`](historias-cobranca-core.md) (5.4).
+**Ajustes T-C1 (23/12/2026), a pedido do mapa de aderência ([`core-mapa-aderencia-cobranca.md`](../../arquitetura/core-mapa-aderencia-cobranca.md), seção 4.4).** Só texto. Na fase 1 só o Master age (D1): os critérios de só Emissão, só visualizar ou Operador (CX-01 critério 7, CX-02 critério 6, CX-03 critério 8, CX-04 critério 9, CX-05 critério 9, CX-06 critério 5, C3-04, C3-07) **ficam fora do aceite da fase 1** e voltam com as permissões detalhadas. O `409 conta_trocada` não aparece neste arquivo: sem `X-Sessao`, a conta de outro vira `404 conta_inexistente` (RN-CC18-03 do arquivo principal); `400 motivo_obrigatorio` vira `400 entrada_invalida` (D7). Tarifa fora das ondas 1 e 2 até o tarifário (D6; ver RN-CX02-06 e a pergunta 10 do P156). As recomendações Q-C1 a Q-C5 do mapa são do arquiteto, **não decisões do Tide**, e seguem como perguntas na seção 5.4 de [`historias-cobranca-core.md`](historias-cobranca-core.md).
 
 **Escopo.** Só o Core: regra de negócio, comportamento das APIs e critérios que se verificam chamando essas APIs. Sem tela, BFF, web, mobile, crédito ou cartões. "Régua" aqui não tem canal visual: é regra, agendamento e histórico.
 
@@ -68,7 +68,7 @@ Convenção: **D**ado / **Q**uando / **E**ntão. Dinheiro em centavos. Dados inv
 4. _Recusa (tipo)._ **D** arquivo `.pdf`; **Q** é enviado; **E** recusado como tipo não aceito, sem leitura do conteúdo.
 5. _Sucesso (idempotência)._ **D** o arquivo do critério 1 já processado; **Q** o mesmo arquivo é enviado de novo; **E** nenhum boleto novo, nenhum nosso número gasto, e a resposta aponta o processamento anterior.
 6. _Recusa (cedente)._ **D** arquivo cujo cedente é de outra conta ou está desativado; **Q** é enviado; **E** `404` igual ao de id inventado (outra conta) ou recusa de cedente inativo (CC-01), nada gravado.
-7. _Recusa (sem permissão)._ **D** usuário só com visualizar; **Q** envia remessa; **E** `403 sem_permissao`, tentativa registrada.
+7. _Recusa (sem permissão; fora da fase 1, D1)._ **D** usuário só com visualizar; **Q** envia remessa; **E** `403 sem_permissao`, tentativa registrada.
 8. _Recusa (formato)._ **D** arquivo com linhas de 241 posições; **Q** é enviado; **E** recusado como estrutura inválida, indicando a linha.
 9. _Recusa (conta)._ **D** conta bloqueada ou encerrada; **Q** é enviado; **E** recusado como em CC-03 (`conta_indisponivel`), nada gravado.
 10. _Recusa (layout 400)._ **D** arquivo no layout CNAB 400 (linhas de 400 posições); **Q** é enviado; **E** recusado como layout não aceito, nada gravado, com a indicação de que só o CNAB 240 é aceito.
@@ -102,7 +102,7 @@ Convenção: **D**ado / **Q**uando / **E**ntão. Dinheiro em centavos. Dados inv
 3. _Sucesso (vazio)._ **D** dia sem movimento; **Q** baixa o retorno do período; **E** lista vazia, sem arquivo e sem erro, e o sequencial não avança.
 4. _Recusa._ **D** período maior que o limite definido ou datas invertidas; **Q** consulta; **E** `400 entrada_invalida` (limite: pergunta 3).
 5. _Recusa._ **D** cedente de outra conta; **Q** baixa; **E** `404`, igual ao de id inventado.
-6. _Recusa (sem permissão)._ **D** usuário sem visualizar em Gestão; **Q** baixa; **E** `403 sem_permissao`.
+6. _Recusa (sem permissão; fora da fase 1, D1)._ **D** usuário sem visualizar em Gestão; **Q** baixa; **E** `403 sem_permissao`.
 7. _Sucesso (consistência)._ **D** baixa efetiva idempotente repetida (CC-13 critério 2); **Q** baixa o retorno; **E** uma só linha de liquidação por boleto.
 
 **Norma e layout.** Igual a CX-01; códigos de ocorrência de retorno: **verificar** no layout da versão adotada. A baixa efetiva real depende da Núclea (CC-13, A-13); no mock da Núclea (M6) a liquidação existe, e o retorno CNAB não está em M1 a M10 (o mock "não simula CNAB", seção 3 do mock).
@@ -137,7 +137,7 @@ Convenção: **D**ado / **Q**uando / **E**ntão. Dinheiro em centavos. Dados inv
 5. _Recusa (limite)._ **D** perfil com multa de 3% ou juros de 1,5% a.m. ou valor negativo; **Q** salva; **E** `422` de parâmetro inválido apontando o campo, nada gravado.
 6. _Recusa (vigência)._ **D** perfil com fim anterior ao início, ou segundo padrão que se sobrepõe ao vigente; **Q** salva; **E** `422` de vigência inválida, nada gravado.
 7. _Recusa (cedente)._ **D** cedente desativado ou de outra conta; **Q** cria perfil; **E** `422 cedente_inativo` ou `404 cedente_inexistente`.
-8. _Recusa (sem permissão)._ **D** usuário só com visualizar; **Q** altera o perfil; **E** `403 sem_permissao`, tentativa registrada.
+8. _Recusa (sem permissão; fora da fase 1, D1)._ **D** usuário só com visualizar; **Q** altera o perfil; **E** `403 sem_permissao`, tentativa registrada.
 9. _Sucesso (auditoria)._ **D** perfil alterado de multa 2% para 1%; **Q** consulta a trilha; **E** ator, data, valor antes e depois.
 10. _Sucesso (vazio)._ **D** cedente sem perfil; **Q** emite sem encargos; **E** o boleto sai sem encargos e sem erro (comportamento atual do pedido, D7-10).
 
@@ -176,7 +176,7 @@ Convenção: **D**ado / **Q**uando / **E**ntão. Dinheiro em centavos. Dados inv
 6. _Recusa (modelo)._ **D** modelo sem aviso de descadastramento; **Q** salva a régua; **E** `422` apontando o campo, nada gravado.
 7. _Recusa (passo)._ **D** passo duplicado (dois D+2) ou deslocamento fora do que o banco permite; **Q** salva; **E** `422` de passo inválido.
 8. _Recusa (boleto)._ **D** boleto `recusado`, `em_registro` ou `cancelado`; **Q** a apuração roda; **E** nenhum lembrete, sem erro.
-9. _Recusa (sem permissão)._ **D** usuário só com visualizar; **Q** cria régua; **E** `403 sem_permissao`, tentativa registrada.
+9. _Recusa (sem permissão; fora da fase 1, D1)._ **D** usuário só com visualizar; **Q** cria régua; **E** `403 sem_permissao`, tentativa registrada.
 10. _Recusa (outra conta)._ **D** régua de outra conta; **Q** consulta ou altera; **E** `404`, igual ao de id inventado.
 11. _Sucesso (vazio)._ **D** régua desativada ou conta sem boleto aberto; **Q** a apuração roda; **E** nenhum pedido de envio, sem erro.
 
@@ -238,7 +238,7 @@ Convenção: **D**ado / **Q**uando / **E**ntão. Dinheiro em centavos. Dados inv
 2. _Recusa (estado)._ **D** boleto `aberto`, `cancelado`, `recusado` ou `em_registro`; **Q** pede a reatribuição; **E** `422 acao_indisponivel` (para `aberto` vale CX-05).
 3. _Recusa (outra conta)._ **D** destino de outra conta; **Q** pede; **E** `404 cedente_inexistente`.
 4. _Recusa (dinheiro)._ **D** o pedido tenta mudar valor pago ou conta creditada; **Q** é enviado; **E** recusado, nada gravado.
-5. _Recusa (sem permissão)._ **D** usuário sem a permissão da ação ou sem alçada; **Q** pede; **E** `403 sem_permissao`, tentativa registrada.
+5. _Recusa (sem permissão; fora da fase 1, D1)._ **D** usuário sem a permissão da ação ou sem alçada; **Q** pede; **E** `403 sem_permissao`, tentativa registrada.
 
 **Fonte.** Nenhuma. Pergunta 1.
 

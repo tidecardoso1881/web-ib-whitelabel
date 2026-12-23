@@ -29,9 +29,9 @@
 
 **Ajustes T-C1 (23/12/2026), a pedido do mapa de aderência ([`core-mapa-aderencia-cobranca.md`](../../arquitetura/core-mapa-aderencia-cobranca.md), seção 4.4).** Só texto; nenhuma regra de negócio nova.
 
-- **Fase 1 só com o Master (D1, 26/3).** Toda rota de cobrança do IB exige o ator Master vinculado à conta, sem `X-Sessao`. Os critérios que testam só Emissão, só visualizar ou Operador (CC-07 critério 4, CC-08 critério 6, CC-12 critério 2, CC-18 critérios 1 e 2) **ficam fora do aceite da fase 1** e voltam com as permissões detalhadas; estão marcados "fora da fase 1" onde aparecem. O `409 conta_trocada` vira `404 conta_inexistente` (CC-07 critério 6; RN-CC18-03).
-- **Erro de entrada (D7, 26/10).** `400 entrada_invalida` no lugar de `400 motivo_obrigatorio` (CC-14 critério 6; CC-18 critério 4).
-- **Tarifa fora até o tarifário (D6, 26/10).** A tarifa de emissão (RN-CC05-03) e a de liquidação (RN-CC13-05) **não** entram nas ondas 1 e 2; os critérios com tarifa estão marcados "depois do tarifário". Hoje o Core não tem tarifário (P178). A pergunta 10 (seção 5.2) segue aberta.
+- **Fase 1 só com o Master (D1, comunicação 26, item 3).** Toda rota de cobrança do IB exige o ator Master vinculado à conta, sem `X-Sessao`. Como o Master tem todas as permissões, os critérios de recusa `403 sem_permissao` que testam só Emissão, só visualizar ou Operador (CC-02 critério 5, CC-03 critério 10, CC-07 critério 4, CC-08 critério 6, CC-10 critério 6, CC-12 critério 2, CC-16 critério 5, CC-18 critério 2; no complemento, CX-01 a CX-06, C3-04 e C3-07) **ficam fora do aceite da fase 1** e voltam com as permissões detalhadas; estão marcados "fora da fase 1" onde aparecem. O CC-18 critério 1 fica, com o Master como ator. O `409 conta_trocada` vira `404 conta_inexistente` (CC-07 critério 6; RN-CC18-03).
+- **Erro de entrada (D7, comunicação 26, item 7).** `400 entrada_invalida` no lugar de `400 motivo_obrigatorio` (CC-14 critério 6; CC-18 critério 4).
+- **Tarifa fora até o tarifário (D6, comunicação 26, item 6).** A tarifa de emissão (RN-CC05-03) e a de liquidação (RN-CC13-05) **não** entram nas ondas 1 e 2; os critérios com tarifa estão marcados "depois do tarifário". Hoje o Core não tem tarifário (P178). A pergunta 10 (seção 5.2) segue aberta.
 - **Q-C1 a Q-C5 do mapa são recomendações do arquiteto, não decisões do Tide.** Seguem como perguntas, com a recomendação, na seção 5.4 (Q-C1 a Q-C5). Nada nelas foi aplicado como decidido.
 
 **Decisões fechadas, não reabertas.** Fluxo B na abertura PJ (conta só nasce depois da aprovação do pedido) e agendamento sem reserva. P136 é referência de produto e não muda o escopo do P147. **Efeito na cobrança:** a emissão exige conta `ativa` (CB-13); sob o Fluxo B isso só acontece depois da aprovação do pedido de abertura, então nenhuma história aqui cria cedente nem emite boleto para conta ainda não aprovada. Agendamento sem reserva não toca a cobrança.
@@ -146,7 +146,7 @@ Convenção dos critérios: **D**ado / **Q**uando / **E**ntão. "Sucesso" e "Rec
 2. _Sucesso._ **D** boleto já emitido para Nova Rota; **Q** o endereço do pagador é alterado; **E** o pagador ganha versão 2 e o boleto antigo continua com o endereço antigo.
 3. _Recusa._ **D** CNPJ com dígito inválido; **Q** o pedido chega; **E** `400 entrada_invalida` com `detalhes` do campo, sem eco do valor (a mensagem "Confira o CPF ou CNPJ." é a de RC-41).
 4. _Recusa._ **D** grupo "Clientes SP" já existe; **Q** é criado de novo; **E** `409 grupo_existente`.
-5. _Recusa._ **D** usuário só com `cobranca.emissao.incluir`; **Q** tenta salvar pagador pela rota de pagadores; **E** `403 sem_permissao` (nota: a emissão grava o pagador pela opção "salvar" do próprio pedido, CC-03).
+5. _Recusa (fora da fase 1, D1)._ **D** usuário só com `cobranca.emissao.incluir`; **Q** tenta salvar pagador pela rota de pagadores; **E** `403 sem_permissao` (nota: a emissão grava o pagador pela opção "salvar" do próprio pedido, CC-03).
 6. _Recusa._ **D** pagador de outra conta; **Q** é consultado ou editado; **E** `404 pagador_inexistente`.
 
 **Dependências para começar.** CC-01 (conta), SDD-02 (permissões). **Para aceitar.** Paridade das validações com `novoPagadorSchema` e `documentoPagadorValido`.
@@ -187,7 +187,7 @@ Convenção dos critérios: **D**ado / **Q**uando / **E**ntão. "Sucesso" e "Rec
 7. _Recusa (tudo ou nada)._ **D** pedido com 3 boletos em que o 2º tem valor R$ 0,50; **Q** emite; **E** o pedido todo é recusado, nenhum nosso número é consumido e o erro aponta o boleto.
 8. _Recusa._ **D** conta bloqueada ou encerrada; **Q** emite; **E** `422 conta_indisponivel`.
 9. _Recusa._ **D** `solicitacaoId` diferente da `Idempotency-Key` no mesmo pedido; **Q** emite; **E** `400 entrada_invalida`.
-10. _Recusa._ **D** usuário sem `cobranca.emissao.incluir`; **Q** emite; **E** `403 sem_permissao` e a tentativa é registrada (RN-38 do E14).
+10. _Recusa (fora da fase 1, D1)._ **D** usuário sem `cobranca.emissao.incluir`; **Q** emite; **E** `403 sem_permissao` e a tentativa é registrada (RN-38 do E14).
 11. _Sucesso (feriado nacional)._ **D** vencimento em feriado nacional da base (ex.: sexta 01/01/2027); **Q** emite; **E** `201`, boleto aceito, pagável sem encargo até o próximo dia útil (segunda 04/01/2027).
 12. _Sucesso com aviso (feriado local)._ **D** o parceiro cadastrou feriado local em 20/01/2027 (quarta); **Q** emite com vencimento nessa data; **E** `201` com o aviso de feriado local, sem prorrogação: pago em 21/01 já tem encargo.
 13. _Recusa (passado)._ **D** vencimento anterior a hoje; **Q** emite; **E** `422 vencimento_invalido` e nada gravado (a recusa por dia não útil deixou de existir, a do passado fica).
@@ -408,7 +408,7 @@ Convenção dos critérios: **D**ado / **Q**uando / **E**ntão. "Sucesso" e "Rec
 3. _Recusa._ **D** boleto ainda a vencer, ou já negativado; **Q** pede negativar; **E** `422 negativacao_invalida`.
 4. _Sucesso._ **D** boleto vencido e negativado que é pago; **Q** a baixa chega; **E** o boleto vira `pago` (liquidação, CC-13); o pedido de retirada da negativação é da integração real (pendente).
 5. _Recusa._ **D** boleto `cancelado` ou `pago`; **Q** pede protestar; **E** `422 acao_indisponivel`.
-6. _Recusa._ **D** usuário sem `cobranca.gestao.incluir`; **Q** pede protestar; **E** `403 sem_permissao`.
+6. _Recusa (fora da fase 1, D1)._ **D** usuário sem `cobranca.gestao.incluir`; **Q** pede protestar; **E** `403 sem_permissao`.
 7. _Sucesso (PF)._ **D** boleto vencido há 7 dias cujo pagador é pessoa física (Helena Prado, CPF); **Q** pede protestar ou negativar; **E** segue os critérios 1 e 3.
 8. _Recusa (PJ)._ **D** boleto vencido há 7 dias cujo pagador é pessoa jurídica (Nova Rota Transportes, CNPJ); **Q** pede protestar ou negativar; **E** `422 acao_indisponivel`, nada muda no boleto e a tentativa fica no histórico.
 
@@ -475,7 +475,7 @@ Convenção dos critérios: **D**ado / **Q**uando / **E**ntão. "Sucesso" e "Rec
 
 ### CC-13 · Baixa efetiva e liquidação
 
-**Objetivo.** Quando o pagamento chega, o Core credita o valor pago na conta do beneficiário, lança a tarifa em linha separada e encerra o boleto como pago, sem repetir o processamento.
+**Objetivo.** Quando o pagamento chega, o Core credita o valor pago na conta do beneficiário, lança a tarifa em linha separada (a tarifa fica fora das ondas 1 e 2, D6; só depois do tarifário) e encerra o boleto como pago, sem repetir o processamento.
 
 **Relação:** **completa** `RC-29, RC-33, RC-34` e `SDD-07 CB-40, CB-41, CB-47`; **corrige** o `compensar` de hoje do Core, que lança só na conta do cliente, sem contrapartida (SDD-07 10.1). Links: [RC-29, RC-33, RC-34](../regras/cobranca.md), [CB-40, CB-41, CB-47, 10.1](../../arquitetura/sdd/SDD-07-cobranca.md), [UC-07 fluxo 1.1 passos 10 e 11](../casos-de-uso/uc-07-cobranca.md).
 
@@ -591,7 +591,7 @@ Convenção dos critérios: **D**ado / **Q**uando / **E**ntão. "Sucesso" e "Rec
 2. _Recusa._ **D** ambiente que não é `demo`; **Q** chama a rota; **E** recusado (rota indisponível), sem efeito.
 3. _Recusa._ **D** boleto `em_registro`; **Q** simula; **E** `422 acao_indisponivel`, "A ação só pode ser feita em boletos em aberto.", sem baixa nem crédito.
 4. _Sucesso._ **D** boleto já `pago`; **Q** simula; **E** `200` com o boleto como está e nenhum novo crédito.
-5. _Recusa._ **D** usuário sem permissão; **Q** simula; **E** `403 sem_permissao`.
+5. _Recusa (fora da fase 1, D1)._ **D** usuário sem permissão; **Q** simula; **E** `403 sem_permissao`.
 
 **Dependências para começar.** CC-13. **Para aceitar.** Prova de que, em ambiente que não é `demo`, a rota não existe. **Pendente de integração real:** nenhuma; a simulação some quando a baixa vier da Núclea.
 
@@ -782,7 +782,7 @@ Vieram do mapa do arquiteto (23/12/2026). **São recomendações do arquiteto, n
 
 **Q-C4.** **Baixa para conta que não está `ativa`.** _Recomendação:_ conta bloqueada recebe o crédito; conta encerrada não recebe e abre pendência para a retaguarda; até a fatia BS-1 nenhuma conta da massa fica bloqueada.
 
-**Q-C5.** **Cobrança sem tarifa até o tarifário.** _Recomendação:_ as ondas 1 e 2 não lançam tarifa (nem na emissão, nem na liquidação); a tarifa entra depois do tarifário (P178) e da resposta da pergunta 10. _(O texto das histórias já marca a tarifa como fora das ondas 1 e 2 por D6, decisão de 26/10; o que segue pergunta é só a recomendação.)_
+**Q-C5.** **Cobrança sem tarifa até o tarifário.** _Recomendação:_ as ondas 1 e 2 não lançam tarifa (nem na emissão, nem na liquidação); a tarifa entra depois do tarifário (P178) e da resposta da pergunta 10. _(O texto das histórias já marca a tarifa como fora das ondas 1 e 2 por D6, comunicação 26, item 6; o que segue pergunta é só a recomendação.)_
 
 **12.** **O que fica para depois:** confirmar que planilha, CNAB, perfis de cobrança, lembretes, instruções "conceder desconto" e "alterar encargos" (D7-18), cartão no link e antecipação de recebíveis ficam fora desta lista de histórias. _Recomendo_ confirmar; cada um segue nas fontes e ganha história própria quando for liberado.
 
