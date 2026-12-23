@@ -2,23 +2,25 @@
 
 Cartão P166-ARQ-MASSA-TESTE-CORE-DESENHO. Pedido do Tide em 22/12/2026 (decisão 6: "massa de teste mais robusta, a preparar já; só dados fictícios; gravar na homologação continua passando pelo Approve and deploy"). **Situação: planejado, não liberado para implementação.** Escopo: só o Core (regras, APIs e dados). Sem tela, BFF, web, mobile, crédito ou cartões.
 
+**Ajuste T-C2 (23/12/2026, cartão P209):** a seção 5.1 (cobrança) foi refeita conforme o mapa de aderência da cobrança ([core-mapa-aderencia-cobranca.md](core-mapa-aderencia-cobranca.md), P196, seção 5.3) e a decisão técnica do orquestrador de 23/12 (reversível): a massa de cobrança usa **contas próprias**, nos parceiros `aurora-teste` e `cometa-teste`. O resto do desenho não mudou. A convivência com o plano do QA independente é a pergunta P8.
+
 ## 0. Como ler
 
 - **Parte do que já existe e não o duplica.** A semente do P149 (`apps/core/src/semente.ts`, `estadoDaSemente`) e a restauração (`restaurarMassaFicticia` em `apps/core/src/homologacao.ts`, comando `seed`/`reset` de `scripts/homologacao/executar.ts`) continuam sendo o único caminho de carga. Este desenho só diz **o que a semente passa a conter** e **em que ordem**.
-- **Não mexe no plano do QA independente.** Os parceiros `aurora-teste`, `cometa-teste` e `boreal-teste` e as chaves `qa-RR-*` (`qa-independente-plano.md`, seção 3) ficam como estão: o QA continua criando empresas, contas e Masters pelas APIs, com saldos esperados a partir de zero. A massa nova mora em **dois parceiros novos** (`lyra-teste` e `orion-teste`), para não alterar nenhum número esperado do plano.
+- **Não mexe no plano do QA independente.** Os parceiros `aurora-teste`, `cometa-teste` e `boreal-teste` e as chaves `qa-RR-*` (`qa-independente-plano.md`, seção 3) ficam como estão: o QA continua criando empresas, contas e Masters pelas APIs, com saldos esperados a partir de zero. A massa nova mora em **dois parceiros novos** (`lyra-teste` e `orion-teste`), para não alterar nenhum número esperado do plano. **Exceção (T-C2):** a massa de cobrança (5.1) fica em `aurora-teste` e `cometa-teste`, em contas próprias, por decisão do orquestrador de 23/12; o efeito sobre o plano está na pergunta P8.
 - **Fases.** Cada item diz se a Fase 1 já cabe no schema e no código de hoje, ou se é Fase 2 e só entra na semente **no mesmo PR da história** que o torna possível (nunca antes, para a semente não gravar um estado que o Core ainda não sabe tratar).
 - **Valores em centavos inteiros** (SDD-00). Datas **relativas a hoje** no fuso do parceiro (`hoje()` da semente, `America/Sao_Paulo`), como os boletos da demonstração; teste que precise de data fixa fixa o relógio.
 - Fontes: histórias de contas (`produto/rascunhos-core/historias-contas-core.md`, CC-H01 a CC-H10), de transferência (`historias-transferencias-core.md`, CT-01 a CT-10), de cobrança (`historias-cobranca-core.md`, CC-01 a CC-19) e o mock da Núclea (`mock-nuclea-core.md`). Pix: o Core ainda não tem histórias escritas.
 
 ## 1. O que existe hoje (P149) e o que muda
 
-| Item                           | Hoje                                                                                                      | Com este desenho                                       |
-| ------------------------------ | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| Parceiro `demo`                | 3 contas (`atlas`, `nova-rota`, `atelie-verde`), 3 lançamentos cada, 4 boletos simulados, contas internas | Igual. Fica para a demonstração; o QA não usa.         |
-| `aurora-teste`, `cometa-teste` | Ativos, configuração versão 1, contas internas, sem empresa nem conta                                     | Igual (plano do QA independente).                      |
-| `boreal-teste`                 | Suspenso, sem empresa nem conta; nunca é habilitado (J-01)                                                | Igual. É o caso "parceiro suspenso".                   |
-| `lyra-teste`, `orion-teste`    | Não existem                                                                                               | **Novos:** a massa ampliada (seções 2 a 5).            |
-| Ligar a massa                  | `CORE_SEMENTE_QA=1`, que só a esteira de homologação define                                               | A mesma chave liga também a massa ampliada (seção 6.1) |
+| Item                           | Hoje                                                                                                      | Com este desenho                                                                                                         |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Parceiro `demo`                | 3 contas (`atlas`, `nova-rota`, `atelie-verde`), 3 lançamentos cada, 4 boletos simulados, contas internas | Igual. Fica para a demonstração; o QA não usa.                                                                           |
+| `aurora-teste`, `cometa-teste` | Ativos, configuração versão 1, contas internas, sem empresa nem conta                                     | Igual (plano do QA independente), mais as contas próprias de cobrança da seção 5.1, só quando o COB-M1 entrar (T-C2; P8) |
+| `boreal-teste`                 | Suspenso, sem empresa nem conta; nunca é habilitado (J-01)                                                | Igual. É o caso "parceiro suspenso".                                                                                     |
+| `lyra-teste`, `orion-teste`    | Não existem                                                                                               | **Novos:** a massa ampliada (seções 2 a 5).                                                                              |
+| Ligar a massa                  | `CORE_SEMENTE_QA=1`, que só a esteira de homologação define                                               | A mesma chave liga também a massa ampliada (seção 6.1)                                                                   |
 
 ## 2. Parceiros, empresas e pessoas
 
@@ -135,23 +137,52 @@ Abertura de crédito igual ao saldo da tabela 3.1 (uma operação). `l-08`: aber
 
 ## 5. Cobrança e Pix
 
-### 5.1 Cobrança (Fase 2: só quando as histórias CC-01 a CC-08 forem liberadas)
+### 5.1 Cobrança (Fase 2: cartões COB-M1 e COB-M2 do mapa P196; ajuste T-C2)
 
-O que já existe (`core.boleto_simulado`, 4 boletos da `demo`) não muda. A massa de cobrança entra nas tabelas do SDD-07 quando elas existirem, no PR da história:
+**Regras desta seção** (mapa P196, 4.2 e 5.3; decisão técnica do orquestrador de 23/12, reversível):
 
-| Item                            | Quantidade               | Valores                                                         | Para qual cenário                                                    |
-| ------------------------------- | ------------------------ | --------------------------------------------------------------- | -------------------------------------------------------------------- |
-| Cedente "Faturamento principal" | 1 em `l-02`, 1 em `o-01` | nosso número em sequência a partir de `0000000001` (10 dígitos) | CC-01 (próximo nosso número), isolamento                             |
-| Pagadores fictícios             | 4                        | "Pagador NN Fictício Ltda", CNPJ pela regra 7.2                 | CC-02, CC-03                                                         |
-| Boleto `em_registro`            | 1                        | `125000`, vencimento hoje + 5                                   | CC-05 (registro aceito pelo mock)                                    |
-| Boleto `aberto` a vencer        | 1                        | `125000`, hoje + 5                                              | CC-07 (status `a-vencer`), CC-08 (cancelar)                          |
-| Boleto `aberto` vencido         | 1                        | `100000`, hoje − 3                                              | CC-07 (`vencido`), CC-09 (abater R$ 200,00 aceita; R$ 999,50 recusa) |
-| Boleto `recusado`               | 1                        | `84390`, motivo `"Recusa fictícia do mock"`                     | CC-05 (fora da lista padrão, nosso número gasto)                     |
-| Boleto `cancelado`              | 1                        | `50000`                                                         | CC-08 (não volta a "a vencer")                                       |
-| Boleto pago                     | 1                        | `289900`                                                        | CC-07 (status `pago`)                                                |
-| Boleto de `o-01`                | 1                        | `125000` (mesmo valor e data do a vencer de `l-02`)             | Isolamento de carteira                                               |
+- **Contas próprias.** A cobrança **não** usa `l-01` (só leitura), `l-02` (origem das TEF, saldo exato), `o-01`, nenhuma outra conta das seções 3.1 e 3.2, nem as contas que o plano do QA independente cria pelas APIs. A liquidação credita só as contas de cobrança, e nenhum saldo esperado de Contas, Transferências ou do plano muda.
+- **Parceiros.** `aurora-teste` (massa principal) e `cometa-teste` (isolamento), os mesmos dos cenários de QA da cobrança (P168, 0.2). Convivência com o plano do QA independente: pergunta P8.
+- **Ids e números de conta** são dados no cartão COB-M1 (mapa 5.3). Abaixo, cada conta tem um rótulo provisório (`COB-A`, `COB-AB`, `COB-C`).
+- **Onde mora.** `apps/core/src/cobranca/semente-cobranca.ts` e o teste dele, do COB-M1 e depois do COB-M2. `semente.ts` não é editado pela massa: o COB-BASE deixa a importação pronta. A chave continua `CORE_SEMENTE_QA=1`.
+- **Sem tarifa** (D6 do mapa): nenhuma linha de tarifa na massa. **Nenhuma conta de cobrança bloqueada** até a fatia BS-1 de Contas (Q-C4 do mapa).
+- **Documento dos pagadores:** a RN-CC02-01 exige CPF ou CNPJ com dígito válido, e a regra 7.2 usa dígito errado de propósito. Fica com a **Q-C3 do mapa** (ainda com o Tide; recomendação: lista curta de documentos válidos conferida pelo Tide, só na semente, nunca em log, trilha ou resposta guardada). Até a resposta, o COB-M1 não começa.
+- O que já existe (`core.boleto_simulado`, 4 boletos da `demo`) não muda até o COB-F5.
 
-O comportamento do mock da Núclea (aceitar, recusar, indisponível) **não** é massa: é comando de cenário do teste (`mock-nuclea-core.md`, pergunta B). A massa só deixa boletos já em cada situação.
+**COB-M1** (depois do COB-BASE e da Q-C3; usado pelo QA da onda 1: frentes C, D e E)
+
+| Item                                                                                                                                                              | Parceiro       | Quantidade e valores                                                                                                         | Para qual cenário (P168)                                         |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- | ---------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| Conta `COB-A`, "Atlas Comércio Fictícia Ltda", `ativa`, com Master "Master Atlas Fictício(a)"                                                                     | `aurora-teste` | saldo 0; empresa com CNPJ pela regra 7.2 (a empresa não é pagador)                                                           | todas as rotas `IB`                                              |
+| Conta `COB-AB`, "Empresa Cobrança Abertura Fictícia Ltda", `em_abertura`, sem Master                                                                              | `aurora-teste` | saldo 0                                                                                                                      | QA-CC03-8, até existir conta bloqueada                           |
+| Cedentes "Faturamento Principal Fictício" (código 1) e "Loja Filial Fictícia" (código 2) em `COB-A`                                                               | `aurora-teste` | nosso número a partir de `0000000001` (10 dígitos)                                                                           | QA-CC01-1, QA-CC03-*, QA-CX05-1                                  |
+| Cedente "Cedente Esgotado Fictício" (código 3) em `COB-A`                                                                                                         | `aurora-teste` | último nosso número `9999999999`                                                                                             | QA-CC01-5                                                        |
+| Conta `COB-C`, "Empresa Cometa Cobrança Fictícia Ltda", `ativa`, com Master, e um cedente                                                                         | `cometa-teste` | saldo 0                                                                                                                      | isolamento: QA-CC01-4, QA-CC18-3                                 |
+| Pagadores de `COB-A`: "Nova Rota Transportes Fictícia Ltda" (PJ, contato "Marina Duarte Fictícia"), "Ateliê Verde Fictício ME" (PJ), "Helena Prado Fictícia" (PF) | `aurora-teste` | documentos pela Q-C3; e-mails `@exemplo.invalid`                                                                             | CC-02, CC-03, QA-CC10-7 e 8                                      |
+| Grupo "Clientes Fictícios" com os três pagadores                                                                                                                  | `aurora-teste` | 1                                                                                                                            | CC-02                                                            |
+| Boleto `em_registro`                                                                                                                                              | `aurora-teste` | `125000`, vencimento hoje + 5; o envio fica pendente (o registrador o processa na primeira rodada, salvo comando M3 do mock) | QA-CC05-4, QA-CC16-3                                             |
+| Boleto `aberto` a vencer                                                                                                                                          | `aurora-teste` | `125000`, hoje + 5                                                                                                           | CC-07 (`a-vencer`), CC-08 (cancelar)                             |
+| Boleto `aberto` vencido                                                                                                                                           | `aurora-teste` | `100000`, hoje − 3                                                                                                           | CC-07 (`vencido`), CC-09 (abater `20000` aceita; `99950` recusa) |
+| Boleto `recusado`                                                                                                                                                 | `aurora-teste` | `84390`, motivo `"Recusa fictícia do mock"`                                                                                  | CC-05 (fora da lista padrão, nosso número gasto)                 |
+| Boleto `cancelado`                                                                                                                                                | `aurora-teste` | `50000`                                                                                                                      | CC-08 (não volta a "a vencer")                                   |
+| Boleto de `COB-C`                                                                                                                                                 | `cometa-teste` | `125000`, hoje + 5 (mesmo valor e data do a vencer de `COB-A`)                                                               | isolamento de carteira                                           |
+| Feriado fictício "Feriado Fictício de Teste" em `core.feriado`                                                                                                    | plataforma     | 1, numa data relativa a hoje que é o vencimento de um boleto `aberto` de `COB-A`                                             | QA-CC06-6                                                        |
+
+O feriado fictício vale para todos os parceiros do mesmo banco (a tabela é de plataforma, sem `parceiro_id`): por isso só entra com `CORE_SEMENTE_QA=1`, nunca na `demo` nem em produção.
+
+**COB-M2** (depois das migrações da onda 2; usado pelo QA das frentes F, G e H)
+
+| Item                                                | Quantidade e valores                                                                                                                              | Para qual cenário (P168)             |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| Boleto `pago` de `COB-A`                            | `289900`, pago por `receberBaixa` com a operação `compensacao_boleto` (crédito em `COB-A`, débito em `interna:aurora-teste:cobranca`), sem tarifa | CC-07 (`pago`), QA-CC14-2, QA-CC16-4 |
+| Boleto de Helena Prado (PF) vencido há 7 dias       | `100000`                                                                                                                                          | QA-CC10-1, QA-CC10-7                 |
+| Boleto de Helena Prado (PF) já protestado           | `100000`, vencido                                                                                                                                 | QA-CC07-2, QA-CC09-7                 |
+| Pendência `valor_divergente` aberta                 | esperado `102333`, pago `100000`                                                                                                                  | CC-14                                |
+| Links de `COB-A`: ativo, vencido, pago e desativado | 4, "Link Fictício NN", `40000`                                                                                                                    | CC-17                                |
+
+**Teste da semente de cobrança:** rodar duas vezes não duplica; o razão fecha em zero por operação; nenhum saldo das seções 3 e 4 muda; nenhum documento real; nenhuma tarifa.
+
+O comportamento do mock da Núclea (aceitar, recusar, indisponível) **não** é massa: é comando de cenário do teste (SDD-07 4.6, resposta B; `mock-nuclea-core.md`, pergunta B). A massa só deixa boletos já em cada situação.
 
 ### 5.2 Pix
 
@@ -202,10 +233,13 @@ O contrato aceita qualquer sequência de 14 dígitos (`cnpjSchema` em `packages/
 
 Os CNPJs do plano do QA independente (`11222333000181` e outros) não são desta massa e ficam como estão.
 
+**Pagadores da cobrança (T-C2):** a regra acima vale para as empresas da massa, inclusive as donas das contas de cobrança. O documento dos **pagadores** (5.1) espera a Q-C3 do mapa P196: se o Tide aceitar documentos válidos, eles ficam numa lista à parte, conferida por ele, e o teste da semente passa a excluir só essa lista da conferência "nenhum documento com dígito válido".
+
 ## 8. Impacto e ordem
 
 - **Backend (Core):** amplia `estadoDaSemente` e seu teste (Fase 1 primeiro: `lyra-teste`, `orion-teste`, empresas, pedidos, contas `em_abertura` e `ativa`, Masters, lançamentos de 4.1 e 4.2). Fase 2 vai no PR de cada história (CC-H05, CC-H07, CT-06, cobrança, Pix).
-- **QA:** usa `lyra-teste` e `orion-teste` para os cenários das histórias; o plano independente segue nos parceiros dele.
+- **QA:** usa `lyra-teste` e `orion-teste` para os cenários das histórias; o plano independente segue nos parceiros dele. Cobrança: contas próprias em `aurora-teste` e `cometa-teste` (5.1, T-C2; P8).
+- **Backend (cobrança):** COB-M1 e COB-M2 escrevem só `apps/core/src/cobranca/semente-cobranca.ts` e o teste dele (mapa P196, 4.2).
 - **Esteira:** nenhuma mudança neste cartão; só a resposta da P1 pode pedir um ajuste no fluxo, em cartão do orquestrador.
 - **Front-web, front-mobile, BFF:** nenhum.
 - **Contratos:** nenhum.
@@ -216,9 +250,10 @@ Os CNPJs do plano do QA independente (`11222333000181` e outros) não são desta
 2. **P2. CNPJ da massa com dígito verificador inválido de propósito?** **Recomendação:** sim, enquanto o contrato não validar o dígito; é a única forma de garantir que não coincide com uma empresa real. Se o Core passar a validar, usar números válidos de uma lista curta conferida pelo Tide.
 3. **P3. 1.200 lançamentos em 400 dias bastam para o volume do extrato?** Não há meta de tempo de resposta (Q15 das histórias de contas). **Recomendação:** sim para a massa de QA; teste de carga com volume maior é outro cartão, fora da semente, para não deixar a carga lenta.
 4. **P4. Qual a resposta da TEF para destino `em_abertura`?** Está como "verificar" na CT-03 (pergunta 1 das transferências). **Recomendação:** `404 destino_inexistente`, igual ao destino encerrado, para não revelar contas que o cliente ainda não vê. A massa já tem o par `l-02 → l-09`; só o resultado esperado espera a resposta.
-5. **P5. Os nomes `lyra-teste` e `orion-teste` e a separação do plano do QA independente estão bons?** **Recomendação:** sim; misturar a massa nos parceiros `aurora-teste` e `cometa-teste` mudaria os saldos esperados (plano, 3.3).
-6. **P6. Formato das chaves Pix fictícias, quando as histórias existirem.** **Recomendação:** só chave aleatória fictícia; nunca CPF, CNPJ, e-mail ou telefone, nem em formato válido.
-7. **P7. Valores de limite da massa (Fase 2).** **Recomendação:** usar os valores dos critérios da CT-06 (por operação R$ 20.000,00 no diurno; total diurno R$ 50.000,00) até o padrão do parceiro ser decidido (perguntas 2 e 3 das transferências).
+5. **P5. Os nomes `lyra-teste` e `orion-teste` e a separação do plano do QA independente estão bons?** **Recomendação:** sim; misturar a massa nos parceiros `aurora-teste` e `cometa-teste` mudaria os saldos esperados (plano, 3.3). (T-C2: a cobrança é a exceção decidida pelo orquestrador, em contas próprias; ver P8.)
+6. **P8. Massa de cobrança em `aurora-teste` e `cometa-teste` (T-C2, 23/12).** O orquestrador decidiu (reversível) que a massa de cobrança fica nesses dois parceiros, em contas próprias, e o mapa P196 (5.3) falava em `lyra-teste` e `orion-teste`. Contas próprias resolvem os saldos esperados, mas não tudo: o plano do QA independente (2.3) supõe `aurora-teste` **sem habilitação, empresa nem conta** até o J-04a (o J-01 (a) e o J-02 (a) testam isso), e conta de cliente na semente exige empresa e pedido. Uma carga com `CORE_SEMENTE_QA=1` que crie `COB-A` em `aurora-teste` muda o ponto de partida do J-01 e do J-02 (a) e acrescenta contas às listas da retaguarda. **Recomendação:** pôr as contas próprias de cobrança em `lyra-teste` (principal) e `orion-teste` (isolamento), como o mapa diz, e ajustar só o nome do parceiro no P168 (0.2); se a decisão ficar, o plano do QA independente precisa de um ajuste próprio (J-01 e J-02 (a) num parceiro sem massa) antes da primeira carga do COB-M1. Quem decide: Tide, com o orquestrador.
+7. **P6. Formato das chaves Pix fictícias, quando as histórias existirem.** **Recomendação:** só chave aleatória fictícia; nunca CPF, CNPJ, e-mail ou telefone, nem em formato válido.
+8. **P7. Valores de limite da massa (Fase 2).** **Recomendação:** usar os valores dos critérios da CT-06 (por operação R$ 20.000,00 no diurno; total diurno R$ 50.000,00) até o padrão do parceiro ser decidido (perguntas 2 e 3 das transferências).
 
 ## 10. Normas
 
