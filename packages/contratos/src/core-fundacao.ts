@@ -16,6 +16,7 @@ import {
   saldoCoreSchema,
   transferenciaCoreSchema,
 } from './core-contas.ts'
+import { rotasCobranca } from './core-cobranca.ts'
 import { rotasJornadaEmpresa } from './core-empresa.ts'
 import {
   consultarTitularCoreSchema,
@@ -31,6 +32,7 @@ import {
 } from './core-transferencias.ts'
 
 // Contratos da fundação do core (SDD-00, 4.3) e registro das rotas da v1 (4.2).
+export * from './core-cobranca.ts'
 export * from './core-comum.ts'
 export * from './core-empresa.ts'
 export * from './core-transferencias.ts'
@@ -78,6 +80,15 @@ export const configuracaoParceiroSchema = z.strictObject({
   canais: z.array(z.enum(canaisParceiro)).min(1),
   produtos: z.array(z.enum(produtosParceiro)),
   limites: z.strictObject({ valorMaximoOperacaoCentavos: centavosPositivosSchema }),
+  /** Cobrança (SDD-07 4.7, COB-K1). Configuração antiga, sem o bloco, continua válida. */
+  cobranca: z
+    .strictObject({
+      diasParaProtesto: z.int().min(1).max(60).default(5), // RC-24
+      baseJurosDias: z.literal(30).default(30), // RC-16
+      valorMaximoBoletoCentavos: z.int().min(100).max(9_999_999_999).optional(),
+      hostLinks: z.string().optional(), // D7-13
+    })
+    .prefault({}),
 })
 /** Nova versão da configuração, com trava otimista em `versaoAtual` (6.3). */
 export const novaConfiguracaoParceiroSchema = z.strictObject({
@@ -596,6 +607,7 @@ export const rotasCoreV1 = [
     erros: [],
   },
   ...rotasJornadaEmpresa,
+  ...rotasCobranca,
 ] as const satisfies readonly RotaCore[]
 
 export type IdRotaCore = (typeof rotasCoreV1)[number]['id']

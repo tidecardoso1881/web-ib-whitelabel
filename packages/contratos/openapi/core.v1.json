@@ -7062,6 +7062,4976 @@
           }
         }
       }
+    },
+    "/core/v1/contas/{conta}/cobranca/cedentes": {
+      "get": {
+        "operationId": "cobranca.cedentes",
+        "summary": "Cedentes ativos da conta, para a emissão.",
+        "tags": ["clientes"],
+        "security": [
+          {
+            "tokenServico": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "conta",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 150
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Parceiro"
+          },
+          {
+            "$ref": "#/components/parameters/AtorOpcional"
+          },
+          {
+            "$ref": "#/components/parameters/Canal"
+          },
+          {
+            "$ref": "#/components/parameters/Requisicao"
+          },
+          {
+            "$ref": "#/components/parameters/IpOrigem"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Cedentes ativos da conta, para a emissão.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 150
+                      },
+                      "nome": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 500
+                      }
+                    },
+                    "required": ["id", "nome"],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "entrada_invalida: Confira os dados enviados.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["entrada_invalida"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "nao_autenticado: Acesso não autorizado.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["nao_autenticado"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "produto_indisponivel: Este serviço não está disponível.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["produto_indisponivel"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "conta_inexistente: Conta não encontrada. parceiro_indisponivel: Serviço indisponível.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["conta_inexistente", "parceiro_indisponivel"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "erro_interno: Falha ao acessar as contas.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["erro_interno"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/core/v1/contas/{conta}/cobranca/pagadores": {
+      "get": {
+        "operationId": "cobranca.pagadores.listar",
+        "summary": "Pagadores da conta (até 100); com `busca`, por nome ou documento.",
+        "tags": ["clientes"],
+        "security": [
+          {
+            "tokenServico": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "conta",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 150
+            }
+          },
+          {
+            "name": "busca",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            }
+          },
+          {
+            "name": "grupo",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Parceiro"
+          },
+          {
+            "$ref": "#/components/parameters/AtorOpcional"
+          },
+          {
+            "$ref": "#/components/parameters/Canal"
+          },
+          {
+            "$ref": "#/components/parameters/Requisicao"
+          },
+          {
+            "$ref": "#/components/parameters/IpOrigem"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Pagadores da conta (até 100); com `busca`, por nome ou documento.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "nome": {
+                        "type": "string",
+                        "minLength": 3,
+                        "maxLength": 100
+                      },
+                      "documento": {
+                        "type": "string",
+                        "maxLength": 18
+                      },
+                      "email": {
+                        "type": "string",
+                        "maxLength": 120,
+                        "format": "email",
+                        "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                      },
+                      "cep": {
+                        "type": "string",
+                        "pattern": "^\\d{5}-?\\d{3}$"
+                      },
+                      "endereco": {
+                        "type": "string",
+                        "minLength": 3,
+                        "maxLength": 180
+                      },
+                      "id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 150
+                      },
+                      "grupo": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 500
+                      },
+                      "telefone": {
+                        "type": "string",
+                        "maxLength": 20,
+                        "pattern": "^(?:\\(\\d{2}\\)|\\d{2})\\s?\\d{4,5}-?\\d{4}$"
+                      }
+                    },
+                    "required": ["nome", "documento", "email", "cep", "endereco", "id", "grupo"],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "entrada_invalida: Confira os dados enviados.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["entrada_invalida"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "nao_autenticado: Acesso não autorizado.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["nao_autenticado"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "produto_indisponivel: Este serviço não está disponível.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["produto_indisponivel"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "conta_inexistente: Conta não encontrada. parceiro_indisponivel: Serviço indisponível.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["conta_inexistente", "parceiro_indisponivel"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "erro_interno: Falha ao acessar as contas.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["erro_interno"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "cobranca.pagadores.criar",
+        "summary": "Cadastra um pagador, opcionalmente num grupo.",
+        "tags": ["clientes"],
+        "security": [
+          {
+            "tokenServico": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "conta",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 150
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Parceiro"
+          },
+          {
+            "$ref": "#/components/parameters/AtorObrigatorio"
+          },
+          {
+            "$ref": "#/components/parameters/ChaveObrigatoria"
+          },
+          {
+            "$ref": "#/components/parameters/Canal"
+          },
+          {
+            "$ref": "#/components/parameters/Requisicao"
+          },
+          {
+            "$ref": "#/components/parameters/IpOrigem"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "dados": {
+                    "type": "object",
+                    "properties": {
+                      "nome": {
+                        "type": "string",
+                        "minLength": 3,
+                        "maxLength": 100
+                      },
+                      "documento": {
+                        "type": "string",
+                        "maxLength": 18
+                      },
+                      "email": {
+                        "type": "string",
+                        "maxLength": 120,
+                        "format": "email",
+                        "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                      },
+                      "cep": {
+                        "type": "string",
+                        "pattern": "^\\d{5}-?\\d{3}$"
+                      },
+                      "endereco": {
+                        "type": "string",
+                        "minLength": 3,
+                        "maxLength": 180
+                      },
+                      "telefone": {
+                        "type": "string",
+                        "maxLength": 20,
+                        "pattern": "^(?:\\(\\d{2}\\)|\\d{2})\\s?\\d{4,5}-?\\d{4}$"
+                      }
+                    },
+                    "required": ["nome", "documento", "email", "cep", "endereco", "telefone"],
+                    "additionalProperties": false
+                  },
+                  "grupo": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60
+                  }
+                },
+                "required": ["dados"],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Cadastra um pagador, opcionalmente num grupo.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              },
+              "Idempotent-Replayed": {
+                "$ref": "#/components/headers/Repeticao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "nome": {
+                      "type": "string",
+                      "minLength": 3,
+                      "maxLength": 100
+                    },
+                    "documento": {
+                      "type": "string",
+                      "maxLength": 18
+                    },
+                    "email": {
+                      "type": "string",
+                      "maxLength": 120,
+                      "format": "email",
+                      "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                    },
+                    "cep": {
+                      "type": "string",
+                      "pattern": "^\\d{5}-?\\d{3}$"
+                    },
+                    "endereco": {
+                      "type": "string",
+                      "minLength": 3,
+                      "maxLength": 180
+                    },
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 150
+                    },
+                    "grupo": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 500
+                    },
+                    "telefone": {
+                      "type": "string",
+                      "maxLength": 20,
+                      "pattern": "^(?:\\(\\d{2}\\)|\\d{2})\\s?\\d{4,5}-?\\d{4}$"
+                    }
+                  },
+                  "required": ["nome", "documento", "email", "cep", "endereco", "id", "grupo"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "entrada_invalida: Confira os dados enviados. idempotencia_ausente: Falta a chave de idempotência.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["entrada_invalida", "idempotencia_ausente"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "nao_autenticado: Acesso não autorizado.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["nao_autenticado"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "produto_indisponivel: Este serviço não está disponível.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["produto_indisponivel"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "conta_inexistente: Conta não encontrada. parceiro_indisponivel: Serviço indisponível. grupo_inexistente: Grupo não encontrado.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": [
+                            "conta_inexistente",
+                            "parceiro_indisponivel",
+                            "grupo_inexistente"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "chave_em_uso: Chave já usada em outra operação.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["chave_em_uso"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "erro_interno: Falha ao acessar as contas.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["erro_interno"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "tente_novamente: Serviço ocupado. Tente de novo em instantes.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/TenteDepois"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["tente_novamente"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/core/v1/contas/{conta}/cobranca/pagadores/{id}/atualizacao": {
+      "post": {
+        "operationId": "cobranca.pagadores.atualizar",
+        "summary": "Atualiza um pagador: grava uma nova versão dos dados.",
+        "tags": ["clientes"],
+        "security": [
+          {
+            "tokenServico": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "conta",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 150
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 150
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Parceiro"
+          },
+          {
+            "$ref": "#/components/parameters/AtorObrigatorio"
+          },
+          {
+            "$ref": "#/components/parameters/ChaveObrigatoria"
+          },
+          {
+            "$ref": "#/components/parameters/Canal"
+          },
+          {
+            "$ref": "#/components/parameters/Requisicao"
+          },
+          {
+            "$ref": "#/components/parameters/IpOrigem"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "dados": {
+                    "type": "object",
+                    "properties": {
+                      "nome": {
+                        "type": "string",
+                        "minLength": 3,
+                        "maxLength": 100
+                      },
+                      "documento": {
+                        "type": "string",
+                        "maxLength": 18
+                      },
+                      "email": {
+                        "type": "string",
+                        "maxLength": 120,
+                        "format": "email",
+                        "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                      },
+                      "cep": {
+                        "type": "string",
+                        "pattern": "^\\d{5}-?\\d{3}$"
+                      },
+                      "endereco": {
+                        "type": "string",
+                        "minLength": 3,
+                        "maxLength": 180
+                      },
+                      "telefone": {
+                        "type": "string",
+                        "maxLength": 20,
+                        "pattern": "^(?:\\(\\d{2}\\)|\\d{2})\\s?\\d{4,5}-?\\d{4}$"
+                      }
+                    },
+                    "required": ["nome", "documento", "email", "cep", "endereco", "telefone"],
+                    "additionalProperties": false
+                  },
+                  "grupo": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60
+                  }
+                },
+                "required": ["dados"],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Atualiza um pagador: grava uma nova versão dos dados.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              },
+              "Idempotent-Replayed": {
+                "$ref": "#/components/headers/Repeticao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "nome": {
+                      "type": "string",
+                      "minLength": 3,
+                      "maxLength": 100
+                    },
+                    "documento": {
+                      "type": "string",
+                      "maxLength": 18
+                    },
+                    "email": {
+                      "type": "string",
+                      "maxLength": 120,
+                      "format": "email",
+                      "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                    },
+                    "cep": {
+                      "type": "string",
+                      "pattern": "^\\d{5}-?\\d{3}$"
+                    },
+                    "endereco": {
+                      "type": "string",
+                      "minLength": 3,
+                      "maxLength": 180
+                    },
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 150
+                    },
+                    "grupo": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 500
+                    },
+                    "telefone": {
+                      "type": "string",
+                      "maxLength": 20,
+                      "pattern": "^(?:\\(\\d{2}\\)|\\d{2})\\s?\\d{4,5}-?\\d{4}$"
+                    }
+                  },
+                  "required": ["nome", "documento", "email", "cep", "endereco", "id", "grupo"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "entrada_invalida: Confira os dados enviados. idempotencia_ausente: Falta a chave de idempotência.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["entrada_invalida", "idempotencia_ausente"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "nao_autenticado: Acesso não autorizado.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["nao_autenticado"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "produto_indisponivel: Este serviço não está disponível.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["produto_indisponivel"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "conta_inexistente: Conta não encontrada. parceiro_indisponivel: Serviço indisponível. pagador_inexistente: Pagador não encontrado. grupo_inexistente: Grupo não encontrado.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": [
+                            "conta_inexistente",
+                            "parceiro_indisponivel",
+                            "pagador_inexistente",
+                            "grupo_inexistente"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "chave_em_uso: Chave já usada em outra operação.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["chave_em_uso"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "erro_interno: Falha ao acessar as contas.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["erro_interno"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "tente_novamente: Serviço ocupado. Tente de novo em instantes.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/TenteDepois"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["tente_novamente"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/core/v1/contas/{conta}/cobranca/grupos-de-pagadores": {
+      "get": {
+        "operationId": "cobranca.grupos.listar",
+        "summary": "Nomes dos grupos de pagadores da conta.",
+        "tags": ["clientes"],
+        "security": [
+          {
+            "tokenServico": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "conta",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 150
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Parceiro"
+          },
+          {
+            "$ref": "#/components/parameters/AtorOpcional"
+          },
+          {
+            "$ref": "#/components/parameters/Canal"
+          },
+          {
+            "$ref": "#/components/parameters/Requisicao"
+          },
+          {
+            "$ref": "#/components/parameters/IpOrigem"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Nomes dos grupos de pagadores da conta.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "entrada_invalida: Confira os dados enviados.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["entrada_invalida"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "nao_autenticado: Acesso não autorizado.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["nao_autenticado"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "produto_indisponivel: Este serviço não está disponível.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["produto_indisponivel"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "conta_inexistente: Conta não encontrada. parceiro_indisponivel: Serviço indisponível.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["conta_inexistente", "parceiro_indisponivel"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "erro_interno: Falha ao acessar as contas.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["erro_interno"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "cobranca.grupos.criar",
+        "summary": "Cria um grupo de pagadores; devolve o nome.",
+        "tags": ["clientes"],
+        "security": [
+          {
+            "tokenServico": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "conta",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 150
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Parceiro"
+          },
+          {
+            "$ref": "#/components/parameters/AtorObrigatorio"
+          },
+          {
+            "$ref": "#/components/parameters/ChaveObrigatoria"
+          },
+          {
+            "$ref": "#/components/parameters/Canal"
+          },
+          {
+            "$ref": "#/components/parameters/Requisicao"
+          },
+          {
+            "$ref": "#/components/parameters/IpOrigem"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nome": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60
+                  }
+                },
+                "required": ["nome"],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Cria um grupo de pagadores; devolve o nome.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              },
+              "Idempotent-Replayed": {
+                "$ref": "#/components/headers/Repeticao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 60
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "entrada_invalida: Confira os dados enviados. idempotencia_ausente: Falta a chave de idempotência.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["entrada_invalida", "idempotencia_ausente"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "nao_autenticado: Acesso não autorizado.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["nao_autenticado"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "produto_indisponivel: Este serviço não está disponível.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["produto_indisponivel"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "conta_inexistente: Conta não encontrada. parceiro_indisponivel: Serviço indisponível.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["conta_inexistente", "parceiro_indisponivel"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "chave_em_uso: Chave já usada em outra operação. grupo_existente: Já existe um grupo com esse nome.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["chave_em_uso", "grupo_existente"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "erro_interno: Falha ao acessar as contas.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["erro_interno"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "tente_novamente: Serviço ocupado. Tente de novo em instantes.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/TenteDepois"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["tente_novamente"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/core/v1/contas/{conta}/cobranca/grupos-de-pagadores/{grupo}/pagadores": {
+      "post": {
+        "operationId": "cobranca.grupos.adicionar",
+        "summary": "Põe pagadores num grupo (o `PUT` do SDD); devolve os pagadores alterados.",
+        "tags": ["clientes"],
+        "security": [
+          {
+            "tokenServico": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "conta",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 150
+            }
+          },
+          {
+            "name": "grupo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Parceiro"
+          },
+          {
+            "$ref": "#/components/parameters/AtorObrigatorio"
+          },
+          {
+            "$ref": "#/components/parameters/ChaveObrigatoria"
+          },
+          {
+            "$ref": "#/components/parameters/Canal"
+          },
+          {
+            "$ref": "#/components/parameters/Requisicao"
+          },
+          {
+            "$ref": "#/components/parameters/IpOrigem"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ids": {
+                    "minItems": 1,
+                    "maxItems": 100,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 150
+                    }
+                  }
+                },
+                "required": ["ids"],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Põe pagadores num grupo (o `PUT` do SDD); devolve os pagadores alterados.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              },
+              "Idempotent-Replayed": {
+                "$ref": "#/components/headers/Repeticao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "nome": {
+                        "type": "string",
+                        "minLength": 3,
+                        "maxLength": 100
+                      },
+                      "documento": {
+                        "type": "string",
+                        "maxLength": 18
+                      },
+                      "email": {
+                        "type": "string",
+                        "maxLength": 120,
+                        "format": "email",
+                        "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                      },
+                      "cep": {
+                        "type": "string",
+                        "pattern": "^\\d{5}-?\\d{3}$"
+                      },
+                      "endereco": {
+                        "type": "string",
+                        "minLength": 3,
+                        "maxLength": 180
+                      },
+                      "id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 150
+                      },
+                      "grupo": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 500
+                      },
+                      "telefone": {
+                        "type": "string",
+                        "maxLength": 20,
+                        "pattern": "^(?:\\(\\d{2}\\)|\\d{2})\\s?\\d{4,5}-?\\d{4}$"
+                      }
+                    },
+                    "required": ["nome", "documento", "email", "cep", "endereco", "id", "grupo"],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "entrada_invalida: Confira os dados enviados. idempotencia_ausente: Falta a chave de idempotência.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["entrada_invalida", "idempotencia_ausente"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "nao_autenticado: Acesso não autorizado.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["nao_autenticado"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "produto_indisponivel: Este serviço não está disponível.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["produto_indisponivel"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "conta_inexistente: Conta não encontrada. parceiro_indisponivel: Serviço indisponível. pagador_inexistente: Pagador não encontrado. grupo_inexistente: Grupo não encontrado.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": [
+                            "conta_inexistente",
+                            "parceiro_indisponivel",
+                            "pagador_inexistente",
+                            "grupo_inexistente"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "chave_em_uso: Chave já usada em outra operação.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["chave_em_uso"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "erro_interno: Falha ao acessar as contas.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["erro_interno"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "tente_novamente: Serviço ocupado. Tente de novo em instantes.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/TenteDepois"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["tente_novamente"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/core/v1/contas/{conta}/cobranca/boletos": {
+      "post": {
+        "operationId": "cobranca.boletos.emitir",
+        "summary": "Emite um ou mais boletos (até 120), tudo ou nada. Sem confirmação até a T-S1.",
+        "tags": ["clientes"],
+        "security": [
+          {
+            "tokenServico": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "conta",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 150
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Parceiro"
+          },
+          {
+            "$ref": "#/components/parameters/AtorObrigatorio"
+          },
+          {
+            "$ref": "#/components/parameters/ChaveObrigatoria"
+          },
+          {
+            "$ref": "#/components/parameters/Canal"
+          },
+          {
+            "$ref": "#/components/parameters/Requisicao"
+          },
+          {
+            "$ref": "#/components/parameters/IpOrigem"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "solicitacaoId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 150,
+                    "pattern": "^[A-Za-z0-9_.:-]+$"
+                  },
+                  "tipo": {
+                    "type": "string",
+                    "enum": ["simples", "parcelado", "recorrente"]
+                  },
+                  "pagador": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "tipo": {
+                            "type": "string",
+                            "const": "cadastrado"
+                          },
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 150
+                          }
+                        },
+                        "required": ["tipo", "id"],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "tipo": {
+                            "type": "string",
+                            "const": "novo"
+                          },
+                          "dados": {
+                            "type": "object",
+                            "properties": {
+                              "nome": {
+                                "type": "string",
+                                "minLength": 3,
+                                "maxLength": 100
+                              },
+                              "documento": {
+                                "type": "string",
+                                "maxLength": 18
+                              },
+                              "email": {
+                                "type": "string",
+                                "maxLength": 120,
+                                "format": "email",
+                                "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                              },
+                              "cep": {
+                                "type": "string",
+                                "pattern": "^\\d{5}-?\\d{3}$"
+                              },
+                              "endereco": {
+                                "type": "string",
+                                "minLength": 3,
+                                "maxLength": 180
+                              }
+                            },
+                            "required": ["nome", "documento", "email", "cep", "endereco"],
+                            "additionalProperties": false
+                          },
+                          "salvar": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": ["tipo", "dados", "salvar"],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "boletos": {
+                    "minItems": 1,
+                    "maxItems": 120,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "cedenteId": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 150
+                        },
+                        "valorCentavos": {
+                          "type": "integer",
+                          "minimum": 100,
+                          "maximum": 9999999999
+                        },
+                        "vencimento": {
+                          "type": "string",
+                          "format": "date",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                        },
+                        "descricao": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 180
+                        },
+                        "encargos": {
+                          "type": "object",
+                          "properties": {
+                            "jurosPbMes": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 100
+                            },
+                            "multaPb": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 200
+                            },
+                            "descontoPb": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9900
+                            },
+                            "descontoAte": {
+                              "type": "string",
+                              "format": "date",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                            }
+                          },
+                          "required": ["jurosPbMes", "multaPb", "descontoPb"],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "cedenteId",
+                        "valorCentavos",
+                        "vencimento",
+                        "descricao",
+                        "encargos"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": ["tipo", "pagador", "boletos"],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Emite um ou mais boletos (até 120), tudo ou nada. Sem confirmação até a T-S1.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              },
+              "Idempotent-Replayed": {
+                "$ref": "#/components/headers/Repeticao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 150
+                      },
+                      "conta": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 150
+                      },
+                      "nossoNumero": {
+                        "type": "string",
+                        "pattern": "^\\d{10}$"
+                      },
+                      "cedente": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 150
+                          },
+                          "nome": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 500
+                          }
+                        },
+                        "required": ["id", "nome"],
+                        "additionalProperties": false
+                      },
+                      "pagador": {
+                        "type": "object",
+                        "properties": {
+                          "nome": {
+                            "type": "string",
+                            "minLength": 3,
+                            "maxLength": 100
+                          },
+                          "documento": {
+                            "type": "string",
+                            "maxLength": 18
+                          },
+                          "email": {
+                            "type": "string",
+                            "maxLength": 120,
+                            "format": "email",
+                            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                          },
+                          "cep": {
+                            "type": "string",
+                            "pattern": "^\\d{5}-?\\d{3}$"
+                          },
+                          "endereco": {
+                            "type": "string",
+                            "minLength": 3,
+                            "maxLength": 180
+                          },
+                          "grupo": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 500
+                          },
+                          "telefone": {
+                            "type": "string",
+                            "maxLength": 20,
+                            "pattern": "^(?:\\(\\d{2}\\)|\\d{2})\\s?\\d{4,5}-?\\d{4}$"
+                          },
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 150
+                          }
+                        },
+                        "required": ["nome", "documento", "email", "cep", "endereco", "grupo"],
+                        "additionalProperties": false
+                      },
+                      "tipo": {
+                        "type": "string",
+                        "enum": ["simples", "parcelado", "recorrente"]
+                      },
+                      "parcela": {
+                        "type": "object",
+                        "properties": {
+                          "numero": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "total": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": ["numero", "total"],
+                        "additionalProperties": false
+                      },
+                      "serieId": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 150
+                      },
+                      "valorOriginalCentavos": {
+                        "type": "integer",
+                        "minimum": 100,
+                        "maximum": 9999999999
+                      },
+                      "valorCentavos": {
+                        "type": "integer",
+                        "minimum": 100,
+                        "maximum": 9999999999
+                      },
+                      "valorAtualCentavos": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "valorPagoCentavos": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "vencimento": {
+                        "type": "string",
+                        "format": "date",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                      },
+                      "descricao": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 500
+                      },
+                      "encargos": {
+                        "type": "object",
+                        "properties": {
+                          "jurosPbMes": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 100
+                          },
+                          "multaPb": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 200
+                          },
+                          "descontoPb": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9900
+                          },
+                          "descontoAte": {
+                            "type": "string",
+                            "format": "date",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                          }
+                        },
+                        "required": ["jurosPbMes", "multaPb", "descontoPb"],
+                        "additionalProperties": false
+                      },
+                      "situacao": {
+                        "type": "string",
+                        "enum": ["em_registro", "recusado", "aberto", "pago", "cancelado"]
+                      },
+                      "status": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "a-vencer",
+                              "vencido",
+                              "pago",
+                              "protestado",
+                              "negativado",
+                              "negociado",
+                              "cancelado"
+                            ]
+                          },
+                          {
+                            "type": "string",
+                            "enum": ["em-registro", "recusado"]
+                          }
+                        ]
+                      },
+                      "protestado": {
+                        "type": "boolean"
+                      },
+                      "negativado": {
+                        "type": "boolean"
+                      },
+                      "negociado": {
+                        "type": "boolean"
+                      },
+                      "motivoRecusa": {
+                        "type": "string"
+                      },
+                      "aprovacaoPendente": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 150
+                      },
+                      "emitidoEm": {
+                        "type": "string",
+                        "format": "date-time",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                      },
+                      "pagoEm": {
+                        "type": "string",
+                        "format": "date-time",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                      },
+                      "linhaDigitavel": {
+                        "type": "string",
+                        "pattern": "^\\d{47}$"
+                      },
+                      "codigoBarras": {
+                        "type": "string",
+                        "pattern": "^\\d{44}$"
+                      },
+                      "historico": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "descricao": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 500
+                            },
+                            "data": {
+                              "type": "string",
+                              "format": "date-time",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                            }
+                          },
+                          "required": ["descricao", "data"],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "conta",
+                      "nossoNumero",
+                      "cedente",
+                      "pagador",
+                      "tipo",
+                      "valorOriginalCentavos",
+                      "valorCentavos",
+                      "valorAtualCentavos",
+                      "vencimento",
+                      "descricao",
+                      "encargos",
+                      "situacao",
+                      "status",
+                      "protestado",
+                      "negativado",
+                      "negociado",
+                      "emitidoEm",
+                      "linhaDigitavel",
+                      "codigoBarras"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "entrada_invalida: Confira os dados enviados. idempotencia_ausente: Falta a chave de idempotência.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["entrada_invalida", "idempotencia_ausente"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "nao_autenticado: Acesso não autorizado.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["nao_autenticado"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "produto_indisponivel: Este serviço não está disponível.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["produto_indisponivel"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "conta_inexistente: Conta não encontrada. parceiro_indisponivel: Serviço indisponível. cedente_inexistente: Cedente não encontrado. pagador_inexistente: Pagador não encontrado.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": [
+                            "conta_inexistente",
+                            "parceiro_indisponivel",
+                            "cedente_inexistente",
+                            "pagador_inexistente"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "chave_em_uso: Chave já usada em outra operação.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["chave_em_uso"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "valor_acima_do_limite: Valor acima do permitido. conta_indisponivel: Conta indisponível para movimentação. vencimento_invalido: Escolha um vencimento a partir de hoje. desconto_invalido: Informe uma data de desconto até o vencimento. cedente_inativo: Este cedente não está ativo. serie_invalida: Confira as parcelas: cada uma precisa de um vencimento diferente. nosso_numero_esgotado: Não foi possível emitir neste cedente. Fale com o banco.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": [
+                            "valor_acima_do_limite",
+                            "conta_indisponivel",
+                            "vencimento_invalido",
+                            "desconto_invalido",
+                            "cedente_inativo",
+                            "serie_invalida",
+                            "nosso_numero_esgotado"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "erro_interno: Falha ao acessar as contas.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["erro_interno"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "tente_novamente: Serviço ocupado. Tente de novo em instantes.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/TenteDepois"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["tente_novamente"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "cobranca.boletos.listar",
+        "summary": "Carteira de boletos da conta, filtrada e paginada, com contagens.",
+        "tags": ["clientes"],
+        "security": [
+          {
+            "tokenServico": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "conta",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 150
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "Quando as duas datas vêm, `de` não pode ser depois de `ate`.",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "a-vencer",
+                    "vencido",
+                    "pago",
+                    "protestado",
+                    "negativado",
+                    "negociado",
+                    "cancelado"
+                  ]
+                },
+                {
+                  "type": "string",
+                  "const": "recorrencias"
+                }
+              ]
+            }
+          },
+          {
+            "name": "busca",
+            "in": "query",
+            "required": false,
+            "description": "Quando as duas datas vêm, `de` não pode ser depois de `ate`.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            }
+          },
+          {
+            "name": "cedenteId",
+            "in": "query",
+            "required": false,
+            "description": "Quando as duas datas vêm, `de` não pode ser depois de `ate`.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 150
+            }
+          },
+          {
+            "name": "de",
+            "in": "query",
+            "required": false,
+            "description": "Quando as duas datas vêm, `de` não pode ser depois de `ate`.",
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+            }
+          },
+          {
+            "name": "ate",
+            "in": "query",
+            "required": false,
+            "description": "Quando as duas datas vêm, `de` não pode ser depois de `ate`.",
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+            }
+          },
+          {
+            "name": "pagina",
+            "in": "query",
+            "required": false,
+            "description": "Quando as duas datas vêm, `de` não pode ser depois de `ate`.",
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          {
+            "name": "tamanho",
+            "in": "query",
+            "required": false,
+            "description": "Quando as duas datas vêm, `de` não pode ser depois de `ate`.",
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 100
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Parceiro"
+          },
+          {
+            "$ref": "#/components/parameters/AtorOpcional"
+          },
+          {
+            "$ref": "#/components/parameters/Canal"
+          },
+          {
+            "$ref": "#/components/parameters/Requisicao"
+          },
+          {
+            "$ref": "#/components/parameters/IpOrigem"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Carteira de boletos da conta, filtrada e paginada, com contagens.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "itens": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 150
+                          },
+                          "conta": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 150
+                          },
+                          "nossoNumero": {
+                            "type": "string",
+                            "pattern": "^\\d{10}$"
+                          },
+                          "cedente": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 150
+                              },
+                              "nome": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 500
+                              }
+                            },
+                            "required": ["id", "nome"],
+                            "additionalProperties": false
+                          },
+                          "pagador": {
+                            "type": "object",
+                            "properties": {
+                              "nome": {
+                                "type": "string",
+                                "minLength": 3,
+                                "maxLength": 100
+                              },
+                              "documento": {
+                                "type": "string",
+                                "maxLength": 18
+                              },
+                              "email": {
+                                "type": "string",
+                                "maxLength": 120,
+                                "format": "email",
+                                "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                              },
+                              "cep": {
+                                "type": "string",
+                                "pattern": "^\\d{5}-?\\d{3}$"
+                              },
+                              "endereco": {
+                                "type": "string",
+                                "minLength": 3,
+                                "maxLength": 180
+                              },
+                              "grupo": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 500
+                              },
+                              "telefone": {
+                                "type": "string",
+                                "maxLength": 20,
+                                "pattern": "^(?:\\(\\d{2}\\)|\\d{2})\\s?\\d{4,5}-?\\d{4}$"
+                              },
+                              "id": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 150
+                              }
+                            },
+                            "required": ["nome", "documento", "email", "cep", "endereco", "grupo"],
+                            "additionalProperties": false
+                          },
+                          "tipo": {
+                            "type": "string",
+                            "enum": ["simples", "parcelado", "recorrente"]
+                          },
+                          "parcela": {
+                            "type": "object",
+                            "properties": {
+                              "numero": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "total": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0,
+                                "maximum": 9007199254740991
+                              }
+                            },
+                            "required": ["numero", "total"],
+                            "additionalProperties": false
+                          },
+                          "serieId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 150
+                          },
+                          "valorOriginalCentavos": {
+                            "type": "integer",
+                            "minimum": 100,
+                            "maximum": 9999999999
+                          },
+                          "valorCentavos": {
+                            "type": "integer",
+                            "minimum": 100,
+                            "maximum": 9999999999
+                          },
+                          "valorAtualCentavos": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "valorPagoCentavos": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "vencimento": {
+                            "type": "string",
+                            "format": "date",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                          },
+                          "descricao": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 500
+                          },
+                          "encargos": {
+                            "type": "object",
+                            "properties": {
+                              "jurosPbMes": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 100
+                              },
+                              "multaPb": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 200
+                              },
+                              "descontoPb": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9900
+                              },
+                              "descontoAte": {
+                                "type": "string",
+                                "format": "date",
+                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                              }
+                            },
+                            "required": ["jurosPbMes", "multaPb", "descontoPb"],
+                            "additionalProperties": false
+                          },
+                          "situacao": {
+                            "type": "string",
+                            "enum": ["em_registro", "recusado", "aberto", "pago", "cancelado"]
+                          },
+                          "status": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "a-vencer",
+                                  "vencido",
+                                  "pago",
+                                  "protestado",
+                                  "negativado",
+                                  "negociado",
+                                  "cancelado"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": ["em-registro", "recusado"]
+                              }
+                            ]
+                          },
+                          "protestado": {
+                            "type": "boolean"
+                          },
+                          "negativado": {
+                            "type": "boolean"
+                          },
+                          "negociado": {
+                            "type": "boolean"
+                          },
+                          "motivoRecusa": {
+                            "type": "string"
+                          },
+                          "aprovacaoPendente": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 150
+                          },
+                          "emitidoEm": {
+                            "type": "string",
+                            "format": "date-time",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                          },
+                          "pagoEm": {
+                            "type": "string",
+                            "format": "date-time",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                          },
+                          "linhaDigitavel": {
+                            "type": "string",
+                            "pattern": "^\\d{47}$"
+                          },
+                          "codigoBarras": {
+                            "type": "string",
+                            "pattern": "^\\d{44}$"
+                          },
+                          "historico": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "descricao": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 500
+                                },
+                                "data": {
+                                  "type": "string",
+                                  "format": "date-time",
+                                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                                }
+                              },
+                              "required": ["descricao", "data"],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "conta",
+                          "nossoNumero",
+                          "cedente",
+                          "pagador",
+                          "tipo",
+                          "valorOriginalCentavos",
+                          "valorCentavos",
+                          "valorAtualCentavos",
+                          "vencimento",
+                          "descricao",
+                          "encargos",
+                          "situacao",
+                          "status",
+                          "protestado",
+                          "negativado",
+                          "negociado",
+                          "emitidoEm",
+                          "linhaDigitavel",
+                          "codigoBarras"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "total": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "pagina": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "tamanho": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "contagens": {
+                      "type": "object",
+                      "propertyNames": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "a-vencer",
+                              "vencido",
+                              "pago",
+                              "protestado",
+                              "negativado",
+                              "negociado",
+                              "cancelado"
+                            ]
+                          },
+                          {
+                            "type": "string",
+                            "enum": ["todos", "recorrencias", "em-registro", "recusado"]
+                          }
+                        ]
+                      },
+                      "additionalProperties": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      }
+                    }
+                  },
+                  "required": ["itens", "total", "pagina", "tamanho", "contagens"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "entrada_invalida: Confira os dados enviados.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["entrada_invalida"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "nao_autenticado: Acesso não autorizado.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["nao_autenticado"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "produto_indisponivel: Este serviço não está disponível.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["produto_indisponivel"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "conta_inexistente: Conta não encontrada. parceiro_indisponivel: Serviço indisponível.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["conta_inexistente", "parceiro_indisponivel"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "erro_interno: Falha ao acessar as contas.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["erro_interno"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/core/v1/contas/{conta}/cobranca/boletos/{id}": {
+      "get": {
+        "operationId": "cobranca.boletos.obter",
+        "summary": "Um boleto da conta, com o histórico.",
+        "tags": ["clientes"],
+        "security": [
+          {
+            "tokenServico": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "conta",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 150
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 150
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Parceiro"
+          },
+          {
+            "$ref": "#/components/parameters/AtorOpcional"
+          },
+          {
+            "$ref": "#/components/parameters/Canal"
+          },
+          {
+            "$ref": "#/components/parameters/Requisicao"
+          },
+          {
+            "$ref": "#/components/parameters/IpOrigem"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Um boleto da conta, com o histórico.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 150
+                    },
+                    "conta": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 150
+                    },
+                    "nossoNumero": {
+                      "type": "string",
+                      "pattern": "^\\d{10}$"
+                    },
+                    "cedente": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 150
+                        },
+                        "nome": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500
+                        }
+                      },
+                      "required": ["id", "nome"],
+                      "additionalProperties": false
+                    },
+                    "pagador": {
+                      "type": "object",
+                      "properties": {
+                        "nome": {
+                          "type": "string",
+                          "minLength": 3,
+                          "maxLength": 100
+                        },
+                        "documento": {
+                          "type": "string",
+                          "maxLength": 18
+                        },
+                        "email": {
+                          "type": "string",
+                          "maxLength": 120,
+                          "format": "email",
+                          "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                        },
+                        "cep": {
+                          "type": "string",
+                          "pattern": "^\\d{5}-?\\d{3}$"
+                        },
+                        "endereco": {
+                          "type": "string",
+                          "minLength": 3,
+                          "maxLength": 180
+                        },
+                        "grupo": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500
+                        },
+                        "telefone": {
+                          "type": "string",
+                          "maxLength": 20,
+                          "pattern": "^(?:\\(\\d{2}\\)|\\d{2})\\s?\\d{4,5}-?\\d{4}$"
+                        },
+                        "id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 150
+                        }
+                      },
+                      "required": ["nome", "documento", "email", "cep", "endereco", "grupo"],
+                      "additionalProperties": false
+                    },
+                    "tipo": {
+                      "type": "string",
+                      "enum": ["simples", "parcelado", "recorrente"]
+                    },
+                    "parcela": {
+                      "type": "object",
+                      "properties": {
+                        "numero": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "total": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": ["numero", "total"],
+                      "additionalProperties": false
+                    },
+                    "serieId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 150
+                    },
+                    "valorOriginalCentavos": {
+                      "type": "integer",
+                      "minimum": 100,
+                      "maximum": 9999999999
+                    },
+                    "valorCentavos": {
+                      "type": "integer",
+                      "minimum": 100,
+                      "maximum": 9999999999
+                    },
+                    "valorAtualCentavos": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "valorPagoCentavos": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "vencimento": {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                    },
+                    "descricao": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 500
+                    },
+                    "encargos": {
+                      "type": "object",
+                      "properties": {
+                        "jurosPbMes": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 100
+                        },
+                        "multaPb": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 200
+                        },
+                        "descontoPb": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9900
+                        },
+                        "descontoAte": {
+                          "type": "string",
+                          "format": "date",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                        }
+                      },
+                      "required": ["jurosPbMes", "multaPb", "descontoPb"],
+                      "additionalProperties": false
+                    },
+                    "situacao": {
+                      "type": "string",
+                      "enum": ["em_registro", "recusado", "aberto", "pago", "cancelado"]
+                    },
+                    "status": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "a-vencer",
+                            "vencido",
+                            "pago",
+                            "protestado",
+                            "negativado",
+                            "negociado",
+                            "cancelado"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": ["em-registro", "recusado"]
+                        }
+                      ]
+                    },
+                    "protestado": {
+                      "type": "boolean"
+                    },
+                    "negativado": {
+                      "type": "boolean"
+                    },
+                    "negociado": {
+                      "type": "boolean"
+                    },
+                    "motivoRecusa": {
+                      "type": "string"
+                    },
+                    "aprovacaoPendente": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 150
+                    },
+                    "emitidoEm": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                    },
+                    "pagoEm": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                    },
+                    "linhaDigitavel": {
+                      "type": "string",
+                      "pattern": "^\\d{47}$"
+                    },
+                    "codigoBarras": {
+                      "type": "string",
+                      "pattern": "^\\d{44}$"
+                    },
+                    "historico": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "descricao": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 500
+                          },
+                          "data": {
+                            "type": "string",
+                            "format": "date-time",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                          }
+                        },
+                        "required": ["descricao", "data"],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "conta",
+                    "nossoNumero",
+                    "cedente",
+                    "pagador",
+                    "tipo",
+                    "valorOriginalCentavos",
+                    "valorCentavos",
+                    "valorAtualCentavos",
+                    "vencimento",
+                    "descricao",
+                    "encargos",
+                    "situacao",
+                    "status",
+                    "protestado",
+                    "negativado",
+                    "negociado",
+                    "emitidoEm",
+                    "linhaDigitavel",
+                    "codigoBarras"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "entrada_invalida: Confira os dados enviados.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["entrada_invalida"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "nao_autenticado: Acesso não autorizado.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["nao_autenticado"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "produto_indisponivel: Este serviço não está disponível.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["produto_indisponivel"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "conta_inexistente: Conta não encontrada. boleto_inexistente: Boleto não encontrado. parceiro_indisponivel: Serviço indisponível.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": [
+                            "conta_inexistente",
+                            "boleto_inexistente",
+                            "parceiro_indisponivel"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "erro_interno: Falha ao acessar as contas.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["erro_interno"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/core/v1/contas/{conta}/cobranca/resumo": {
+      "get": {
+        "operationId": "cobranca.resumo",
+        "summary": "Resumo da carteira no período, em centavos.",
+        "tags": ["clientes"],
+        "security": [
+          {
+            "tokenServico": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "conta",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 150
+            }
+          },
+          {
+            "name": "periodo",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["7", "15", "30", "total"]
+            }
+          },
+          {
+            "name": "cedenteId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 150
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Parceiro"
+          },
+          {
+            "$ref": "#/components/parameters/AtorOpcional"
+          },
+          {
+            "$ref": "#/components/parameters/Canal"
+          },
+          {
+            "$ref": "#/components/parameters/Requisicao"
+          },
+          {
+            "$ref": "#/components/parameters/IpOrigem"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resumo da carteira no período, em centavos.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "aVencer": {
+                      "type": "object",
+                      "properties": {
+                        "quantidade": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "valorCentavos": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": ["quantidade", "valorCentavos"],
+                      "additionalProperties": false
+                    },
+                    "vencidos": {
+                      "type": "object",
+                      "properties": {
+                        "quantidade": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "valorCentavos": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": ["quantidade", "valorCentavos"],
+                      "additionalProperties": false
+                    },
+                    "pagos": {
+                      "type": "object",
+                      "properties": {
+                        "quantidade": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "valorCentavos": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": ["quantidade", "valorCentavos"],
+                      "additionalProperties": false
+                    },
+                    "recebidosPorDia": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "dia": {
+                            "type": "string",
+                            "format": "date",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                          },
+                          "valorCentavos": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": ["dia", "valorCentavos"],
+                        "additionalProperties": false
+                      }
+                    },
+                    "proximosVencimentos": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 150
+                          },
+                          "conta": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 150
+                          },
+                          "nossoNumero": {
+                            "type": "string",
+                            "pattern": "^\\d{10}$"
+                          },
+                          "cedente": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 150
+                              },
+                              "nome": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 500
+                              }
+                            },
+                            "required": ["id", "nome"],
+                            "additionalProperties": false
+                          },
+                          "pagador": {
+                            "type": "object",
+                            "properties": {
+                              "nome": {
+                                "type": "string",
+                                "minLength": 3,
+                                "maxLength": 100
+                              },
+                              "documento": {
+                                "type": "string",
+                                "maxLength": 18
+                              },
+                              "email": {
+                                "type": "string",
+                                "maxLength": 120,
+                                "format": "email",
+                                "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                              },
+                              "cep": {
+                                "type": "string",
+                                "pattern": "^\\d{5}-?\\d{3}$"
+                              },
+                              "endereco": {
+                                "type": "string",
+                                "minLength": 3,
+                                "maxLength": 180
+                              },
+                              "grupo": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 500
+                              },
+                              "telefone": {
+                                "type": "string",
+                                "maxLength": 20,
+                                "pattern": "^(?:\\(\\d{2}\\)|\\d{2})\\s?\\d{4,5}-?\\d{4}$"
+                              },
+                              "id": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 150
+                              }
+                            },
+                            "required": ["nome", "documento", "email", "cep", "endereco", "grupo"],
+                            "additionalProperties": false
+                          },
+                          "tipo": {
+                            "type": "string",
+                            "enum": ["simples", "parcelado", "recorrente"]
+                          },
+                          "parcela": {
+                            "type": "object",
+                            "properties": {
+                              "numero": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "total": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0,
+                                "maximum": 9007199254740991
+                              }
+                            },
+                            "required": ["numero", "total"],
+                            "additionalProperties": false
+                          },
+                          "serieId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 150
+                          },
+                          "valorOriginalCentavos": {
+                            "type": "integer",
+                            "minimum": 100,
+                            "maximum": 9999999999
+                          },
+                          "valorCentavos": {
+                            "type": "integer",
+                            "minimum": 100,
+                            "maximum": 9999999999
+                          },
+                          "valorAtualCentavos": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "valorPagoCentavos": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "vencimento": {
+                            "type": "string",
+                            "format": "date",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                          },
+                          "descricao": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 500
+                          },
+                          "encargos": {
+                            "type": "object",
+                            "properties": {
+                              "jurosPbMes": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 100
+                              },
+                              "multaPb": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 200
+                              },
+                              "descontoPb": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9900
+                              },
+                              "descontoAte": {
+                                "type": "string",
+                                "format": "date",
+                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                              }
+                            },
+                            "required": ["jurosPbMes", "multaPb", "descontoPb"],
+                            "additionalProperties": false
+                          },
+                          "situacao": {
+                            "type": "string",
+                            "enum": ["em_registro", "recusado", "aberto", "pago", "cancelado"]
+                          },
+                          "status": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "a-vencer",
+                                  "vencido",
+                                  "pago",
+                                  "protestado",
+                                  "negativado",
+                                  "negociado",
+                                  "cancelado"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": ["em-registro", "recusado"]
+                              }
+                            ]
+                          },
+                          "protestado": {
+                            "type": "boolean"
+                          },
+                          "negativado": {
+                            "type": "boolean"
+                          },
+                          "negociado": {
+                            "type": "boolean"
+                          },
+                          "motivoRecusa": {
+                            "type": "string"
+                          },
+                          "aprovacaoPendente": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 150
+                          },
+                          "emitidoEm": {
+                            "type": "string",
+                            "format": "date-time",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                          },
+                          "pagoEm": {
+                            "type": "string",
+                            "format": "date-time",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                          },
+                          "linhaDigitavel": {
+                            "type": "string",
+                            "pattern": "^\\d{47}$"
+                          },
+                          "codigoBarras": {
+                            "type": "string",
+                            "pattern": "^\\d{44}$"
+                          },
+                          "historico": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "descricao": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 500
+                                },
+                                "data": {
+                                  "type": "string",
+                                  "format": "date-time",
+                                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                                }
+                              },
+                              "required": ["descricao", "data"],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "conta",
+                          "nossoNumero",
+                          "cedente",
+                          "pagador",
+                          "tipo",
+                          "valorOriginalCentavos",
+                          "valorCentavos",
+                          "valorAtualCentavos",
+                          "vencimento",
+                          "descricao",
+                          "encargos",
+                          "situacao",
+                          "status",
+                          "protestado",
+                          "negativado",
+                          "negociado",
+                          "emitidoEm",
+                          "linhaDigitavel",
+                          "codigoBarras"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "pagadoresEmAtraso": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 150
+                          },
+                          "nome": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 500
+                          },
+                          "grupo": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 500
+                          },
+                          "valorCentavos": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "boletoId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 150
+                          }
+                        },
+                        "required": ["id", "nome", "grupo", "valorCentavos", "boletoId"],
+                        "additionalProperties": false
+                      }
+                    },
+                    "gruposEmAtraso": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "grupo": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 500
+                          },
+                          "valorCentavos": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": ["grupo", "valorCentavos"],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "aVencer",
+                    "vencidos",
+                    "pagos",
+                    "recebidosPorDia",
+                    "proximosVencimentos",
+                    "pagadoresEmAtraso",
+                    "gruposEmAtraso"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "entrada_invalida: Confira os dados enviados.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["entrada_invalida"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "nao_autenticado: Acesso não autorizado.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["nao_autenticado"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "produto_indisponivel: Este serviço não está disponível.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["produto_indisponivel"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "conta_inexistente: Conta não encontrada. parceiro_indisponivel: Serviço indisponível.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["conta_inexistente", "parceiro_indisponivel"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "erro_interno: Falha ao acessar as contas.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["erro_interno"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/core/v1/admin/contas/{conta}/cedentes": {
+      "post": {
+        "operationId": "admin.cobranca.cedentes.criar",
+        "summary": "Cria um cedente na conta, pela retaguarda.",
+        "tags": ["retaguarda"],
+        "security": [
+          {
+            "tokenRetaguarda": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "conta",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 150
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Parceiro"
+          },
+          {
+            "$ref": "#/components/parameters/AtorObrigatorio"
+          },
+          {
+            "$ref": "#/components/parameters/ChaveObrigatoria"
+          },
+          {
+            "$ref": "#/components/parameters/Motivo"
+          },
+          {
+            "$ref": "#/components/parameters/Canal"
+          },
+          {
+            "$ref": "#/components/parameters/Requisicao"
+          },
+          {
+            "$ref": "#/components/parameters/IpOrigem"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nome": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  },
+                  "documento": {
+                    "type": "string",
+                    "pattern": "^(?:\\d{11}|\\d{14})$"
+                  },
+                  "codigoCedente": {
+                    "type": "string",
+                    "pattern": "^\\d{1,8}$"
+                  },
+                  "motivo": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  }
+                },
+                "required": ["nome", "documento", "codigoCedente", "motivo"],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Cria um cedente na conta, pela retaguarda.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              },
+              "Idempotent-Replayed": {
+                "$ref": "#/components/headers/Repeticao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 150
+                    },
+                    "nome": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 500
+                    },
+                    "conta": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 150
+                    },
+                    "codigoCedente": {
+                      "type": "string"
+                    },
+                    "situacao": {
+                      "type": "string",
+                      "enum": ["ativo", "inativo"]
+                    }
+                  },
+                  "required": ["id", "nome", "conta", "codigoCedente", "situacao"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "entrada_invalida: Confira os dados enviados. idempotencia_ausente: Falta a chave de idempotência.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["entrada_invalida", "idempotencia_ausente"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "nao_autenticado: Acesso não autorizado.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["nao_autenticado"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "conta_inexistente: Conta não encontrada. parceiro_indisponivel: Serviço indisponível.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["conta_inexistente", "parceiro_indisponivel"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "chave_em_uso: Chave já usada em outra operação. codigo_cedente_em_uso: Código de cedente já usado neste parceiro.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["chave_em_uso", "codigo_cedente_em_uso"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "erro_interno: Falha ao acessar as contas.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["erro_interno"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "tente_novamente: Serviço ocupado. Tente de novo em instantes.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/TenteDepois"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["tente_novamente"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/core/v1/admin/contas/{conta}/cedentes/{id}/situacao": {
+      "post": {
+        "operationId": "admin.cobranca.cedentes.situacao",
+        "summary": "Ativa ou inativa um cedente (o `PATCH` do SDD), pela retaguarda.",
+        "tags": ["retaguarda"],
+        "security": [
+          {
+            "tokenRetaguarda": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "conta",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 150
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 150
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Parceiro"
+          },
+          {
+            "$ref": "#/components/parameters/AtorObrigatorio"
+          },
+          {
+            "$ref": "#/components/parameters/ChaveObrigatoria"
+          },
+          {
+            "$ref": "#/components/parameters/Motivo"
+          },
+          {
+            "$ref": "#/components/parameters/Canal"
+          },
+          {
+            "$ref": "#/components/parameters/Requisicao"
+          },
+          {
+            "$ref": "#/components/parameters/IpOrigem"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "situacao": {
+                    "type": "string",
+                    "enum": ["ativo", "inativo"]
+                  }
+                },
+                "required": ["situacao"],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Ativa ou inativa um cedente (o `PATCH` do SDD), pela retaguarda.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              },
+              "Idempotent-Replayed": {
+                "$ref": "#/components/headers/Repeticao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 150
+                    },
+                    "nome": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 500
+                    },
+                    "conta": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 150
+                    },
+                    "codigoCedente": {
+                      "type": "string"
+                    },
+                    "situacao": {
+                      "type": "string",
+                      "enum": ["ativo", "inativo"]
+                    }
+                  },
+                  "required": ["id", "nome", "conta", "codigoCedente", "situacao"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "entrada_invalida: Confira os dados enviados. idempotencia_ausente: Falta a chave de idempotência.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["entrada_invalida", "idempotencia_ausente"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "nao_autenticado: Acesso não autorizado.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["nao_autenticado"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "conta_inexistente: Conta não encontrada. parceiro_indisponivel: Serviço indisponível. cedente_inexistente: Cedente não encontrado.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": [
+                            "conta_inexistente",
+                            "parceiro_indisponivel",
+                            "cedente_inexistente"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "chave_em_uso: Chave já usada em outra operação.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["chave_em_uso"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "erro_interno: Falha ao acessar as contas.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["erro_interno"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "tente_novamente: Serviço ocupado. Tente de novo em instantes.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/TenteDepois"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["tente_novamente"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -8843,9 +13813,35 @@
             },
             "required": ["valorMaximoOperacaoCentavos"],
             "additionalProperties": false
+          },
+          "cobranca": {
+            "type": "object",
+            "properties": {
+              "diasParaProtesto": {
+                "default": 5,
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 60
+              },
+              "baseJurosDias": {
+                "default": 30,
+                "type": "number",
+                "const": 30
+              },
+              "valorMaximoBoletoCentavos": {
+                "type": "integer",
+                "minimum": 100,
+                "maximum": 9999999999
+              },
+              "hostLinks": {
+                "type": "string"
+              }
+            },
+            "required": ["diasParaProtesto", "baseJurosDias"],
+            "additionalProperties": false
           }
         },
-        "required": ["fuso", "banco", "canais", "produtos", "limites"],
+        "required": ["fuso", "banco", "canais", "produtos", "limites", "cobranca"],
         "additionalProperties": false
       },
       "NovaConfiguracaoParceiro": {
@@ -9357,7 +14353,12 @@
               "parceiro_indisponivel",
               "destino_inexistente",
               "transferencia_inexistente",
+              "cedente_inexistente",
+              "pagador_inexistente",
+              "grupo_inexistente",
               "chave_em_uso",
+              "grupo_existente",
+              "codigo_cedente_em_uso",
               "ja_estornada",
               "conflito_versao",
               "boleto_cancelado",
@@ -9369,6 +14370,11 @@
               "conta_indisponivel",
               "ativacao_pendente",
               "destino_invalido",
+              "vencimento_invalido",
+              "desconto_invalido",
+              "cedente_inativo",
+              "serie_invalida",
+              "nosso_numero_esgotado",
               "muitas_consultas",
               "erro_interno",
               "tente_novamente"

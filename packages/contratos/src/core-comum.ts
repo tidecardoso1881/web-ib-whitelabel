@@ -39,7 +39,13 @@ export const catalogoErrosCore = {
   },
   /** Transferência de outra conta ou de outro parceiro: a resposta é a mesma (SDD-04 7). */
   transferencia_inexistente: { status: 404, mensagem: 'Transferência não encontrada.' },
+  /** Cobrança, onda 1 (SDD-07 7; COB-K1): cedente, pagador e grupo que não existem na conta. */
+  cedente_inexistente: { status: 404, mensagem: 'Cedente não encontrado.' },
+  pagador_inexistente: { status: 404, mensagem: 'Pagador não encontrado.' },
+  grupo_inexistente: { status: 404, mensagem: 'Grupo não encontrado.' },
   chave_em_uso: { status: 409, mensagem: 'Chave já usada em outra operação.' },
+  grupo_existente: { status: 409, mensagem: 'Já existe um grupo com esse nome.' },
+  codigo_cedente_em_uso: { status: 409, mensagem: 'Código de cedente já usado neste parceiro.' },
   ja_estornada: { status: 409, mensagem: 'Esta operação já foi estornada.' },
   conflito_versao: { status: 409, mensagem: 'Os dados mudaram. Recarregue e tente de novo.' },
   boleto_cancelado: { status: 409, mensagem: 'Boleto cancelado.' },
@@ -57,6 +63,21 @@ export const catalogoErrosCore = {
   },
   /** Dados do destino que não conferem com o titular (SDD-04 R4-03, R4-04, R4-15). */
   destino_invalido: { status: 422, mensagem: 'Revise os dados da conta de destino.' },
+  /** Emissão de boleto (SDD-07 7; CB-07, CB-08, CB-01, CB-10, CB-02). */
+  vencimento_invalido: { status: 422, mensagem: 'Escolha um vencimento a partir de hoje.' },
+  desconto_invalido: {
+    status: 422,
+    mensagem: 'Informe uma data de desconto até o vencimento.',
+  },
+  cedente_inativo: { status: 422, mensagem: 'Este cedente não está ativo.' },
+  serie_invalida: {
+    status: 422,
+    mensagem: 'Confira as parcelas: cada uma precisa de um vencimento diferente.',
+  },
+  nosso_numero_esgotado: {
+    status: 422,
+    mensagem: 'Não foi possível emitir neste cedente. Fale com o banco.',
+  },
   /** Consulta de titular acima de 30 por vínculo por minuto (SDD-04 R4-06). */
   muitas_consultas: { status: 429, mensagem: 'Muitas consultas seguidas. Aguarde um minuto.' },
   erro_interno: { status: 500, mensagem: 'Falha ao acessar as contas.' },
