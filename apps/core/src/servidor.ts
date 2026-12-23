@@ -2,6 +2,7 @@ import { createHash, randomUUID, timingSafeEqual } from 'node:crypto'
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
 import { z } from 'zod'
 import { identificadorSchema } from '@ib/contratos/comum'
+import type { FiltrosExtratoCore } from '@ib/contratos/core-contas'
 import {
   atorCoreSchema,
   canalCoreSchema,
@@ -77,6 +78,8 @@ const leiturasDeCliente = new Set([
   'contas.obter',
   'contas.lancamentos',
   'contas.saldo',
+  'contas.extrato',
+  'contas.lancamento',
   'admin.contas.listar',
   'admin.boletos.listar',
 ])
@@ -389,10 +392,22 @@ export function criarServidor(
             (filtros as { em?: string }).em,
           ),
         )
-      // Casca do C-0: a parte 2 da frente B troca estes dois pelo código real.
       case 'contas.extrato':
+        return lerDado(() =>
+          dono.extrato(
+            parametros.conta,
+            { retaguarda: papel === 'retaguarda', ator: atorHeader },
+            filtros as FiltrosExtratoCore,
+          ),
+        )
       case 'contas.lancamento':
-        throw new ErroCore('nao_encontrado')
+        return lerDado(() =>
+          dono.lancamento(
+            parametros.conta,
+            { retaguarda: papel === 'retaguarda', ator: atorHeader },
+            parametros.lancamento,
+          ),
+        )
       case 'openapi.obter':
         return { status: 200, corpo: undefined, texto: textoOpenApiCore() }
     }
