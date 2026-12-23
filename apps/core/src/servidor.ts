@@ -408,6 +408,16 @@ export function criarServidor(
             parametros.lancamento,
           ),
         )
+      // Casca do T-0a: as rotas da TEF são reconhecidas e não têm efeito. T-A1, T-A2 e T-C1
+      // trocam estes casos pelo código real.
+      case 'contas.transferencias.criar':
+      case 'contas.transferencias.listar':
+      case 'contas.transferencias.titular':
+      case 'contas.transferencias.obter':
+      case 'contas.transferencias.cancelar':
+      case 'admin.contas.transferencias.listar':
+      case 'admin.agendados.executar':
+        throw new ErroCore('nao_encontrado')
       case 'openapi.obter':
         return { status: 200, corpo: undefined, texto: textoOpenApiCore() }
     }
