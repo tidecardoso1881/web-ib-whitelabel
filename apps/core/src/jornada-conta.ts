@@ -423,6 +423,60 @@ export function suiteJornadaConta(ambiente: AmbienteJornadaConta) {
     expect(trilha.filter((linha) => linha.acao === 'conta.liberar.recusar')).toHaveLength(2)
   })
 
+  test('b · recusa por ativação pendente: a mesma chave repete a mesma recusa; corrigida a pendência, só chave nova passa', async () => {
+    const { api } = await montar()
+    const { empresa, pedido } = await pedidoSalvo(api)
+    const campos = (corpo: unknown) =>
+      (corpo as { detalhes: { campo: string }[] }).detalhes.map((d) => d.campo).sort()
+    // O id da requisição muda a cada chamada; o resto da recusa guardada é o mesmo.
+    const semRequisicao = (corpo: unknown) => {
+      const { requisicao: _ignorada, ...resto } = corpo as Record<string, unknown>
+      return resto
+    }
+    const mesmaRecusa = (repetida: { corpo: unknown }, original: { corpo: unknown }) =>
+      expect(semRequisicao(repetida.corpo)).toEqual(semRequisicao(original.corpo))
+
+    // Aprovação com a empresa recusada: repetir a chave devolve a mesma recusa, sem gravar nada novo.
+    expect((await api.chamar(verificar(empresa.id, 'recusada'))).status).toBe(201)
+    const aprovacao = await api.chamar(aprovar(pedido, 'h-apr'))
+    expect(aprovacao.status).toBe(422)
+    expect(campos(aprovacao.corpo)).toEqual(['empresa'])
+    const armazenadoAprovacao = await ambiente.armazenado()
+    const repetidaApr = await api.chamar(aprovar(pedido, 'h-apr'))
+    expect(repetidaApr).toMatchObject({ status: 422, repetida: true })
+    mesmaRecusa(repetidaApr, aprovacao)
+    expect(await ambiente.armazenado()).toEqual(armazenadoAprovacao)
+    // Empresa validada de novo: a chave antiga segue recusada; chave nova aprova.
+    expect((await api.chamar(verificar(empresa.id))).status).toBe(201)
+    const antigaApr = await api.chamar(aprovar(pedido, 'h-apr'))
+    expect(antigaApr).toMatchObject({ status: 422, repetida: true })
+    mesmaRecusa(antigaApr, aprovacao)
+    const aprovada1 = await api.chamar(aprovar(pedido, 'h-apr-nova'))
+    expect(aprovada1.status).toBe(201)
+    const conta = visao(aprovada1.corpo).conta!
+
+    // Liberação com empresa recusada e sem Master: detalhes com empresa e master juntos.
+    expect((await api.chamar(verificar(empresa.id, 'recusada'))).status).toBe(201)
+    const liberacao = await api.chamar(liberar(conta.id, 'h-lib'))
+    expect(liberacao).toMatchObject({ status: 422, corpo: { erro: 'ativacao_pendente' } })
+    expect(campos(liberacao.corpo)).toEqual(['empresa', 'master'])
+    const armazenadoLiberacao = await ambiente.armazenado()
+    const repetidaLib = await api.chamar(liberar(conta.id, 'h-lib'))
+    expect(repetidaLib).toMatchObject({ status: 422, repetida: true })
+    mesmaRecusa(repetidaLib, liberacao)
+    expect(await ambiente.armazenado()).toEqual(armazenadoLiberacao)
+
+    // Corrigidas as pendências: a chave antiga devolve a recusa guardada; chave nova libera.
+    expect((await api.chamar(verificar(empresa.id))).status).toBe(201)
+    expect((await api.chamar(vincular(conta.id))).status).toBe(201)
+    const antigaLib = await api.chamar(liberar(conta.id, 'h-lib'))
+    expect(antigaLib).toMatchObject({ status: 422, repetida: true })
+    mesmaRecusa(antigaLib, liberacao)
+    const liberada = await api.chamar(liberar(conta.id, 'h-lib-nova'))
+    expect(liberada).toMatchObject({ status: 201, repetida: false })
+    expect(visao(liberada.corpo)).toMatchObject({ situacao: 'liberado' })
+  })
+
   test('b · liberada, a conta passa a movimentar: o razão fecha com débito e crédito', async () => {
     const { repo, api } = await montar()
     const { conta } = await contaComMaster(api)
