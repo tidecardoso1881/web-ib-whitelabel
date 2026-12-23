@@ -152,12 +152,13 @@ Convenção dos critérios: **D**ado / **Q**uando / **E**ntão. "Sucesso" e "Rec
 
 **Objetivo.** O Core recebe um pedido de emissão, valida tudo antes de gravar e devolve os boletos, de forma idempotente.
 
-**Relação:** **corrige** `RC-07/RC-08` (Core rejeita vencimento em dia não útil; a regra do PO propõe rejeitar e a prática de mercado é aceitar, ver pergunta 4) e **completa** `RC-05, RC-06, RC-13, RC-14, RC-15` com `SDD-07 CB-05 a CB-13, 6.2`. Também **corrige** a RC-12 ("boleto recusado não nasce"): ver CC-05. Links: [RC-05 a RC-15](../regras/cobranca.md), [CB-05 a CB-13](../../arquitetura/sdd/SDD-07-cobranca.md), [UC-07 fluxo 1.1](../casos-de-uso/uc-07-cobranca.md), [H8.2](../epicos/E08-cobranca.md).
+**Relação:** **corrige** `RC-07/RC-08` (Core rejeita vencimento em dia não útil; a regra do PO propõe rejeitar e decisão do Tide de 23/12/2026: aceitar e pagar no próximo dia útil, ver 5.3) e **completa** `RC-05, RC-06, RC-13, RC-14, RC-15` com `SDD-07 CB-05 a CB-13, 6.2`. Também **corrige** a RC-12 ("boleto recusado não nasce"): ver CC-05. Links: [RC-05 a RC-15](../regras/cobranca.md), [CB-05 a CB-13](../../arquitetura/sdd/SDD-07-cobranca.md), [UC-07 fluxo 1.1](../casos-de-uso/uc-07-cobranca.md), [H8.2](../epicos/E08-cobranca.md).
 
 **Regras.**
 
 - **RN-CC03-01.** Valor de cada boleto: de R$ 1,00 (100 centavos) a R$ 99.999.999,99; o limite do parceiro, quando menor, vale (RC-06, CB-05).
-- **RN-CC03-02.** Vencimento em dia útil (segunda a sexta e fora de feriado nacional da base de feriados); senão recusa com "Escolha um dia útil." (RC-07, RC-41, CB-06). Vencimento anterior a hoje também é recusado (CB-07, recomendação do arquiteto, D7-15).
+- **RN-CC03-02.** _(Decisão do Tide, 23/12/2026, muda RC-07, RC-08 e CB-06.)_ Vencimento em **dia não útil** (sábado, domingo ou feriado nacional da base de feriados) é **aceito**: o boleto guarda a data digitada como vencimento, é **pago no próximo dia útil sem encargo** (nem multa nem juros) e só depois disso passam a contar os encargos (RN-CC06-02, RN-CC06-05). Não há mais a recusa "Escolha um dia útil." na emissão. Vencimento anterior a hoje continua recusado (CB-07, recomendação do arquiteto, D7-15).
+- **RN-CC03-12.** _(Decisão do Tide, 23/12/2026.)_ **Só feriado nacional** entra na base no início. **Feriado local (estadual ou municipal) não bloqueia nem prorroga:** se o parceiro tiver feriado local cadastrado no vencimento, a resposta traz um **aviso** (campo de avisos, sem recusa) e o boleto segue como em dia útil; texto proposto, a confirmar com o design: "O vencimento cai em feriado local. O pagamento não é prorrogado." Feriado local como prorrogação fica para depois, com decisão própria.
 - **RN-CC03-03.** Com desconto maior que 0, a data do desconto é obrigatória e não posterior ao vencimento; senão "Informe uma data de desconto até o vencimento." (RC-18, CB-08).
 - **RN-CC03-04.** Juros de 0 a 1% ao mês; multa de 0 a 2%; desconto de 0 a 99% (RC-16, RC-17, RC-18). Casas decimais dos percentuais: D7-08.
 - **RN-CC03-05.** Tipos: simples (exatamente 1), parcelado e recorrente (de 2 a 120, vencimentos todos diferentes, numerados de 1 a N pelo Core) (RC-14, CB-10).
@@ -173,17 +174,22 @@ Convenção dos critérios: **D**ado / **Q**uando / **E**ntão. "Sucesso" e "Rec
 1. _Sucesso._ **D** Atlas Comércio, conta ativa, cedente ativo, pagador Nova Rota, R$ 1.250,00, vencimento 15/01/2027 (dia útil), juros 1%, multa 2%; **Q** emite; **E** `201` com 1 boleto de 125000 centavos, nosso número, linha digitável e código de barras.
 2. _Sucesso._ **D** pedido parcelado do Ateliê Verde com 3 parcelas de R$ 400,00 em 10/02, 10/03 e 10/04/2027; **Q** emite; **E** 3 boletos numerados 1/3, 2/3, 3/3, cada um com nosso número próprio.
 3. _Sucesso (idempotência)._ **D** o mesmo `solicitacaoId` já foi emitido; **Q** o pedido se repete; **E** volta o mesmo conjunto de boletos (mesmos ids e nossos números) marcado como repetição, sem novo número gasto.
-4. _Recusa._ **D** vencimento em sábado; **Q** emite; **E** `422 vencimento_invalido`, "Escolha um dia útil.", nada gravado.
+4. _Sucesso (dia não útil)._ **D** Atlas Comércio, pagador Nova Rota, R$ 1.250,00, vencimento sábado 16/01/2027; **Q** emite; **E** `201`, boleto com vencimento 16/01/2027, pagável sem encargo até segunda 18/01/2027, sem aviso e sem recusa.
 5. _Recusa._ **D** desconto de 5% sem data, ou com data depois do vencimento; **Q** emite; **E** `422 desconto_invalido`.
 6. _Recusa._ **D** parcelado com duas parcelas no mesmo vencimento, ou 121 boletos, ou "simples" com 2; **Q** emite; **E** `422 serie_invalida` e nada gravado.
 7. _Recusa (tudo ou nada)._ **D** pedido com 3 boletos em que o 2º tem valor R$ 0,50; **Q** emite; **E** o pedido todo é recusado, nenhum nosso número é consumido e o erro aponta o boleto.
 8. _Recusa._ **D** conta bloqueada ou encerrada; **Q** emite; **E** `422 conta_indisponivel`.
 9. _Recusa._ **D** `solicitacaoId` diferente da `Idempotency-Key` no mesmo pedido; **Q** emite; **E** `400 entrada_invalida`.
 10. _Recusa._ **D** usuário sem `cobranca.emissao.incluir`; **Q** emite; **E** `403 sem_permissao` e a tentativa é registrada (RN-38 do E14).
+11. _Sucesso (feriado nacional)._ **D** vencimento em feriado nacional da base (ex.: sexta 01/01/2027); **Q** emite; **E** `201`, boleto aceito, pagável sem encargo até o próximo dia útil (segunda 04/01/2027).
+12. _Sucesso com aviso (feriado local)._ **D** o parceiro cadastrou feriado local em 20/01/2027 (quarta); **Q** emite com vencimento nessa data; **E** `201` com o aviso de feriado local, sem prorrogação: pago em 21/01 já tem encargo.
+13. _Recusa (passado)._ **D** vencimento anterior a hoje; **Q** emite; **E** `422 vencimento_invalido` e nada gravado (a recusa por dia não útil deixou de existir, a do passado fica).
 
 **Dependências para começar.** CC-01, CC-02, CC-04 e CC-05 (a emissão grava o boleto "em registro"); tabela de feriados (D7-04); configuração do parceiro (limite, produto ligado). **Para aceitar.** Teste de repetição e de concorrência na mesma chave; teste de "tudo ou nada" sem nosso número gasto.
 
-**Decisões pendentes.** Dia não útil: rejeitar × aceitar e prorrogar (D-03/A-03/D7-04): **recomendo** aceitar e prorrogar sem encargo, como o mercado, e só nacional no início; isso muda RC-07 e CB-06, por isso é pergunta ao Tide (4). D7-15 (vencimento no passado e prazo máximo): **recomendo** recusar anterior a hoje, sem prazo máximo até o banco definir. D7-08: **recomendo** limitar a 2 casas decimais. A-06 (recorrência: antecedência e ciclos): sem decisão, pendente. A-02 (limite por beneficiário): pendente.
+**Decisões do Tide (23/12/2026).** Dia não útil (D-03/A-03/D7-04), antiga pergunta 4: **aceitar e pagar no próximo dia útil, sem encargo**; só feriado nacional no início; feriado local só avisa (RN-CC03-02, RN-CC03-12, critérios 4, 11 e 12). Muda RC-07, RC-08 e CB-06: o SDD-07 e `regras/cobranca.md` têm de ser atualizados pelos donos (fora deste arquivo). A tabela de feriados (D7-04) continua dependência.
+
+**Decisões pendentes.** D7-15 (vencimento no passado e prazo máximo): **recomendo** recusar anterior a hoje, sem prazo máximo até o banco definir. D7-08: **recomendo** limitar a 2 casas decimais. A-06 (recorrência: antecedência e ciclos): sem decisão, pendente. A-02 (limite por beneficiário): pendente.
 
 ---
 
@@ -253,7 +259,7 @@ Convenção dos critérios: **D**ado / **Q**uando / **E**ntão. "Sucesso" e "Rec
 **Regras.**
 
 - **RN-CC06-01.** Até a data do desconto (inclusive): valor − desconto (RC-18).
-- **RN-CC06-02.** Até o vencimento efetivo: valor cheio.
+- **RN-CC06-02.** Até o vencimento efetivo: valor cheio. Vencimento efetivo = a data digitada se for dia útil; se cair em dia não útil, o **próximo dia útil** (decisão do Tide, 23/12/2026; RN-CC03-02). Os encargos contam só a partir do dia seguinte ao vencimento efetivo.
 - **RN-CC06-03.** Depois do vencimento: valor + multa (uma vez, percentual sobre o valor) + juros por dia corrido, proporcional (pro rata), sem juros compostos (RC-16, RC-17, CB-20, CB-22).
 - **RN-CC06-04.** Cada encargo é arredondado em centavos e o total é a soma dos valores já arredondados (RC-21).
 - **RN-CC06-05.** Feriado criado depois da emissão: os encargos contam a partir do próximo dia útil (CB-20).
@@ -270,6 +276,7 @@ Convenção dos critérios: **D**ado / **Q**uando / **E**ntão. "Sucesso" e "Rec
 4. _Sucesso._ **D** boleto sem desconto, pago antes do vencimento; **Q** calculado; **E** valor cheio, sem encargo.
 5. _Recusa._ **D** pedido de emissão com juros de 1,5% a.m. ou multa de 3%; **Q** emite; **E** recusado na validação de encargos (limites de RC-16 e RC-17).
 6. _Sucesso (feriado novo)._ **D** vencimento 15/01 virou feriado depois da emissão; **Q** pago no dia útil seguinte; **E** sem multa nem juros.
+7. _Sucesso (vencimento em sábado)._ **D** boleto de R$ 1.000,00 com vencimento sábado 16/01/2027; **Q** calculado para segunda 18/01/2027; **E** 100000 centavos, sem encargo. Para terça 19/01/2027: 100000 + multa 2000 + 1 dia de juros (33) = 102033 centavos (base de 30 dias, a **verificar**, A-09; o dia de atraso conta depois do vencimento efetivo).
 
 **Dependências para começar.** CC-03. **Para aceitar.** Tabela de testes de borda (véspera do desconto, dia do vencimento, dia seguinte, fim de semana).
 
@@ -348,7 +355,7 @@ Convenção dos critérios: **D**ado / **Q**uando / **E**ntão. "Sucesso" e "Rec
 
 **Regras.**
 
-- **RN-CC09-01.** **Prorrogar:** novo vencimento maior que o atual, a partir de hoje, em dia útil; senão "Escolha uma data após o vencimento atual e a partir de hoje." Cria versão de registro (mesmo nosso número); boleto protestado não pode (CB-31).
+- **RN-CC09-01.** **Prorrogar:** novo vencimento maior que o atual, a partir de hoje (dia não útil é aceito, com a mesma regra de RN-CC03-02); senão "Escolha uma data após o vencimento atual e a partir de hoje." Cria versão de registro (mesmo nosso número); boleto protestado não pode (CB-31).
 - **RN-CC09-02.** **Abater:** só boleto vencido; o saldo tem de ficar de pelo menos R$ 1,00; senão "O abatimento deve deixar um saldo de pelo menos R$ 1,00 no boleto vencido." O boleto fica marcado como negociado (CB-31, V2).
 - **RN-CC09-03.** **Trocar cedente:** destino ativo e da **mesma conta**, boleto não protestado; gera nosso número novo no destino; troca para o mesmo cedente é ignorada sem erro (CB-31, V1).
 - **RN-CC09-04.** Instrução nunca muda a conta, o valor original nem a fotografia do pagador (CB-36).
@@ -358,7 +365,7 @@ Convenção dos critérios: **D**ado / **Q**uando / **E**ntão. "Sucesso" e "Rec
 **Critérios.**
 
 1. _Sucesso._ **D** boleto de R$ 1.000,00 vencido em 15/01/2027, hoje 18/01/2027 (segunda), aprovação já dada se exigida; **Q** prorroga para 22/01/2027; **E** vencimento 22/01, versão de registro nova, nosso número igual, histórico com a mudança.
-2. _Recusa._ **D** o mesmo boleto; **Q** prorroga para 14/01/2027 (antes do vencimento atual) ou para sábado; **E** `422 prorrogacao_invalida` (data) ou `422 vencimento_invalido` (dia não útil).
+2. _Recusa._ **D** o mesmo boleto; **Q** prorroga para 14/01/2027 (antes do vencimento atual); **E** `422 prorrogacao_invalida` (data). Prorrogar para sábado deixou de ser recusa: é aceito e pago no próximo dia útil, sem encargo (decisão do Tide, 23/12/2026).
 3. _Sucesso._ **D** boleto vencido de R$ 1.000,00; **Q** abate R$ 200,00; **E** novo valor-base R$ 800,00, indicador negociado, versão nova.
 4. _Recusa._ **D** boleto vencido de R$ 1.000,00; **Q** abate R$ 999,50; **E** `422 abatimento_invalido`.
 5. _Recusa._ **D** boleto ainda a vencer; **Q** abate; **E** `422 abatimento_invalido` (regra do portal, V2).
@@ -595,7 +602,7 @@ Convenção dos critérios: **D**ado / **Q**uando / **E**ntão. "Sucesso" e "Rec
 
 - **RN-CC17-01.** Criar link: validade a partir de hoje; meios sem repetição; `cartao` recusado e `pix` recusado até o SDD-05 existir; cedente padrão = o cedente ativo mais antigo da conta (CB-55).
 - **RN-CC17-02.** Gerar cobrança (rota pública, sem login): o link tem de estar ativo e dentro da validade; o meio tem de estar nos meios do link; link de valor aberto exige o valor do pagador entre R$ 1,00 e R$ 99.999.999,99 (CB-56).
-- **RN-CC17-03.** Meio boleto: emite **um boleto simples** pela mesma função de CC-03, com os dados do pagador **só fotografados no boleto, nunca salvos como pagador da conta**; encargos zerados; vencimento = a validade do link se for dia útil, senão o dia útil anterior, nunca antes de hoje (CB-57, D7-11).
+- **RN-CC17-03.** Meio boleto: emite **um boleto simples** pela mesma função de CC-03, com os dados do pagador **só fotografados no boleto, nunca salvos como pagador da conta**; encargos zerados; vencimento = a validade do link, nunca antes de hoje; se a validade cair em dia não útil, vale RN-CC03-02 (aceito e pago no próximo dia útil, sem encargo), em vez do antigo "dia útil anterior" (CB-57, D7-11; ajustado pela decisão do Tide de 23/12/2026).
 - **RN-CC17-04.** Pago um boleto do link, o link vira `pago` e os outros boletos abertos dele recebem baixa operacional; outro boleto do mesmo link pago depois cai em pagamento fora do esperado (CC-14) (CB-58).
 - **RN-CC17-05.** Desativar: só link ativo ou expirado; já pago ou desativado devolve como está. Desativar **não** cancela boletos já gerados (CB-59).
 - **RN-CC17-06.** A rota pública devolve `404 link_inexistente` igual para link que não existe, de outro parceiro ou desativado (não revela); link pago ou expirado aparece com a situação. Mostra só descrição, valor, validade, meios, situação e o **nome** do cedente; nunca conta nem documento do cedente (CB-60, SDD-07 4.3).
@@ -692,27 +699,27 @@ Convenção dos critérios: **D**ado / **Q**uando / **E**ntão. "Sucesso" e "Rec
 
 ## 4. Quadro da relação com o que existe
 
-| Item  | Relação  | O que muda ou acrescenta                                                                    |
-| ----- | -------- | ------------------------------------------------------------------------------------------- |
-| CC-01 | completa | rotas de cedente da retaguarda e esgotamento do nosso número (SDD-07 4.4, CB-02)            |
-| CC-02 | completa | versões do pagador e grupos (H8.6, CB-09)                                                   |
-| CC-03 | corrige  | RC-07/RC-08 (dia não útil: rejeitar × prorrogar); RC-12 (recusado "não nasce")              |
-| CC-04 | completa | paridade com o gerador do portal; fator de vencimento                                       |
-| CC-05 | corrige  | RC-12 pelo SDD-07 (V7); situação `em_registro`/`recusado`                                   |
-| CC-06 | corrige  | simulado do portal (arredonda o percentual somado) → RC-21 (cada encargo)                   |
-| CC-07 | completa | responde A-14: Core deriva o status                                                         |
-| CC-08 | completa | cancelamento em lote e sem aprovação (CB-31, D7-14)                                         |
-| CC-09 | corrige  | RC-22 (abatimento só em vencido) e RC-23 (nosso número novo na troca de cedente)            |
-| CC-10 | completa | prazos mínimos e estados de protesto e negativação (simulação); só pagador PF (22/12)       |
-| CC-11 | completa | política de alçada em função única; depende do SDD-04                                       |
-| CC-12 | completa | CB-27 e matriz 5.5                                                                          |
-| CC-13 | completa | liquidação com partidas dobradas e tarifa separada; substitui o `compensar` simples de hoje |
-| CC-14 | completa | tipos de pendência e resolução sem mover dinheiro                                           |
-| CC-15 | completa | conferência do lado interno                                                                 |
-| CC-16 | completa | simulação só em `demo`                                                                      |
-| CC-17 | completa | regras do link que o PO não fixou (D7-11)                                                   |
-| CC-18 | completa | isolamento e auditoria transversais                                                         |
-| CC-19 | cria     | história habilitadora da integração real                                                    |
+| Item  | Relação  | O que muda ou acrescenta                                                                                 |
+| ----- | -------- | -------------------------------------------------------------------------------------------------------- |
+| CC-01 | completa | rotas de cedente da retaguarda e esgotamento do nosso número (SDD-07 4.4, CB-02)                         |
+| CC-02 | completa | versões do pagador e grupos (H8.6, CB-09)                                                                |
+| CC-03 | corrige  | RC-07/RC-08/CB-06 (dia não útil: aceita e paga no próximo dia útil, 23/12); RC-12 (recusado "não nasce") |
+| CC-04 | completa | paridade com o gerador do portal; fator de vencimento                                                    |
+| CC-05 | corrige  | RC-12 pelo SDD-07 (V7); situação `em_registro`/`recusado`                                                |
+| CC-06 | corrige  | simulado do portal (arredonda o percentual somado) → RC-21 (cada encargo)                                |
+| CC-07 | completa | responde A-14: Core deriva o status                                                                      |
+| CC-08 | completa | cancelamento em lote e sem aprovação (CB-31, D7-14)                                                      |
+| CC-09 | corrige  | RC-22 (abatimento só em vencido) e RC-23 (nosso número novo na troca de cedente)                         |
+| CC-10 | completa | prazos mínimos e estados de protesto e negativação (simulação); só pagador PF (22/12)                    |
+| CC-11 | completa | política de alçada em função única; depende do SDD-04                                                    |
+| CC-12 | completa | CB-27 e matriz 5.5                                                                                       |
+| CC-13 | completa | liquidação com partidas dobradas e tarifa separada; substitui o `compensar` simples de hoje              |
+| CC-14 | completa | tipos de pendência e resolução sem mover dinheiro                                                        |
+| CC-15 | completa | conferência do lado interno                                                                              |
+| CC-16 | completa | simulação só em `demo`                                                                                   |
+| CC-17 | completa | regras do link que o PO não fixou (D7-11)                                                                |
+| CC-18 | completa | isolamento e auditoria transversais                                                                      |
+| CC-19 | cria     | história habilitadora da integração real                                                                 |
 
 Nenhuma história **duplica** outra: onde o SDD-07 já escreve a regra (CB-nn), a história a referencia e reúne os critérios de aceite que o SDD espalha em 9 (casos de teste TC-nn).
 
@@ -728,15 +735,19 @@ Saíram da lista de perguntas abertas (a numeração da seção 5.2 foi mantida,
 - **Antiga pergunta 10, parte de quem define → decidida (item 10):** o parceiro define a tarifa de cobrança; o banco define só o piso (CC-13, RN-CC13-05, critérios 7 e 8). Restam: emissão grátis × tarifa só na liquidação e o valor do piso.
 - **Antiga pergunta 13 (desempenho) → decidida (item 11):** sem meta de desempenho agora (seção 2).
 
+### 5.3 Decisões do Tide, 23/12/2026 (comunicacao/26, seção 12)
+
+- **Antiga pergunta 4 (vencimento em dia não útil e feriado) → decidida (item 2, "aceito recomendações", 15h06):** o boleto com vencimento em dia não útil é **aceito e pago no próximo dia útil, sem encargo**; só feriado nacional na base no início; feriado local só avisa. Vale em CC-03 (RN-CC03-02, RN-CC03-12, critérios 4, 11, 12 e 13), CC-06 (RN-CC06-02, critério 7), CC-09 (RN-CC09-01, critério 2) e CC-17 (RN-CC17-03). Muda RC-07, RC-08 e CB-06; quem mantém `regras/cobranca.md` e o SDD-07 precisa ajustar (fora deste cartão). Pendente de fonte: confirmar com a Núclea (**verificar**) como a registradora trata vencimento em dia não útil (data de vencimento e fator no código de barras) na homologação, CC-19.
+
 ### 5.2 Perguntas abertas ao Tide, cada uma com recomendação
 
-Resumo; o detalhe e a fonte de cada uma estão nas histórias. Os números 2 e 13 foram resolvidos acima; o 1 ficou só com o modelo de acesso. Os números são escritos à mão para bater com as remissões nas histórias.
+Resumo; o detalhe e a fonte de cada uma estão nas histórias. Os números 2, 4 e 13 foram resolvidos acima; o 1 ficou só com o modelo de acesso. Os números são escritos à mão para bater com as remissões nas histórias.
 
 **1.** **Modelo de acesso à Núclea:** participante direto ou banco participante? O Tide decidiu abrir a homologação (item 8), mas não este ponto. _Recomendo_ banco participante no início, pelo menor custo e prazo, e rever o participante direto quando o volume justificar; confirmar com a Núclea (**verificar**) (CC-19, RN-CC19-04).
 
 **3.** **Pagamento fora do esperado:** aceitar a menor, a maior ou após o vencimento, e quem decide o "pago após baixa"? _Recomendo_ creditar o que foi pago em boleto aberto ou cancelado, nunca creditar duplicado, sempre abrir pendência, e permitir parcial por cedente depois (D-09, A-08, D7-02).
 
-**4.** **Vencimento em dia não útil e feriado:** rejeitar ou aceitar e pagar no dia útil seguinte? _Recomendo_ aceitar e prorrogar sem encargo, como o mercado, com feriado nacional na base e aviso (não bloqueio) de feriado local; isso altera RC-07 e CB-06 (D-03, A-03, D7-04).
+**4.** _Decidida em 23/12/2026; ver seção 5.3._
 
 **5.** **Juros:** base de 30 ou 365 dias e arredondamento? _Recomendo_ 30 dias e arredondar cada encargo, e confirmar na homologação com a Núclea (A-09).
 
