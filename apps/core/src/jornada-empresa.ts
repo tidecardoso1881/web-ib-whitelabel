@@ -238,10 +238,16 @@ export function suiteJornadaEmpresa(ambiente: AmbienteJornadaEmpresa) {
     const antes = await ambiente.armazenado()
 
     const pendente = await api.chamar(abertura(empresa.id, 'b-pendente'))
-    expect(pendente).toMatchObject({ status: 403, corpo: { erro: 'sem_permissao' } })
+    expect(pendente).toMatchObject({
+      status: 422,
+      corpo: { erro: 'ativacao_pendente', detalhes: [{ campo: 'empresa' }] },
+    })
     expect((await api.chamar(verificar(empresa.id, 'recusada', 'b-recusa'))).status).toBe(201)
     const recusada = await api.chamar(abertura(empresa.id, 'b-recusada'))
-    expect(recusada).toMatchObject({ status: 403, corpo: { erro: 'sem_permissao' } })
+    expect(recusada).toMatchObject({
+      status: 422,
+      corpo: { erro: 'ativacao_pendente', detalhes: [{ campo: 'empresa' }] },
+    })
     expect((await ambiente.armazenado()).contas).toBe(antes.contas)
 
     // Empresa de outro parceiro é "não encontrada", sem vazar que existe.

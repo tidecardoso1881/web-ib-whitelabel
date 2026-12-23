@@ -747,7 +747,11 @@ export function repositorioPostgres(pool: pg.Pool, opcoes: OpcoesPostgres = {}):
 
       /** Erro de negócio com chave: guarda a recusa numa transação curta, depois de desfazer tudo (6.2). */
       async function guardarRecusa(erro: ErroCore): Promise<Resultado<T>> {
-        const corpo = { erro: erro.erro, mensagem: erro.message }
+        const corpo = {
+          erro: erro.erro,
+          mensagem: erro.message,
+          ...(erro.detalhes && { detalhes: erro.detalhes }),
+        }
         await transacao(true, async (c) => {
           const instante = agora()
           await c.query(
