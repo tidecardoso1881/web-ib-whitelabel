@@ -58,6 +58,7 @@ import {
   montarSaldo,
   padraoDeBusca,
   periodoDoExtrato,
+  semAcento,
   podeLer,
   TAMANHO_PADRAO_DO_EXTRATO,
   type Leitor,
@@ -242,7 +243,8 @@ function condicoesDoExtrato(
   ]
   const parametro = (valor: unknown) => '$' + valores.push(valor)
   if (filtros.canais) condicoes.push(`canal = ANY(${parametro(filtros.canais)}::text[])`)
-  if (filtros.tipo !== undefined) condicoes.push(`tipo = ${parametro(filtros.tipo)}`)
+  if (filtros.tipo !== undefined)
+    condicoes.push(`${SEM_ACENTO('tipo')} = ${parametro(semAcento(filtros.tipo))}`)
   if (filtros.movimento === 'entradas') condicoes.push('valor_centavos > 0')
   if (filtros.movimento === 'saidas') condicoes.push('valor_centavos < 0')
   if (filtros.minCentavos !== undefined)
@@ -251,10 +253,16 @@ function condicoesDoExtrato(
     condicoes.push(`abs(valor_centavos) <= ${parametro(filtros.maxCentavos)}::bigint`)
   if (filtros.q !== undefined) {
     const padrao = parametro(padraoDeBusca(filtros.q))
-    condicoes.push(`(descricao ILIKE ${padrao} OR contraparte ILIKE ${padrao})`)
+    condicoes.push(
+      `(${SEM_ACENTO('tipo')} LIKE ${padrao} OR ${SEM_ACENTO('contraparte')} LIKE ${padrao})`,
+    )
   }
   return { where: condicoes.join(' AND '), valores }
 }
+
+/** Coluna em minúsculas e sem acento, igual a `semAcento` do arquivo (a extensão `unaccent` seria migração). */
+const SEM_ACENTO = (coluna: string) =>
+  `translate(lower(${coluna}), 'áàâãäéèêëíìîïóòôõöúùûüçñ', 'aaaaaeeeeiiiiooooouuuucn')`
 
 interface LinhaBoleto {
   id: string
@@ -963,7 +971,7 @@ export function repositorioPostgres(pool: pg.Pool, opcoes: OpcoesPostgres = {}):
           )
           const itens = await c.query<LinhaLancamento>(
             `SELECT ${COLUNAS_LANCAMENTO} FROM core.lancamento WHERE ${where}
-             ORDER BY data_contabil DESC, versao_conta DESC
+             ORDER BY versao_conta DESC
              LIMIT ${tamanho} OFFSET ${(pagina - 1) * tamanho}`,
             valores,
           )

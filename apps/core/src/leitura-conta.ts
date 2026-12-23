@@ -92,17 +92,23 @@ export function lancamentoNaoApareceAoLeitor() {
  * 30 dias até ele. Mais de 366 dias (pontas incluídas) é `400 entrada_invalida`.
  */
 export function periodoDoExtrato(de: string | undefined, ate: string | undefined, hoje: string) {
-  const fim = ate ?? hoje
+  const fim = ate === undefined || ate > hoje ? hoje : ate // `ate` no futuro vira hoje (C-11, CC-RN-46)
   const inicio = de ?? somarDias(fim, 1 - DIAS_PADRAO_DO_EXTRATO)
   if (inicio > fim || dias(fim) - dias(inicio) + 1 > DIAS_MAXIMOS_DO_EXTRATO)
-    throw new ErroCore('entrada_invalida', [
-      { campo: de ? 'de' : 'ate', problema: 'período não aceito' },
-    ])
+    throw new ErroCore('entrada_invalida', [{ campo: 'de', problema: 'período não aceito' }])
   return { de: inicio, ate: fim }
 }
 
-/** Padrão `ILIKE` que procura o texto literal: `%`, `_` e `\` do cliente não viram curinga. */
-export const padraoDeBusca = (texto: string) => '%' + texto.replace(/[\\%_]/g, '\\$&') + '%'
+/** Minúsculas e sem acento: a comparação de `tipo` e da busca `q` (C-13, CC-RN-48). */
+export const semAcento = (texto: string) =>
+  texto
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+
+/** Padrão `LIKE` (sobre texto já sem acento) que procura o literal: `%`, `_` e `\` do cliente não viram curinga. */
+export const padraoDeBusca = (texto: string) =>
+  '%' + semAcento(texto).replace(/[\\%_]/g, '\\$&') + '%'
 
 /** Lançamento do arquivo já com os campos que o extrato exige e a versão da conta. */
 export interface LancamentoLido {
@@ -146,21 +152,20 @@ export function paginaDoExtratoEmMemoria(
   const ateVersao =
     filtros.ateVersao ?? lidos.reduce((maior, item) => Math.max(maior, item.versao), 0)
   const noCorte = lidos.filter((item) => item.versao <= ateVersao)
-  const busca = filtros.q?.toLowerCase()
+  const busca = filtros.q === undefined ? undefined : semAcento(filtros.q)
+  const tipo = filtros.tipo === undefined ? undefined : semAcento(filtros.tipo)
   const filtrados = noCorte.filter(({ lancamento: l }) => {
     const absoluto = Math.abs(l.valor)
     return (
       l.dataContabil >= de &&
       l.dataContabil <= ate &&
       (!filtros.canais || filtros.canais.includes(l.canal)) &&
-      (filtros.tipo === undefined || l.tipo === filtros.tipo) &&
+      (tipo === undefined || semAcento(l.tipo) === tipo) &&
       (filtros.movimento !== 'entradas' || l.valor > 0) &&
       (filtros.movimento !== 'saidas' || l.valor < 0) &&
       (filtros.minCentavos === undefined || absoluto >= filtros.minCentavos) &&
       (filtros.maxCentavos === undefined || absoluto <= filtros.maxCentavos) &&
-      (!busca ||
-        l.descricao.toLowerCase().includes(busca) ||
-        l.contraparte.toLowerCase().includes(busca))
+      (!busca || semAcento(l.tipo).includes(busca) || semAcento(l.contraparte).includes(busca))
     )
   })
   const pagina = filtros.pagina ?? 1

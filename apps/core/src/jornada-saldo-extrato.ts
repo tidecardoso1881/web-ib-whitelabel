@@ -407,6 +407,21 @@ export function suiteJornadaExtrato(ambiente: AmbienteJornadaSaldo) {
     })
   })
 
+  test('f · ate no futuro vira hoje; o erro de período aponta o campo de', async () => {
+    const t = await montarComContas()
+    await t.ajustar(t.contaA, 'credito', 10_000) // 2026-12-20 (hoje no começo do teste)
+    const futuro = paginaExtratoCoreSchema.parse(
+      (await t.extrato(t.contaA, MASTER_A, '?ate=2099-01-01')).corpo,
+    )
+    expect(futuro).toMatchObject({ de: '2026-11-21', ate: '2026-12-20', total: 1 })
+    const comDe = paginaExtratoCoreSchema.parse(
+      (await t.extrato(t.contaA, MASTER_A, '?de=2026-12-01&ate=2099-01-01')).corpo,
+    )
+    expect(comDe).toMatchObject({ de: '2026-12-01', ate: '2026-12-20' })
+    const so = await t.extrato(t.contaA, MASTER_A, '?de=2020-01-01')
+    expect(so.corpo).toMatchObject({ erro: 'entrada_invalida', detalhes: [{ campo: 'de' }] })
+  })
+
   test('b · filtros de data, canal, tipo, movimento e valor vêm do banco e os totais batem com os itens', async () => {
     const t = await montarComContas()
     const contaB = await t.abrirConta(CNPJ_B, MASTER_B, true)
@@ -443,7 +458,13 @@ export function suiteJornadaExtrato(ambiente: AmbienteJornadaSaldo) {
       ['&minCentavos=2500&maxCentavos=4000', (i) => [2_500, 4_000].includes(Math.abs(i.valor))],
       ['&de=2026-12-22', (i) => i.dataContabil >= '2026-12-22'],
       ['&ate=2026-12-21', (i) => i.dataContabil <= '2026-12-21'],
-      ['&q=fornecedor', (i) => i.descricao.includes('Fornecedor')],
+      // `tipo` sem diferenciar maiúsculas e `q` sem acento e sem maiúsculas, em `tipo` e `contraparte`.
+      ['&tipo=' + encodeURIComponent('AJUSTE A DÉBITO'), (i) => i.tipo === 'Ajuste a débito'],
+      ['&tipo=' + encodeURIComponent('ajuste a debito'), (i) => i.tipo === 'Ajuste a débito'],
+      ['&q=administracao', (i) => i.contraparte === 'Administração'],
+      ['&q=' + encodeURIComponent('ADMINISTRAÇÃO'), (i) => i.contraparte === 'Administração'],
+      ['&q=' + encodeURIComponent('A DEBITO'), (i) => i.tipo === 'Ajuste a débito'],
+      ['&q=fornecedor', () => false], // a descrição não entra na busca
       ['&q=' + encodeURIComponent('%'), () => false],
       ['&movimento=saidas&canais=TEF&de=2026-12-20', (i) => i.valor < 0 && i.canal === 'TEF'],
     ]
