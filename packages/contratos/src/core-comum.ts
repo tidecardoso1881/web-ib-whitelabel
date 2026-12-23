@@ -32,10 +32,19 @@ export const catalogoErrosCore = {
   /** Lançamento que não existe ou não é desta conta: a resposta é a mesma (CC-H09, SDD-03). */
   lancamento_inexistente: { status: 404, mensagem: 'Lançamento não encontrado.' },
   parceiro_indisponivel: { status: 404, mensagem: 'Serviço indisponível.' },
+  /** TEF (SDD-04 7; TP-1): destino que não existe, é de outro parceiro ou está em abertura. */
+  destino_inexistente: {
+    status: 404,
+    mensagem: 'Conta de destino não encontrada. Confira a agência e a conta.',
+  },
+  /** Transferência de outra conta ou de outro parceiro: a resposta é a mesma (SDD-04 7). */
+  transferencia_inexistente: { status: 404, mensagem: 'Transferência não encontrada.' },
   chave_em_uso: { status: 409, mensagem: 'Chave já usada em outra operação.' },
   ja_estornada: { status: 409, mensagem: 'Esta operação já foi estornada.' },
   conflito_versao: { status: 409, mensagem: 'Os dados mudaram. Recarregue e tente de novo.' },
   boleto_cancelado: { status: 409, mensagem: 'Boleto cancelado.' },
+  /** Agendamento já efetivado, cancelado ou que falhou (SDD-04 R4-35). */
+  nao_cancelavel: { status: 409, mensagem: 'Esta transferência não pode mais ser cancelada.' },
   saldo_insuficiente: { status: 422, mensagem: 'Saldo insuficiente.' },
   saldo_invalido: { status: 422, mensagem: 'Saldo acima do limite.' },
   valor_acima_do_limite: { status: 422, mensagem: 'Valor acima do permitido.' },
@@ -46,6 +55,10 @@ export const catalogoErrosCore = {
     status: 422,
     mensagem: 'A conta ainda não pode movimentar: faltam validações.',
   },
+  /** Dados do destino que não conferem com o titular (SDD-04 R4-03, R4-04, R4-15). */
+  destino_invalido: { status: 422, mensagem: 'Revise os dados da conta de destino.' },
+  /** Consulta de titular acima de 30 por vínculo por minuto (SDD-04 R4-06). */
+  muitas_consultas: { status: 429, mensagem: 'Muitas consultas seguidas. Aguarde um minuto.' },
   erro_interno: { status: 500, mensagem: 'Falha ao acessar as contas.' },
   tente_novamente: { status: 503, mensagem: 'Serviço ocupado. Tente de novo em instantes.' },
 } as const satisfies Record<string, { status: number; mensagem: string }>

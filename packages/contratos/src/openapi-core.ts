@@ -11,6 +11,15 @@ import {
   transferenciaCoreSchema,
 } from './core-contas.ts'
 import {
+  executarAgendadosCoreSchema,
+  novaTransferenciaCoreSchema,
+  paginaTransferenciasCoreSchema,
+  resultadoExecucaoAgendadosCoreSchema,
+  resultadoTransferenciaCoreSchema,
+  titularCoreSchema,
+  transferenciaDetalheCoreSchema,
+} from './core-transferencias.ts'
+import {
   aberturaAceitaSchema,
   aberturaContaSchema,
   aprovacaoAberturaSchema,
@@ -65,6 +74,13 @@ const componentes: [string, z.ZodType][] = [
   ['OperacaoCore', operacaoCoreSchema],
   ['TransferenciaCore', transferenciaCoreSchema],
   ['ComprovanteCore', comprovanteCoreSchema],
+  ['NovaTransferenciaCore', novaTransferenciaCoreSchema],
+  ['ResultadoTransferenciaCore', resultadoTransferenciaCoreSchema],
+  ['TransferenciaDetalheCore', transferenciaDetalheCoreSchema],
+  ['PaginaTransferenciasCore', paginaTransferenciasCoreSchema],
+  ['TitularCore', titularCoreSchema],
+  ['ExecutarAgendadosCore', executarAgendadosCoreSchema],
+  ['ResultadoExecucaoAgendadosCore', resultadoExecucaoAgendadosCoreSchema],
   ['AjusteCore', ajusteCoreSchema],
   ['BoletoCore', boletoCoreSchema],
   ['EstornoCore', estornoCoreSchema],

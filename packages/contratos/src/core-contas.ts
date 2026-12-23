@@ -23,6 +23,8 @@ export const lancamentoCoreSchema = lancamentoSchema.extend({
 })
 export const tiposOperacaoCore = [
   'transferencia',
+  // TEF da rota nova `contas.transferencias.criar` (SDD-04 10.2). A rota antiga segue em `transferencia`.
+  'tef',
   'ajuste',
   'compensacao_boleto',
   'estorno',
@@ -74,7 +76,7 @@ export const comprovanteCoreSchema = z.object({
 // saída, não (como `saldo` e `valor` de hoje). Tudo em centavos inteiros (R-01).
 
 /** Inteiro da consulta (a query chega como texto). */
-const inteiroConsultaSchema = z
+export const inteiroConsultaSchema = z
   .string()
   .regex(/^\d{1,15}$/)
   .transform(Number)

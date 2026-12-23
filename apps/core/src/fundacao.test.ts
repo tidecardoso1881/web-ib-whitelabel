@@ -125,6 +125,31 @@ const transferencia = {
 }
 const ajuste = { conta: 'atlas', tipo: 'credito', valorCentavos: 500, motivo: 'Correção' }
 const ATLAS = 24_893_015
+/** TEF da rota nova (T-0a). Dados fictícios. */
+const tefNova = {
+  canal: 'TEF',
+  destino: {
+    banco: '999',
+    agencia: '0001',
+    numero: '2-3',
+    tipoConta: 'corrente',
+    nome: 'Empresa Fictícia Ltda',
+    documento: '11222333000181',
+  },
+  valorCentavos: 300,
+  data: '2026-12-23',
+  finalidade: 'Entrega',
+}
+/** Rotas da TEF que o servidor só reconhece, sem efeito, até T-A1, T-A2 e T-C1. */
+const rotasTefPendentes = [
+  'contas.transferencias.criar',
+  'contas.transferencias.listar',
+  'contas.transferencias.titular',
+  'contas.transferencias.obter',
+  'contas.transferencias.cancelar',
+  'admin.contas.transferencias.listar',
+  'admin.agendados.executar',
+] as const
 
 /** R-07, R-08: saldo = soma dos lançamentos; versão = quantidade; operação e parceiro somam zero. */
 async function conferirRazao(core: Core) {
@@ -799,6 +824,16 @@ test('T-52 · toda rota do registro responde no formato do seu contrato', async 
     'contas.saldo': () => core.ler('/contas/atlas/saldo'),
     'contas.extrato': () => core.ler('/contas/atlas/extrato'),
     'contas.lancamento': () => core.ler('/contas/atlas/lancamentos/inexistente'),
+    // Pendentes até T-A1, T-A2 e T-C1 (T-0a só publica o contrato da TEF).
+    'contas.transferencias.criar': () => core.escrever('/contas/atlas/transferencias', tefNova),
+    'contas.transferencias.listar': () => core.ler('/contas/atlas/transferencias'),
+    'contas.transferencias.titular': () =>
+      core.ler('/contas/atlas/transferencias/titular?agencia=0001&numero=1'),
+    'contas.transferencias.obter': () => core.ler('/contas/atlas/transferencias/t-1'),
+    'contas.transferencias.cancelar': () =>
+      core.escrever('/contas/atlas/transferencias/t-1/cancelamento', {}),
+    'admin.contas.transferencias.listar': () => core.ler('/admin/contas/atlas/transferencias'),
+    'admin.agendados.executar': () => core.escrever('/admin/agendados/executar', {}),
     'transferencias.criar': async () => {
       const r = await core.escrever('/transferencias', transferencia)
       operacao = r.corpo.id
@@ -882,13 +917,40 @@ test('T-52 · toda rota do registro responde no formato do seu contrato', async 
       ),
   }
   expect(Object.keys(exemplos).sort()).toEqual(rotasCoreV1.map((rota) => rota.id).sort())
-  const pendentes = new Set<string>(['contas.saldo', 'contas.extrato', 'contas.lancamento'])
+  const pendentes = new Set<string>([
+    'contas.saldo',
+    'contas.extrato',
+    'contas.lancamento',
+    ...rotasTefPendentes,
+  ])
   for (const rota of rotasCoreV1) {
     if (pendentes.has(rota.id)) continue
     const r = await exemplos[rota.id]()
     expect(r.status, rota.id).toBe(rota.status)
     expect(rota.resposta.safeParse(r.corpo).success, rota.id).toBe(true)
   }
+})
+
+test('T-0a · as rotas da TEF são reconhecidas e não têm efeito: 404, sem tocar saldo nem trilha', async () => {
+  const core = await montar()
+  expect(await core.saldo()).toBe(ATLAS) // a leitura cria o arquivo do core
+  const antes = await core.estado()
+  const chamadas = [
+    () => core.escrever('/contas/atlas/transferencias', tefNova),
+    () => core.ler('/contas/atlas/transferencias'),
+    () => core.ler('/contas/atlas/transferencias/titular?agencia=0001&numero=1'),
+    () => core.ler('/contas/atlas/transferencias/t-1'),
+    () => core.escrever('/contas/atlas/transferencias/t-1/cancelamento', {}),
+    () => core.ler('/admin/contas/atlas/transferencias'),
+    () => core.escrever('/admin/agendados/executar', { tentativa: 2 }),
+  ]
+  expect(chamadas).toHaveLength(rotasTefPendentes.length)
+  for (const chamada of chamadas) erro((await chamada()).corpo, 'nao_encontrado')
+  const depois = await core.estado()
+  expect(depois.lancamentos).toEqual(antes.lancamentos)
+  expect(depois.operacoes).toEqual(antes.operacoes)
+  expect(depois.trilha).toEqual(antes.trilha)
+  expect(await core.saldo()).toBe(ATLAS)
 })
 
 test('T-55 · o apelido sem versão responde como a v1, mantendo o 200 das escritas antigas', async () => {

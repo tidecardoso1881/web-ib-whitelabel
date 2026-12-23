@@ -81,9 +81,10 @@ describe('chave de idempotência', () => {
 })
 
 describe('erros (seção 7)', () => {
-  it('o catálogo tem os 21 códigos da 7.2, mais os 2 do C-0, e status só de erro', () => {
-    // 21 da 7.2 + lancamento_inexistente e ativacao_pendente (item C-0 de Contas).
-    expect(codigoErroCoreSchema.options).toHaveLength(23)
+  it('o catálogo tem os 21 códigos da 7.2, mais os 2 do C-0 e os 5 do T-0a, e status só de erro', () => {
+    // 21 da 7.2 + lancamento_inexistente e ativacao_pendente (item C-0 de Contas) + destino_inexistente,
+    // transferencia_inexistente, nao_cancelavel, destino_invalido e muitas_consultas (item T-0a, SDD-04 7).
+    expect(codigoErroCoreSchema.options).toHaveLength(28)
     for (const { status } of Object.values(catalogoErrosCore)) {
       expect(statusErroCoreSchema.safeParse(status).success).toBe(true)
       expect(status).toBeGreaterThanOrEqual(400)
@@ -241,8 +242,9 @@ describe('ator', () => {
 
 describe('registro de rotas da v1 (4.2)', () => {
   it('tem uma rota por linha da tabela 4.2, todas em /core/v1', () => {
-    // 14 da tabela 4.2 + 3 de saldo e extrato (item C-0) + 9 da jornada PJ (core-empresa.ts).
-    expect(rotasCoreV1).toHaveLength(26)
+    // 14 da tabela 4.2 + 3 de saldo e extrato (item C-0) + 9 da jornada PJ (core-empresa.ts)
+    // + 7 da TEF (item T-0a, core-transferencias.ts).
+    expect(rotasCoreV1).toHaveLength(33)
     for (const rota of rotasCoreV1) expect(rota.caminho.startsWith('/core/v1/')).toBe(true)
   })
   it('ids e pares método + caminho são únicos', () => {
