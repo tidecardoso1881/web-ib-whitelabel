@@ -6,6 +6,7 @@ import type {
   LancamentoCore,
   OperacaoCore,
   PeriodoCore,
+  SaldoCore,
   TransferenciaCore,
 } from '@ib/contratos/core-contas'
 import type {
@@ -25,6 +26,7 @@ import type {
   VerificacaoEmpresa,
 } from './empresa.ts'
 import type { LinhaTrilha } from './estado.ts'
+import type { Leitor } from './leitura-conta.ts'
 import type { EntradaTrilha } from './trilha.ts'
 
 export { ErroCore } from './erro.ts'
@@ -63,6 +65,11 @@ export interface RepositorioParceiro {
   conta(id: string): Promise<ContaCore>
   listarContas(): Promise<ContaCore[]>
   lancamentos(id: string, periodo: PeriodoCore): Promise<LancamentoCore[]>
+  /**
+   * Saldo lido pelo Master vinculado (B-1, B-2). Conta de outro parceiro ou Master, em abertura ou
+   * inexistente: sempre `conta_inexistente`. `em` no futuro: `entrada_invalida`.
+   */
+  saldo(id: string, leitor: Leitor, em?: string): Promise<SaldoCore>
   listarBoletos(status?: BoletoCore['status']): Promise<BoletoCore[]>
   transferir(entrada: TransferenciaCore, contexto: Contexto): Promise<Resultado<ComprovanteCore>>
   ajustar(entrada: AjusteCore, contexto: Contexto): Promise<Resultado<LancamentoCore>>

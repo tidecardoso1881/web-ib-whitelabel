@@ -76,6 +76,7 @@ const semChaveNoApelido = new Set([
 const leiturasDeCliente = new Set([
   'contas.obter',
   'contas.lancamentos',
+  'contas.saldo',
   'admin.contas.listar',
   'admin.boletos.listar',
 ])
@@ -380,8 +381,15 @@ export function criarServidor(
           throw new ErroCore('tente_novamente')
         }
         return ok({ ok: true, banco: 'ok', commit: commitPublicado() })
-      // Casca do C-0: as frentes A e B trocam estes três pelo código real.
       case 'contas.saldo':
+        return lerDado(() =>
+          dono.saldo(
+            parametros.conta,
+            { retaguarda: papel === 'retaguarda', ator: atorHeader },
+            (filtros as { em?: string }).em,
+          ),
+        )
+      // Casca do C-0: a parte 2 da frente B troca estes dois pelo código real.
       case 'contas.extrato':
       case 'contas.lancamento':
         throw new ErroCore('nao_encontrado')
