@@ -202,6 +202,10 @@ export interface ContaDaMassa {
   razaoSocial: string
   master: string
   nomeMaster: string
+  /** Padrão: a conta é liberada. `false` deixa a conta `em_abertura`, já com o Master vinculado. */
+  liberar?: boolean
+  /** Padrão: os 24 lançamentos da massa de leitura. Com a lista, um crédito de saldo inicial por valor (centavos). */
+  creditos?: readonly number[]
 }
 
 export const CONTAS_MASSA_LEITURA: readonly ContaDaMassa[] = [
@@ -280,8 +284,75 @@ function passoDaMassa(indice: number) {
   } as const
 }
 
+/**
+ * Massa de TEF, fase 1 (T-M, MASSA 3.3). Papéis das contas `l-xx` e `o-02`, nos parceiros fictícios
+ * aurora-teste e cometa-teste (TP-5). Ids fixos (`tef-l-02-conta`...); CNPJ sem dígito verificador válido.
+ * - l-02: R$ 1.000,00 (origem) · l-03: zerada (destino) · l-05: R$ 100,00 (origem)
+ * - l-09: `em_abertura`, com Master · o-02: ativa no parceiro vizinho (cometa-teste), zerada
+ */
+export const CONTAS_MASSA_TEF: readonly ContaDaMassa[] = [
+  {
+    parceiro: 'aurora-teste',
+    chave: 'tef-l-02',
+    cnpj: '33333333000102',
+    razaoSocial: 'Origem Mil Fictícia Aurora Ltda',
+    master: 'vinculo:massa-master-tef-l-02',
+    nomeMaster: 'Lúcia Fictícia',
+    creditos: [100_000],
+  },
+  {
+    parceiro: 'aurora-teste',
+    chave: 'tef-l-03',
+    cnpj: '33333333000203',
+    razaoSocial: 'Destino Zerado Fictício Aurora ME',
+    master: 'vinculo:massa-master-tef-l-03',
+    nomeMaster: 'Leonardo Fictício',
+    creditos: [],
+  },
+  {
+    parceiro: 'aurora-teste',
+    chave: 'tef-l-05',
+    cnpj: '33333333000305',
+    razaoSocial: 'Origem Cem Fictícia Aurora Ltda',
+    master: 'vinculo:massa-master-tef-l-05',
+    nomeMaster: 'Lara Fictícia',
+    creditos: [10_000],
+  },
+  {
+    parceiro: 'aurora-teste',
+    chave: 'tef-l-09',
+    cnpj: '33333333000409',
+    razaoSocial: 'Conta em Abertura Fictícia Aurora Ltda',
+    master: 'vinculo:massa-master-tef-l-09',
+    nomeMaster: 'Lívia Fictícia',
+    liberar: false,
+    creditos: [],
+  },
+  {
+    parceiro: 'cometa-teste',
+    chave: 'tef-o-02',
+    cnpj: '44444444000102',
+    razaoSocial: 'Vizinha Ativa Fictícia Cometa Ltda',
+    master: 'vinculo:massa-master-tef-o-02',
+    nomeMaster: 'Olívia Fictícia',
+    creditos: [],
+  },
+]
+
+/** M-X: agência e número inventados, sem conta no Core (destino que não existe). */
+export const CONTA_INEXISTENTE_MX = { agencia: '9999', numero: '99999-9' } as const
+
 /** Aplica a massa de leitura ao estado, pelas mesmas regras da jornada. Não duplica o que já existe. */
 export function aplicarMassaLeitura(estado: Estado, agora: Date) {
+  aplicarMassa(estado, agora, CONTAS_MASSA_LEITURA)
+}
+
+/** Aplica a massa de TEF (fase 1). Não duplica o que já existe. */
+export function aplicarMassaTef(estado: Estado, agora: Date) {
+  aplicarMassa(estado, agora, CONTAS_MASSA_TEF)
+}
+
+function aplicarMassa(estado: Estado, agora: Date, itens: readonly ContaDaMassa[]) {
   const contexto = (rota: string, chave: string): Contexto => ({
     ator: 'sistema:semente',
     requisicao: 'semente-leitura-' + chave,
@@ -304,7 +375,7 @@ export function aplicarMassaLeitura(estado: Estado, agora: Date) {
       depois: efeito.depois ?? null,
     })
   }
-  for (const item of CONTAS_MASSA_LEITURA) {
+  for (const item of itens) {
     const cenario = (rota: string): Cenario => ({
       parceiro: item.parceiro,
       contexto: contexto(rota, item.chave),
@@ -355,8 +426,10 @@ export function aplicarMassaLeitura(estado: Estado, agora: Date) {
     const vinculo = estado.vinculosMaster.find((v) => v.conta === idConta)!
     renomeados.push([vinculo.id, item.chave + '-master'])
     vinculo.id = item.chave + '-master'
-    c = cenario('admin.conta.liberar')
-    trilhar(c, efeitoLiberarConta(c, idConta, { motivo: 'Poderes do Master conferidos' }))
+    if (item.liberar !== false) {
+      c = cenario('admin.conta.liberar')
+      trilhar(c, efeitoLiberarConta(c, idConta, { motivo: 'Poderes do Master conferidos' }))
+    }
 
     // A trilha guarda os ids sorteados pelas regras: troca pelos ids fixos, para a semente ser repetível.
     for (let k = trilhaInicial; k < estado.trilha.length; k++) {
@@ -367,8 +440,17 @@ export function aplicarMassaLeitura(estado: Estado, agora: Date) {
 
     // Lançamentos do mais antigo ao mais novo, um a cada três dias, o último há três dias.
     const abertura = buscarInterna(estado, item.parceiro, 'abertura')
-    for (let i = 0; i < LANCAMENTOS_POR_CONTA_MASSA; i++) {
-      const passo = passoDaMassa(i)
+    const total = item.creditos?.length ?? LANCAMENTOS_POR_CONTA_MASSA
+    for (let i = 0; i < total; i++) {
+      const passo = item.creditos
+        ? ({
+            valor: item.creditos[i]!,
+            canal: 'Crédito',
+            tipo: 'Saldo inicial',
+            contraparte: 'Administração',
+            descricao: 'Abertura da conta',
+          } as const)
+        : passoDaMassa(i)
       const dias = (LANCAMENTOS_POR_CONTA_MASSA - i) * 3
       const instante = new Date(Date.parse(hoje(agora) + 'T15:00:00Z') - dias * DIA_MS)
       const id = idConta + '-op-' + String(i + 1).padStart(2, '0')
@@ -411,13 +493,16 @@ export type OpcoesSemente = {
   massaQa?: boolean
   /** Inclui as contas de leitura (B-5), com os parceiros do QA. Padrão: `CORE_SEMENTE_LEITURA=1`. */
   massaLeitura?: boolean
+  /** Inclui a massa de TEF, fase 1 (T-M). Padrão: acompanha a massa de leitura. */
+  massaTef?: boolean
 }
 
 /** A semente já no formato do estado (com os padrões e a `versao` das contas). */
 export function estadoDaSemente(agora = new Date(), opcoes: OpcoesSemente = {}) {
   const base = semente(agora)
   const massaLeitura = opcoes.massaLeitura ?? process.env.CORE_SEMENTE_LEITURA === '1'
-  if (massaLeitura || (opcoes.massaQa ?? process.env.CORE_SEMENTE_QA === '1')) {
+  const massaTef = opcoes.massaTef ?? massaLeitura
+  if (massaLeitura || massaTef || (opcoes.massaQa ?? process.env.CORE_SEMENTE_QA === '1')) {
     base.parceiros = [
       { id: PARCEIRO_DEMO, nome: 'Demonstração', situacao: 'ativo' },
       ...PARCEIROS_QA,
@@ -433,5 +518,6 @@ export function estadoDaSemente(agora = new Date(), opcoes: OpcoesSemente = {}) 
   }
   const estado = estadoSchema.parse(base)
   if (massaLeitura) aplicarMassaLeitura(estado, agora)
+  if (massaTef) aplicarMassaTef(estado, agora)
   return completar(estado)
 }

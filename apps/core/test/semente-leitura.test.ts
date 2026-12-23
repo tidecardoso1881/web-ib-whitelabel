@@ -10,7 +10,7 @@ import { PODERES_MASTER } from '../src/empresa.ts'
 // B-5: massa robusta de leitura. Contas nascidas pela jornada do P136, com Master e lançamentos fictícios.
 
 const agora = new Date('2026-12-22T12:00:00Z')
-const gerar = () => estadoDaSemente(agora, { massaLeitura: true })
+const gerar = () => estadoDaSemente(agora, { massaLeitura: true, massaTef: false })
 
 function cnpjValido(cnpj: string) {
   const n = [...cnpj].map(Number)
