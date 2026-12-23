@@ -43,7 +43,18 @@ export const catalogoErrosCore = {
   cedente_inexistente: { status: 404, mensagem: 'Cedente não encontrado.' },
   pagador_inexistente: { status: 404, mensagem: 'Pagador não encontrado.' },
   grupo_inexistente: { status: 404, mensagem: 'Grupo não encontrado.' },
+  /** Pix, chaves e consulta (SDD-05 7; PX-K0). Chave de outra conta no `{id}` dá o mesmo 404. */
+  chave_inexistente: { status: 404, mensagem: 'Chave Pix não encontrada.' },
   chave_em_uso: { status: 409, mensagem: 'Chave já usada em outra operação.' },
+  chave_ja_na_conta: { status: 409, mensagem: 'Esta chave já está cadastrada na sua conta.' },
+  chave_em_outra_conta: {
+    status: 409,
+    mensagem:
+      'Esta chave está cadastrada em outra conta. Você pode pedir a portabilidade ou a reivindicação.',
+  },
+  chave_sem_posse_pendente: { status: 409, mensagem: 'Esta chave não espera código.' },
+  cobranca_paga: { status: 409, mensagem: 'Esta cobrança já foi paga.' },
+  cobranca_indisponivel: { status: 409, mensagem: 'Esta cobrança não está mais disponível.' },
   grupo_existente: { status: 409, mensagem: 'Já existe um grupo com esse nome.' },
   codigo_cedente_em_uso: { status: 409, mensagem: 'Código de cedente já usado neste parceiro.' },
   ja_estornada: { status: 409, mensagem: 'Esta operação já foi estornada.' },
@@ -78,10 +89,30 @@ export const catalogoErrosCore = {
     status: 422,
     mensagem: 'Não foi possível emitir neste cedente. Fale com o banco.',
   },
+  /** Pix, chaves e consulta (SDD-05 7; PX-K0). */
+  chave_invalida: { status: 422, mensagem: 'Chave Pix inválida.' },
+  documento_da_chave: {
+    status: 422,
+    mensagem: 'O CPF/CNPJ da chave precisa ser o do titular da conta.',
+  },
+  limite_de_chaves: { status: 422, mensagem: 'Você atingiu o limite de chaves desta conta.' },
+  codigo_posse_invalido: { status: 422, mensagem: 'Código inválido ou expirado. Peça um novo.' },
+  posse_bloqueada: { status: 422, mensagem: 'Código inválido ou expirado. Peça um novo.' },
+  fora_do_horario_chave: {
+    status: 422,
+    mensagem: 'Este pedido funciona das 8h às 20h. Tente de novo nesse horário.',
+  },
+  codigo_pix_invalido: { status: 422, mensagem: 'Código Pix inválido.' },
+  modalidade_nao_aceita: { status: 422, mensagem: 'Este tipo de Pix não é aceito aqui.' },
   /** Consulta de titular acima de 30 por vínculo por minuto (SDD-04 R4-06). */
   muitas_consultas: { status: 429, mensagem: 'Muitas consultas seguidas. Aguarde um minuto.' },
   erro_interno: { status: 500, mensagem: 'Falha ao acessar as contas.' },
   tente_novamente: { status: 503, mensagem: 'Serviço ocupado. Tente de novo em instantes.' },
+  /** DICT simulado fora do ar (SDD-05 7; PX-K0). */
+  dict_indisponivel: {
+    status: 503,
+    mensagem: 'Não foi possível consultar a chave agora. Tente de novo em instantes.',
+  },
 } as const satisfies Record<string, { status: number; mensagem: string }>
 
 export type CodigoErroCore = keyof typeof catalogoErrosCore

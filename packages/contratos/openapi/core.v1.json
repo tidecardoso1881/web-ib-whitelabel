@@ -12032,6 +12032,2528 @@
           }
         }
       }
+    },
+    "/core/v1/contas/{conta}/pix/chaves": {
+      "get": {
+        "operationId": "pix.chaves.listar",
+        "summary": "Chaves Pix da conta: as vivas e as que saíram nos últimos 30 dias.",
+        "tags": ["clientes"],
+        "security": [
+          {
+            "tokenServico": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "conta",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 150
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Parceiro"
+          },
+          {
+            "$ref": "#/components/parameters/AtorOpcional"
+          },
+          {
+            "$ref": "#/components/parameters/Canal"
+          },
+          {
+            "$ref": "#/components/parameters/Requisicao"
+          },
+          {
+            "$ref": "#/components/parameters/IpOrigem"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Chaves Pix da conta: as vivas e as que saíram nos últimos 30 dias.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 150
+                      },
+                      "tipo": {
+                        "type": "string",
+                        "enum": ["cnpj", "email", "celular", "aleatoria"]
+                      },
+                      "valor": {
+                        "type": "string"
+                      },
+                      "situacao": {
+                        "type": "string",
+                        "enum": [
+                          "aguardando_posse",
+                          "registrando",
+                          "ativa",
+                          "excluida",
+                          "expirada",
+                          "recusada"
+                        ]
+                      },
+                      "motivoSituacao": {
+                        "type": ["string", "null"]
+                      },
+                      "criadaEm": {
+                        "type": "string",
+                        "format": "date-time",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                      },
+                      "posse": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "expiraEm": {
+                                "type": "string",
+                                "format": "date-time",
+                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                              },
+                              "tentativasRestantes": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              }
+                            },
+                            "required": ["expiraEm", "tentativasRestantes"],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "tipo",
+                      "valor",
+                      "situacao",
+                      "motivoSituacao",
+                      "criadaEm",
+                      "posse"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "entrada_invalida: Confira os dados enviados.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["entrada_invalida"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "nao_autenticado: Acesso não autorizado.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["nao_autenticado"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "produto_indisponivel: Este serviço não está disponível.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["produto_indisponivel"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "conta_inexistente: Conta não encontrada. parceiro_indisponivel: Serviço indisponível.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["conta_inexistente", "parceiro_indisponivel"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "erro_interno: Falha ao acessar as contas.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["erro_interno"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "pix.chaves.cadastrar",
+        "summary": "Cadastra uma chave da conta. Celular e e-mail ficam aguardando a posse; as demais seguem para o DICT.",
+        "tags": ["clientes"],
+        "security": [
+          {
+            "tokenServico": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "conta",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 150
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Parceiro"
+          },
+          {
+            "$ref": "#/components/parameters/AtorObrigatorio"
+          },
+          {
+            "$ref": "#/components/parameters/ChaveObrigatoria"
+          },
+          {
+            "$ref": "#/components/parameters/Canal"
+          },
+          {
+            "$ref": "#/components/parameters/Requisicao"
+          },
+          {
+            "$ref": "#/components/parameters/IpOrigem"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "tipo": {
+                    "type": "string",
+                    "enum": ["cnpj", "email", "celular", "aleatoria"]
+                  },
+                  "valor": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 77
+                  }
+                },
+                "required": ["tipo"],
+                "additionalProperties": false,
+                "description": "`valor` é obrigatório, salvo na chave aleatória."
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Cadastra uma chave da conta. Celular e e-mail ficam aguardando a posse; as demais seguem para o DICT.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              },
+              "Idempotent-Replayed": {
+                "$ref": "#/components/headers/Repeticao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 150
+                    },
+                    "tipo": {
+                      "type": "string",
+                      "enum": ["cnpj", "email", "celular", "aleatoria"]
+                    },
+                    "valor": {
+                      "type": "string"
+                    },
+                    "situacao": {
+                      "type": "string",
+                      "enum": [
+                        "aguardando_posse",
+                        "registrando",
+                        "ativa",
+                        "excluida",
+                        "expirada",
+                        "recusada"
+                      ]
+                    },
+                    "motivoSituacao": {
+                      "type": ["string", "null"]
+                    },
+                    "criadaEm": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                    },
+                    "posse": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "expiraEm": {
+                              "type": "string",
+                              "format": "date-time",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                            },
+                            "tentativasRestantes": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "required": ["expiraEm", "tentativasRestantes"],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "tipo",
+                    "valor",
+                    "situacao",
+                    "motivoSituacao",
+                    "criadaEm",
+                    "posse"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "entrada_invalida: Confira os dados enviados. idempotencia_ausente: Falta a chave de idempotência.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["entrada_invalida", "idempotencia_ausente"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "nao_autenticado: Acesso não autorizado.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["nao_autenticado"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "produto_indisponivel: Este serviço não está disponível.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["produto_indisponivel"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "conta_inexistente: Conta não encontrada. parceiro_indisponivel: Serviço indisponível.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["conta_inexistente", "parceiro_indisponivel"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "chave_em_uso: Chave já usada em outra operação. chave_ja_na_conta: Esta chave já está cadastrada na sua conta. chave_em_outra_conta: Esta chave está cadastrada em outra conta. Você pode pedir a portabilidade ou a reivindicação.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["chave_em_uso", "chave_ja_na_conta", "chave_em_outra_conta"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "conta_indisponivel: Conta indisponível para movimentação. chave_invalida: Chave Pix inválida. documento_da_chave: O CPF/CNPJ da chave precisa ser o do titular da conta. limite_de_chaves: Você atingiu o limite de chaves desta conta. fora_do_horario_chave: Este pedido funciona das 8h às 20h. Tente de novo nesse horário.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": [
+                            "conta_indisponivel",
+                            "chave_invalida",
+                            "documento_da_chave",
+                            "limite_de_chaves",
+                            "fora_do_horario_chave"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "erro_interno: Falha ao acessar as contas.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["erro_interno"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "tente_novamente: Serviço ocupado. Tente de novo em instantes.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/TenteDepois"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["tente_novamente"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/core/v1/contas/{conta}/pix/chaves/{id}/posse": {
+      "post": {
+        "operationId": "pix.chaves.posse",
+        "summary": "Confirma a posse de uma chave de celular ou e-mail com o código recebido.",
+        "tags": ["clientes"],
+        "security": [
+          {
+            "tokenServico": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "conta",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 150
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 150
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Parceiro"
+          },
+          {
+            "$ref": "#/components/parameters/AtorObrigatorio"
+          },
+          {
+            "$ref": "#/components/parameters/ChaveObrigatoria"
+          },
+          {
+            "$ref": "#/components/parameters/Canal"
+          },
+          {
+            "$ref": "#/components/parameters/Requisicao"
+          },
+          {
+            "$ref": "#/components/parameters/IpOrigem"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "codigo": {
+                    "type": "string",
+                    "pattern": "^\\d{6}$"
+                  }
+                },
+                "required": ["codigo"],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Confirma a posse de uma chave de celular ou e-mail com o código recebido.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              },
+              "Idempotent-Replayed": {
+                "$ref": "#/components/headers/Repeticao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 150
+                    },
+                    "tipo": {
+                      "type": "string",
+                      "enum": ["cnpj", "email", "celular", "aleatoria"]
+                    },
+                    "valor": {
+                      "type": "string"
+                    },
+                    "situacao": {
+                      "type": "string",
+                      "enum": [
+                        "aguardando_posse",
+                        "registrando",
+                        "ativa",
+                        "excluida",
+                        "expirada",
+                        "recusada"
+                      ]
+                    },
+                    "motivoSituacao": {
+                      "type": ["string", "null"]
+                    },
+                    "criadaEm": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                    },
+                    "posse": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "expiraEm": {
+                              "type": "string",
+                              "format": "date-time",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                            },
+                            "tentativasRestantes": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "required": ["expiraEm", "tentativasRestantes"],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "tipo",
+                    "valor",
+                    "situacao",
+                    "motivoSituacao",
+                    "criadaEm",
+                    "posse"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "entrada_invalida: Confira os dados enviados. idempotencia_ausente: Falta a chave de idempotência.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["entrada_invalida", "idempotencia_ausente"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "nao_autenticado: Acesso não autorizado.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["nao_autenticado"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "produto_indisponivel: Este serviço não está disponível.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["produto_indisponivel"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "conta_inexistente: Conta não encontrada. parceiro_indisponivel: Serviço indisponível. chave_inexistente: Chave Pix não encontrada.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": [
+                            "conta_inexistente",
+                            "parceiro_indisponivel",
+                            "chave_inexistente"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "chave_em_uso: Chave já usada em outra operação. chave_sem_posse_pendente: Esta chave não espera código.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["chave_em_uso", "chave_sem_posse_pendente"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "codigo_posse_invalido: Código inválido ou expirado. Peça um novo. posse_bloqueada: Código inválido ou expirado. Peça um novo.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["codigo_posse_invalido", "posse_bloqueada"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "erro_interno: Falha ao acessar as contas.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["erro_interno"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "tente_novamente: Serviço ocupado. Tente de novo em instantes.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/TenteDepois"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["tente_novamente"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/core/v1/contas/{conta}/pix/chaves/{id}/posse/reenvio": {
+      "post": {
+        "operationId": "pix.chaves.posse.reenviar",
+        "summary": "Pede um código de posse novo. No máximo um por minuto.",
+        "tags": ["clientes"],
+        "security": [
+          {
+            "tokenServico": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "conta",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 150
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 150
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Parceiro"
+          },
+          {
+            "$ref": "#/components/parameters/AtorObrigatorio"
+          },
+          {
+            "$ref": "#/components/parameters/ChaveObrigatoria"
+          },
+          {
+            "$ref": "#/components/parameters/Canal"
+          },
+          {
+            "$ref": "#/components/parameters/Requisicao"
+          },
+          {
+            "$ref": "#/components/parameters/IpOrigem"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Pede um código de posse novo. No máximo um por minuto.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              },
+              "Idempotent-Replayed": {
+                "$ref": "#/components/headers/Repeticao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "expiraEm": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                    }
+                  },
+                  "required": ["expiraEm"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "entrada_invalida: Confira os dados enviados. idempotencia_ausente: Falta a chave de idempotência.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["entrada_invalida", "idempotencia_ausente"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "nao_autenticado: Acesso não autorizado.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["nao_autenticado"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "produto_indisponivel: Este serviço não está disponível.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["produto_indisponivel"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "conta_inexistente: Conta não encontrada. parceiro_indisponivel: Serviço indisponível. chave_inexistente: Chave Pix não encontrada.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": [
+                            "conta_inexistente",
+                            "parceiro_indisponivel",
+                            "chave_inexistente"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "chave_em_uso: Chave já usada em outra operação. chave_sem_posse_pendente: Esta chave não espera código.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["chave_em_uso", "chave_sem_posse_pendente"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "muitas_consultas: Muitas consultas seguidas. Aguarde um minuto.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["muitas_consultas"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "erro_interno: Falha ao acessar as contas.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["erro_interno"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "tente_novamente: Serviço ocupado. Tente de novo em instantes.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/TenteDepois"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["tente_novamente"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/core/v1/contas/{conta}/pix/chaves/{id}/exclusao": {
+      "post": {
+        "operationId": "pix.chaves.excluir",
+        "summary": "Exclui uma chave da conta. A chave não é apagada: passa a `excluida`.",
+        "tags": ["clientes"],
+        "security": [
+          {
+            "tokenServico": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "conta",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 150
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 150
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Parceiro"
+          },
+          {
+            "$ref": "#/components/parameters/AtorObrigatorio"
+          },
+          {
+            "$ref": "#/components/parameters/ChaveObrigatoria"
+          },
+          {
+            "$ref": "#/components/parameters/Canal"
+          },
+          {
+            "$ref": "#/components/parameters/Requisicao"
+          },
+          {
+            "$ref": "#/components/parameters/IpOrigem"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Exclui uma chave da conta. A chave não é apagada: passa a `excluida`.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              },
+              "Idempotent-Replayed": {
+                "$ref": "#/components/headers/Repeticao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 150
+                    }
+                  },
+                  "required": ["id"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "entrada_invalida: Confira os dados enviados. idempotencia_ausente: Falta a chave de idempotência.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["entrada_invalida", "idempotencia_ausente"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "nao_autenticado: Acesso não autorizado.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["nao_autenticado"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "produto_indisponivel: Este serviço não está disponível.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["produto_indisponivel"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "conta_inexistente: Conta não encontrada. parceiro_indisponivel: Serviço indisponível. chave_inexistente: Chave Pix não encontrada.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": [
+                            "conta_inexistente",
+                            "parceiro_indisponivel",
+                            "chave_inexistente"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "chave_em_uso: Chave já usada em outra operação.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["chave_em_uso"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "fora_do_horario_chave: Este pedido funciona das 8h às 20h. Tente de novo nesse horário.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["fora_do_horario_chave"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "erro_interno: Falha ao acessar as contas.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["erro_interno"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "tente_novamente: Serviço ocupado. Tente de novo em instantes.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/TenteDepois"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["tente_novamente"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/core/v1/contas/{conta}/pix/consultas": {
+      "post": {
+        "operationId": "pix.consultas.criar",
+        "summary": "Consulta uma chave ou lê um BR Code antes de pagar. A consulta fica gravada e vale por pouco tempo.",
+        "tags": ["clientes"],
+        "security": [
+          {
+            "tokenServico": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "conta",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 150
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Parceiro"
+          },
+          {
+            "$ref": "#/components/parameters/AtorObrigatorio"
+          },
+          {
+            "$ref": "#/components/parameters/ChaveObrigatoria"
+          },
+          {
+            "$ref": "#/components/parameters/Canal"
+          },
+          {
+            "$ref": "#/components/parameters/Requisicao"
+          },
+          {
+            "$ref": "#/components/parameters/IpOrigem"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "via": {
+                        "type": "string",
+                        "const": "chave"
+                      },
+                      "chave": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 77
+                      }
+                    },
+                    "required": ["via", "chave"],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "via": {
+                        "type": "string",
+                        "const": "codigo"
+                      },
+                      "payload": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 512
+                      }
+                    },
+                    "required": ["via", "payload"],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Consulta uma chave ou lê um BR Code antes de pagar. A consulta fica gravada e vale por pouco tempo.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              },
+              "Idempotent-Replayed": {
+                "$ref": "#/components/headers/Repeticao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 150
+                    },
+                    "expiraEm": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                    },
+                    "destino": {
+                      "type": "object",
+                      "properties": {
+                        "ispb": {
+                          "type": "string",
+                          "pattern": "^\\d{8}$"
+                        },
+                        "instituicao": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500
+                        },
+                        "agencia": {
+                          "type": "string"
+                        },
+                        "numero": {
+                          "type": "string"
+                        },
+                        "tipoConta": {
+                          "type": "string",
+                          "enum": ["corrente", "poupanca", "pagamento"]
+                        },
+                        "nome": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500
+                        },
+                        "documento": {
+                          "type": "string"
+                        },
+                        "pessoa": {
+                          "type": "string",
+                          "enum": ["pf", "pj"]
+                        },
+                        "chave": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "tipo": {
+                                  "type": "string",
+                                  "enum": ["cpf", "cnpj", "email", "celular", "aleatoria"]
+                                },
+                                "valor": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": ["tipo", "valor"],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "ispb",
+                        "instituicao",
+                        "agencia",
+                        "numero",
+                        "tipoConta",
+                        "nome",
+                        "documento",
+                        "pessoa",
+                        "chave"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "codigo": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "tipo": {
+                              "type": "string",
+                              "enum": ["estatico", "dinamico"]
+                            },
+                            "txid": {
+                              "type": ["string", "null"]
+                            },
+                            "valorCentavos": {
+                              "anyOf": [
+                                {
+                                  "type": "integer",
+                                  "exclusiveMinimum": 0,
+                                  "maximum": 9007199254740991
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "valorAlteravel": {
+                              "type": "boolean"
+                            },
+                            "vencimento": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "format": "date",
+                                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "descricao": {
+                              "type": ["string", "null"]
+                            }
+                          },
+                          "required": [
+                            "tipo",
+                            "txid",
+                            "valorCentavos",
+                            "valorAlteravel",
+                            "vencimento",
+                            "descricao"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "tarifaPrevistaCentavos": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": ["id", "expiraEm", "destino", "codigo", "tarifaPrevistaCentavos"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "entrada_invalida: Confira os dados enviados. idempotencia_ausente: Falta a chave de idempotência.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["entrada_invalida", "idempotencia_ausente"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "nao_autenticado: Acesso não autorizado.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["nao_autenticado"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "produto_indisponivel: Este serviço não está disponível.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["produto_indisponivel"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "conta_inexistente: Conta não encontrada. parceiro_indisponivel: Serviço indisponível. chave_inexistente: Chave Pix não encontrada.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": [
+                            "conta_inexistente",
+                            "parceiro_indisponivel",
+                            "chave_inexistente"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "chave_em_uso: Chave já usada em outra operação. cobranca_paga: Esta cobrança já foi paga. cobranca_indisponivel: Esta cobrança não está mais disponível.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["chave_em_uso", "cobranca_paga", "cobranca_indisponivel"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "codigo_pix_invalido: Código Pix inválido. modalidade_nao_aceita: Este tipo de Pix não é aceito aqui.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["codigo_pix_invalido", "modalidade_nao_aceita"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "muitas_consultas: Muitas consultas seguidas. Aguarde um minuto.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["muitas_consultas"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "erro_interno: Falha ao acessar as contas.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["erro_interno"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "tente_novamente: Serviço ocupado. Tente de novo em instantes. dict_indisponivel: Não foi possível consultar a chave agora. Tente de novo em instantes.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/TenteDepois"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["tente_novamente", "dict_indisponivel"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/core/v1/admin/sim/dict/chaves": {
+      "post": {
+        "operationId": "admin.sim.dict.chaves.salvar",
+        "summary": "Cria ou muda a chave de um banco fictício no DICT simulado e o comportamento do SPI simulado. Só fora de produção.",
+        "tags": ["retaguarda"],
+        "security": [
+          {
+            "tokenRetaguarda": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Parceiro"
+          },
+          {
+            "$ref": "#/components/parameters/AtorObrigatorio"
+          },
+          {
+            "$ref": "#/components/parameters/ChaveObrigatoria"
+          },
+          {
+            "$ref": "#/components/parameters/Motivo"
+          },
+          {
+            "$ref": "#/components/parameters/Canal"
+          },
+          {
+            "$ref": "#/components/parameters/Requisicao"
+          },
+          {
+            "$ref": "#/components/parameters/IpOrigem"
+          }
+        ],
+        "x-somente-demo": true,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "valor": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 77
+                  },
+                  "tipo": {
+                    "type": "string",
+                    "enum": ["cpf", "cnpj", "email", "celular", "aleatoria"]
+                  },
+                  "ispb": {
+                    "type": "string",
+                    "pattern": "^\\d{8}$"
+                  },
+                  "instituicao": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  },
+                  "agencia": {
+                    "type": "string",
+                    "pattern": "^\\d{1,4}$"
+                  },
+                  "numero": {
+                    "type": "string",
+                    "pattern": "^\\d{1,20}$"
+                  },
+                  "tipoConta": {
+                    "type": "string",
+                    "enum": ["corrente", "poupanca", "pagamento"]
+                  },
+                  "nome": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  },
+                  "documento": {
+                    "type": "string",
+                    "pattern": "^(?:\\d{11}|\\d{14})$"
+                  },
+                  "comportamento": {
+                    "default": "aceita",
+                    "type": "string",
+                    "enum": ["aceita", "rejeita", "sem_resposta", "lenta"]
+                  },
+                  "motivoRejeicao": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 10
+                  },
+                  "ativa": {
+                    "default": true,
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "valor",
+                  "tipo",
+                  "ispb",
+                  "instituicao",
+                  "agencia",
+                  "numero",
+                  "tipoConta",
+                  "nome",
+                  "documento",
+                  "comportamento",
+                  "ativa"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Cria ou muda a chave de um banco fictício no DICT simulado e o comportamento do SPI simulado. Só fora de produção.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              },
+              "Idempotent-Replayed": {
+                "$ref": "#/components/headers/Repeticao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "valor": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 77
+                    },
+                    "tipo": {
+                      "type": "string",
+                      "enum": ["cpf", "cnpj", "email", "celular", "aleatoria"]
+                    },
+                    "ispb": {
+                      "type": "string",
+                      "pattern": "^\\d{8}$"
+                    },
+                    "instituicao": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 500
+                    },
+                    "agencia": {
+                      "type": "string",
+                      "pattern": "^\\d{1,4}$"
+                    },
+                    "numero": {
+                      "type": "string",
+                      "pattern": "^\\d{1,20}$"
+                    },
+                    "tipoConta": {
+                      "type": "string",
+                      "enum": ["corrente", "poupanca", "pagamento"]
+                    },
+                    "nome": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 500
+                    },
+                    "documento": {
+                      "type": "string",
+                      "pattern": "^(?:\\d{11}|\\d{14})$"
+                    },
+                    "comportamento": {
+                      "type": "string",
+                      "enum": ["aceita", "rejeita", "sem_resposta", "lenta"]
+                    },
+                    "motivoRejeicao": {
+                      "type": ["string", "null"]
+                    },
+                    "ativa": {
+                      "type": "boolean"
+                    },
+                    "atualizadaEm": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                    }
+                  },
+                  "required": [
+                    "valor",
+                    "tipo",
+                    "ispb",
+                    "instituicao",
+                    "agencia",
+                    "numero",
+                    "tipoConta",
+                    "nome",
+                    "documento",
+                    "comportamento",
+                    "motivoRejeicao",
+                    "ativa",
+                    "atualizadaEm"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "entrada_invalida: Confira os dados enviados. idempotencia_ausente: Falta a chave de idempotência.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["entrada_invalida", "idempotencia_ausente"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "nao_autenticado: Acesso não autorizado.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["nao_autenticado"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "nao_encontrado: Recurso não encontrado.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["nao_encontrado"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "chave_em_uso: Chave já usada em outra operação.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["chave_em_uso"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "erro_interno: Falha ao acessar as contas.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["erro_interno"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "tente_novamente: Serviço ocupado. Tente de novo em instantes.",
+            "headers": {
+              "X-Requisicao": {
+                "$ref": "#/components/headers/Requisicao"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/TenteDepois"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErroCore"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "erro": {
+                          "enum": ["tente_novamente"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -13839,6 +16361,106 @@
             },
             "required": ["diasParaProtesto", "baseJurosDias"],
             "additionalProperties": false
+          },
+          "pix": {
+            "type": "object",
+            "properties": {
+              "ispb": {
+                "type": "string",
+                "pattern": "^\\d{8}$"
+              },
+              "nomeInstituicao": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              },
+              "maxChavesPorConta": {
+                "default": 20,
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "chaves": {
+                "type": "object",
+                "properties": {
+                  "horario": {
+                    "default": {
+                      "inicio": "08:00",
+                      "fim": "20:00"
+                    },
+                    "type": "object",
+                    "properties": {
+                      "inicio": {
+                        "type": "string",
+                        "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$"
+                      },
+                      "fim": {
+                        "type": "string",
+                        "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$"
+                      }
+                    },
+                    "required": ["inicio", "fim"],
+                    "additionalProperties": false,
+                    "description": "Horário de Brasília dos pedidos de chave; `inicio` antes de `fim` (RN-PIX-18)."
+                  }
+                },
+                "required": ["horario"],
+                "additionalProperties": false
+              },
+              "posse": {
+                "type": "object",
+                "properties": {
+                  "validadeMinutos": {
+                    "default": 10,
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "tentativas": {
+                    "default": 3,
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": ["validadeMinutos", "tentativas"],
+                "additionalProperties": false
+              },
+              "consultas": {
+                "type": "object",
+                "properties": {
+                  "porMinuto": {
+                    "default": 30,
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "porDia": {
+                    "default": 500,
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": ["porMinuto", "porDia"],
+                "additionalProperties": false
+              },
+              "consultaValidadeMinutos": {
+                "default": 15,
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "ispb",
+              "maxChavesPorConta",
+              "chaves",
+              "posse",
+              "consultas",
+              "consultaValidadeMinutos"
+            ],
+            "additionalProperties": false
           }
         },
         "required": ["fuso", "banco", "canais", "produtos", "limites", "cobranca"],
@@ -14356,7 +16978,13 @@
               "cedente_inexistente",
               "pagador_inexistente",
               "grupo_inexistente",
+              "chave_inexistente",
               "chave_em_uso",
+              "chave_ja_na_conta",
+              "chave_em_outra_conta",
+              "chave_sem_posse_pendente",
+              "cobranca_paga",
+              "cobranca_indisponivel",
               "grupo_existente",
               "codigo_cedente_em_uso",
               "ja_estornada",
@@ -14375,9 +17003,18 @@
               "cedente_inativo",
               "serie_invalida",
               "nosso_numero_esgotado",
+              "chave_invalida",
+              "documento_da_chave",
+              "limite_de_chaves",
+              "codigo_posse_invalido",
+              "posse_bloqueada",
+              "fora_do_horario_chave",
+              "codigo_pix_invalido",
+              "modalidade_nao_aceita",
               "muitas_consultas",
               "erro_interno",
-              "tente_novamente"
+              "tente_novamente",
+              "dict_indisponivel"
             ]
           },
           "mensagem": {

@@ -87,7 +87,11 @@ describe('erros (seção 7)', () => {
     // + 10 do item COB-K1 (SDD-07 7): cedente_inexistente, pagador_inexistente, grupo_inexistente,
     // grupo_existente, codigo_cedente_em_uso, vencimento_invalido, desconto_invalido,
     // cedente_inativo, serie_invalida e nosso_numero_esgotado.
-    expect(codigoErroCoreSchema.options).toHaveLength(38)
+    // + 15 do item PX-K0 (SDD-05 7): chave_inexistente, chave_ja_na_conta, chave_em_outra_conta,
+    // chave_sem_posse_pendente, cobranca_paga, cobranca_indisponivel, chave_invalida,
+    // documento_da_chave, limite_de_chaves, codigo_posse_invalido, posse_bloqueada,
+    // fora_do_horario_chave, codigo_pix_invalido, modalidade_nao_aceita e dict_indisponivel.
+    expect(codigoErroCoreSchema.options).toHaveLength(53)
     for (const { status } of Object.values(catalogoErrosCore)) {
       expect(statusErroCoreSchema.safeParse(status).success).toBe(true)
       expect(status).toBeGreaterThanOrEqual(400)
@@ -188,6 +192,59 @@ describe('configuração do parceiro (seção 8)', () => {
         false,
       )
   })
+  it('bloco pix é opcional: configuração antiga continua válida e sem o bloco (PX-K0)', () => {
+    const lida = configuracaoParceiroSchema.parse({
+      ...configuracao,
+      produtos: ['extrato', 'pix'],
+    })
+    expect(lida.pix).toBeUndefined()
+    expect('pix' in lida).toBe(false)
+  })
+  it('bloco pix: só o ispb é obrigatório e o resto ganha os padrões do SDD-05 3.16', () => {
+    const lida = configuracaoParceiroSchema.parse({ ...configuracao, pix: { ispb: '99000001' } })
+    expect(lida.pix).toEqual({
+      ispb: '99000001',
+      maxChavesPorConta: 20,
+      chaves: { horario: { inicio: '08:00', fim: '20:00' } },
+      posse: { validadeMinutos: 10, tentativas: 3 },
+      consultas: { porMinuto: 30, porDia: 500 },
+      consultaValidadeMinutos: 15,
+    })
+    const completa = {
+      ispb: '99000002',
+      nomeInstituicao: 'Banco Fictício',
+      maxChavesPorConta: 5,
+      chaves: { horario: { inicio: '09:00', fim: '18:30' } },
+      posse: { validadeMinutos: 5, tentativas: 2 },
+      consultas: { porMinuto: 10, porDia: 100 },
+      consultaValidadeMinutos: 5,
+    }
+    expect(configuracaoParceiroSchema.parse({ ...configuracao, pix: completa }).pix).toEqual(
+      completa,
+    )
+  })
+  it('bloco pix recusa ispb fora do formato, horário ao contrário e campo inventado', () => {
+    const invalidas = [
+      {},
+      { ispb: '1234567' },
+      { ispb: '123456789' },
+      { ispb: 'abcdefgh' },
+      { ispb: '99000001', maxChavesPorConta: 0 },
+      { ispb: '99000001', maxChavesPorConta: 2.5 },
+      { ispb: '99000001', chaves: { horario: { inicio: '20:00', fim: '08:00' } } },
+      { ispb: '99000001', chaves: { horario: { inicio: '8:00', fim: '20:00' } } },
+      { ispb: '99000001', chaves: { horario: { inicio: '08:00', fim: '24:00' } } },
+      { ispb: '99000001', posse: { tentativas: 0 } },
+      { ispb: '99000001', consultas: { porMinuto: -1 } },
+      { ispb: '99000001', consultaValidadeMinutos: 0 },
+      { ispb: '99000001', inventado: true },
+    ]
+    for (const pix of invalidas)
+      expect(
+        configuracaoParceiroSchema.safeParse({ ...configuracao, pix }).success,
+        `${JSON.stringify(pix)}`,
+      ).toBe(false)
+  })
   it('nova versão traz a trava otimista e o motivo', () => {
     const nova = { versaoAtual: 0, dados: configuracao, motivo: 'Cadastro inicial' }
     expect(novaConfiguracaoParceiroSchema.safeParse(nova).success).toBe(true)
@@ -277,7 +334,8 @@ describe('registro de rotas da v1 (4.2)', () => {
     // 14 da tabela 4.2 + 3 de saldo e extrato (item C-0) + 9 da jornada PJ (core-empresa.ts)
     // + 7 da TEF (item T-0a, core-transferencias.ts).
     // + 13 da cobrança, onda 1 (item COB-K1, core-cobranca.ts).
-    expect(rotasCoreV1).toHaveLength(46)
+    // + 7 de chaves, consulta e simulação do DICT do Pix (item PX-K0, core-pix.ts).
+    expect(rotasCoreV1).toHaveLength(53)
     for (const rota of rotasCoreV1) expect(rota.caminho.startsWith('/core/v1/')).toBe(true)
   })
   it('ids e pares método + caminho são únicos', () => {

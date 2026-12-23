@@ -8,6 +8,7 @@
     "./ajuda": "./src/ajuda.ts",
     "./aprovacoes": "./src/aprovacoes.ts",
     "./bancos": "./src/bancos.ts",
+    "./brcode": "./src/brcode.ts",
     "./cartoes": "./src/cartoes.ts",
     "./chavePix": "./src/chavePix.ts",
     "./cobranca": "./src/cobranca.ts",
