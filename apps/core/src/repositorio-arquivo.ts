@@ -189,7 +189,11 @@ export function repositorioLocal(
           // Erro de negócio com chave: guarda a recusa depois de desfazer tudo (6.2).
           if (!(erro instanceof ErroCore) || !chave || ![409, 422].includes(erro.status)) throw erro
           const limpo = await ler()
-          const corpo = { erro: erro.erro, mensagem: erro.message }
+          const corpo = {
+            erro: erro.erro,
+            mensagem: erro.message,
+            ...(erro.detalhes && { detalhes: erro.detalhes }),
+          }
           limpo.idempotencia.push({
             parceiro,
             escopo: rota,

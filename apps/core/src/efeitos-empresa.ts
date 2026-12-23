@@ -205,8 +205,11 @@ function exigirEmpresaApta(empresa: Empresa) {
       faltam.map((campo) => ({ campo, problema: 'não informado' })),
     )
   if (empresa.validacao !== 'validada' || !empresa.validadoPor || !empresa.validadoEm)
-    throw new ErroCore('sem_permissao')
+    throw new ErroCore('ativacao_pendente', [PENDENCIA_EMPRESA])
 }
+
+const PENDENCIA_EMPRESA = { campo: 'empresa', problema: 'validação pendente' }
+const PENDENCIA_MASTER = { campo: 'master', problema: 'vínculo pendente' }
 
 /** Pedido de outro parceiro é "não encontrado", como a empresa (R-11). */
 function buscarPedido(pedidos: readonly PedidoAbertura[], parceiro: string, id: string) {
@@ -382,12 +385,15 @@ export function efeitoLiberarConta(
   const pedido = pedidoDaConta(estado, parceiro, conta.id)
   if (pedido.situacao === 'liberado') return { corpo: visaoDoPedido(estado, pedido) }
   const empresa = buscarEmpresa(estado.empresas, parceiro, pedido.empresa)
-  if (empresa.validacao !== 'validada') throw new ErroCore('sem_permissao')
   const master = estado.vinculosMaster.find(
     (item) =>
       item.conta === conta.id && PODERES_MASTER.every((poder) => item.poderes.includes(poder)),
   )
-  if (!master) throw new ErroCore('sem_permissao')
+  const pendencias = [
+    ...(empresa.validacao !== 'validada' ? [PENDENCIA_EMPRESA] : []),
+    ...(master ? [] : [PENDENCIA_MASTER]),
+  ]
+  if (!master || pendencias.length) throw new ErroCore('ativacao_pendente', pendencias)
   conta.situacao = 'ativa'
   pedido.situacao = 'liberado'
   pedido.liberadoPor = contexto.ator
