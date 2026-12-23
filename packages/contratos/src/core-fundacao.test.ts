@@ -84,7 +84,10 @@ describe('erros (seção 7)', () => {
   it('o catálogo tem os 21 códigos da 7.2, mais os 2 do C-0 e os 5 do T-0a, e status só de erro', () => {
     // 21 da 7.2 + lancamento_inexistente e ativacao_pendente (item C-0 de Contas) + destino_inexistente,
     // transferencia_inexistente, nao_cancelavel, destino_invalido e muitas_consultas (item T-0a, SDD-04 7).
-    expect(codigoErroCoreSchema.options).toHaveLength(28)
+    // + 10 do item COB-K1 (SDD-07 7): cedente_inexistente, pagador_inexistente, grupo_inexistente,
+    // grupo_existente, codigo_cedente_em_uso, vencimento_invalido, desconto_invalido,
+    // cedente_inativo, serie_invalida e nosso_numero_esgotado.
+    expect(codigoErroCoreSchema.options).toHaveLength(38)
     for (const { status } of Object.values(catalogoErrosCore)) {
       expect(statusErroCoreSchema.safeParse(status).success).toBe(true)
       expect(status).toBeGreaterThanOrEqual(400)
@@ -155,6 +158,35 @@ describe('configuração do parceiro (seção 8)', () => {
     ]
     for (const dados of invalidas)
       expect(configuracaoParceiroSchema.safeParse(dados).success).toBe(false)
+  })
+  it('bloco cobranca: configuração antiga continua válida e ganha os padrões (COB-K1)', () => {
+    const lida = configuracaoParceiroSchema.parse(configuracao)
+    expect(lida.cobranca).toEqual({ diasParaProtesto: 5, baseJurosDias: 30 })
+    const completa = {
+      ...configuracao,
+      cobranca: {
+        diasParaProtesto: 10,
+        valorMaximoBoletoCentavos: 500_000,
+        hostLinks: 'pagar.demo',
+      },
+    }
+    expect(configuracaoParceiroSchema.parse(completa).cobranca).toMatchObject({
+      diasParaProtesto: 10,
+      baseJurosDias: 30,
+      valorMaximoBoletoCentavos: 500_000,
+    })
+    const invalidas = [
+      { diasParaProtesto: 0 },
+      { diasParaProtesto: 61 },
+      { baseJurosDias: 360 },
+      { valorMaximoBoletoCentavos: 99 },
+      { valorMaximoBoletoCentavos: 10.5 },
+      { inventado: true },
+    ]
+    for (const cobranca of invalidas)
+      expect(configuracaoParceiroSchema.safeParse({ ...configuracao, cobranca }).success).toBe(
+        false,
+      )
   })
   it('nova versão traz a trava otimista e o motivo', () => {
     const nova = { versaoAtual: 0, dados: configuracao, motivo: 'Cadastro inicial' }
@@ -244,7 +276,8 @@ describe('registro de rotas da v1 (4.2)', () => {
   it('tem uma rota por linha da tabela 4.2, todas em /core/v1', () => {
     // 14 da tabela 4.2 + 3 de saldo e extrato (item C-0) + 9 da jornada PJ (core-empresa.ts)
     // + 7 da TEF (item T-0a, core-transferencias.ts).
-    expect(rotasCoreV1).toHaveLength(33)
+    // + 13 da cobrança, onda 1 (item COB-K1, core-cobranca.ts).
+    expect(rotasCoreV1).toHaveLength(46)
     for (const rota of rotasCoreV1) expect(rota.caminho.startsWith('/core/v1/')).toBe(true)
   })
   it('ids e pares método + caminho são únicos', () => {

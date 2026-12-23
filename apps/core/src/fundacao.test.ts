@@ -151,6 +151,66 @@ const rotasTefPendentes = [
   'admin.agendados.executar',
 ] as const
 
+/** Cobrança da onda 1 (COB-K1). Dados fictícios. */
+const pagadorCobranca = {
+  nome: 'Comercial Horizonte',
+  documento: '52998224725',
+  email: 'financeiro@horizonte.example',
+  cep: '01310-100',
+  endereco: 'Rua das Palmeiras, 100',
+}
+const encargosCobranca = { jurosPbMes: 100, multaPb: 200, descontoPb: 0 }
+const emitirCobranca = {
+  tipo: 'simples',
+  pagador: { tipo: 'cadastrado', id: 'p-1' },
+  boletos: [
+    {
+      cedenteId: 'ced-1',
+      valorCentavos: 15_000,
+      vencimento: '2027-01-30',
+      descricao: 'Mensalidade',
+      encargos: encargosCobranca,
+    },
+  ],
+}
+const salvarPagadorCobranca = { dados: { ...pagadorCobranca, telefone: '(11) 91234-5678' } }
+/**
+ * Rotas da cobrança que o servidor só reconhece, sem efeito (cai no `404 nao_encontrado` final,
+ * sem `case`), até o COB-BASE e as frentes C, D e E. O COB-BASE troca isto pelo desvio real.
+ */
+const chamadasCobrancaPendentes = {
+  'cobranca.cedentes': (core: Core) => core.ler('/contas/atlas/cobranca/cedentes'),
+  'cobranca.pagadores.listar': (core: Core) =>
+    core.ler('/contas/atlas/cobranca/pagadores?busca=Horizonte'),
+  'cobranca.pagadores.criar': (core: Core) =>
+    core.escrever('/contas/atlas/cobranca/pagadores', salvarPagadorCobranca),
+  'cobranca.pagadores.atualizar': (core: Core) =>
+    core.escrever('/contas/atlas/cobranca/pagadores/p-1/atualizacao', salvarPagadorCobranca),
+  'cobranca.grupos.listar': (core: Core) => core.ler('/contas/atlas/cobranca/grupos-de-pagadores'),
+  'cobranca.grupos.criar': (core: Core) =>
+    core.escrever('/contas/atlas/cobranca/grupos-de-pagadores', { nome: 'Clientes' }),
+  'cobranca.grupos.adicionar': (core: Core) =>
+    core.escrever('/contas/atlas/cobranca/grupos-de-pagadores/Clientes/pagadores', {
+      ids: ['p-1'],
+    }),
+  'cobranca.boletos.emitir': (core: Core) =>
+    core.escrever('/contas/atlas/cobranca/boletos', emitirCobranca),
+  'cobranca.boletos.listar': (core: Core) =>
+    core.ler('/contas/atlas/cobranca/boletos?status=vencido&pagina=1'),
+  'cobranca.boletos.obter': (core: Core) => core.ler('/contas/atlas/cobranca/boletos/b-1'),
+  'cobranca.resumo': (core: Core) => core.ler('/contas/atlas/cobranca/resumo?periodo=30'),
+  'admin.cobranca.cedentes.criar': (core: Core) =>
+    core.escrever('/admin/contas/atlas/cedentes', {
+      nome: 'Atlas Comércio',
+      documento: '11222333000181',
+      codigoCedente: '123456',
+      motivo: 'Cadastro inicial',
+    }),
+  'admin.cobranca.cedentes.situacao': (core: Core) =>
+    core.escrever('/admin/contas/atlas/cedentes/ced-1/situacao', { situacao: 'inativo' }),
+} as const satisfies Record<string, (core: Core) => Promise<{ status: number; corpo: unknown }>>
+const rotasCobrancaPendentes = Object.keys(chamadasCobrancaPendentes)
+
 /** R-07, R-08: saldo = soma dos lançamentos; versão = quantidade; operação e parceiro somam zero. */
 async function conferirRazao(core: Core) {
   const estado = await core.estado()
@@ -818,6 +878,13 @@ test('T-52 · toda rota do registro responde no formato do seu contrato', async 
   let conta = ''
   const quem = (ator: string) => ({ 'X-Ator': ator })
   const exemplos: Record<IdRotaCore, () => Promise<{ status: number; corpo: unknown }>> = {
+    // Pendentes até o COB-BASE e as frentes C, D e E (COB-K1 só publica o contrato).
+    ...(Object.fromEntries(
+      Object.entries(chamadasCobrancaPendentes).map(([id, chamada]) => [id, () => chamada(core)]),
+    ) as unknown as Record<
+      keyof typeof chamadasCobrancaPendentes,
+      () => Promise<{ status: number; corpo: unknown }>
+    >),
     'contas.obter': () => core.ler('/contas/atlas'),
     'contas.lancamentos': () => core.ler('/contas/atlas/lancamentos?de=2000-01-01'),
     // Pendentes até as frentes A e B entregarem o código (C-0 só publica o contrato).
@@ -922,6 +989,7 @@ test('T-52 · toda rota do registro responde no formato do seu contrato', async 
     'contas.extrato',
     'contas.lancamento',
     ...rotasTefPendentes,
+    ...rotasCobrancaPendentes,
   ])
   for (const rota of rotasCoreV1) {
     if (pendentes.has(rota.id)) continue
@@ -946,6 +1014,24 @@ test('T-0a · as rotas da TEF são reconhecidas e não têm efeito: 404, sem toc
   ]
   expect(chamadas).toHaveLength(rotasTefPendentes.length)
   for (const chamada of chamadas) erro((await chamada()).corpo, 'nao_encontrado')
+  const depois = await core.estado()
+  expect(depois.lancamentos).toEqual(antes.lancamentos)
+  expect(depois.operacoes).toEqual(antes.operacoes)
+  expect(depois.trilha).toEqual(antes.trilha)
+  expect(await core.saldo()).toBe(ATLAS)
+})
+
+test('COB-K1 · as rotas da cobrança da onda 1 são reconhecidas e não têm efeito: 404, sem tocar saldo nem trilha', async () => {
+  const core = await montar()
+  expect(await core.saldo()).toBe(ATLAS) // a leitura cria o arquivo do core
+  const antes = await core.estado()
+  const rotas = rotasCoreV1.filter((rota) => rotasCobrancaPendentes.includes(rota.id))
+  expect(rotas).toHaveLength(13)
+  for (const [id, chamada] of Object.entries(chamadasCobrancaPendentes)) {
+    const r = await chamada(core)
+    expect(r.status, id).toBe(404)
+    erro(r.corpo, 'nao_encontrado')
+  }
   const depois = await core.estado()
   expect(depois.lancamentos).toEqual(antes.lancamentos)
   expect(depois.operacoes).toEqual(antes.operacoes)
@@ -1015,7 +1101,10 @@ test('toda rota que o Core atende está no contrato publicado (e no OpenAPI)', a
   const atendidas = [...fonte.matchAll(/^\s+case '([a-z.]+)':/gm)].map((achado) => achado[1])
   const publicadas = rotasCoreV1.map((rota) => rota.id)
   expect(atendidas.filter((id) => !publicadas.includes(id as never))).toEqual([])
-  expect(publicadas.filter((id) => !atendidas.includes(id))).toEqual([])
+  // As da cobrança só são reconhecidas (sem `case`) até o COB-BASE criar o desvio do roteador.
+  expect(
+    publicadas.filter((id) => !atendidas.includes(id) && !rotasCobrancaPendentes.includes(id)),
+  ).toEqual([])
   const core = await montar()
   const doc = (await core.chamar('GET', '/core/v1/openapi.json')).corpo
   for (const rota of rotasCoreV1)
