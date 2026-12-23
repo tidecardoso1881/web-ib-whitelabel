@@ -10,6 +10,8 @@
 
 **Fora:** tela, UX, BFF, web, mobile, retaguarda visual, crédito, cartões, código, configuração, QA de release. Também **fora desta rodada** (cada um fica no SDD-05, sem história aqui): geração de QR Code de cobrança (estático e dinâmico), pagar `cobv`, MED completo e MED 2.0, Pix Automático, Pix Saque e Troco, Pix por aproximação, lote e CNAB. O envio por QR Code e Copia e Cola aparece só como **leitura do código** (PX-05), porque o envio por chave e o QR resultam na mesma ordem (RN-PIX-30). Ver pergunta 10.
 
+**Ajustes do mapa de aderência (PX-T1, 23/12/2026; `arquitetura/core-mapa-aderencia-pix.md`).** (1) **Escritas sem confirmação nesta fase:** onde as histórias pedem confirmação (senha e token; RN-PX-T2, RN-PX-02.7, PX-06 e critérios `confirmacao_invalida`), as rotas novas **não a exigem** até a T-S1, e não há BFF nem uso real antes dela; a regra de produto continua escrita e volta quando a confirmação existir no Core. (2) **Critérios com Operador** (permissão por papel, `403 sem_permissao`) estão marcados "aguardam permissões detalhadas": nesta fase o ator é o Master vinculado (pelo vínculo, antes do corpo; sem vínculo, `404 conta_inexistente`; D3). (3) **PX-08 f:** sem `X-Motivo` é `400 entrada_invalida`, não `motivo_obrigatorio` (P-12). (4) **PX-09 e:** conforme PP-5 (recomendação, não decisão). **Não alterado:** agendamento e horário noturno (cobertos pelo P200); perguntas em aberto seguem em aberto.
+
 **Sem contrato técnico novo.** Códigos de erro, rotas, tabelas e configurações são **citados** do SDD-05 (proposta do arquiteto, 19/12/2026) e do SDD-04. Nenhum campo, rota ou tabela foi inventado aqui. O que o SDD não diz virou pergunta (seção 10).
 
 **Decisões do Tide já fechadas e não reabertas:** Fluxo B (conta `em_abertura` não movimenta e **não recebe crédito**, decisão 4 de 22/12); agendamento **sem reserva de saldo** (19/12, Ajuste 22, P122); início do horário noturno é **campo do parceiro na retaguarda**, com **20h ou 22h** até o Compliance confirmar outros valores (Tide, 23/12/2026, pergunta 3); Pix agendado **igual à TEF**: até 365 dias e 3 tentativas (6h, 12h, 16h) (Tide, 23/12/2026, pergunta 2); acima do limite **recusa** (a aprovação não aumenta limite); sem número de desempenho agora (decisões da TEF de 22/12, que o Pix herda como padrão, ver conflitos C2 e C4); Pix **não é** Pix Automático (12/12).
@@ -116,7 +118,7 @@ Transversais a todas (valem sem repetir em cada uma): **RN-PX-T1** toda escrita 
 - **f. Dado** o DICT simulado fora do ar, **quando** cadastra uma chave aleatória, **então** `201` com `registrando`; **quando** o DICT volta, **então** a chave vira `ativa`; **dado** 24 horas de falha, **então** `recusada` com `dict_indisponivel`. (**resultado incerto**; RN-PX-02.8)
 - **g. Dado** o mesmo pedido repetido com a mesma `Idempotency-Key`, **quando** chega de novo, **então** a mesma resposta volta e há **uma** chave. (RN-PX-T1)
 - **h. Dado** o pedido às 21h (Brasília), **quando** chega, **então** `422 fora_do_horario_chave` e a confirmação continua válida. (RN-PX-02.9)
-- **i. Dado** um Operador só com Visualizar em Transacional, **quando** o cadastro chega ao Core por fora do BFF, **então** `403 sem_permissao` mesmo com corpo inválido, e a recusa na trilha. (**sem permissão**; RN-PX-T3)
+- **i. Dado** um Operador só com Visualizar em Transacional, **quando** o cadastro chega ao Core por fora do BFF, **então** `403 sem_permissao` mesmo com corpo inválido, e a recusa na trilha. (**sem permissão**; RN-PX-T3) **Aguarda permissões detalhadas (PX-T1):** nesta fase só o Master vinculado age; sem vínculo, `404 conta_inexistente`.
 - **j. Dado** a conta `em_abertura` ou `bloqueada`, **quando** cadastra chave, **então** `422 conta_indisponivel`. (RN-PX-02.10)
 
 **Dependências para começar:** PX-01; S03 C-01; S01 (empresa titular e CNPJ); S02 (`pode()`); S01 (confirmação). **Para aceitar:** PX-03.
@@ -146,7 +148,7 @@ Transversais a todas (valem sem repetir em cada uma): **RN-PX-T1** toda escrita 
 - **c. Dado** um agendamento que usa a chave excluída, **quando** a data chega, **então** o Pix segue pelos dados guardados. (RN-PX-03.3)
 - **d. Dado** a conta com 3 chaves vivas, **quando** o encerramento começa, **então** as 3 vão a `excluida` com `conta_encerrada` e só depois a conta encerra; **dado** que a exclusão no DICT falha, **então** a conta **não** encerra e o motivo é registrado. (**resultado incerto**; RN-PX-03.4)
 - **e. Dado** `verificacaoDias = 0`, **quando** a tarefa roda, **então** não confere nada. (RN-PX-03.5)
-- **f. Dado** um Operador só com Visualizar, **quando** chama a exclusão pelo Core, **então** `403 sem_permissao` e recusa na trilha. (**sem permissão**)
+- **f. Dado** um Operador só com Visualizar, **quando** chama a exclusão pelo Core, **então** `403 sem_permissao` e recusa na trilha. (**sem permissão**) **Aguarda permissões detalhadas (PX-T1).**
 
 **Dependências para começar:** PX-02. **Para aceitar:** S03 C-03 (encerramento: condição "nenhuma chave viva").
 
@@ -177,7 +179,7 @@ Transversais a todas (valem sem repetir em cada uma): **RN-PX-T1** toda escrita 
 - **b. Dado** um CNPJ, **quando** peço reivindicação, **então** `422 modo_invalido`. (RN-PX-04.2)
 - **c. Dado** o pedido de portabilidade aberto e o doador simulado sem resposta em 7 dias, **quando** a tarefa de prazos roda, **então** o pedido vai a `expirada`/`cancelada` e a chave **não** muda de conta. (**resultado incerto**; RN-PX-04.4)
 - **d. Dado** um pedido de saída simulado e nenhuma resposta em 7 dias, **quando** a tarefa roda, **então** a chave continua `ativa` na conta. (RN-PX-04.5)
-- **e. Dado** um Operador só com Visualizar, **quando** responde a um pedido de saída, **então** `403 sem_permissao`. (**sem permissão**)
+- **e. Dado** um Operador só com Visualizar, **quando** responde a um pedido de saída, **então** `403 sem_permissao`. (**sem permissão**) **Aguarda permissões detalhadas (PX-T1).**
 
 **Dependências para começar:** PX-02. **Para aceitar:** decisão do Tide (Q9); sem ela, só os critérios a e b entram.
 
@@ -209,7 +211,7 @@ Transversais a todas (valem sem repetir em cada uma): **RN-PX-T1** toda escrita 
 - **d. Dado** um QR com CRC errado, **quando** leio, **então** `422 codigo_pix_invalido`; **dado** campo de saque, **então** `422 modalidade_nao_aceita`. (RN-PX-05.5)
 - **e. Dado** uma consulta já usada em um envio, **quando** outro envio a usa, **então** `404 consulta_inexistente`; **dado** consulta de 16 minutos, **então** `422 consulta_expirada`. (RN-PX-05.4)
 - **f. Dado** o DICT simulado fora do ar, **quando** consulto, **então** `503 dict_indisponivel` e nada é debitado. (**resultado incerto**)
-- **g. Dado** um Operador só com Visualizar, **quando** consulta pelo Core, **então** `403 sem_permissao`. (**sem permissão**)
+- **g. Dado** um Operador só com Visualizar, **quando** consulta pelo Core, **então** `403 sem_permissao`. (**sem permissão**) **Aguarda permissões detalhadas (PX-T1).**
 - **h. Dado** uma consulta de outro vínculo, **quando** é usada em um envio, **então** a resposta é igual à de consulta inexistente (não revela). (RN-PX-05.4)
 
 **Dependências para começar:** PX-01, PX-02. **Para aceitar:** PX-06.
@@ -245,7 +247,7 @@ Transversais a todas (valem sem repetir em cada uma): **RN-PX-T1** toda escrita 
 - **e. Dado** o destino em banco fictício com `rejeita`, **quando** envio R$ 500,00, **então** `201 rejeitado`, o saldo volta ao valor anterior, o limite consumido volta e o extrato mostra a saída e o estorno. (RN-PX-06.6)
 - **f. Dado** o destino com `sem_resposta`, **quando** envio, **então** `202 processando`, o dinheiro continua debitado e **não** há segundo débito se o front repetir com a mesma chave (PX-08). (**resultado incerto**)
 - **g. Dado** duas contas A e B no mesmo parceiro, **quando** 50 Pix de A para B e 50 de B para A chegam juntos, **então** nenhum dá erro interno e valem I5-01 e I5-03. (S05 6.1; S04 TT-75)
-- **h. Dado** um Operador só com Visualizar, **quando** o envio chega pelo Core, **então** `403 sem_permissao`, saldo inalterado, recusa na trilha. (**sem permissão**)
+- **h. Dado** um Operador só com Visualizar, **quando** o envio chega pelo Core, **então** `403 sem_permissao`, saldo inalterado, recusa na trilha. (**sem permissão**) **Aguarda permissões detalhadas (PX-T1).**
 - **i. Dado** a confirmação já usada, vencida ou de outra sessão, **quando** o envio chega, **então** `422 confirmacao_invalida` e nada é gravado. (RN-PX-T2)
 - **j. Dado** um domingo às 23h, **quando** envio um Pix válido, **então** efetiva na hora, sem recusa de horário. (RN-PX-T5)
 - **k. Dado** uma conta de **outro parceiro** como destino, **quando** envio, **então** o Pix vai pelo SPI fictício, em duas operações (uma em cada parceiro) e nunca uma operação atravessando parceiros. (RN-PX-06.5)
@@ -276,7 +278,7 @@ Transversais a todas (valem sem repetir em cada uma): **RN-PX-T1** toda escrita 
 - **c. Dado** uma conta de outro parceiro e uma conta inventada, **quando** envio a cada uma, **então** as duas respostas têm o mesmo corpo. (RN-PX-07.2)
 - **d. Dado** tipo `salario`, **quando** envio, **então** `400 entrada_invalida`. (RN-PX-07.1)
 - **e. Dado** ISPB de banco fictício com `sem_resposta`, **quando** envio, **então** `202 processando` (PX-08). (**resultado incerto**)
-- **f. Dado** um Operador só com Visualizar, **quando** envia pelo Core, **então** `403 sem_permissao`. (**sem permissão**)
+- **f. Dado** um Operador só com Visualizar, **quando** envia pelo Core, **então** `403 sem_permissao`. (**sem permissão**) **Aguarda permissões detalhadas (PX-T1).**
 
 **Dependências para começar:** PX-06. **Para aceitar:** PX-06. **Fica fora:** tabela real de participantes do SPI (só os bancos fictícios e os ISPB dos parceiros). **Pendências:** nenhuma.
 
@@ -293,7 +295,7 @@ Transversais a todas (valem sem repetir em cada uma): **RN-PX-T1** toda escrita 
 - **RN-PX-08.1** Sem resposta em **8 segundos**: `202 processando`; o dinheiro **continua debitado**; o front **não** reenvia, consulta `GET /envios/{id}`. A repetição com a mesma chave devolve o **estado atual** (`Idempotent-Replayed: true`). (S05 R5-23, 6.2)
 - **RN-PX-08.2** A tarefa de pendências (a cada 30 s) pega `processando` com mais de 30 s e pergunta `Spi.consultar(endToEndId)`; resultado conhecido aplica a transação 2 (liquidado ou estorno). (S05 R5-24)
 - **RN-PX-08.3** Sem resultado depois de **30 minutos**, o envio vai a `em_verificacao`: o dinheiro segue debitado, aviso no log técnico e entrada na fila de conciliação da retaguarda. **O Core não estorna sozinho.** O cliente vê "Em verificação". Prazo e valores são **recomendação** (D5-03; Q8). (S05 R5-24)
-- **RN-PX-08.4** A retaguarda decide com a referência do SPI: `liquidado` ou `rejeitado` (este grava o estorno); exige motivo; só de `em_verificacao` (`409 nao_conciliavel`). A leitura pela retaguarda exige `X-Motivo` e fica na trilha como `acesso_dado_cliente`. (S05 4.3; S04 R4-55)
+- **RN-PX-08.4** A retaguarda decide com a referência do SPI: `liquidado` ou `rejeitado` (este grava o estorno); exige motivo; só de `em_verificacao` (`409 nao_conciliavel`). A leitura pela retaguarda exige `X-Motivo` e fica na trilha como `acesso_dado_cliente`. Sem `X-Motivo`, a leitura e a conciliação dão `400 entrada_invalida` (P-12 do mapa; PX-T1). (S05 4.3; S04 R4-55)
 - **RN-PX-08.5** Quem concilia na Sinergia: o papel "operação financeira" do SDD-03 (D-09). (S05 D5-03; Q8)
 - **RN-PX-08.6** Dois resultados chegando juntos (resposta tardia e tarefa): quem pega primeiro aplica; o outro vê a situação final e não faz nada. (S05 6.1)
 - **RN-PX-08.7** Nenhum `pix_envio` fica `processando` por mais de 30 minutos mais 5 sem a conferência avisar (I5-08).
@@ -305,7 +307,7 @@ Transversais a todas (valem sem repetir em cada uma): **RN-PX-T1** toda escrita 
 - **c. Dado** o SPI que passa a responder `rejeitado`, **quando** a tarefa roda, **então** há estorno do débito, limite devolvido e `rejeitado`; o saldo volta ao anterior. (RN-PX-08.2)
 - **d. Dado** 30 minutos sem resposta, **quando** a tarefa roda, **então** `em_verificacao`, **sem** estorno e o saldo continua debitado. (RN-PX-08.3)
 - **e. Dado** um envio `em_verificacao`, **quando** a retaguarda concilia `rejeitado` com motivo, **então** o estorno é gravado uma vez; **quando** concilia de novo, **então** `409 nao_conciliavel`. (RN-PX-08.4)
-- **f. Dado** a conciliação sem `X-Motivo`, **quando** chega, **então** `400 motivo_obrigatorio`. (RN-PX-08.4)
+- **f. Dado** a conciliação sem `X-Motivo`, **quando** chega, **então** `400 entrada_invalida` (e não `motivo_obrigatorio`; mapa P-12, PX-T1), sem alterar o envio. (RN-PX-08.4)
 - **g. Dado** o token do BFF dos clientes, **quando** chama a conciliação, **então** `401` e `seguranca.recusa`. (**sem permissão**)
 - **h. Dado** a resposta tardia do SPI e a tarefa ao mesmo tempo, **quando** terminam, **então** há **um** resultado e o saldo bate com I5-01. (RN-PX-08.6)
 
@@ -327,7 +329,7 @@ Transversais a todas (valem sem repetir em cada uma): **RN-PX-T1** toda escrita 
 - **RN-PX-09.2** O Core acha a conta pela chave `ativa` ou por agência, número e ISPB. (S05 R5-45)
 - **RN-PX-09.3** Conta `ativa` ou `bloqueada`: **recebe** (o bloqueio é só de saída, como na TEF; decisão do Tide de 22/12/2026 estendida ao Pix, **Q1**; verificar com Compliance, N11). Conta `encerrada` ou inexistente: recusa e registra `recusado` sem lançamento. Conta `em_abertura`: **não recebe** (decisão 4 do Tide, 22/12). (S05 R5-46; S03 C-01)
 - **RN-PX-09.4** Crédito: operação de recebimento (posição com o SPI −v, conta +v) na mesma transação, com as duas travadas. Recebimento **não consome limite**. (S05 R5-47)
-- **RN-PX-09.5** Conciliação: `txid` igual ao de uma cobrança da conta grava o vínculo; sem, o extrato mostra "recebimento sem identificação". Cobrança dinâmica já concluída, expirada ou removida que recebe mesmo assim: **credita** (o dinheiro é do cliente) sem vínculo e avisa no log técnico. (RN-PIX-45; S05 R5-48)
+- **RN-PX-09.5** Conciliação: `txid` igual ao de uma cobrança da conta grava o vínculo; sem, o extrato mostra "recebimento sem identificação". Cobrança dinâmica já concluída, expirada ou removida que recebe mesmo assim: **credita** (o dinheiro é do cliente) sem vínculo e avisa no log técnico. **Nesta fase (PP-5 do mapa; recomendação, não decisão, aguarda o Tide):** vale só a metade "recebimento sem identificação"; sem QR de cobrança nenhum `txid` é "da conta", e o vínculo entra junto com o QR de cobrança (fora desta rodada, pergunta 10). (RN-PIX-45; S05 R5-48)
 - **RN-PX-09.6** Documento ou tipo de conta que não batem (envio por dados bancários): recusa com motivo. (S05 R5-46)
 - **RN-PX-09.7** Bloqueio cautelar de risco na entrada (RN-PIX-39) e política por tipo de bloqueio (judicial, fraude, PLD/FT) **não entram**: até a área de risco definir, conta bloqueada recebe. (S05 D5-11; Q1)
 - **RN-PX-09.8** Recebimento não passa por alçada nem por confirmação (o crédito vem de fora).
@@ -338,7 +340,7 @@ Transversais a todas (valem sem repetir em cada uma): **RN-PX-T1** toda escrita 
 - **b. Dado** o mesmo EndToEndId entregue duas vezes, **quando** a segunda chega, **então** o mesmo resultado e **um** crédito. (RN-PX-09.1)
 - **c. Dado** a conta `bloqueada`, **quando** o Pix chega, **então** `creditado`; **dado** `encerrada` ou inexistente, **então** `recusado` sem lançamento e a rejeição devolvida ao SPI simulado. (RN-PX-09.3)
 - **d. Dado** a conta `em_abertura`, **quando** o Pix chega, **então** `recusado` sem lançamento. (RN-PX-09.3)
-- **e. Dado** um `txid` conhecido de cobrança da conta, **quando** o Pix chega, **então** o recebimento fica ligado à cobrança; **dado** `txid` desconhecido, **então** "recebimento sem identificação". (RN-PX-09.5)
+- **e. Dado** um `txid` conhecido de cobrança da conta, **quando** o Pix chega, **então** o recebimento fica ligado à cobrança; **dado** `txid` desconhecido, **então** "recebimento sem identificação". (RN-PX-09.5) **Conforme PP-5 (recomendação, não decisão):** nesta fase só vale a metade "sem identificação"; a metade "ligado à cobrança" espera o QR de cobrança.
 - **f. Dado** a falha de gravação do crédito (simulada), **quando** o evento chega, **então** nada fica gravado e o SPI simulado recebe a pendência para reentregar; a reentrega credita uma vez. (**resultado incerto**; RN-PX-09.1)
 - **g. Dado** dois Pix simultâneos para a mesma conta, **quando** terminam, **então** os dois creditam e o saldo é a soma; I5-04 vale. (S05 6.1)
 - **h. Dado** o token do BFF dos clientes, **quando** chama a rota de simulação de recebimento, **então** `401`; fora do ambiente `demo`, `404`. (**sem permissão**; RN-PX-01.3)
@@ -376,7 +378,7 @@ Transversais a todas (valem sem repetir em cada uma): **RN-PX-T1** toda escrita 
 - **f. Dado** o Pix original interno, **quando** devolvo, **então** a devolução é interna, com `D...` e liga ao original. (RN-PX-10.4)
 - **g. Dado** um Pix de Atlas devolvido por outro banco fictício, **quando** o SPI entrega a devolução, **então** credita na hora, mesmo com a conta de Atlas `bloqueada`, e o limite **não** é devolvido. (RN-PX-10.6)
 - **h. Dado** a devolução de uma conta encerrada, **quando** chega, **então** não é recusada: fica na posição com o SPI e a retaguarda é avisada. (RN-PX-10.6)
-- **i. Dado** um Operador só com Visualizar, **quando** devolve pelo Core, **então** `403 sem_permissao` e a recusa na trilha; **dado** devolução acima da alçada, **então** vai para a fila (PX-12) e nada é debitado. (**sem permissão**)
+- **i. Dado** um Operador só com Visualizar, **quando** devolve pelo Core, **então** `403 sem_permissao` e a recusa na trilha; **dado** devolução acima da alçada, **então** vai para a fila (PX-12) e nada é debitado. (**sem permissão**) **Aguarda permissões detalhadas (PX-T1):** a parte do Operador e da alçada por papel espera; a recusa de Master sem vínculo vale.
 
 **Dependências para começar:** PX-06, PX-09. **Para aceitar:** PX-11, PX-12.
 
@@ -413,7 +415,7 @@ Transversais a todas (valem sem repetir em cada uma): **RN-PX-T1** toda escrita 
 - **g. Dado** cinco Pix de R$ 300,00 ao mesmo tempo com R$ 1.000,00 disponível, **quando** terminam, **então** exatamente três efetivam e o uso fica em R$ 900,00. (S04 TT-74)
 - **h. Dado** o Pix rejeitado pelo SPI, **quando** o estorno é gravado, **então** o consumo volta; **dado** uma devolução recebida depois, **então** o consumo **não** volta. (RN-PX-11.8)
 - **i. Dado** o aumento do limite diário às 10h, **quando** envio um Pix que só cabe no limite novo às 15h, **então** recusa; **às 10h do dia seguinte**, aceita; **dado** uma redução, **então** vale na hora. (RN-PX-11.7)
-- **j. Dado** um Operador só com Visualizar em Limites, **quando** tenta ajustar o limite pelo Core, **então** `403 sem_permissao`. (**sem permissão**; S04 R4-46)
+- **j. Dado** um Operador só com Visualizar em Limites, **quando** tenta ajustar o limite pelo Core, **então** `403 sem_permissao`. (**sem permissão**; S04 R4-46) **Aguarda permissões detalhadas (PX-T1).**
 - **k. Dado** um Pix `processando` por resultado incerto, **quando** consulto o uso do limite, **então** o consumo continua gravado até o desfecho (rejeitado devolve). (**resultado incerto**)
 
 **Dependências para começar:** S04 3.4 a 3.6 (limites versionados), 3.10 (padrão do parceiro) e a mudança de `vigente_desde` (3.13). **Para aceitar:** PX-06 e PX-13.
@@ -439,7 +441,7 @@ Transversais a todas (valem sem repetir em cada uma): **RN-PX-T1** toda escrita 
 
 **Critérios de aceite**
 
-- **a. Dado** um Operador com alçada de R$ 10.000,00, **quando** envia R$ 12.000,00, **então** `resultado: aprovacao`, os saldos não mudam e o limite não é consumido. (RN-PX-12.1, 12.3)
+- **a. Dado** um Operador com alçada de R$ 10.000,00, **quando** envia R$ 12.000,00, **então** `resultado: aprovacao`, os saldos não mudam e o limite não é consumido. (RN-PX-12.1, 12.3) **Aguarda permissões detalhadas (PX-T1).**
 - **b. Dado** a pendência, **quando** o próprio autor tenta aprovar, **então** `422 acao_sobre_si`; **quando** um aprovador com alçada menor vota, **então** `422 fora_da_alcada`. (RN-PX-12.4)
 - **c. Dado** a última aprovação com saldo suficiente, **quando** é registrada, **então** o Pix executa **uma vez** (interno liquidado ou SPI fictício `processando`/`liquidado`) com ator = quem votou. (RN-PX-12.5)
 - **d. Dado** a última aprovação com saldo insuficiente, **quando** chega, **então** o voto é desfeito, o item continua pendente e volta `saldo_insuficiente`. (RN-PX-12.5)
@@ -482,7 +484,7 @@ Transversais a todas (valem sem repetir em cada uma): **RN-PX-T1** toda escrita 
 - **i. Dado** o cancelamento e a tarefa ao mesmo tempo, **quando** terminam, **então** ou fica `cancelado` e a tarefa ignora, ou o Pix efetiva e o cancelamento recebe `409 nao_cancelavel`; nunca as duas. (RN-PX-13.7; S05 6.1)
 - **j. Dado** o agendamento para o SPI fictício `sem_resposta`, **quando** a tarefa executa, **então** a ocorrência vai a `processando` e segue por PX-08, sem nova tentativa que duplique o débito. (**resultado incerto**)
 - **k. Dado** um Pix agendado para as 23h30 com o início do noturno em 22h, **quando** executa, **então** vale o limite do período **na execução**. (RN-PX-11.1)
-- **l. Dado** um Operador só com Visualizar, **quando** agenda, edita ou cancela pelo Core, **então** `403 sem_permissao`. (**sem permissão**)
+- **l. Dado** um Operador só com Visualizar, **quando** agenda, edita ou cancela pelo Core, **então** `403 sem_permissao`. (**sem permissão**) **Aguarda permissões detalhadas (PX-T1).**
 - **m. Dado** o agendamento acima da alçada, **quando** entra, **então** fica `aguardando_aprovacao` e a aprovação só o **ativa**; as ocorrências executam depois (PX-12). (S05 R5-42)
 
 **Dependências para começar:** PX-06, PX-11; S04 (tarefa de agendados). **Para aceitar:** PX-12. **Fica fora:** Pix Automático (mandato, cobrança do recebedor), agendamento por QR dinâmico. **Pendências:** nenhuma (Q2 decidida em 23/12/2026).
