@@ -41,8 +41,12 @@ import { ErroCore } from './erro.ts'
 import {
   conferirDataDoSaldo,
   contaNaoApareceAoLeitor,
+  lancamentoNaoApareceAoLeitor,
+  lancamentosLidos,
   montarSaldo,
+  paginaDoExtratoEmMemoria,
   podeLer,
+  type Leitor,
   saldoNoFimDoDia,
 } from './leitura-conta.ts'
 import { buscarConta, completar, configuracaoVigente, estadoSchema, type Estado } from './estado.ts'
@@ -216,6 +220,15 @@ export function repositorioLocal(
         }
       })
     }
+    /** A conta, se o leitor puder lê-la; senão a mesma recusa do saldo (B-1). */
+    const contaLegivel = (estado: Estado, id: string, leitor: Leitor) => {
+      const conta = estado.contas.find((item) => item.id === id && item.parceiro === parceiro)
+      const pessoas = estado.vinculosMaster
+        .filter((item) => item.conta === id && item.parceiro === parceiro)
+        .map((item) => item.pessoa)
+      if (!conta || !podeLer(conta, pessoas, leitor)) throw contaNaoApareceAoLeitor()
+      return conta
+    }
     const situacaoDe = (estado: Estado): SituacaoParceiro | null => {
       const item = estado.parceiros.find((candidato) => candidato.id === parceiro)
       return item
@@ -244,14 +257,30 @@ export function repositorioLocal(
         }),
       saldo: (id, leitor, em) =>
         leitura((estado) => {
-          const conta = estado.contas.find((item) => item.id === id && item.parceiro === parceiro)
-          const pessoas = estado.vinculosMaster
-            .filter((item) => item.conta === id && item.parceiro === parceiro)
-            .map((item) => item.pessoa)
-          if (!conta || !podeLer(conta, pessoas, leitor)) throw contaNaoApareceAoLeitor()
+          const conta = contaLegivel(estado, id, leitor)
           conferirDataDoSaldo(em, hoje(agora()))
           const lancamentos = estado.lancamentos.filter((item) => item.conta === id)
           return montarSaldo(id, em ? saldoNoFimDoDia(lancamentos, em) : conta.saldo, em)
+        }),
+      extrato: (id, leitor, filtros) =>
+        leitura((estado) => {
+          const conta = contaLegivel(estado, id, leitor)
+          const daConta = estado.lancamentos.filter((item) => item.conta === id)
+          return paginaDoExtratoEmMemoria(
+            lancamentosLidos(daConta, conta.saldo),
+            filtros,
+            hoje(agora()),
+          )
+        }),
+      lancamento: (id, leitor, lancamento) =>
+        leitura((estado) => {
+          const conta = contaLegivel(estado, id, leitor)
+          const daConta = estado.lancamentos.filter((item) => item.conta === id)
+          const achado = lancamentosLidos(daConta, conta.saldo).find(
+            (item) => item.lancamento.id === lancamento,
+          )
+          if (!achado) throw lancamentoNaoApareceAoLeitor()
+          return achado.lancamento
         }),
       listarBoletos: (status) =>
         leitura((estado) => {

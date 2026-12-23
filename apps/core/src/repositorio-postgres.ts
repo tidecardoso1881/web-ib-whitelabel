@@ -4,7 +4,10 @@ import {
   ajusteCoreSchema,
   contaCoreSchema,
   lancamentoCoreSchema,
+  lancamentoExtratoCoreSchema,
+  paginaExtratoCoreSchema,
   transferenciaCoreSchema,
+  type FiltrosExtratoCore,
 } from '@ib/contratos/core-contas'
 import {
   configuracaoParceiroVersaoSchema,
@@ -51,8 +54,14 @@ import { ErroCore } from './erro.ts'
 import {
   conferirDataDoSaldo,
   contaNaoApareceAoLeitor,
+  lancamentoNaoApareceAoLeitor,
   montarSaldo,
+  padraoDeBusca,
+  periodoDoExtrato,
+  semAcento,
   podeLer,
+  TAMANHO_PADRAO_DO_EXTRATO,
+  type Leitor,
 } from './leitura-conta.ts'
 import {
   idInterna,
@@ -212,6 +221,48 @@ const paraLancamento = (linha: LinhaLancamento) =>
     saldoApos: inteiro(linha.saldo_apos_centavos),
     dataContabil: linha.data,
   })
+
+/**
+ * `WHERE` do extrato: conta, parceiro, corte `ateVersao`, período e os filtros, todos com "e". Serve
+ * à contagem, às somas e à página, para os três falarem do mesmo conjunto (CC-H08).
+ */
+function condicoesDoExtrato(
+  conta: string,
+  parceiro: string,
+  corte: number,
+  periodo: { de: string; ate: string },
+  filtros: FiltrosExtratoCore,
+) {
+  const valores: unknown[] = [conta, parceiro, corte, periodo.de, periodo.ate]
+  const condicoes = [
+    'conta_id = $1',
+    'parceiro_id = $2',
+    'versao_conta <= $3',
+    'data_contabil >= $4::date',
+    'data_contabil <= $5::date',
+  ]
+  const parametro = (valor: unknown) => '$' + valores.push(valor)
+  if (filtros.canais) condicoes.push(`canal = ANY(${parametro(filtros.canais)}::text[])`)
+  if (filtros.tipo !== undefined)
+    condicoes.push(`${SEM_ACENTO('tipo')} = ${parametro(semAcento(filtros.tipo))}`)
+  if (filtros.movimento === 'entradas') condicoes.push('valor_centavos > 0')
+  if (filtros.movimento === 'saidas') condicoes.push('valor_centavos < 0')
+  if (filtros.minCentavos !== undefined)
+    condicoes.push(`abs(valor_centavos) >= ${parametro(filtros.minCentavos)}::bigint`)
+  if (filtros.maxCentavos !== undefined)
+    condicoes.push(`abs(valor_centavos) <= ${parametro(filtros.maxCentavos)}::bigint`)
+  if (filtros.q !== undefined) {
+    const padrao = parametro(padraoDeBusca(filtros.q))
+    condicoes.push(
+      `(${SEM_ACENTO('tipo')} LIKE ${padrao} OR ${SEM_ACENTO('contraparte')} LIKE ${padrao})`,
+    )
+  }
+  return { where: condicoes.join(' AND '), valores }
+}
+
+/** Coluna em minúsculas e sem acento, igual a `semAcento` do arquivo (a extensão `unaccent` seria migração). */
+const SEM_ACENTO = (coluna: string) =>
+  `translate(lower(${coluna}), 'áàâãäéèêëíìîïóòôõöúùûüçñ', 'aaaaaeeeeiiiiooooouuuucn')`
 
 interface LinhaBoleto {
   id: string
@@ -674,6 +725,21 @@ export function repositorioPostgres(pool: pg.Pool, opcoes: OpcoesPostgres = {}):
       if (!achou.rows[0]) throw new ErroCore('conta_inexistente')
       return paraConta(achou.rows[0])
     }
+    /** Situação e vínculo numa consulta só; recusa igual à do saldo (B-1) para quem não pode ler. */
+    async function contaLegivel(c: Cliente, id: string, leitor: Leitor) {
+      const achou = await c.query<{ situacao: string; vinculado: boolean }>(
+        `SELECT c.situacao,
+                EXISTS (SELECT 1 FROM core.vinculo_master v
+                        WHERE v.conta_id = c.id AND v.parceiro_id = c.parceiro_id
+                          AND v.pessoa = $3) AS vinculado
+         FROM core.conta c
+         WHERE c.id = $1 AND c.parceiro_id = $2 AND c.natureza = 'cliente'`,
+        [id, parceiro, leitor.ator ?? null],
+      )
+      const linha = achou.rows[0]
+      if (!linha || !podeLer(linha, linha.vinculado ? [leitor.ator!] : [], leitor))
+        throw contaNaoApareceAoLeitor()
+    }
 
     /** Roteiro de toda escrita (6.1 e 6.2): idempotência, trava, regras, gravação, idempotência, trilha. */
     async function escrever<T>(
@@ -876,6 +942,77 @@ export function repositorioPostgres(pool: pg.Pool, opcoes: OpcoesPostgres = {}):
             throw contaNaoApareceAoLeitor()
           conferirDataDoSaldo(em, hoje(agora()))
           return montarSaldo(id, inteiro(em ? (linha.saldo_em ?? '0') : linha.saldo), em)
+        }),
+      extrato: (id, leitor, filtros) =>
+        leitura(async (c) => {
+          await contaLegivel(c, id, leitor)
+          const periodo = periodoDoExtrato(filtros.de, filtros.ate, hoje(agora()))
+          // O corte da primeira página: tudo abaixo filtra `versao_conta <= corte` (P-10).
+          const corte =
+            filtros.ateVersao ??
+            inteiro(
+              (
+                await c.query<{ maior: string }>(
+                  `SELECT COALESCE(MAX(versao_conta), 0)::text AS maior FROM core.lancamento
+                   WHERE conta_id = $1 AND parceiro_id = $2`,
+                  [id, parceiro],
+                )
+              ).rows[0].maior,
+            )
+          const { where, valores } = condicoesDoExtrato(id, parceiro, corte, periodo, filtros)
+          const pagina = filtros.pagina ?? 1
+          const tamanho = filtros.tamanho ?? TAMANHO_PADRAO_DO_EXTRATO
+          const totais = await c.query<{ total: string; entradas: string; saidas: string }>(
+            `SELECT count(*)::text AS total,
+                    COALESCE(sum(valor_centavos) FILTER (WHERE valor_centavos > 0), 0)::text AS entradas,
+                    COALESCE(-sum(valor_centavos) FILTER (WHERE valor_centavos < 0), 0)::text AS saidas
+             FROM core.lancamento WHERE ${where}`,
+            valores,
+          )
+          const itens = await c.query<LinhaLancamento>(
+            `SELECT ${COLUNAS_LANCAMENTO} FROM core.lancamento WHERE ${where}
+             ORDER BY versao_conta DESC
+             LIMIT ${tamanho} OFFSET ${(pagina - 1) * tamanho}`,
+            valores,
+          )
+          // Saldos do período: da conta inteira, sem os outros filtros (C-14), no mesmo corte.
+          const saldos = await c.query<{ inicial: string | null; final: string | null }>(
+            `SELECT (SELECT saldo_apos_centavos::text FROM core.lancamento
+                     WHERE conta_id = $1 AND parceiro_id = $2 AND versao_conta <= $3
+                       AND data_contabil < $4::date
+                     ORDER BY versao_conta DESC LIMIT 1) AS inicial,
+                    (SELECT saldo_apos_centavos::text FROM core.lancamento
+                     WHERE conta_id = $1 AND parceiro_id = $2 AND versao_conta <= $3
+                       AND data_contabil <= $5::date
+                     ORDER BY versao_conta DESC LIMIT 1) AS final`,
+            [id, parceiro, corte, periodo.de, periodo.ate],
+          )
+          const soma = totais.rows[0]
+          return paginaExtratoCoreSchema.parse({
+            itens: itens.rows.map((linha) =>
+              lancamentoExtratoCoreSchema.parse(paraLancamento(linha)),
+            ),
+            total: inteiro(soma.total),
+            pagina,
+            tamanho,
+            ...periodo,
+            entradas: inteiro(soma.entradas),
+            saidas: inteiro(soma.saidas),
+            saldoInicial: inteiro(saldos.rows[0].inicial ?? '0'),
+            saldoFinal: inteiro(saldos.rows[0].final ?? '0'),
+            ateVersao: corte,
+          })
+        }),
+      lancamento: (id, leitor, lancamento) =>
+        leitura(async (c) => {
+          await contaLegivel(c, id, leitor)
+          const achou = await c.query<LinhaLancamento>(
+            `SELECT ${COLUNAS_LANCAMENTO} FROM core.lancamento
+             WHERE id = $1 AND conta_id = $2 AND parceiro_id = $3`,
+            [lancamento, id, parceiro],
+          )
+          if (!achou.rows[0]) throw lancamentoNaoApareceAoLeitor()
+          return lancamentoExtratoCoreSchema.parse(paraLancamento(achou.rows[0]))
         }),
       listarBoletos: (status) =>
         leitura(async (c) => {

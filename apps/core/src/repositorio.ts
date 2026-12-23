@@ -3,8 +3,11 @@ import type {
   AjusteCore,
   ComprovanteCore,
   ContaCore,
+  FiltrosExtratoCore,
   LancamentoCore,
+  LancamentoExtratoCore,
   OperacaoCore,
+  PaginaExtratoCore,
   PeriodoCore,
   SaldoCore,
   TransferenciaCore,
@@ -70,6 +73,17 @@ export interface RepositorioParceiro {
    * inexistente: sempre `conta_inexistente`. `em` no futuro: `entrada_invalida`.
    */
   saldo(id: string, leitor: Leitor, em?: string): Promise<SaldoCore>
+  /**
+   * Extrato lido pelo Master vinculado (B-3): filtro, soma e página do mesmo conjunto, cortado em
+   * `ateVersao`. Conta que o leitor não vê: `conta_inexistente`. Período acima de 366 dias:
+   * `entrada_invalida`.
+   */
+  extrato(id: string, leitor: Leitor, filtros: FiltrosExtratoCore): Promise<PaginaExtratoCore>
+  /**
+   * Um lançamento da conta (B-4). Conta que o leitor não vê: `conta_inexistente`. Lançamento que
+   * não é desta conta (de outra conta, de outro parceiro ou inexistente): `lancamento_inexistente`.
+   */
+  lancamento(id: string, leitor: Leitor, lancamento: string): Promise<LancamentoExtratoCore>
   listarBoletos(status?: BoletoCore['status']): Promise<BoletoCore[]>
   transferir(entrada: TransferenciaCore, contexto: Contexto): Promise<Resultado<ComprovanteCore>>
   ajustar(entrada: AjusteCore, contexto: Contexto): Promise<Resultado<LancamentoCore>>
