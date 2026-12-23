@@ -30,8 +30,8 @@
 **Ajustes T-C1 (23/12/2026), a pedido do mapa de aderência ([`core-mapa-aderencia-cobranca.md`](../../arquitetura/core-mapa-aderencia-cobranca.md), seção 4.4).** Só texto; nenhuma regra de negócio nova.
 
 - **Fase 1 só com o Master (D1, comunicação 26, item 3).** Toda rota de cobrança do IB exige o ator Master vinculado à conta, sem `X-Sessao`. Como o Master tem todas as permissões, os critérios de recusa `403 sem_permissao` que testam só Emissão, só visualizar ou Operador (CC-02 critério 5, CC-03 critério 10, CC-07 critério 4, CC-08 critério 6, CC-10 critério 6, CC-12 critério 2, CC-16 critério 5, CC-18 critério 2; no complemento, CX-01 a CX-06, C3-04 e C3-07) **ficam fora do aceite da fase 1** e voltam com as permissões detalhadas; estão marcados "fora da fase 1" onde aparecem. O CC-18 critério 1 fica, com o Master como ator. O `409 conta_trocada` vira `404 conta_inexistente` (CC-07 critério 6; RN-CC18-03).
-- **Erro de entrada (D7, comunicação 26, item 7).** `400 entrada_invalida` no lugar de `400 motivo_obrigatorio` (CC-14 critério 6; CC-18 critério 4).
-- **Tarifa fora até o tarifário (D6, comunicação 26, item 6).** A tarifa de emissão (RN-CC05-03) e a de liquidação (RN-CC13-05) **não** entram nas ondas 1 e 2; os critérios com tarifa estão marcados "depois do tarifário". Hoje o Core não tem tarifário (P178). A pergunta 10 (seção 5.2) segue aberta.
+- **Erro de entrada (D7, comunicação 26, item 10 (P-12)).** `400 entrada_invalida` no lugar de `400 motivo_obrigatorio` (CC-14 critério 6; CC-18 critério 4).
+- **Tarifa fora até o tarifário (D6, comunicação 26, item 10 (P-6)).** A tarifa de emissão (RN-CC05-03) e a de liquidação (RN-CC13-05) **não** entram nas ondas 1 e 2; os critérios com tarifa estão marcados "depois do tarifário". Hoje o Core não tem tarifário (P178). A pergunta 10 (seção 5.2) segue aberta.
 - **Q-C1 a Q-C5 do mapa são recomendações do arquiteto, não decisões do Tide.** Seguem como perguntas, com a recomendação, na seção 5.4 (Q-C1 a Q-C5). Nada nelas foi aplicado como decidido.
 
 **Decisões fechadas, não reabertas.** Fluxo B na abertura PJ (conta só nasce depois da aprovação do pedido) e agendamento sem reserva. P136 é referência de produto e não muda o escopo do P147. **Efeito na cobrança:** a emissão exige conta `ativa` (CB-13); sob o Fluxo B isso só acontece depois da aprovação do pedido de abertura, então nenhuma história aqui cria cedente nem emite boleto para conta ainda não aprovada. Agendamento sem reserva não toca a cobrança.
@@ -782,7 +782,7 @@ Vieram do mapa do arquiteto (23/12/2026). **São recomendações do arquiteto, n
 
 **Q-C4.** **Baixa para conta que não está `ativa`.** _Recomendação:_ conta bloqueada recebe o crédito; conta encerrada não recebe e abre pendência para a retaguarda; até a fatia BS-1 nenhuma conta da massa fica bloqueada.
 
-**Q-C5.** **Cobrança sem tarifa até o tarifário.** _Recomendação:_ as ondas 1 e 2 não lançam tarifa (nem na emissão, nem na liquidação); a tarifa entra depois do tarifário (P178) e da resposta da pergunta 10. _(O texto das histórias já marca a tarifa como fora das ondas 1 e 2 por D6, comunicação 26, item 6; o que segue pergunta é só a recomendação.)_
+**Q-C5.** **Cobrança sem tarifa até o tarifário.** _Recomendação:_ as ondas 1 e 2 não lançam tarifa (nem na emissão, nem na liquidação); a tarifa entra depois do tarifário (P178) e da resposta da pergunta 10. _(O texto das histórias já marca a tarifa como fora das ondas 1 e 2 por D6, comunicação 26, item 10 (P-6); o que segue pergunta é só a recomendação.)_
 
 **12.** **O que fica para depois:** confirmar que planilha, CNAB, perfis de cobrança, lembretes, instruções "conceder desconto" e "alterar encargos" (D7-18), cartão no link e antecipação de recebíveis ficam fora desta lista de histórias. _Recomendo_ confirmar; cada um segue nas fontes e ganha história própria quando for liberado.
 
