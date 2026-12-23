@@ -211,6 +211,36 @@ const chamadasCobrancaPendentes = {
 } as const satisfies Record<string, (core: Core) => Promise<{ status: number; corpo: unknown }>>
 const rotasCobrancaPendentes = Object.keys(chamadasCobrancaPendentes)
 
+/**
+ * Pix, chaves, consulta e simulação do DICT (PX-K0). Dados fictícios. Rotas que o servidor só
+ * reconhece, sem efeito (cai no `404 nao_encontrado` final, sem `case`), até o PX-BASE e o PX-A1.
+ */
+const chamadasPixPendentes = {
+  'pix.chaves.listar': (core: Core) => core.ler('/contas/atlas/pix/chaves'),
+  'pix.chaves.cadastrar': (core: Core) =>
+    core.escrever('/contas/atlas/pix/chaves', { tipo: 'aleatoria' }),
+  'pix.chaves.posse': (core: Core) =>
+    core.escrever('/contas/atlas/pix/chaves/k-1/posse', { codigo: '123456' }),
+  'pix.chaves.posse.reenviar': (core: Core) =>
+    core.escrever('/contas/atlas/pix/chaves/k-1/posse/reenvio', {}),
+  'pix.chaves.excluir': (core: Core) => core.escrever('/contas/atlas/pix/chaves/k-1/exclusao', {}),
+  'pix.consultas.criar': (core: Core) =>
+    core.escrever('/contas/atlas/pix/consultas', { via: 'chave', chave: 'pix@banco.example' }),
+  'admin.sim.dict.chaves.salvar': (core: Core) =>
+    core.escrever('/admin/sim/dict/chaves', {
+      valor: 'pix@banco.example',
+      tipo: 'email',
+      ispb: '99999999',
+      instituicao: 'Banco Fictício',
+      agencia: '0001',
+      numero: '12345',
+      tipoConta: 'corrente',
+      nome: 'Empresa Fictícia',
+      documento: '11222333000181',
+    }),
+} as const satisfies Record<string, (core: Core) => Promise<{ status: number; corpo: unknown }>>
+const rotasPixPendentes = Object.keys(chamadasPixPendentes)
+
 /** R-07, R-08: saldo = soma dos lançamentos; versão = quantidade; operação e parceiro somam zero. */
 async function conferirRazao(core: Core) {
   const estado = await core.estado()
@@ -885,6 +915,13 @@ test('T-52 · toda rota do registro responde no formato do seu contrato', async 
       keyof typeof chamadasCobrancaPendentes,
       () => Promise<{ status: number; corpo: unknown }>
     >),
+    // Pendentes até o PX-BASE e o PX-A1 (PX-K0 só publica o contrato).
+    ...(Object.fromEntries(
+      Object.entries(chamadasPixPendentes).map(([id, chamada]) => [id, () => chamada(core)]),
+    ) as unknown as Record<
+      keyof typeof chamadasPixPendentes,
+      () => Promise<{ status: number; corpo: unknown }>
+    >),
     'contas.obter': () => core.ler('/contas/atlas'),
     'contas.lancamentos': () => core.ler('/contas/atlas/lancamentos?de=2000-01-01'),
     // Pendentes até as frentes A e B entregarem o código (C-0 só publica o contrato).
@@ -990,6 +1027,7 @@ test('T-52 · toda rota do registro responde no formato do seu contrato', async 
     'contas.lancamento',
     ...rotasTefPendentes,
     ...rotasCobrancaPendentes,
+    ...rotasPixPendentes,
   ])
   for (const rota of rotasCoreV1) {
     if (pendentes.has(rota.id)) continue
@@ -1028,6 +1066,24 @@ test('COB-K1 · as rotas da cobrança da onda 1 são reconhecidas e não têm ef
   const rotas = rotasCoreV1.filter((rota) => rotasCobrancaPendentes.includes(rota.id))
   expect(rotas).toHaveLength(13)
   for (const [id, chamada] of Object.entries(chamadasCobrancaPendentes)) {
+    const r = await chamada(core)
+    expect(r.status, id).toBe(404)
+    erro(r.corpo, 'nao_encontrado')
+  }
+  const depois = await core.estado()
+  expect(depois.lancamentos).toEqual(antes.lancamentos)
+  expect(depois.operacoes).toEqual(antes.operacoes)
+  expect(depois.trilha).toEqual(antes.trilha)
+  expect(await core.saldo()).toBe(ATLAS)
+})
+
+test('PX-K0 · as rotas de chave, consulta e simulação do Pix são reconhecidas e não têm efeito: 404, sem tocar saldo nem trilha', async () => {
+  const core = await montar()
+  expect(await core.saldo()).toBe(ATLAS) // a leitura cria o arquivo do core
+  const antes = await core.estado()
+  const rotas = rotasCoreV1.filter((rota) => rotasPixPendentes.includes(rota.id))
+  expect(rotas).toHaveLength(7)
+  for (const [id, chamada] of Object.entries(chamadasPixPendentes)) {
     const r = await chamada(core)
     expect(r.status, id).toBe(404)
     erro(r.corpo, 'nao_encontrado')
@@ -1101,9 +1157,15 @@ test('toda rota que o Core atende está no contrato publicado (e no OpenAPI)', a
   const atendidas = [...fonte.matchAll(/^\s+case '([a-z.]+)':/gm)].map((achado) => achado[1])
   const publicadas = rotasCoreV1.map((rota) => rota.id)
   expect(atendidas.filter((id) => !publicadas.includes(id as never))).toEqual([])
-  // As da cobrança só são reconhecidas (sem `case`) até o COB-BASE criar o desvio do roteador.
+  // As da cobrança e do Pix só são reconhecidas (sem `case`) até o COB-BASE e o PX-BASE criarem o
+  // desvio do roteador.
   expect(
-    publicadas.filter((id) => !atendidas.includes(id) && !rotasCobrancaPendentes.includes(id)),
+    publicadas.filter(
+      (id) =>
+        !atendidas.includes(id) &&
+        !rotasCobrancaPendentes.includes(id) &&
+        !rotasPixPendentes.includes(id),
+    ),
   ).toEqual([])
   const core = await montar()
   const doc = (await core.chamar('GET', '/core/v1/openapi.json')).corpo

@@ -18,6 +18,7 @@ import {
 } from './core-contas.ts'
 import { rotasCobranca } from './core-cobranca.ts'
 import { rotasJornadaEmpresa } from './core-empresa.ts'
+import { rotasPix } from './core-pix.ts'
 import {
   consultarTitularCoreSchema,
   executarAgendadosCoreSchema,
@@ -35,6 +36,7 @@ import {
 export * from './core-cobranca.ts'
 export * from './core-comum.ts'
 export * from './core-empresa.ts'
+export * from './core-pix.ts'
 export * from './core-transferencias.ts'
 export {
   consultaSaldoCoreSchema,
@@ -89,6 +91,46 @@ export const configuracaoParceiroSchema = z.strictObject({
       hostLinks: z.string().optional(), // D7-13
     })
     .prefault({}),
+  /**
+   * Pix (SDD-05 3.16, PX-K0). Opcional, para não invalidar as versões já gravadas; o PX-K1
+   * acrescenta `spi`, `devolucao` e o resto. O valor do `ispb` de cada parceiro é a pergunta Pix 7
+   * (aberta): aqui só o formato. Os padrões de `posse` são os do SDD-05 (D5-04); a pergunta Pix 12
+   * (aberta) pode mudá-los sem mudar o formato.
+   */
+  pix: z
+    .strictObject({
+      ispb: z.string().regex(/^\d{8}$/),
+      nomeInstituicao: textoSchema.optional(), // padrão no servidor: o nome do parceiro
+      maxChavesPorConta: z.int().positive().default(20), // RN-PIX-12 (verificar)
+      chaves: z
+        .strictObject({
+          horario: z
+            .strictObject({
+              inicio: z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/),
+              fim: z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/),
+            })
+            .refine(({ inicio, fim }) => inicio < fim)
+            .describe(
+              'Horário de Brasília dos pedidos de chave; `inicio` antes de `fim` (RN-PIX-18).',
+            )
+            .default({ inicio: '08:00', fim: '20:00' }),
+        })
+        .prefault({}),
+      posse: z
+        .strictObject({
+          validadeMinutos: z.int().positive().default(10),
+          tentativas: z.int().positive().default(3),
+        })
+        .prefault({}),
+      consultas: z
+        .strictObject({
+          porMinuto: z.int().positive().default(30),
+          porDia: z.int().positive().default(500),
+        })
+        .prefault({}),
+      consultaValidadeMinutos: z.int().positive().default(15),
+    })
+    .optional(),
 })
 /** Nova versão da configuração, com trava otimista em `versaoAtual` (6.3). */
 export const novaConfiguracaoParceiroSchema = z.strictObject({
@@ -608,6 +650,7 @@ export const rotasCoreV1 = [
   },
   ...rotasJornadaEmpresa,
   ...rotasCobranca,
+  ...rotasPix,
 ] as const satisfies readonly RotaCore[]
 
 export type IdRotaCore = (typeof rotasCoreV1)[number]['id']
