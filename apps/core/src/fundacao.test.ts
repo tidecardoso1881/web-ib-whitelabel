@@ -14,6 +14,7 @@ import {
   type CodigoErroCore,
   type IdRotaCore,
 } from '@ib/contratos/core-fundacao'
+import { carregarRotasDasFrentes } from './cobranca/roteador.ts'
 import { ErroCore } from './erro.ts'
 import { completar, configuracaoInicial, estadoSchema } from './estado.ts'
 import { repositorioLocal } from './repositorio-arquivo.ts'
@@ -180,34 +181,12 @@ const salvarPagadorCobranca = { dados: { ...pagadorCobranca, telefone: '(11) 912
  */
 const chamadasCobrancaPendentes = {
   'cobranca.cedentes': (core: Core) => core.ler('/contas/atlas/cobranca/cedentes'),
-  'cobranca.pagadores.listar': (core: Core) =>
-    core.ler('/contas/atlas/cobranca/pagadores?busca=Horizonte'),
-  'cobranca.pagadores.criar': (core: Core) =>
-    core.escrever('/contas/atlas/cobranca/pagadores', salvarPagadorCobranca),
-  'cobranca.pagadores.atualizar': (core: Core) =>
-    core.escrever('/contas/atlas/cobranca/pagadores/p-1/atualizacao', salvarPagadorCobranca),
-  'cobranca.grupos.listar': (core: Core) => core.ler('/contas/atlas/cobranca/grupos-de-pagadores'),
-  'cobranca.grupos.criar': (core: Core) =>
-    core.escrever('/contas/atlas/cobranca/grupos-de-pagadores', { nome: 'Clientes' }),
-  'cobranca.grupos.adicionar': (core: Core) =>
-    core.escrever('/contas/atlas/cobranca/grupos-de-pagadores/Clientes/pagadores', {
-      ids: ['p-1'],
-    }),
   'cobranca.boletos.emitir': (core: Core) =>
     core.escrever('/contas/atlas/cobranca/boletos', emitirCobranca),
   'cobranca.boletos.listar': (core: Core) =>
     core.ler('/contas/atlas/cobranca/boletos?status=vencido&pagina=1'),
   'cobranca.boletos.obter': (core: Core) => core.ler('/contas/atlas/cobranca/boletos/b-1'),
   'cobranca.resumo': (core: Core) => core.ler('/contas/atlas/cobranca/resumo?periodo=30'),
-  'admin.cobranca.cedentes.criar': (core: Core) =>
-    core.escrever('/admin/contas/atlas/cedentes', {
-      nome: 'Atlas Comércio',
-      documento: '11222333000181',
-      codigoCedente: '123456',
-      motivo: 'Cadastro inicial',
-    }),
-  'admin.cobranca.cedentes.situacao': (core: Core) =>
-    core.escrever('/admin/contas/atlas/cedentes/ced-1/situacao', { situacao: 'inativo' }),
 } as const satisfies Record<string, (core: Core) => Promise<{ status: number; corpo: unknown }>>
 const rotasCobrancaPendentes = Object.keys(chamadasCobrancaPendentes)
 
@@ -907,6 +886,28 @@ test('T-52 · toda rota do registro responde no formato do seu contrato', async 
   let pedido = ''
   let conta = ''
   const quem = (ator: string) => ({ 'X-Ator': ator })
+  let cedente = ''
+  let pagador = ''
+  const master = 'vinculo:master-atlas'
+  let cobrancaDaAtlas: Core | undefined
+  const comMasterDaAtlas = async () =>
+    (cobrancaDaAtlas ??= await montar({
+      estado: (semente) => {
+        semente.vinculosMaster = [
+          {
+            id: 'master-atlas',
+            parceiro: 'demo',
+            conta: 'atlas',
+            pessoa: master,
+            nome: 'Maria Fictícia',
+            perfil: 'master',
+            poderes: ['consultar'],
+            vinculadoPor: 'operador:ana',
+            vinculadoEm: '2026-12-23T12:00:00.000Z',
+          },
+        ]
+      },
+    }))
   const exemplos: Record<IdRotaCore, () => Promise<{ status: number; corpo: unknown }>> = {
     // Pendentes até o COB-BASE e as frentes C, D e E (COB-K1 só publica o contrato).
     ...(Object.fromEntries(
@@ -954,6 +955,57 @@ test('T-52 · toda rota do registro responde no formato do seu contrato', async 
     'admin.boletos.compensar': () => core.escrever('/admin/boletos/atlas-000101-2/compensar', {}),
     'admin.estornos.criar': () =>
       core.escrever('/admin/estornos', { operacao: outra, motivo: 'Teste' }),
+    // Cadastro da cobrança (COB-C1 e COB-C2). As rotas do IB pedem o Master vinculado à conta: um
+    // segundo Core, com o vínculo do Master da Atlas, atende essas.
+    'admin.cobranca.cedentes.criar': async () => {
+      const r = await core.escrever('/admin/contas/atlas/cedentes', {
+        nome: 'Atlas Comércio',
+        documento: '11222333000181',
+        codigoCedente: '123456',
+        motivo: 'Cadastro inicial',
+      })
+      cedente = r.corpo.id
+      return r
+    },
+    'admin.cobranca.cedentes.situacao': () =>
+      core.escrever('/admin/contas/atlas/cedentes/' + cedente + '/situacao', {
+        situacao: 'inativo',
+      }),
+    'cobranca.pagadores.listar': async () =>
+      (await comMasterDaAtlas()).ler(
+        '/contas/atlas/cobranca/pagadores?busca=Horizonte',
+        quem(master),
+      ),
+    'cobranca.pagadores.criar': async () => {
+      const r = await (
+        await comMasterDaAtlas()
+      ).escrever('/contas/atlas/cobranca/pagadores', salvarPagadorCobranca, undefined, quem(master))
+      pagador = r.corpo.id
+      return r
+    },
+    'cobranca.pagadores.atualizar': async () =>
+      (await comMasterDaAtlas()).escrever(
+        '/contas/atlas/cobranca/pagadores/' + pagador + '/atualizacao',
+        salvarPagadorCobranca,
+        undefined,
+        quem(master),
+      ),
+    'cobranca.grupos.listar': async () =>
+      (await comMasterDaAtlas()).ler('/contas/atlas/cobranca/grupos-de-pagadores', quem(master)),
+    'cobranca.grupos.criar': async () =>
+      (await comMasterDaAtlas()).escrever(
+        '/contas/atlas/cobranca/grupos-de-pagadores',
+        { nome: 'Clientes' },
+        undefined,
+        quem(master),
+      ),
+    'cobranca.grupos.adicionar': async () =>
+      (await comMasterDaAtlas()).escrever(
+        '/contas/atlas/cobranca/grupos-de-pagadores/Clientes/pagadores',
+        { ids: [pagador] },
+        undefined,
+        quem(master),
+      ),
     'admin.parceiros.configuracao.obter': () => core.ler('/admin/parceiros/demo/configuracao'),
     'admin.parceiros.configuracao.criar': () =>
       core.escrever('/admin/parceiros/demo/configuracao', {
@@ -1064,7 +1116,7 @@ test('COB-K1 · as rotas da cobrança da onda 1 são reconhecidas e não têm ef
   expect(await core.saldo()).toBe(ATLAS) // a leitura cria o arquivo do core
   const antes = await core.estado()
   const rotas = rotasCoreV1.filter((rota) => rotasCobrancaPendentes.includes(rota.id))
-  expect(rotas).toHaveLength(13)
+  expect(rotas).toHaveLength(rotasCobrancaPendentes.length)
   for (const [id, chamada] of Object.entries(chamadasCobrancaPendentes)) {
     const r = await chamada(core)
     expect(r.status, id).toBe(404)
@@ -1157,12 +1209,14 @@ test('toda rota que o Core atende está no contrato publicado (e no OpenAPI)', a
   const atendidas = [...fonte.matchAll(/^\s+case '([a-z.]+)':/gm)].map((achado) => achado[1])
   const publicadas = rotasCoreV1.map((rota) => rota.id)
   expect(atendidas.filter((id) => !publicadas.includes(id as never))).toEqual([])
-  // As da cobrança e do Pix só são reconhecidas (sem `case`) até o COB-BASE e o PX-BASE criarem o
-  // desvio do roteador.
+  // As da cobrança e do Pix não têm `case`: são atendidas pelas frentes (`cobranca/<frente>/rotas.ts`,
+  // pelo roteador) ou só reconhecidas, até a frente entregar o código.
+  const dasFrentes = Object.keys(await carregarRotasDasFrentes())
   expect(
     publicadas.filter(
       (id) =>
         !atendidas.includes(id) &&
+        !dasFrentes.includes(id) &&
         !rotasCobrancaPendentes.includes(id) &&
         !rotasPixPendentes.includes(id),
     ),
