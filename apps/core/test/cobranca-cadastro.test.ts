@@ -16,6 +16,7 @@ import {
 import type { PagadorDaCobranca } from '../src/cobranca/repositorio.ts'
 import { estadoSchema } from '../src/estado.ts'
 import { aplicarMigracoes } from '../src/migracoes.ts'
+import { inserirVinculoMaster } from '../src/postgres-escrita.ts'
 import { repositorioLocal } from '../src/repositorio-arquivo.ts'
 import { repositorioPostgres } from '../src/repositorio-postgres.ts'
 import type { Contexto, RepositorioCore } from '../src/repositorio.ts'
@@ -937,6 +938,10 @@ describe.skipIf(!url)('[PG] cadastro da cobrança no Postgres de teste', () => {
     vi.stubEnv('CORE_SEMENTE_LEITURA', '1')
     const repo = repositorioPostgres(app, { agora: () => agora, administracao: dono })
     await repo.restaurar(preparo)
+    // `restaurar` não grava os vínculos de Master; sem eles a conta não aparece a ninguém (D1) e toda
+    // rota do IB responde 404. Entram os mesmos vínculos da semente do arquivo, como no teste da base.
+    for (const vinculo of estadoDaSemente(agora).vinculosMaster)
+      await inserirVinculoMaster(dono, vinculo)
     const { logs, chamar } = await abrirServidor(repo, opcoes)
     return {
       repo,
