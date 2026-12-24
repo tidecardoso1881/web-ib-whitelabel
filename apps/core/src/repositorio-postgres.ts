@@ -1213,6 +1213,7 @@ export function repositorioPostgres(pool: pg.Pool, opcoes: OpcoesPostgres = {}):
       cobranca: () =>
         cobrancaEmPostgres({
           parceiro,
+          agora,
           leitura,
           escrever: (contexto, corpo, statusOk, comCliente) =>
             escrever(

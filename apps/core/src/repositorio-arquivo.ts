@@ -367,7 +367,7 @@ export function repositorioLocal(
           efeitoLiberarConta({ parceiro, contexto, estado, instante }, conta, liberacao),
         ) as Promise<Resultado<PedidoConta>>
       },
-      cobranca: () => cobrancaEmArquivo({ parceiro, leitura, escrever }),
+      cobranca: () => cobrancaEmArquivo({ parceiro, agora, leitura, escrever }),
     }
   }
 

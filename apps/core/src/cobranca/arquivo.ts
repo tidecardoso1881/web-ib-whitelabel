@@ -15,6 +15,8 @@ import type { EstadoCobranca, PagadorVersaoArquivo } from './estado.ts'
 
 export interface AmarracaoArquivo {
   parceiro: string
+  /** Relógio do repositório; sem ele vale o relógio real. */
+  agora?: () => Date
   leitura<T>(ler: (estado: Estado) => T): Promise<T>
   escrever<T>(
     contexto: Contexto,
@@ -69,6 +71,7 @@ const paraCedente = (item: EstadoCobranca['cedentes'][number]): CedenteDaCobranc
 
 export function cobrancaEmArquivo({
   parceiro,
+  agora = () => new Date(),
   leitura,
   escrever,
 }: AmarracaoArquivo): CobrancaDoParceiro {
@@ -87,6 +90,7 @@ export function cobrancaEmArquivo({
   return {
     armazenamento: 'arquivo',
     escritaEmArquivo: { escrever, ler: leitura },
+    agora,
     contaDoMaster: (conta, ator) =>
       leitura((estado) => {
         const achada = estado.contas.find((item) => item.id === conta && item.parceiro === parceiro)
