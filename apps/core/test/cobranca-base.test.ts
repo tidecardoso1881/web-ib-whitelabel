@@ -264,26 +264,13 @@ describe('rotas da cobrança pelo servidor (sem efeito até as frentes)', () => 
       const antes = await arquivoDe(pasta)
       const trilhaAntes = (await repo.trilha()).length
       const base = '/contas/' + CONTA + '/cobranca'
-      const leituras = [
-        '/cedentes',
-        '/pagadores',
-        '/grupos-de-pagadores',
-        '/boletos',
-        '/boletos/bol-1',
-        '/resumo?periodo=30',
-      ]
+      const leituras = ['/cedentes', '/boletos', '/boletos/bol-1', '/resumo?periodo=30']
       for (const caminho of leituras)
         expect(await chamar('GET', base + caminho), caminho).toMatchObject({
           status: 404,
           corpo: { erro: 'nao_encontrado' },
         })
-      const escrita = await chamar(
-        'POST',
-        base + '/grupos-de-pagadores',
-        { nome: 'Novos' },
-        { 'Idempotency-Key': 'chave-grupo-1' },
-      )
-      expect(escrita).toMatchObject({ status: 404, corpo: { erro: 'nao_encontrado' } })
+      // Nenhuma escrita da cobrança ficou sem manipulador depois das frentes C e D.
       const cedente = await chamar(
         'POST',
         '/admin/contas/' + CONTA + '/cedentes',
