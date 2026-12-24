@@ -181,12 +181,16 @@ const salvarPagadorCobranca = { dados: { ...pagadorCobranca, telefone: '(11) 912
  */
 const chamadasCobrancaPendentes = {
   'cobranca.cedentes': (core: Core) => core.ler('/contas/atlas/cobranca/cedentes'),
+} as const satisfies Record<string, (core: Core) => Promise<{ status: number; corpo: unknown }>>
+const rotasCobrancaPendentes = Object.keys(chamadasCobrancaPendentes)
+/** Carteira (COB-E2): atendida pelo roteador, com teste próprio em `test/cobranca-carteira.test.ts`. */
+const chamadasCobrancaCarteira = {
   'cobranca.boletos.listar': (core: Core) =>
     core.ler('/contas/atlas/cobranca/boletos?status=vencido&pagina=1'),
   'cobranca.boletos.obter': (core: Core) => core.ler('/contas/atlas/cobranca/boletos/b-1'),
   'cobranca.resumo': (core: Core) => core.ler('/contas/atlas/cobranca/resumo?periodo=30'),
 } as const satisfies Record<string, (core: Core) => Promise<{ status: number; corpo: unknown }>>
-const rotasCobrancaPendentes = Object.keys(chamadasCobrancaPendentes)
+const rotasCobrancaCarteira = Object.keys(chamadasCobrancaCarteira)
 
 /**
  * Pix, chaves, consulta e simulação do DICT (PX-K0). Dados fictícios. Rotas que o servidor só
@@ -914,6 +918,12 @@ test('T-52 · toda rota do registro responde no formato do seu contrato', async 
       keyof typeof chamadasCobrancaPendentes,
       () => Promise<{ status: number; corpo: unknown }>
     >),
+    ...(Object.fromEntries(
+      Object.entries(chamadasCobrancaCarteira).map(([id, chamada]) => [id, () => chamada(core)]),
+    ) as unknown as Record<
+      keyof typeof chamadasCobrancaCarteira,
+      () => Promise<{ status: number; corpo: unknown }>
+    >),
     // Pendentes até o PX-BASE e o PX-A1 (PX-K0 só publica o contrato).
     ...(Object.fromEntries(
       Object.entries(chamadasPixPendentes).map(([id, chamada]) => [id, () => chamada(core)]),
@@ -1081,6 +1091,7 @@ test('T-52 · toda rota do registro responde no formato do seu contrato', async 
     'cobranca.boletos.emitir', // sem massa de cobrança aqui; ver `test/cobranca-emissao.test.ts`
     ...rotasTefPendentes,
     ...rotasCobrancaPendentes,
+    ...rotasCobrancaCarteira,
     ...rotasPixPendentes,
   ])
   for (const rota of rotasCoreV1) {
@@ -1220,6 +1231,7 @@ test('toda rota que o Core atende está no contrato publicado (e no OpenAPI)', a
         !atendidas.includes(id) &&
         !dasFrentes.includes(id) &&
         !rotasCobrancaPendentes.includes(id) &&
+        !rotasCobrancaCarteira.includes(id) &&
         id !== 'cobranca.boletos.emitir' && // atendida pelo desvio do roteador (COB-D2)
         !rotasPixPendentes.includes(id),
     ),

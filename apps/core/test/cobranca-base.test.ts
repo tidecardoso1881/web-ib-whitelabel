@@ -264,7 +264,7 @@ describe('rotas da cobrança pelo servidor (sem efeito até as frentes)', () => 
       const antes = await arquivoDe(pasta)
       const trilhaAntes = (await repo.trilha()).length
       const base = '/contas/' + CONTA + '/cobranca'
-      const leituras = ['/cedentes', '/boletos', '/boletos/bol-1', '/resumo?periodo=30']
+      const leituras = ['/cedentes']
       for (const caminho of leituras)
         expect(await chamar('GET', base + caminho), caminho).toMatchObject({
           status: 404,
