@@ -1,6 +1,7 @@
 import type { z } from 'zod'
 import type { BoletoCore } from '@ib/contratos/core-boletos'
 import type { ContaCore, LancamentoCore } from '@ib/contratos/core-contas'
+import { aplicarMassaCobranca } from './cobranca/semente-cobranca.ts'
 import { efetivar } from './razao.ts'
 import {
   efeitoAbrirConta,
@@ -495,6 +496,8 @@ export type OpcoesSemente = {
   massaLeitura?: boolean
   /** Inclui a massa de TEF, fase 1 (T-M). Padrão: acompanha a massa de leitura. */
   massaTef?: boolean
+  /** Inclui a massa de cobrança (COB-M1). Padrão: acompanha a massa de leitura. */
+  massaCobranca?: boolean
 }
 
 /** A semente já no formato do estado (com os padrões e a `versao` das contas). */
@@ -502,7 +505,13 @@ export function estadoDaSemente(agora = new Date(), opcoes: OpcoesSemente = {}) 
   const base = semente(agora)
   const massaLeitura = opcoes.massaLeitura ?? process.env.CORE_SEMENTE_LEITURA === '1'
   const massaTef = opcoes.massaTef ?? massaLeitura
-  if (massaLeitura || massaTef || (opcoes.massaQa ?? process.env.CORE_SEMENTE_QA === '1')) {
+  const massaCobranca = opcoes.massaCobranca ?? massaLeitura
+  if (
+    massaLeitura ||
+    massaTef ||
+    massaCobranca ||
+    (opcoes.massaQa ?? process.env.CORE_SEMENTE_QA === '1')
+  ) {
     base.parceiros = [
       { id: PARCEIRO_DEMO, nome: 'Demonstração', situacao: 'ativo' },
       ...PARCEIROS_QA,
@@ -519,5 +528,6 @@ export function estadoDaSemente(agora = new Date(), opcoes: OpcoesSemente = {}) 
   const estado = estadoSchema.parse(base)
   if (massaLeitura) aplicarMassaLeitura(estado, agora)
   if (massaTef) aplicarMassaTef(estado, agora)
+  if (massaCobranca) aplicarMassaCobranca(estado, agora)
   return completar(estado)
 }

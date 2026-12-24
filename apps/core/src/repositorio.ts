@@ -28,6 +28,7 @@ import type {
   PedidoConta,
   VerificacaoEmpresa,
 } from './empresa.ts'
+import type { CobrancaDoParceiro } from './cobranca/repositorio.ts'
 import type { LinhaTrilha } from './estado.ts'
 import type { Leitor } from './leitura-conta.ts'
 import type { EntradaTrilha } from './trilha.ts'
@@ -122,6 +123,11 @@ export interface RepositorioParceiro {
     entrada: LiberacaoConta,
     contexto: Contexto,
   ): Promise<Resultado<PedidoConta>>
+  /**
+   * Porta da cobrança (SDD-07). É o único ponto de acesso das frentes de cobrança: leitura comum de
+   * cedente, pagador e boleto e a escrita atômica, sem novo método neste arquivo.
+   */
+  cobranca(): CobrancaDoParceiro
 }
 
 export interface RepositorioCore {

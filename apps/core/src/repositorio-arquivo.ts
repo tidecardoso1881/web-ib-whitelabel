@@ -7,6 +7,7 @@ import {
   transferenciaCoreSchema,
 } from '@ib/contratos/core-contas'
 import { estornoCoreSchema, novaConfiguracaoParceiroSchema } from '@ib/contratos/core-fundacao'
+import { cobrancaEmArquivo } from './cobranca/arquivo.ts'
 import {
   efeitoAjustar,
   efeitoCompensar,
@@ -366,6 +367,7 @@ export function repositorioLocal(
           efeitoLiberarConta({ parceiro, contexto, estado, instante }, conta, liberacao),
         ) as Promise<Resultado<PedidoConta>>
       },
+      cobranca: () => cobrancaEmArquivo({ parceiro, leitura, escrever }),
     }
   }
 

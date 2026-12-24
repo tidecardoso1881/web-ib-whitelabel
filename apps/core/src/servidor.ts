@@ -13,6 +13,7 @@ import {
   type RotaCore,
 } from '@ib/contratos/core-fundacao'
 import { textoOpenApiCore } from '@ib/contratos/openapi-core'
+import { ehRotaDeCobranca, ehRotaPublica, rotearCobranca } from './cobranca/roteador.ts'
 import { ErroCore, detalhesDe } from './erro.ts'
 import {
   repositorioLocal,
@@ -221,7 +222,8 @@ export function criarServidor(
 
     const atorHeader = cabecalho(req, 'x-ator')
     if (atorHeader !== undefined) validar(atorCoreSchema, atorHeader)
-    if (rota.escrita && atorHeader === undefined) {
+    // A rota do pagador do link é pública: não tem `X-Ator` (o ator é `publico:<link>`).
+    if (rota.escrita && atorHeader === undefined && !ehRotaPublica(rota.id)) {
       if (autenticacao === 'exigir') {
         const erro = new ErroCore('nao_autenticado')
         await registrarRecusa(erro, req, rota, info)
@@ -322,6 +324,30 @@ export function criarServidor(
           depois: { rota: rota.id },
         })
       return ok(dado)
+    }
+
+    // Cobrança: um único desvio. Produto, Master da conta (D1), motivo da retaguarda e rastro de
+    // recusa são do roteador; as frentes não editam este arquivo (mapa de aderência, 4.1).
+    if (ehRotaDeCobranca(rota.id)) {
+      const resposta = await rotearCobranca(
+        {
+          rota,
+          parceiro,
+          parametros,
+          filtros,
+          entrada,
+          contexto,
+          papel,
+          ator: atorHeader,
+          cobranca: () => dono.cobranca(),
+        },
+        {
+          configuracao: () => dono.configuracao(),
+          registrarTrilha: (entradaTrilha) => repo.registrarTrilha(entradaTrilha),
+        },
+      )
+      if (resposta.repetida) res.setHeader('Idempotent-Replayed', 'true')
+      return { status: resposta.status, corpo: resposta.corpo }
     }
 
     switch (rota.id) {
