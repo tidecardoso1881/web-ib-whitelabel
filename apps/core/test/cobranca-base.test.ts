@@ -16,6 +16,8 @@ import {
   type PedidoCobranca,
   type TabelaDeRotas,
 } from '../src/cobranca/roteador.ts'
+import { cobrancaEmArquivo } from '../src/cobranca/arquivo.ts'
+import { cobrancaEmPostgres } from '../src/cobranca/postgres.ts'
 import { estadoCobrancaSchema, type EstadoCobranca } from '../src/cobranca/estado.ts'
 import { gravarCobranca } from '../src/cobranca/postgres-semente.ts'
 import type { CobrancaDoParceiro } from '../src/cobranca/repositorio.ts'
@@ -268,25 +270,7 @@ describe('rotas da cobrança pelo servidor (sem efeito até as frentes)', () => 
           status: 404,
           corpo: { erro: 'nao_encontrado' },
         })
-      const escrita = await chamar(
-        'POST',
-        base + '/boletos',
-        {
-          tipo: 'simples',
-          pagador: { tipo: 'cadastrado', id: 'pag-1' },
-          boletos: [
-            {
-              cedenteId: 'ced-1',
-              valorCentavos: 10000,
-              vencimento: '2099-01-01',
-              descricao: 'Teste',
-              encargos: { jurosPbMes: 0, multaPb: 0, descontoPb: 0 },
-            },
-          ],
-        },
-        { 'Idempotency-Key': 'chave-grupo-1' },
-      )
-      expect(escrita).toMatchObject({ status: 404, corpo: { erro: 'nao_encontrado' } })
+      // Nenhuma escrita da cobrança ficou sem manipulador depois das frentes C e D.
       const cedente = await chamar(
         'POST',
         '/admin/contas/' + CONTA + '/cedentes',
@@ -514,9 +498,10 @@ describe('descoberta das frentes (`cobranca/<frente>/rotas.ts`)', () => {
     ids.map((id) => `'${id}': async () => ({ status: 200, corpo: '${id}' })`).join(',') +
     '}\n'
 
-  it('toda rota carregada do diretório real é rota de cobrança', async () => {
-    const tabela = await carregarRotasDasFrentes()
-    for (const id of Object.keys(tabela)) expect(ehRotaDeCobranca(id), id).toBe(true)
+  it('todo id carregado das frentes do diretório real é uma rota de cobrança', async () => {
+    // id duplicado entre frentes já faz o carregamento falhar
+    for (const id of Object.keys(await carregarRotasDasFrentes()))
+      expect(ehRotaDeCobranca(id), id).toBe(true)
   })
 
   it('junta as rotas de todas as frentes, ignorando pasta sem rotas.ts', async () => {
@@ -646,6 +631,50 @@ function suiteLeituras(
     expect(await cob.boletos(outraConta)).toEqual([])
   })
 }
+
+describe('relógio da porta da cobrança (agora)', () => {
+  const sem = async () => {
+    throw new Error('fora do escopo')
+  }
+
+  it('a) em arquivo, devolve o relógio injetado (data fixa)', () => {
+    const porta = cobrancaEmArquivo({
+      parceiro: PARCEIRO,
+      agora: () => agora,
+      leitura: sem,
+      escrever: sem,
+    })
+    expect(porta.agora().toISOString()).toBe(agora.toISOString())
+  })
+
+  it('a) em Postgres, devolve o relógio injetado (data fixa)', () => {
+    const porta = cobrancaEmPostgres({
+      parceiro: PARCEIRO,
+      agora: () => agora,
+      leitura: sem,
+      escrever: sem,
+    })
+    expect(porta.agora().toISOString()).toBe(agora.toISOString())
+  })
+
+  it('a) pelo repositório em arquivo, devolve o relógio fixado do repositório', async () => {
+    const { repo } = await repositorioComMassa()
+    const porta = repo.doParceiro(PARCEIRO).cobranca()
+    expect(porta.agora().toISOString()).toBe(agora.toISOString())
+  })
+
+  it('b) sem relógio injetado, devolve o relógio real', () => {
+    for (const porta of [
+      cobrancaEmArquivo({ parceiro: PARCEIRO, leitura: sem, escrever: sem }),
+      cobrancaEmPostgres({ parceiro: PARCEIRO, leitura: sem, escrever: sem }),
+    ]) {
+      const antes = Date.now()
+      const lido = porta.agora().getTime()
+      expect(lido).toBeGreaterThanOrEqual(antes)
+      expect(lido).toBeLessThanOrEqual(Date.now())
+    }
+  })
+})
 
 describe('porta da cobrança em arquivo', () => {
   async function abrir() {

@@ -181,8 +181,6 @@ const salvarPagadorCobranca = { dados: { ...pagadorCobranca, telefone: '(11) 912
  */
 const chamadasCobrancaPendentes = {
   'cobranca.cedentes': (core: Core) => core.ler('/contas/atlas/cobranca/cedentes'),
-  'cobranca.boletos.emitir': (core: Core) =>
-    core.escrever('/contas/atlas/cobranca/boletos', emitirCobranca),
   'cobranca.boletos.listar': (core: Core) =>
     core.ler('/contas/atlas/cobranca/boletos?status=vencido&pagina=1'),
   'cobranca.boletos.obter': (core: Core) => core.ler('/contas/atlas/cobranca/boletos/b-1'),
@@ -923,6 +921,9 @@ test('T-52 · toda rota do registro responde no formato do seu contrato', async 
       keyof typeof chamadasPixPendentes,
       () => Promise<{ status: number; corpo: unknown }>
     >),
+    // Emitir (COB-D2) tem efeito: o formato da resposta é conferido em `test/cobranca-emissao.test.ts`.
+    'cobranca.boletos.emitir': () =>
+      core.escrever('/contas/atlas/cobranca/boletos', emitirCobranca),
     'contas.obter': () => core.ler('/contas/atlas'),
     'contas.lancamentos': () => core.ler('/contas/atlas/lancamentos?de=2000-01-01'),
     // Pendentes até as frentes A e B entregarem o código (C-0 só publica o contrato).
@@ -1077,6 +1078,7 @@ test('T-52 · toda rota do registro responde no formato do seu contrato', async 
     'contas.saldo',
     'contas.extrato',
     'contas.lancamento',
+    'cobranca.boletos.emitir', // sem massa de cobrança aqui; ver `test/cobranca-emissao.test.ts`
     ...rotasTefPendentes,
     ...rotasCobrancaPendentes,
     ...rotasPixPendentes,
@@ -1116,7 +1118,7 @@ test('COB-K1 · as rotas da cobrança da onda 1 são reconhecidas e não têm ef
   expect(await core.saldo()).toBe(ATLAS) // a leitura cria o arquivo do core
   const antes = await core.estado()
   const rotas = rotasCoreV1.filter((rota) => rotasCobrancaPendentes.includes(rota.id))
-  expect(rotas).toHaveLength(rotasCobrancaPendentes.length)
+  expect(rotas).toHaveLength(Object.keys(chamadasCobrancaPendentes).length)
   for (const [id, chamada] of Object.entries(chamadasCobrancaPendentes)) {
     const r = await chamada(core)
     expect(r.status, id).toBe(404)
@@ -1218,6 +1220,7 @@ test('toda rota que o Core atende está no contrato publicado (e no OpenAPI)', a
         !atendidas.includes(id) &&
         !dasFrentes.includes(id) &&
         !rotasCobrancaPendentes.includes(id) &&
+        id !== 'cobranca.boletos.emitir' && // atendida pelo desvio do roteador (COB-D2)
         !rotasPixPendentes.includes(id),
     ),
   ).toEqual([])

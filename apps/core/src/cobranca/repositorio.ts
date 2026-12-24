@@ -96,6 +96,12 @@ export interface CobrancaDoParceiro {
   readonly escritaEmPostgres?: EscritaEmPostgres
 
   /**
+   * Instante do relógio do repositório (o mesmo do resto do Core): fixo em teste e em demo, o real em
+   * produção. As rotas usam este e nunca `new Date()`.
+   */
+  agora(): Date
+
+  /**
    * Regra D1: a conta só aparece ao Master vinculado a ela, e depois de sair da abertura. Conta de outro
    * parceiro, de outro Master, em abertura, interna, sem `X-Ator` ou que não existe: sempre
    * `404 conta_inexistente`, sem nada que distinga uma da outra.
