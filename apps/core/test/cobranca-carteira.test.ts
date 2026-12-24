@@ -171,7 +171,7 @@ function massa(parceiro: string, conta: string, outraConta: string): EstadoCobra
     valorCentavos: valor,
     vencimento,
     linhaDigitavel: '1'.repeat(47),
-    codigoBarras: '2'.repeat(44),
+    codigoBarras: '2'.repeat(34) + String(numero).padStart(10, '0'),
     motivo: 'emissao',
     criadoEm: t,
   })
@@ -194,6 +194,11 @@ function massa(parceiro: string, conta: string, outraConta: string): EstadoCobra
     ['b-cancelado', 'cancelado', '2027-01-05'],
     ['b-recusado', 'recusado', '2027-01-05', { motivoRecusa: 'Pagador irregular.' }],
     ['b-registrando', 'em_registro', '2027-01-05'],
+  ]
+  const registros = [
+    ...lista.map(([id, , vencimento], indice) => registro(id, indice + 1, vencimento)),
+    registro('b-outra-conta', 20, '2027-01-20'),
+    { ...registro('b-oficina', 21, '2027-01-25'), cedente: 'ced-2' },
   ]
   return estadoCobrancaSchema.parse({
     cedentes: [
@@ -256,12 +261,15 @@ function massa(parceiro: string, conta: string, outraConta: string): EstadoCobra
       // Do cedente 2, para o filtro por cedente.
       boleto('b-oficina', 'aberto', { cedente: 'ced-2' }),
     ],
-    registros: [
-      ...lista.map(([id, , vencimento], indice) => registro(id, indice + 1, vencimento)),
-      registro('b-outra-conta', 20, '2027-01-20'),
-      { ...registro('b-oficina', 21, '2027-01-25'), cedente: 'ced-2' },
-    ],
-    nossosNumeros: [],
+    registros: registros,
+    // O banco exige a reserva do nosso número de cada versão registrada.
+    nossosNumeros: registros.map((r) => ({
+      cedente: r.cedente,
+      numero: r.nossoNumero,
+      parceiro,
+      boleto: r.boleto,
+      criadoEm: t,
+    })),
     eventos: [
       {
         seq: 2,
