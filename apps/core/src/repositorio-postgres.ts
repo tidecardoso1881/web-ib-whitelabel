@@ -14,6 +14,9 @@ import {
   estornoCoreSchema,
   novaConfiguracaoParceiroSchema,
 } from '@ib/contratos/core-fundacao'
+import { estadoCobrancaVazio } from './cobranca/estado.ts'
+import { cobrancaEmPostgres } from './cobranca/postgres.ts'
+import { gravarCobranca } from './cobranca/postgres-semente.ts'
 import {
   efeitoAjustar,
   efeitoCompensar,
@@ -114,6 +117,17 @@ export interface OpcoesPostgres {
 }
 
 const TABELAS = [
+  // Cobrança: aponta para conta e parceiro. `core.feriado` fica de fora (dado de plataforma).
+  'core.registro_envio',
+  'core.boleto_evento',
+  'core.boleto_registro',
+  'core.nosso_numero',
+  'core.boleto',
+  'core.serie_boletos',
+  'core.pagador_versao',
+  'core.pagador',
+  'core.grupo_pagadores',
+  'core.cedente',
   'core.vinculo_master',
   'core.pedido_abertura',
   'core.empresa',
@@ -616,6 +630,7 @@ export function repositorioPostgres(pool: pg.Pool, opcoes: OpcoesPostgres = {}):
       lancamentos: lancamentos.rows.map(paraLancamento),
       idempotencia: [],
       trilha: [],
+      cobranca: estadoCobrancaVazio(),
     }
   }
 
@@ -749,6 +764,8 @@ export function repositorioPostgres(pool: pg.Pool, opcoes: OpcoesPostgres = {}):
       plano: Plano,
       efeito: (estado: Estado, instante: Date) => Efeito<T>,
       motivoConfiguracao = '',
+      /** Escrita da cobrança: a frente trava e grava com o cliente da transação, sem recorte de estado. */
+      comCliente?: (c: Cliente, instante: Date) => Promise<Efeito<T>>,
     ): Promise<Resultado<T>> {
       const { chave, rota } = contexto
       const resumo = resumoDoPedido(rota, contexto.ator, corpoNormalizado)
@@ -782,10 +799,14 @@ export function repositorioPostgres(pool: pg.Pool, opcoes: OpcoesPostgres = {}):
           }
         }
         const instante = agora()
-        const estado = await travarELer(c, parceiro, plano)
-        const antes = fotografar(estado)
-        const resultado = efeito(estado, instante)
-        await gravarMudancas(c, parceiro, estado, antes, instante, motivoConfiguracao)
+        let resultado: Efeito<T>
+        if (comCliente) resultado = await comCliente(c, instante)
+        else {
+          const estado = await travarELer(c, parceiro, plano)
+          const antes = fotografar(estado)
+          resultado = efeito(estado, instante)
+          await gravarMudancas(c, parceiro, estado, antes, instante, motivoConfiguracao)
+        }
         if (chave)
           await c.query(
             `INSERT INTO core.idempotencia (parceiro_id, escopo, chave, resumo_pedido, status_http,
@@ -1189,6 +1210,23 @@ export function repositorioPostgres(pool: pg.Pool, opcoes: OpcoesPostgres = {}):
             efeitoLiberarConta({ parceiro, contexto, estado, instante }, conta, liberacao),
         ) as Promise<Resultado<PedidoConta>>
       },
+      cobranca: () =>
+        cobrancaEmPostgres({
+          parceiro,
+          leitura,
+          escrever: (contexto, corpo, statusOk, comCliente) =>
+            escrever(
+              contexto,
+              corpo,
+              statusOk,
+              {},
+              () => {
+                throw new Error('Escrita da cobrança não usa o recorte de estado.')
+              },
+              '',
+              comCliente,
+            ),
+        }),
     }
   }
 
@@ -1204,7 +1242,9 @@ export function repositorioPostgres(pool: pg.Pool, opcoes: OpcoesPostgres = {}):
         const instante = agora()
         // O dono pode limpar; `core_app` não (P4). Só `demo` chega aqui (R-23).
         await c.query(`TRUNCATE ${TABELAS} RESTART IDENTITY`)
-        await gravarEstado(c, estadoDaSemente(instante), instante)
+        const semente = estadoDaSemente(instante)
+        await gravarEstado(c, semente, instante)
+        await gravarCobranca(c, semente.cobranca)
         await gravarTrilhaDe(
           c,
           {

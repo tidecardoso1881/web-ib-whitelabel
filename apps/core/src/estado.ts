@@ -12,6 +12,7 @@ import {
   configuracaoParceiroVersaoSchema,
   type ConfiguracaoParceiro,
 } from '@ib/contratos/core-fundacao'
+import { estadoCobrancaSchema } from './cobranca/estado.ts'
 import { ErroCore } from './erro.ts'
 import {
   empresaSchema,
@@ -99,6 +100,8 @@ export const estadoSchema = z.object({
   pedidosAbertura: pedidoAberturaSchema.array().default([]),
   vinculosMaster: vinculoMasterSchema.array().default([]),
   trilha: trilhaSchema.array().default([]),
+  /** Cobrança (SDD-07). Arquivo de antes da base continua legível: o campo nasce vazio. */
+  cobranca: estadoCobrancaSchema.default(() => estadoCobrancaSchema.parse({})),
 })
 export type Estado = z.infer<typeof estadoSchema>
 export type ContaArquivo = z.infer<typeof contaArquivoSchema>

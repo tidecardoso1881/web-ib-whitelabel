@@ -178,12 +178,13 @@ describe.skipIf(!url)('[PG] repositório em Postgres', () => {
     await dono.end()
   })
 
-  test('migrações 0001 a 0004: rodam uma vez e a segunda execução não faz nada', async () => {
+  test('migrações 0001 a 0004 e 0010: rodam uma vez e a segunda execução não faz nada', async () => {
     const esperadas = [
       '0001_fundacao',
       '0002_jornada_empresa',
       '0003_papel_qa_leitura',
       '0004_pedido_abertura_master',
+      '0010_cobranca_base',
     ]
     await dono.query('DROP SCHEMA IF EXISTS core CASCADE')
     expect(await aplicarMigracoes(dono)).toEqual(esperadas)
