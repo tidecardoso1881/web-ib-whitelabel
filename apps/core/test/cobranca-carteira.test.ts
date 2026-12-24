@@ -215,6 +215,7 @@ function massa(parceiro: string, conta: string, outraConta: string): EstadoCobra
         criadoEm: t,
       },
     ],
+    grupos: [{ conta, nome: 'Clientes', parceiro, criadoPor: 'vinculo:teste', criadoEm: t }],
     pagadores: [{ id: 'pag-1', parceiro, conta, criadoEm: t }],
     pagadorVersoes: [
       {
