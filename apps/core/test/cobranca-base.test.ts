@@ -264,14 +264,7 @@ describe('rotas da cobrança pelo servidor (sem efeito até as frentes)', () => 
       const antes = await arquivoDe(pasta)
       const trilhaAntes = (await repo.trilha()).length
       const base = '/contas/' + CONTA + '/cobranca'
-      const leituras = [
-        '/cedentes',
-        '/pagadores',
-        '/grupos-de-pagadores',
-        '/boletos',
-        '/boletos/bol-1',
-        '/resumo?periodo=30',
-      ]
+      const leituras = ['/cedentes', '/pagadores', '/grupos-de-pagadores']
       for (const caminho of leituras)
         expect(await chamar('GET', base + caminho), caminho).toMatchObject({
           status: 404,
@@ -279,9 +272,21 @@ describe('rotas da cobrança pelo servidor (sem efeito até as frentes)', () => 
         })
       const escrita = await chamar(
         'POST',
-        base + '/grupos-de-pagadores',
-        { nome: 'Novos' },
-        { 'Idempotency-Key': 'chave-grupo-1' },
+        base + '/boletos',
+        {
+          tipo: 'simples',
+          pagador: { tipo: 'cadastrado', id: 'pag-1' },
+          boletos: [
+            {
+              cedenteId: 'ced-1',
+              valorCentavos: 15_000,
+              vencimento: '2027-01-30',
+              descricao: 'Mensalidade',
+              encargos: { jurosPbMes: 100, multaPb: 200, descontoPb: 0 },
+            },
+          ],
+        },
+        { 'Idempotency-Key': 'chave-emissao-1' },
       )
       expect(escrita).toMatchObject({ status: 404, corpo: { erro: 'nao_encontrado' } })
       const cedente = await chamar(
@@ -511,8 +516,9 @@ describe('descoberta das frentes (`cobranca/<frente>/rotas.ts`)', () => {
     ids.map((id) => `'${id}': async () => ({ status: 200, corpo: '${id}' })`).join(',') +
     '}\n'
 
-  it('hoje nenhuma frente tem rotas: a tabela do diretório real está vazia', async () => {
-    expect(await carregarRotasDasFrentes()).toEqual({})
+  it('o diretório real carrega: todo id da tabela é rota de cobrança', async () => {
+    const tabela = await carregarRotasDasFrentes()
+    for (const id of Object.keys(tabela)) expect(ehRotaDeCobranca(id), id).toBe(true)
   })
 
   it('junta as rotas de todas as frentes, ignorando pasta sem rotas.ts', async () => {

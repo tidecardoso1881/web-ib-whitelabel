@@ -195,10 +195,6 @@ const chamadasCobrancaPendentes = {
     }),
   'cobranca.boletos.emitir': (core: Core) =>
     core.escrever('/contas/atlas/cobranca/boletos', emitirCobranca),
-  'cobranca.boletos.listar': (core: Core) =>
-    core.ler('/contas/atlas/cobranca/boletos?status=vencido&pagina=1'),
-  'cobranca.boletos.obter': (core: Core) => core.ler('/contas/atlas/cobranca/boletos/b-1'),
-  'cobranca.resumo': (core: Core) => core.ler('/contas/atlas/cobranca/resumo?periodo=30'),
   'admin.cobranca.cedentes.criar': (core: Core) =>
     core.escrever('/admin/contas/atlas/cedentes', {
       nome: 'Atlas Comércio',
@@ -210,6 +206,14 @@ const chamadasCobrancaPendentes = {
     core.escrever('/admin/contas/atlas/cedentes/ced-1/situacao', { situacao: 'inativo' }),
 } as const satisfies Record<string, (core: Core) => Promise<{ status: number; corpo: unknown }>>
 const rotasCobrancaPendentes = Object.keys(chamadasCobrancaPendentes)
+/** Carteira (COB-E2): atendida pelo roteador, com teste próprio em `test/cobranca-carteira.test.ts`. */
+const chamadasCobrancaCarteira = {
+  'cobranca.boletos.listar': (core: Core) =>
+    core.ler('/contas/atlas/cobranca/boletos?status=vencido&pagina=1'),
+  'cobranca.boletos.obter': (core: Core) => core.ler('/contas/atlas/cobranca/boletos/b-1'),
+  'cobranca.resumo': (core: Core) => core.ler('/contas/atlas/cobranca/resumo?periodo=30'),
+} as const satisfies Record<string, (core: Core) => Promise<{ status: number; corpo: unknown }>>
+const rotasCobrancaCarteira = Object.keys(chamadasCobrancaCarteira)
 
 /**
  * Pix, chaves, consulta e simulação do DICT (PX-K0). Dados fictícios. Rotas que o servidor só
@@ -915,6 +919,12 @@ test('T-52 · toda rota do registro responde no formato do seu contrato', async 
       keyof typeof chamadasCobrancaPendentes,
       () => Promise<{ status: number; corpo: unknown }>
     >),
+    ...(Object.fromEntries(
+      Object.entries(chamadasCobrancaCarteira).map(([id, chamada]) => [id, () => chamada(core)]),
+    ) as unknown as Record<
+      keyof typeof chamadasCobrancaCarteira,
+      () => Promise<{ status: number; corpo: unknown }>
+    >),
     // Pendentes até o PX-BASE e o PX-A1 (PX-K0 só publica o contrato).
     ...(Object.fromEntries(
       Object.entries(chamadasPixPendentes).map(([id, chamada]) => [id, () => chamada(core)]),
@@ -1027,6 +1037,7 @@ test('T-52 · toda rota do registro responde no formato do seu contrato', async 
     'contas.lancamento',
     ...rotasTefPendentes,
     ...rotasCobrancaPendentes,
+    ...rotasCobrancaCarteira,
     ...rotasPixPendentes,
   ])
   for (const rota of rotasCoreV1) {
@@ -1064,7 +1075,7 @@ test('COB-K1 · as rotas da cobrança da onda 1 são reconhecidas e não têm ef
   expect(await core.saldo()).toBe(ATLAS) // a leitura cria o arquivo do core
   const antes = await core.estado()
   const rotas = rotasCoreV1.filter((rota) => rotasCobrancaPendentes.includes(rota.id))
-  expect(rotas).toHaveLength(13)
+  expect(rotas).toHaveLength(rotasCobrancaPendentes.length)
   for (const [id, chamada] of Object.entries(chamadasCobrancaPendentes)) {
     const r = await chamada(core)
     expect(r.status, id).toBe(404)
@@ -1164,6 +1175,7 @@ test('toda rota que o Core atende está no contrato publicado (e no OpenAPI)', a
       (id) =>
         !atendidas.includes(id) &&
         !rotasCobrancaPendentes.includes(id) &&
+        !rotasCobrancaCarteira.includes(id) &&
         !rotasPixPendentes.includes(id),
     ),
   ).toEqual([])
