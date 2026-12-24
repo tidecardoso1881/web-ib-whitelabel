@@ -16,6 +16,8 @@ import {
   type PedidoCobranca,
   type TabelaDeRotas,
 } from '../src/cobranca/roteador.ts'
+import { cobrancaEmArquivo } from '../src/cobranca/arquivo.ts'
+import { cobrancaEmPostgres } from '../src/cobranca/postgres.ts'
 import { estadoCobrancaSchema, type EstadoCobranca } from '../src/cobranca/estado.ts'
 import { gravarCobranca } from '../src/cobranca/postgres-semente.ts'
 import type { CobrancaDoParceiro } from '../src/cobranca/repositorio.ts'
@@ -640,6 +642,50 @@ function suiteLeituras(
     expect(await cob.boletos(outraConta)).toEqual([])
   })
 }
+
+describe('relógio da porta da cobrança (agora)', () => {
+  const sem = async () => {
+    throw new Error('fora do escopo')
+  }
+
+  it('a) em arquivo, devolve o relógio injetado (data fixa)', () => {
+    const porta = cobrancaEmArquivo({
+      parceiro: PARCEIRO,
+      agora: () => agora,
+      leitura: sem,
+      escrever: sem,
+    })
+    expect(porta.agora().toISOString()).toBe(agora.toISOString())
+  })
+
+  it('a) em Postgres, devolve o relógio injetado (data fixa)', () => {
+    const porta = cobrancaEmPostgres({
+      parceiro: PARCEIRO,
+      agora: () => agora,
+      leitura: sem,
+      escrever: sem,
+    })
+    expect(porta.agora().toISOString()).toBe(agora.toISOString())
+  })
+
+  it('a) pelo repositório em arquivo, devolve o relógio fixado do repositório', async () => {
+    const { repo } = await repositorioComMassa()
+    const porta = repo.doParceiro(PARCEIRO).cobranca()
+    expect(porta.agora().toISOString()).toBe(agora.toISOString())
+  })
+
+  it('b) sem relógio injetado, devolve o relógio real', () => {
+    for (const porta of [
+      cobrancaEmArquivo({ parceiro: PARCEIRO, leitura: sem, escrever: sem }),
+      cobrancaEmPostgres({ parceiro: PARCEIRO, leitura: sem, escrever: sem }),
+    ]) {
+      const antes = Date.now()
+      const lido = porta.agora().getTime()
+      expect(lido).toBeGreaterThanOrEqual(antes)
+      expect(lido).toBeLessThanOrEqual(Date.now())
+    }
+  })
+})
 
 describe('porta da cobrança em arquivo', () => {
   async function abrir() {

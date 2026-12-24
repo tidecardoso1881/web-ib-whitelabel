@@ -16,6 +16,8 @@ import { boletoCobrancaArquivoSchema, boletoRegistroArquivoSchema } from './esta
 
 export interface AmarracaoPostgres {
   parceiro: string
+  /** Relógio do repositório; sem ele vale o relógio real. */
+  agora?: () => Date
   leitura<T>(ler: (c: Cliente) => Promise<T>): Promise<T>
   escrever<T>(
     contexto: Contexto,
@@ -201,12 +203,14 @@ const paraBoleto = (linha: LinhaBoleto): BoletoDaCobranca => ({
 
 export function cobrancaEmPostgres({
   parceiro,
+  agora = () => new Date(),
   leitura,
   escrever,
 }: AmarracaoPostgres): CobrancaDoParceiro {
   return {
     armazenamento: 'postgres',
     escritaEmPostgres: { escrever, ler: leitura },
+    agora,
     contaDoMaster: (conta, ator) =>
       leitura(async (c) => {
         const achou = await c.query<{ situacao: string; vinculado: boolean }>(
