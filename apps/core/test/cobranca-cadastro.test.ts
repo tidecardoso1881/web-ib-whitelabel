@@ -15,6 +15,7 @@ import {
 } from '../src/cobranca/cadastro/regras.ts'
 import type { PagadorDaCobranca } from '../src/cobranca/repositorio.ts'
 import { estadoSchema } from '../src/estado.ts'
+import { aplicarMigracoes } from '../src/migracoes.ts'
 import { repositorioLocal } from '../src/repositorio-arquivo.ts'
 import { repositorioPostgres } from '../src/repositorio-postgres.ts'
 import type { Contexto, RepositorioCore } from '../src/repositorio.ts'
@@ -909,9 +910,13 @@ describe.skipIf(!url)('[PG] cadastro da cobrança no Postgres de teste', () => {
   let dono: pg.Pool
   let app: pg.Pool
 
-  beforeAll(() => {
+  beforeAll(async () => {
     dono = new pg.Pool({ connectionString: url, max: 4 })
     app = new pg.Pool({ connectionString: url, max: 10, options: '-c role=core_app' })
+    // Banco novo (CI) ainda não tem o schema `core`: aplica as migrações (idempotente, sem DROP),
+    // como os demais arquivos [PG]. Os arquivos rodam um por vez (`fileParallelism: false`).
+    await aplicarMigracoes(dono)
+    await dono.query('GRANT core_app TO CURRENT_USER').catch(() => undefined)
   })
   afterAll(async () => {
     await app.end()
