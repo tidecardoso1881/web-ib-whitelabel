@@ -509,8 +509,10 @@ describe('descoberta das frentes (`cobranca/<frente>/rotas.ts`)', () => {
     ids.map((id) => `'${id}': async () => ({ status: 200, corpo: '${id}' })`).join(',') +
     '}\n'
 
-  it('hoje nenhuma frente tem rotas: a tabela do diretório real está vazia', async () => {
-    expect(await carregarRotasDasFrentes()).toEqual({})
+  it('todo id carregado das frentes do diretório real é uma rota de cobrança', async () => {
+    // id duplicado entre frentes já faz o carregamento falhar
+    for (const id of Object.keys(await carregarRotasDasFrentes()))
+      expect(ehRotaDeCobranca(id), id).toBe(true)
   })
 
   it('junta as rotas de todas as frentes, ignorando pasta sem rotas.ts', async () => {
