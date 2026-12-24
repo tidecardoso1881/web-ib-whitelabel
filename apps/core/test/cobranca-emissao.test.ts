@@ -21,6 +21,7 @@ import { rotas } from '../src/cobranca/emissao/rotas.ts'
 import { estadoCobrancaSchema, type EstadoCobranca } from '../src/cobranca/estado.ts'
 import { gravarCobranca } from '../src/cobranca/postgres-semente.ts'
 import type { PedidoCobranca } from '../src/cobranca/roteador.ts'
+import { aplicarMigracoes } from '../src/migracoes.ts'
 import { repositorioLocal } from '../src/repositorio-arquivo.ts'
 import { repositorioPostgres } from '../src/repositorio-postgres.ts'
 import type { Contexto } from '../src/repositorio.ts'
@@ -949,9 +950,11 @@ const preparo: Contexto = {
 describe.skipIf(!url)('[PG] COB-D2 · emissão em Postgres', () => {
   let dono: pg.Pool
   let app: pg.Pool
-  beforeAll(() => {
+  beforeAll(async () => {
     dono = new pg.Pool({ connectionString: url, max: 4 })
     app = new pg.Pool({ connectionString: url, max: 12, options: '-c role=core_app' })
+    await aplicarMigracoes(dono)
+    await dono.query('GRANT core_app TO CURRENT_USER').catch(() => undefined)
   })
   afterAll(async () => {
     await app.end()
