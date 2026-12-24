@@ -264,31 +264,13 @@ describe('rotas da cobrança pelo servidor (sem efeito até as frentes)', () => 
       const antes = await arquivoDe(pasta)
       const trilhaAntes = (await repo.trilha()).length
       const base = '/contas/' + CONTA + '/cobranca'
-      const leituras = ['/cedentes', '/pagadores', '/grupos-de-pagadores']
+      const leituras = ['/cedentes']
       for (const caminho of leituras)
         expect(await chamar('GET', base + caminho), caminho).toMatchObject({
           status: 404,
           corpo: { erro: 'nao_encontrado' },
         })
-      const escrita = await chamar(
-        'POST',
-        base + '/boletos',
-        {
-          tipo: 'simples',
-          pagador: { tipo: 'cadastrado', id: 'pag-1' },
-          boletos: [
-            {
-              cedenteId: 'ced-1',
-              valorCentavos: 15_000,
-              vencimento: '2027-01-30',
-              descricao: 'Mensalidade',
-              encargos: { jurosPbMes: 100, multaPb: 200, descontoPb: 0 },
-            },
-          ],
-        },
-        { 'Idempotency-Key': 'chave-emissao-1' },
-      )
-      expect(escrita).toMatchObject({ status: 404, corpo: { erro: 'nao_encontrado' } })
+      // Nenhuma escrita da cobrança ficou sem manipulador depois das frentes C e D.
       const cedente = await chamar(
         'POST',
         '/admin/contas/' + CONTA + '/cedentes',
@@ -516,9 +498,10 @@ describe('descoberta das frentes (`cobranca/<frente>/rotas.ts`)', () => {
     ids.map((id) => `'${id}': async () => ({ status: 200, corpo: '${id}' })`).join(',') +
     '}\n'
 
-  it('o diretório real carrega: todo id da tabela é rota de cobrança', async () => {
-    const tabela = await carregarRotasDasFrentes()
-    for (const id of Object.keys(tabela)) expect(ehRotaDeCobranca(id), id).toBe(true)
+  it('todo id carregado das frentes do diretório real é uma rota de cobrança', async () => {
+    // id duplicado entre frentes já faz o carregamento falhar
+    for (const id of Object.keys(await carregarRotasDasFrentes()))
+      expect(ehRotaDeCobranca(id), id).toBe(true)
   })
 
   it('junta as rotas de todas as frentes, ignorando pasta sem rotas.ts', async () => {
