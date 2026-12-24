@@ -179,7 +179,12 @@ function massa(parceiro: string, conta: string, outraConta: string): EstadoCobra
     ['b-avencer', 'aberto', '2027-01-20'],
     ['b-vencido', 'aberto', '2026-12-10'], // 13 dias: multa 300, juros 65
     ['b-protestado', 'aberto', '2026-12-01', { protesto: 'protestado' }],
-    ['b-recorrente', 'aberto', '2027-02-01', { tipo: 'recorrente' }],
+    [
+      'b-recorrente',
+      'aberto',
+      '2027-02-01',
+      { tipo: 'recorrente', serie: 'ser-1', parcelaNumero: 1 },
+    ],
     [
       'b-pago',
       'pago',
@@ -216,6 +221,17 @@ function massa(parceiro: string, conta: string, outraConta: string): EstadoCobra
       },
     ],
     grupos: [{ conta, nome: 'Clientes', parceiro, criadoPor: 'vinculo:teste', criadoEm: t }],
+    series: [
+      {
+        id: 'ser-1',
+        parceiro,
+        conta,
+        tipo: 'recorrente',
+        total: 2,
+        solicitacao: 'sol-ser-1',
+        criadoEm: t,
+      },
+    ],
     pagadores: [{ id: 'pag-1', parceiro, conta, criadoEm: t }],
     pagadorVersoes: [
       {
